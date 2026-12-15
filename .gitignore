@@ -15,6 +15,10 @@ dist/
 .pglite/
 .pglite-*
 
+# 本地/嵌入式 Postgres 数据目录（staging 干跑与驱动验证）
+.pg-staging/
+.pg-verify/
+
 # environment variables
 .env
 .env.local

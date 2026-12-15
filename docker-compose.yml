@@ -1,0 +1,65 @@
+# staging 编排：app（Next standalone）+ postgres（16）
+#
+# 用法：
+#   cp .env.example .env
+#   docker compose up -d --build
+#   docker compose ps            # 等 app 变为 healthy
+#   curl -s localhost:3000/api/health | jq
+#   docker compose exec app node -e "..."   # 日志：docker compose logs -f app
+#
+# 冒烟（六条关键流程）：npm run smoke -- --base http://127.0.0.1:3000
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-breath}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-breath_staging_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-breath}
+    command: ['postgres', '-c', 'max_connections=100']
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # 只在本机回环暴露，供 staging 导入 CLI（npm run import:telemetry）连入
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-breath} -d ${POSTGRES_DB:-breath}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-breath}:${POSTGRES_PASSWORD:-breath_staging_pw}@postgres:5432/${POSTGRES_DB:-breath}
+      APP_VERSION: ${APP_VERSION:-0.2.0}
+      PORT: 3000
+      # 启动时迁移；空库可选写入 30 夜示例种子（示例数据，待审核）
+      DB_AUTO_MIGRATE: ${DB_AUTO_MIGRATE:-1}
+      DB_AUTO_SEED: ${DB_AUTO_SEED:-0}
+      # 确定性干跑用，留空则用真实时间
+      APP_NOW: ${APP_NOW:-}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
