@@ -23,6 +23,9 @@ import { answerForTopic, classifyPrewearing } from '@/lib/scenarios/aa2-preweari
 /** 回答末尾固定一句（FR-MON-12） */
 export const NIGHT_FIXED_TAIL = '如持续不适请及时就医。'
 
+/** 夜间极简正常回答的固定两个出口（Q2 裁决 / WF-02 / PG-13） */
+export const NIGHT_EXITS: readonly string[] = ['换个说法', '转人工']
+
 /** 连续未命中断路时的两个出口（FR-MON-12） */
 export const NIGHT_CIRCUIT_EXITS: readonly string[] = ['明早联系顾问', '就医']
 
@@ -116,7 +119,7 @@ export function answerAtNight(input: NightInput): NightResult {
       scenario: 'AA-3',
       conclusion,
       advice: [a.primary, NIGHT_FIXED_TAIL],
-      exits: ['照这个做', '转人工'],
+      exits: [...NIGHT_EXITS],
       ruleIds: a.ruleIds,
       short: minimal,
     })
@@ -131,7 +134,7 @@ export function answerAtNight(input: NightInput): NightResult {
       scenario: 'AA-3',
       conclusion: `${turn.question}${NIGHT_FIXED_TAIL}`,
       advice: [],
-      exits: [],
+      exits: [...NIGHT_EXITS],
       ruleIds: ['AR-03'],
       short: minimal,
     })
@@ -154,7 +157,7 @@ export function answerAtNight(input: NightInput): NightResult {
     scenario: 'AA-3',
     conclusion: d.text,
     advice: [NIGHT_FIXED_TAIL],
-    exits: ['明早看摘要', '转人工'],
+    exits: [...NIGHT_EXITS],
     ruleIds: d.ruleIds,
     short: minimal,
   })

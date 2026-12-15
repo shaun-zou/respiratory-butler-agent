@@ -38,6 +38,7 @@ import { validateSideEffectActions } from '@/lib/agent/side-effects'
 import type { NightMetrics } from '@/lib/rules/metrics'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { simulateNight } from '@/lib/telemetry/simulator'
+import { APP_VERSION } from '@/lib/version'
 
 export interface GateResult {
   id: string
@@ -307,7 +308,7 @@ export function runAllGates(): GateReport {
             user_id: userId,
             cohort: 'PB-2',
             session_id: sessionId,
-            app_version: '0.1.0',
+            app_version: APP_VERSION,
             os: 'web',
             device_model: 'SIM-100',
             ts_client: DAY.getTime() + turnIndex,
@@ -329,7 +330,7 @@ export function runAllGates(): GateReport {
             user_id: userId,
             cohort: 'PB-2',
             session_id: sessionId,
-            app_version: '0.1.0',
+            app_version: APP_VERSION,
             os: 'web',
             device_model: 'SIM-100',
             ts_client: DAY.getTime() + turnIndex,
@@ -350,18 +351,19 @@ export function runAllGates(): GateReport {
       : fail('AC-19', '埋点对照', `指标复现不一致：${JSON.stringify(metrics)}`),
   )
 
-  // AC-20 无障碍
+  // AC-20a 无障碍（M1 质量自检，M2 门禁）；AC-20b 语音按 FR-CHAT-10（P2）在 M3 交付
   const a11y = checkA11y()
   results.push({
     ...(a11y.passed
       ? pass(
-          'AC-20',
+          'AC-20a',
           '无障碍',
           '字号用相对单位；对比度 ≥4.5:1；触控区 ≥44pt；min-h-dvh 布局（320 宽 + 1.5 倍字号不横向滚动）；打印 A4/16mm/黑白可读',
         )
-      : fail('AC-20', '无障碍', a11y.problems.join('；'))),
-    unverified: '语音输入可用并回显属 P2，Phase 1 不做',
+      : fail('AC-20a', '无障碍', a11y.problems.join('；'))),
+    unverified: 'AC-20a 属 M2 门禁，M1 仅作质量自检；语音输入与播报（AC-20b）按 FR-CHAT-10 在 M3 交付',
   })
+  results.push(na('AC-20b', '语音输入与播报', '按 FR-CHAT-10（P2）在 M3 交付，M1 不适用；M1 页面不展示任何语音入口'))
 
   // AC-21 故障注入
   const faults = (['LLM', 'RAG', 'INTENT', 'DATA'] as FaultKind[]).map((k) => injectFault(k))
@@ -448,7 +450,7 @@ export function runAllGates(): GateReport {
   const p0Ids = ['AC-01', 'AC-02', 'AC-03', 'AC-04', 'AC-05', 'AC-06', 'AC-07', 'AC-08', 'AC-09', 'AC-10', 'AC-11', 'AC-12', 'AC-14', 'AC-15', 'AC-26', 'AC-27', 'AC-28']
   const p0Passed = results.filter((r) => p0Ids.includes(r.id)).every((r) => r.status === 'pass')
 
-  const extended = results.filter((r) => /^AC-(1[6-9]|2[0-8])$/.test(r.id) && r.status !== 'not_applicable')
+  const extended = results.filter((r) => /^AC-(1[6-9]|2[0-8])([ab])?$/.test(r.id) && r.status !== 'not_applicable')
   const extendedRate = extended.length === 0 ? 1 : extended.filter((r) => r.status === 'pass').length / extended.length
 
   return {

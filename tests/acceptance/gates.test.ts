@@ -37,10 +37,18 @@ describe('STAGE-6 · 验收门禁汇总', () => {
   it('受 Phase 1 限制未能覆盖的部分必须显式披露', () => {
     const disclosed = report.results.filter((r) => r.unverified !== undefined).map((r) => r.id)
     expect(disclosed).toContain('AC-16')
-    expect(disclosed).toContain('AC-20')
+    expect(disclosed).toContain('AC-20a')
     for (const r of report.results) {
       if (r.unverified !== undefined) expect(r.unverified.length).toBeGreaterThan(0)
     }
+  })
+
+  it('AC-20 按 Q4 拆成无障碍与语音两项，语音标 M3', () => {
+    const a11y = report.results.find((r) => r.id === 'AC-20a')
+    const voice = report.results.find((r) => r.id === 'AC-20b')
+    expect(a11y?.status).toBe('pass')
+    expect(voice?.status).toBe('not_applicable')
+    expect(voice?.detail).toContain('M3')
   })
 
   it('整体通过', () => {

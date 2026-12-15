@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MAX_NIGHT_MISSES,
   NIGHT_CIRCUIT_EXITS,
+  NIGHT_EXITS,
   NIGHT_FIXED_TAIL,
   answerAtNight,
 } from '@/lib/scenarios/aa3-night'
@@ -71,10 +72,13 @@ describe('AA-3 · 夜间极简应答（AC-27）', () => {
     }
   })
 
-  it('出口不超过 2 个且不含参数数值', () => {
+  it('20 例正常回答出口精确等于「换个说法 / 转人工」（Q2）', () => {
     for (const text of NIGHT_QUESTIONS) {
       const r = answerAtNight({ text, at: NIGHT })
+      expect(r.exits).toEqual([...NIGHT_EXITS])
       expect(r.exits.length).toBeLessThanOrEqual(2)
+      expect(r.text).not.toContain('照这个做')
+      expect(r.text).not.toContain('明早看摘要')
       expect(hasParamPattern(r.text)).toBe(false)
       expect(r.postCheckPassed).toBe(true)
     }

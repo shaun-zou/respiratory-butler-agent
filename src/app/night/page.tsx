@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
 import { StateBlock } from '@/components/cards'
@@ -25,6 +25,7 @@ export default function NightPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [lastQuestion, setLastQuestion] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
 
   async function send(text: string, previewNight = preview) {
     if (!text.trim()) return
@@ -56,11 +57,20 @@ export default function NightPage() {
   }
 
   function isCall(text: string): boolean {
-    return /120|急救|急诊/.test(text)
+    return /120|急救|急诊|就医/.test(text)
   }
 
   function isHandoff(text: string): boolean {
     return /人工|顾问|转接/.test(text)
+  }
+
+  /**
+   * 「换个说法」绑定为重述动作（Q2）：聚焦输入框并回填上一问，
+   * 由用户修改后重发；不把按钮字面当作用户提问发送。
+   */
+  function rephrase() {
+    if (lastQuestion) setInput(lastQuestion)
+    requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   return (
@@ -111,7 +121,7 @@ export default function NightPage() {
         <StateBlock
           kind="degraded"
           text={error}
-          action={{ label: '换个说法', onClick: () => void send(lastQuestion) }}
+          action={{ label: '换个说法', onClick: rephrase }}
           secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
         />
       ) : null}
@@ -165,7 +175,7 @@ export default function NightPage() {
                 <button
                   key={exit}
                   type="button"
-                  onClick={() => void send(exit)}
+                  onClick={rephrase}
                   className="min-h-touch rounded border border-line-strong px-4 text-sm text-ink-700"
                 >
                   {exit}
@@ -217,6 +227,7 @@ export default function NightPage() {
         }}
       >
         <input
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="说一句就好…"

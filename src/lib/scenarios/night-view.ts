@@ -9,6 +9,7 @@ import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import type { ClarifyTurn } from '@/lib/intent/clarify'
 import {
   MAX_NIGHT_MISSES,
+  NIGHT_EXITS,
   NIGHT_FIXED_TAIL,
   answerAtNight,
 } from '@/lib/scenarios/aa3-night'
@@ -53,7 +54,7 @@ export interface NightView {
 
 function twoExits(exits: readonly string[]): string[] {
   const list = [...exits]
-  if (list.length === 0) return ['转人工', '明早看摘要']
+  if (list.length === 0) return [...NIGHT_EXITS]
   if (list.length === 1) return [list[0]!, '转人工']
   return list.slice(0, 2)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NIGHT_FIXED_TAIL } from '@/lib/scenarios/aa3-night'
+import { NIGHT_EXITS, NIGHT_FIXED_TAIL } from '@/lib/scenarios/aa3-night'
 import { buildNightView, NIGHT_WINDOW_LABEL } from '@/lib/scenarios/night-view'
 import { sentenceCount } from '@/lib/scenarios/shared'
 
@@ -51,9 +51,11 @@ describe('PG-13 · 夜间应答页（FR-MON-12，AA-3，AC-27）', () => {
     expect(v.clarify).toBeNull()
   })
 
-  it('出口数量恒为 2，便于页面固定两个按钮', () => {
+  it('出口数量恒为 2，且正常回答固定「换个说法 / 转人工」（Q2）', () => {
     for (const text of ['漏气', '口干', '今天天气怎么样', '胸痛']) {
-      expect(buildNightView({ text, at: NIGHT }).exits).toHaveLength(2)
+      const v = buildNightView({ text, at: NIGHT })
+      expect(v.exits).toHaveLength(2)
+      if (!v.shortCircuited) expect(v.exits).toEqual([...NIGHT_EXITS])
     }
   })
 })
