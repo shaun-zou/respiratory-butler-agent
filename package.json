@@ -15,6 +15,8 @@
     "seed": "tsx scripts/seed.ts",
     "import:telemetry": "tsx scripts/import-telemetry.ts",
     "verify:pg": "tsx scripts/verify-postgres.ts",
+    "smoke": "tsx scripts/smoke-flows.ts",
+    "staging:dry-run": "tsx scripts/staging-dry-run.ts",
     "acceptance": "tsx scripts/acceptance-report.ts",
     "e2e": "tsx scripts/e2e-http.ts"
   },

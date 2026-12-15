@@ -47,8 +47,9 @@ curl -s localhost:3000/api/health
 
 1. `postgres` 健康检查 `pg_isready` 通过；
 2. `app` 执行 `scripts/start.sh` → `node scripts/wait-for-db.mjs` 重试连库；
-3. 进程启动钩子 `src/instrumentation.ts` 按 `DB_AUTO_MIGRATE` 执行迁移，按 `DB_AUTO_SEED` 可选种子；
-4. 容器健康检查轮询 `GET /api/health`（200 = 迁移已生效且能读 `telemetry_segments`）。
+3. `DB_AUTO_MIGRATE=1` 时启动前执行 `node scripts/migrate.mjs`（与 `npm run db:migrate` 同一份 `drizzle/` 迁移）；
+4. `exec node server.js` 起 standalone 服务；`DB_AUTO_SEED=1` 时首次数据库访问会写入 30 夜示例种子；
+5. 容器健康检查轮询 `GET /api/health`（200 = 迁移已生效且能读 `telemetry_segments`）。
 
 镜像要点：多阶段构建，运行层只保留 `.next/standalone` + `.next/static` + `drizzle/` + 两个启动脚本；
 非 root 用户 `nextjs` 运行；`.dockerignore` 排除 `node_modules`、`.next`、`.pglite*`、`.env`。
@@ -135,7 +136,7 @@ curl -s localhost:3000/api/health | jq
 
 1. **嵌入式 Postgres（推荐，最接近生产）**：`npm run verify:pg` 会用 `embedded-postgres`
    在 `.pg-verify/` 拉起真实 PostgreSQL 18，执行迁移 + 种子 + 查询校验；
-   `npm run verify:pg -- --dry-run` 可按 staging 方式起 standalone 服务并跑六流程冒烟。
+   `npm run staging:dry-run` 会按 staging 方式起 standalone 服务、导入样例并跑六流程冒烟。
 2. **本机已有 Postgres**：设置 `DATABASE_URL` 后直接 `npm run db:migrate` + `npm start`。
 3. **PGlite**：不设 `DATABASE_URL`，用于验证业务路径；**不能**验证 node-postgres 驱动、连接池与容器网络。
 
