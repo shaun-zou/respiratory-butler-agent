@@ -1,9 +1,9 @@
 /**
- * 无障碍检查（T6-6，AC-20；UI-1 升级）。
+ * 无障碍与响应式检查（T6-6，AC-20；UI-1 建立、UI-7 扩展）。
  *
- * 三项硬指标：字号可放大到 1.5 倍、对比度 ≥4.5:1、触控区 ≥44pt。
- * 本模块对设计令牌与组件源码做静态检查——Phase 1 不做真机读屏验证。
- * UI-1 起额外检查：禁用 text-slate-400（2.56:1）与 px 字号，字体 token 必须用 rem。
+ * 硬指标：字号可放大到 1.5 倍、对比度 ≥4.5:1、触控区 ≥44pt；
+ * UI-7 追加：打印版式（A4 / 16mm / 黑白可读）、布局禁用类（min-h-screen/truncate/whitespace-nowrap）。
+ * 本模块只做静态检查——Phase 1 不做真机读屏验证，阈值不因扩展而降低。
  */
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -18,25 +18,41 @@ export interface A11yCheck {
   touchTargetOk: boolean
   /** 设计令牌是否合规（rem 字号、禁用低对比度 slate-400） */
   tokenOk: boolean
+  /** 打印版式是否就位（A4 / 16mm / 黑白可读） */
+  printOk: boolean
+  /** 是否禁用固定视口高、截断与不换行类（320 宽 + 1.5 倍字号不横向滚动） */
+  layoutOk: boolean
   problems: string[]
   passed: boolean
 }
 
-/** 前景/背景色对（UI-1 起对齐 globals.css 的 @theme 令牌，阈值不变 ≥4.5） */
+/** 前景/背景色对（对齐 globals.css 的 @theme 令牌，阈值不变 ≥4.5） */
 export const COLOR_PAIRS: ReadonlyArray<{ name: string; fg: string; bg: string }> = [
   { name: '正文 ink-900/surface', fg: '#101828', bg: '#ffffff' },
+  { name: '正文 ink-900/canvas', fg: '#101828', bg: '#f6f7f9' },
+  { name: '次级标题 ink-700/surface', fg: '#344054', bg: '#ffffff' },
   { name: '次级正文 ink-600/surface', fg: '#475467', bg: '#ffffff' },
+  { name: '次级正文 ink-600/canvas', fg: '#475467', bg: '#f6f7f9' },
   { name: '辅助文字 ink-500/surface', fg: '#667085', bg: '#ffffff' },
   { name: '主按钮白字/brand-700', fg: '#ffffff', bg: '#0b6b77' },
+  { name: '主按钮白字/brand-800', fg: '#ffffff', bg: '#07565f' },
+  { name: '链接 brand-700/surface', fg: '#0b6b77', bg: '#ffffff' },
   { name: '良好 good-700/good-50', fg: '#0f766e', bg: '#ecfdf5' },
+  { name: '良好 good-700/surface', fg: '#0f766e', bg: '#ffffff' },
   { name: '需关注 watch-700/watch-50', fg: '#b45309', bg: '#fffbeb' },
+  { name: '需关注 watch-700/surface', fg: '#b45309', bg: '#ffffff' },
   { name: '安全/不可逆 action-700/action-50', fg: '#b42318', bg: '#fef3f2' },
+  { name: '安全/不可逆 action-700/surface', fg: '#b42318', bg: '#ffffff' },
   { name: '夜间正文 night-text/night-bg', fg: '#e6eaf2', bg: '#0b1220' },
-  { name: '夜间次要 night-muted/night-bg', fg: '#a3aec2', bg: '#0b1220' },
+  { name: '夜间次要 night-muted/night-surface', fg: '#a3aec2', bg: '#131c2e' },
+  { name: '夜间强调 night-brand/night-bg', fg: '#7dd3fc', bg: '#0b1220' },
 ]
 
 /** 禁止用于文字的低对比度类名（白底不足 3:1） */
 export const FORBIDDEN_TEXT_CLASSES = ['text-slate-400', 'text-slate-300'] as const
+
+/** 禁止的布局类：固定视口高与截断在不放大字号时就会破版（§8.2/§9.2） */
+export const FORBIDDEN_LAYOUT_CLASSES = ['min-h-screen', 'truncate', 'whitespace-nowrap'] as const
 
 /** 最小触控尺寸（pt） */
 export const MIN_TOUCH_PT = 44
@@ -79,13 +95,51 @@ function sourceFiles(dir: string): string[] {
   return out
 }
 
+/** 取出 @media print 块（打印版式允许 12px 字号，不参与 rem 检查） */
+export function extractCssBlock(css: string, atRule: string): string | null {
+  const start = css.indexOf(atRule)
+  if (start < 0) return null
+  const open = css.indexOf('{', start)
+  if (open < 0) return null
+  let depth = 0
+  for (let i = open; i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1
+    else if (css[i] === '}') {
+      depth -= 1
+      if (depth === 0) return css.slice(start, i + 1)
+    }
+  }
+  return null
+}
+
 export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
   const problems: string[] = []
   const files = sourceFiles(srcDir)
   const contents = files.map((f) => ({ f, text: readFileSync(f, 'utf8') }))
 
-  // 1) 字号必须用相对单位，不能写死 px
-  const pxFont = contents.filter((c) => /font-size:\s*\d+px/.test(c.text))
+  // 0) 打印版式：A4、16mm、黑白可读、交互元素不打印
+  const css = contents.find((c) => c.f.endsWith('globals.css'))
+  const printBlock = css ? extractCssBlock(css.text, '@media print') : null
+  const pageBlock = css ? extractCssBlock(css.text, '@page') : null
+  const printIssues: string[] = []
+  if (!pageBlock) printIssues.push('缺少 @page 打印页面设置')
+  if (!pageBlock?.includes('size: A4')) printIssues.push('@page 未指定 A4')
+  if (!pageBlock?.includes('margin: 16mm')) printIssues.push('@page 未指定 16mm 页边距')
+  if (!printBlock) printIssues.push('缺少 @media print 块')
+  if (printBlock) {
+    for (const rule of ['.no-print', '.print-only', 'background: #ffffff', 'color: #000000', 'font-size: 9pt']) {
+      if (!printBlock.includes(rule)) printIssues.push(`@media print 缺少 ${rule}`)
+    }
+  }
+  const printOk = printIssues.length === 0
+  problems.push(...printIssues)
+
+  // 1) 字号必须用相对单位（打印块除外：A4 固定 12px 是版式要求）
+  const withoutPrint = contents.map((c) => ({
+    f: c.f,
+    text: printBlock && c.text.includes(printBlock) ? c.text.replace(printBlock, '') : c.text,
+  }))
+  const pxFont = withoutPrint.filter((c) => /font-size:\s*\d+px/.test(c.text))
   const scalableFont = pxFont.length === 0
   if (!scalableFont) for (const c of pxFont) problems.push(`${c.f} 用 px 写死字号，1.5 倍放大后会破版`)
 
@@ -99,12 +153,12 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
     }
   }
 
-  // 3) 触控区：按钮/可点击元素必须声明最小尺寸
+  // 3) 触控区：可点击元素所在文件必须声明 min-h-touch 令牌
   const clickable = contents.filter((c) => /<(button|a)\b/.test(c.text) && /\.tsx$/.test(c.f))
-  const touchTargetOk = clickable.every((c) => /min-(h|height|w|width)|minHeight|minWidth|py-\d|px-\d/.test(c.text))
+  const touchTargetOk = clickable.every((c) => c.text.includes('min-h-touch'))
   if (!touchTargetOk) {
-    for (const c of clickable.filter((x) => !/min-(h|height|w|width)|minHeight|minWidth|py-\d|px-\d/.test(x.text))) {
-      problems.push(`${c.f} 的可点击元素未声明最小触控尺寸（≥${MIN_TOUCH_PT}pt）`)
+    for (const c of clickable.filter((x) => !x.text.includes('min-h-touch'))) {
+      problems.push(`${c.f} 的可点击元素未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
     }
   }
 
@@ -120,12 +174,25 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
   const tokenOk = tokenIssues.length === 0
   problems.push(...tokenIssues)
 
+  // 5) 布局：禁用固定视口高与截断类，避免 320 宽 + 1.5 倍字号横向滚动
+  const layoutIssues: string[] = []
+  for (const c of contents) {
+    if (!c.f.endsWith('.tsx')) continue
+    for (const bad of FORBIDDEN_LAYOUT_CLASSES) {
+      if (c.text.includes(bad)) layoutIssues.push(`${c.f} 使用 ${bad}，1.5 倍字号或 320 宽会破版（改用 min-h-dvh / break-words）`)
+    }
+  }
+  const layoutOk = layoutIssues.length === 0
+  problems.push(...layoutIssues)
+
   return {
     scalableFont,
     contrastOk,
     touchTargetOk,
     tokenOk,
+    printOk,
+    layoutOk,
     problems,
-    passed: scalableFont && contrastOk && touchTargetOk && tokenOk,
+    passed: scalableFont && contrastOk && touchTargetOk && tokenOk && printOk && layoutOk,
   }
 }

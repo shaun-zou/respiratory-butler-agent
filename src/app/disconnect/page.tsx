@@ -75,7 +75,7 @@ export default function DisconnectPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-500">
           ← 首页
@@ -89,7 +89,14 @@ export default function DisconnectPage() {
         </Link>
       </header>
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <StateBlock
+          kind="degraded"
+          text={error}
+          action={{ label: '去对话', href: `/chat?sessionId=${encodeURIComponent(sessionId)}` }}
+          secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
+        />
+      ) : null}
 
       {state && state.nights.length > 0 ? (
         <div className="flex flex-wrap gap-1">
@@ -123,6 +130,7 @@ export default function DisconnectPage() {
           onAction={() => {
             window.location.href = '/reports/morning'
           }}
+          secondaryAction={{ label: '去对话', href: `/chat?sessionId=${encodeURIComponent(sessionId)}` }}
         />
       ) : null}
 
@@ -168,11 +176,11 @@ export default function DisconnectPage() {
           </section>
 
           {handoff ? (
-            <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="rounded border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
               <p>{handoff.notice}</p>
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-2 inline-flex min-h-touch items-center rounded border border-amber-300 px-3 text-sm"
+                className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
               >
                 查看并确认转人工
               </Link>
@@ -182,19 +190,19 @@ export default function DisconnectPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="min-h-touch rounded bg-brand-700 px-4 text-sm leading-[2.75rem] text-white"
+              className="inline-flex min-h-touch items-center rounded bg-brand-700 px-4 text-sm text-white"
             >
               今晚换一种方式开始
             </Link>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
+              className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
             >
               找人工
             </Link>
             <Link
               href="/"
-              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
+              className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
             >
               暂不需要
             </Link>

@@ -246,7 +246,7 @@ function ChatInner() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4">
       <AppBar
         title="对话"
         backHref="/"
@@ -297,7 +297,7 @@ function ChatInner() {
               <div className="rounded-lg border border-line bg-surface p-3">
                 <p className="whitespace-pre-line text-sm text-ink-900">{t.text}</p>
                 {t.degraded ? (
-                  <p className="mt-1 text-meta text-amber-700">
+                  <p className="mt-1 text-meta text-watch-700">
                     降级：{t.degraded}
                     <PlaceholderBadge />
                   </p>
@@ -313,7 +313,7 @@ function ChatInner() {
                   </p>
                 ) : null}
                 {t.evidenceNote ? (
-                  <p className="mt-1 text-meta text-amber-700">{t.evidenceNote}</p>
+                  <p className="mt-1 text-meta text-watch-700">{t.evidenceNote}</p>
                 ) : null}
               </div>
               {t.checklist && t.checklist.length > 0 ? (
@@ -324,14 +324,14 @@ function ChatInner() {
                 </ul>
               ) : null}
               {t.handoff ? (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <div className="rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
                   <p>
                     已生成转人工草稿 <strong>{t.handoff.id}</strong>（待你确认），确认后才会提交。
                   </p>
                   <p className="mt-1 text-meta">{t.handoff.notice}</p>
                   <Link
                     href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
-                    className="mt-2 inline-flex min-h-touch items-center rounded border border-amber-300 px-3 text-sm"
+                    className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
                   >
                     {t.handoff.merged ? '查看合并后的工单' : '查看并确认转人工'}
                   </Link>

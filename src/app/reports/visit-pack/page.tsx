@@ -123,16 +123,29 @@ export default function VisitPackPage() {
   const { pack } = state
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-ink-900">
           复诊材料
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="text-sm text-ink-500">
-          回首页
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          >
+            打印这一页
+          </button>
+          <Link href="/" className="text-sm text-ink-500">
+            回首页
+          </Link>
+        </div>
       </header>
+
+      <p className="print-only text-meta text-ink-600">
+        复诊材料打印版 · 示例数据，待审核 · 数据来源：设备端口径，非诊断结论。
+      </p>
 
       <section className="rounded-card border border-line bg-surface p-4 text-sm text-ink-700">
         <p>
@@ -205,7 +218,7 @@ export default function VisitPackPage() {
             {section.rows.map((row) => {
               const sensitive = pack.sensitiveFields.includes(row.label)
               return (
-                <li key={`${section.key}-${row.label}`} className="flex items-start gap-2 text-sm">
+                <li key={`${section.key}-${row.label}`} className="flex flex-wrap items-start gap-x-2 gap-y-1 text-sm">
                   <input
                     aria-label={`勾选 ${row.label}`}
                     type="checkbox"
@@ -213,11 +226,11 @@ export default function VisitPackPage() {
                     onChange={() => toggle(row.label)}
                     className="mt-1 h-4 w-4"
                   />
-                  <span className="w-24 shrink-0 text-ink-500">
+                  <span className="shrink-0 text-ink-500">
                     {row.label}
                     {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
                   </span>
-                  <span className="flex-1 text-ink-900">{row.value}</span>
+                  <span className="min-w-0 flex-1 text-ink-900">{row.value}</span>
                 </li>
               )
             })}

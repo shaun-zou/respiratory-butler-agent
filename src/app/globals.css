@@ -116,3 +116,65 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * 打印（PG-15 复诊材料与报告，§9.3/§9.4）：
+ * A4、16mm 页边距、正文 9pt（≈12px，打印单位，避免用 px 写死）、黑白可读；
+ * 交互元素不参与打印。
+ */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 9pt !important;
+  }
+
+  /* 只读材料：按钮、输入、导航与交互区不打印 */
+  .no-print,
+  button,
+  input,
+  select,
+  textarea {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+
+  /* 卡片细边框、避免跨页断裂；表格行改为标签在上、值在下 */
+  section,
+  .card,
+  li {
+    border-color: #999999 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  ul,
+  li,
+  dl > div {
+    display: block !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+}

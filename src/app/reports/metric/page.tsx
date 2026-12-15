@@ -51,7 +51,7 @@ function MetricInner() {
   }, [load])
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/reports/morning" className="text-sm text-ink-500">
           ← 晨间摘要
@@ -123,7 +123,7 @@ function MetricInner() {
               {baselineText(detail.metric, detail.baseline.p90)}
             </p>
             {detail.baseline.isAbsoluteFallback ? (
-              <p className="mt-2 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+              <p className="mt-2 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 个人基线还没建立，还需 {detail.baseline.nightsNeeded} 晚；现在按绝对标准对比。
               </p>
             ) : (

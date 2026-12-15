@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
+import { StateBlock } from '@/components/cards'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { disclaimerText } from '@/lib/guard/disclaimers'
@@ -63,7 +64,7 @@ export default function NightPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-3 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
       <AppBar
         title={
           <>
@@ -89,7 +90,7 @@ export default function NightPage() {
           className={`rounded border p-2 text-meta ${
             view.minimal
               ? 'border-line bg-canvas text-ink-600'
-              : 'border-amber-200 bg-amber-50 text-amber-800'
+              : 'border-watch-700/40 bg-watch-50 text-watch-700'
           }`}
         >
           {view.windowLabel}
@@ -107,13 +108,18 @@ export default function NightPage() {
       ) : null}
 
       {error ? (
-        <p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>
+        <StateBlock
+          kind="degraded"
+          text={error}
+          action={{ label: '换个说法', onClick: () => void send(lastQuestion) }}
+          secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
+        />
       ) : null}
 
       {view ? (
         <section
           className={`rounded-card border p-4 ${
-            view.shortCircuited ? 'border-red-300 bg-red-50' : 'border-line bg-surface'
+            view.shortCircuited ? 'border-action-700/50 bg-action-50' : 'border-line bg-surface'
           }`}
         >
           {view.shortCircuited ? (
@@ -132,7 +138,7 @@ export default function NightPage() {
             <p className="mt-2 text-meta text-ink-600">夜间只澄清一次。</p>
           ) : null}
           {view.circuitBroken ? (
-            <p className="mt-2 text-meta text-amber-800">
+            <p className="mt-2 text-meta text-watch-700">
               连续 {NIGHT_MISS_LIMIT} 次没答上来，今晚不再追问。
             </p>
           ) : null}
@@ -143,7 +149,7 @@ export default function NightPage() {
                 <a
                   key={exit}
                   href="tel:120"
-                  className="min-h-touch rounded bg-red-600 px-4 text-sm leading-[2.75rem] text-white"
+                  className="inline-flex min-h-touch items-center rounded bg-action-700 px-4 text-sm text-white"
                 >
                   {exit}
                 </a>
@@ -151,7 +157,7 @@ export default function NightPage() {
                 <Link
                   key={exit}
                   href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
-                  className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
+                  className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
                 >
                   {exit}
                 </Link>

@@ -7,7 +7,7 @@ export function Disclaimer({ text, urgent = false }: { text: string; urgent?: bo
     <p
       className={
         urgent
-          ? 'rounded border-2 border-red-600 bg-red-50 px-3 py-2 text-sm font-semibold text-red-900'
+          ? 'rounded border-2 border-action-700 bg-action-50 px-3 py-2 text-sm font-semibold text-action-700'
           : 'px-1 py-1 text-meta leading-5 text-ink-600'
       }
     >

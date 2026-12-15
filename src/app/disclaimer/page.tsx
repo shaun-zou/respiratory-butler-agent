@@ -40,7 +40,7 @@ export default function DisclaimerPage() {
   ]
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/chat" className="text-sm text-ink-500">
           ← 对话
@@ -84,7 +84,7 @@ export default function DisclaimerPage() {
       </p>
       <Link
         href="/chat"
-        className="min-h-touch rounded bg-brand-700 px-4 text-center text-sm leading-[2.75rem] text-white"
+        className="inline-flex min-h-touch items-center justify-center rounded bg-brand-700 px-4 text-center text-sm text-white"
       >
         我知道了，回对话
       </Link>

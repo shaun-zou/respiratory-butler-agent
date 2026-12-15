@@ -40,7 +40,7 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
             role="img"
             aria-label={`${chart.title} 单位 ${chart.unit}`}
             viewBox={`0 0 ${width} ${height}`}
-            className="mt-2 h-28 w-full"
+            className="mt-2 aspect-[300/110] h-auto w-full"
           >
             <line
               x1={pad}
@@ -72,7 +72,7 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
           </svg>
 
           {chart.mode === 'scatter' && chart.note ? (
-            <p className="text-meta text-amber-800">{chart.note}</p>
+            <p className="text-meta text-watch-700">{chart.note}</p>
           ) : null}
 
           <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-meta text-ink-600">
@@ -83,7 +83,7 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
             ))}
           </ul>
 
-          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-meta text-ink-600">
+          <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-3 gap-y-1 text-meta text-ink-600">
             {chart.points.map((p) => {
               const legend = chart.legend.find((l) => l.status === p.status)
               return (

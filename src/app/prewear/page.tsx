@@ -21,7 +21,9 @@ export default function PrewearPage() {
   const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  function load() {
+    setError(null)
+    setLoading(true)
     fetch('/api/prewear')
       .then(async (res) => {
         const data = await res.json()
@@ -30,6 +32,10 @@ export default function PrewearPage() {
       })
       .catch(() => setError('这次没加载出来，可以稍后再试。'))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    load()
   }, [])
 
   async function choose(topic: string) {
@@ -52,7 +58,7 @@ export default function PrewearPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-500">
           ← 首页
@@ -69,7 +75,14 @@ export default function PrewearPage() {
         </Link>
       </header>
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <StateBlock
+          kind="degraded"
+          text={error}
+          action={{ label: '重试', onClick: load }}
+          secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
+        />
+      ) : null}
       {loading ? (
         <div className="space-y-2" aria-busy="true">
           <div className="h-16 animate-pulse rounded-card bg-surface-2" />

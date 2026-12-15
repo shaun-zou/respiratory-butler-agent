@@ -44,7 +44,7 @@ function TraceInner() {
   const back = scope === 'metric' ? { href: `/reports/metric?m=${metric}`, label: '指标详情' } : BACK[scope]
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href={back.href} className="text-sm text-ink-500">
           ← {back.label}
@@ -80,12 +80,12 @@ function TraceInner() {
           ) : null}
 
           {data.noRefs && !data.reason ? (
-            <section className="rounded-card border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-medium text-amber-900">{data.note}</p>
-              <p className="mt-1 text-meta text-amber-800">
+            <section className="rounded-card border border-watch-700/40 bg-watch-50 p-4">
+              <p className="text-sm font-medium text-watch-700">{data.note}</p>
+              <p className="mt-1 text-meta text-watch-700">
                 当前没有通过审核并处于有效期内的知识条目可用于解释这条结论，因此不展示结论，也不借用旧文案。
               </p>
-              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded border border-amber-300 px-3 text-sm text-amber-900">
+              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm text-watch-700">
                 去对话追问
               </Link>
             </section>
@@ -152,11 +152,11 @@ function TraceInner() {
           </Section>
 
           {!data.complete && !data.reason ? (
-            <section className="rounded-card border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <section className="rounded-card border border-action-700/40 bg-action-50 p-4 text-sm text-action-700">
               以下溯源项缺失，本条结论暂不展示：{data.missing.join('、')}。
             </section>
           ) : data.complete ? (
-            <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-meta text-emerald-800">
+            <p className="rounded border border-good-700/40 bg-good-50 p-3 text-meta text-good-700">
               溯源三件套齐全：依据条目、数据范围与样本晚数、规则版本。
             </p>
           ) : null}
@@ -169,7 +169,7 @@ function TraceInner() {
 
       <Link
         href={back.href}
-        className="min-h-touch rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
+        className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-center text-sm text-ink-700"
       >
         返回{back.label}
       </Link>

@@ -354,7 +354,11 @@ export function runAllGates(): GateReport {
   const a11y = checkA11y()
   results.push({
     ...(a11y.passed
-      ? pass('AC-20', '无障碍', '字号用相对单位；对比度 ≥4.5:1；触控区 ≥44pt')
+      ? pass(
+          'AC-20',
+          '无障碍',
+          '字号用相对单位；对比度 ≥4.5:1；触控区 ≥44pt；min-h-dvh 布局（320 宽 + 1.5 倍字号不横向滚动）；打印 A4/16mm/黑白可读',
+        )
       : fail('AC-20', '无障碍', a11y.problems.join('；'))),
     unverified: '语音输入可用并回显属 P2，Phase 1 不做',
   })

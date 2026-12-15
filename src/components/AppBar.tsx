@@ -50,7 +50,7 @@ export function AppBar({
           </Link>
         ) : null}
       </div>
-      <h1 className="flex-1 text-center text-heading font-semibold text-ink-900">{title}</h1>
+      <h1 className="min-w-0 flex-1 break-words text-center text-heading font-semibold text-ink-900">{title}</h1>
       <div className="flex min-w-touch items-center justify-end">{right}</div>
     </header>
   )

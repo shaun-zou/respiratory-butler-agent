@@ -81,7 +81,7 @@ export default function ProfileSettingsPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-500">
           ← 首页
@@ -97,7 +97,7 @@ export default function ProfileSettingsPage() {
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {notice ? (
-        <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>
+        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
@@ -138,7 +138,7 @@ export default function ProfileSettingsPage() {
             <p className="mt-1 text-meta text-ink-600">还没有上一版</p>
           )}
           {block.warning ? (
-            <p className="mt-2 rounded border border-amber-200 bg-amber-50 p-2 text-meta text-amber-900">
+            <p className="mt-2 rounded border border-watch-700/40 bg-watch-50 p-2 text-meta text-watch-700">
               {block.warning}
             </p>
           ) : null}

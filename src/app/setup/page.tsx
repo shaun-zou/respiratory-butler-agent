@@ -128,7 +128,7 @@ export default function SetupPage() {
   const currentStepId = view?.currentStep?.id ?? null
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-500">
           ← 首页
@@ -167,7 +167,7 @@ export default function SetupPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium text-ink-500">配对三步</h2>
               {view.failures > 0 ? (
-                <span className="text-meta text-amber-700">失败 {view.failures} 次</span>
+                <span className="text-meta text-watch-700">失败 {view.failures} 次</span>
               ) : null}
             </div>
             <ol className="mt-2 space-y-2">
@@ -183,7 +183,7 @@ export default function SetupPage() {
                   >
                     <p className="text-sm font-medium text-ink-900">
                       {index + 1}. {step.title}
-                      {finished ? <span className="ml-2 text-meta text-emerald-700">✓ 已完成</span> : null}
+                      {finished ? <span className="ml-2 text-meta text-good-700">✓ 已完成</span> : null}
                     </p>
                     <p className="mt-1 text-sm text-ink-600">{step.instruction}</p>
                     {active ? (
@@ -208,7 +208,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={gotStuck}
-                          className="min-h-touch rounded border border-amber-300 px-3 text-sm text-amber-800 disabled:opacity-50"
+                          className="min-h-touch rounded border border-watch-700/50 px-3 text-sm text-watch-700 disabled:opacity-50"
                         >
                           卡住了
                         </button>
@@ -264,7 +264,7 @@ export default function SetupPage() {
           <section
             className={`rounded-card border p-4 ${
               view.stage === 'handoff'
-                ? 'border-amber-300 bg-amber-50'
+                ? 'border-watch-700/50 bg-watch-50'
                 : 'border-line bg-surface'
             }`}
           >
@@ -295,7 +295,7 @@ export default function SetupPage() {
                   </div>
                 ))}
                 {view.deviceNotReported.length > 0 ? (
-                  <p className="text-amber-700">
+                  <p className="text-watch-700">
                     设备未上报：{view.deviceNotReported.join('、')}，请目视确认。
                   </p>
                 ) : null}
@@ -309,20 +309,20 @@ export default function SetupPage() {
                 查看并确认转人工
               </Link>
             ) : null}
-            {notice ? <p className="mt-2 text-meta text-amber-800">{notice}</p> : null}
+            {notice ? <p className="mt-2 text-meta text-watch-700">{notice}</p> : null}
           </section>
 
           {view.stage === 'ready' ? (
             <div className="flex gap-2">
               <Link
                 href="/prewear"
-                className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem]"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
               >
                 今晚佩戴前看卡点
               </Link>
               <Link
                 href="/"
-                className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem]"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
               >
                 回首页
               </Link>

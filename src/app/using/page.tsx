@@ -60,7 +60,7 @@ export default function UsingPage() {
   const correction: UsingCorrection | null = current ? buildUsingCorrection(current.kind) : null
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
         title="使用中"
         backHref="/"

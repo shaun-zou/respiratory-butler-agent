@@ -45,7 +45,7 @@ export default function MorningPage() {
   const view: MorningView | null = payload ? buildMorningView(payload) : null
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-sm text-ink-500">
           ← 首页
@@ -113,7 +113,7 @@ export default function MorningPage() {
               <p className="mt-3 text-sm font-medium text-ink-900">{view.conclusion}</p>
             ) : null}
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
-              <p className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+              <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 依据不完整，本条结论暂不展示。
                 <Link href="/reports/trace?scope=morning" className="ml-1 underline">
                   查看依据
@@ -121,7 +121,7 @@ export default function MorningPage() {
               </p>
             ) : null}
             {view.conclusionNote ? (
-              <p className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+              <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 {view.conclusionNote}
               </p>
             ) : null}
@@ -184,13 +184,13 @@ export default function MorningPage() {
           <div className="flex gap-2">
             <Link
               href="/reports"
-              className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm text-ink-700"
             >
               查看完整报告
             </Link>
             <Link
               href="/chat?q=昨晚漏气为什么高"
-              className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm text-ink-700"
             >
               继续追问
             </Link>

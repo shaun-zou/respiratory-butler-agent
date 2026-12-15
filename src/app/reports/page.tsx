@@ -4,21 +4,27 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { TrendChart } from '@/components/TrendChart'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { StateBlock } from '@/components/cards'
+import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import type { WeeklyReportPayload } from '@/lib/reports/weekly'
 
 export default function ReportsPage() {
   const [report, setReport] = useState<WeeklyReportPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  function load() {
+    setError(null)
+    fetchJson<WeeklyReportPayload>('/api/reports/weekly')
+      .then((d) => setReport(d))
+      .catch((e) => setError(isSlowLoad(e) ? '弱网' : '无法加载周报'))
+  }
+
   useEffect(() => {
-    fetch('/api/reports/weekly')
-      .then((r) => r.json())
-      .then((d: WeeklyReportPayload) => setReport(d))
-      .catch(() => setError('无法加载周报'))
+    load()
   }, [])
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-ink-900">
           周报
@@ -30,8 +36,20 @@ export default function ReportsPage() {
         </div>
       </header>
 
-      {error ? <p className="text-sm text-ink-700">{error}</p> : null}
-      {!report && !error ? <p className="text-sm text-ink-500">加载中…</p> : null}
+      {error ? (
+        <StateBlock
+          kind="degraded"
+          text={error === '弱网' ? '网络有点慢，等恢复后我再读一次。' : '这次没加载出来，可以稍后再试。'}
+          action={{ label: '重试', onClick: load }}
+          secondaryAction={{ label: '去对话', href: '/chat' }}
+        />
+      ) : null}
+      {!report && !error ? (
+        <div className="space-y-2" aria-busy="true" aria-label="正在读取周报">
+          <div className="h-20 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-40 animate-pulse rounded-card bg-surface-2" />
+        </div>
+      ) : null}
 
       {report ? (
         <>

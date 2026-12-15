@@ -52,7 +52,7 @@ export default function SessionsPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/chat" className="text-sm text-ink-500">
           ← 对话
@@ -68,7 +68,7 @@ export default function SessionsPage() {
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {notice ? (
-        <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>
+        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {!sessions && !error ? (
         <div className="space-y-2" aria-busy="true">

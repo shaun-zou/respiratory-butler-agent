@@ -8,6 +8,7 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morning'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import type { ConclusionGrade } from '@/lib/types'
 
 /**
@@ -75,20 +76,18 @@ export default function HomePage() {
   async function loadMorning() {
     setError(null)
     try {
-      const r = await fetch('/api/reports/morning')
-      const d = await r.json()
+      const d = await fetchJson<MorningReport & { empty?: boolean }>('/api/reports/morning')
       if (d.empty) setError('昨夜未使用')
       else setReport(d)
-    } catch {
-      setError('无法加载')
+    } catch (e) {
+      setError(isSlowLoad(e) ? '弱网' : '无法加载')
     }
   }
 
   useEffect(() => {
     void loadMorning()
-    fetch('/api/churn/scan')
-      .then((r) => r.json())
-      .then((d: ChurnState) => setChurn(d))
+    fetchJson<ChurnState>('/api/churn/scan')
+      .then((d) => setChurn(d))
       .catch(() => setChurn(null))
     // 问候按当地时段切换；首帧统一「你好」，避免服务端与客户端时间不一致导致水合差异
     const now = new Date()
@@ -106,7 +105,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex min-h-topbar items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-title text-ink-900">
@@ -140,6 +139,13 @@ export default function HomePage() {
           action={{ label: '记录昨晚感受', href: '/disconnect' }}
           secondaryAction={{ label: '查看自查', href: '/night' }}
         />
+      ) : error === '弱网' ? (
+        <StateBlock
+          kind="degraded"
+          text="网络有点慢，等网络恢复后我再接着读。"
+          action={{ label: '重试', onClick: () => void loadMorning() }}
+          secondaryAction={{ label: '问问助手', href: '/chat' }}
+        />
       ) : error ? (
         <StateBlock
           kind="degraded"
@@ -171,7 +177,16 @@ export default function HomePage() {
           gradeLabel={report.gradeLabel}
         />
       ) : (
-        <StateBlock kind="loading" />
+        /* 摘要卡骨架：静态块，300ms 内出现（§6.1/§9.4） */
+        <div className="rounded-card border border-line bg-surface p-4" aria-busy="true" aria-label="正在读取昨夜数据">
+          <div className="h-5 w-1/2 animate-pulse rounded bg-surface-2" />
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
+            <div className="h-9 animate-pulse rounded bg-surface-2" />
+            <div className="h-9 animate-pulse rounded bg-surface-2" />
+            <div className="h-9 animate-pulse rounded bg-surface-2" />
+          </div>
+          <div className="mt-3 h-5 w-3/4 animate-pulse rounded bg-surface-2" />
+        </div>
       )}
 
       {churn?.signal && churn.care ? (

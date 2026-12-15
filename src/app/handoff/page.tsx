@@ -7,6 +7,7 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
+import { StateBlock } from '@/components/cards'
 import type { ServiceWindowState } from '@/lib/handoff/service-window'
 
 interface SlaView {
@@ -184,7 +185,7 @@ function HandoffInner() {
   const fromChat = Boolean(initialTicketId)
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
         title={
           <>
@@ -208,7 +209,7 @@ function HandoffInner() {
           className={`rounded border p-3 text-sm ${
             service.open
               ? 'border-line bg-canvas text-ink-600'
-              : 'border-amber-300 bg-amber-50 text-amber-900'
+              : 'border-watch-700/50 bg-watch-50 text-watch-700'
           }`}
         >
           {service.label}：{service.notice}
@@ -216,17 +217,17 @@ function HandoffInner() {
       ) : null}
 
       {fromChat ? (
-        <p className="rounded border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+        <p className="rounded border border-brand-700/40 bg-brand-50 p-3 text-sm text-brand-800">
           已从对话带入近 {ctxNumber(selected?.contextSummary ?? {}, 'recentMessages')} 轮对话与近{' '}
           {ctxNumber(selected?.contextSummary ?? {}, 'recentNights')} 夜数据，你不需要重述。
         </p>
       ) : null}
 
       {notice ? (
-        <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>
+        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {error ? (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <p className="rounded border border-action-700/40 bg-action-50 p-3 text-sm text-action-700">{error}</p>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -256,9 +257,12 @@ function HandoffInner() {
       {loading ? <p className="text-sm text-ink-600">加载中…</p> : null}
 
       {tickets.length === 0 && !loading ? (
-        <p className="rounded border border-line bg-surface p-3 text-sm text-ink-500">
-          暂无工单草稿。可以先在对话里说「转人工」，或从上方新建。
-        </p>
+        <StateBlock
+          kind="empty"
+          text="暂无工单草稿。可以先在对话里说「转人工」，或从上方新建。"
+          action={{ label: '去对话说转人工', href: `/chat?sessionId=${encodeURIComponent(sessionId)}` }}
+          secondaryAction={{ label: '新建设备故障草稿', onClick: () => void createDraft('device_fault') }}
+        />
       ) : null}
 
       {tickets.length > 1 ? (
@@ -301,17 +305,17 @@ function HandoffInner() {
           <dl className="mt-2 space-y-1 text-meta text-ink-600">
             <div className="flex justify-between gap-2">
               <dt>SLA</dt>
-              <dd className={selected.sla.overdue ? 'text-red-700' : ''}>{selected.sla.label}</dd>
+              <dd className={selected.sla.overdue ? 'text-action-700' : ''}>{selected.sla.label}</dd>
             </div>
             <div className="flex justify-between gap-2">
               <dt>首次响应目标</dt>
               <dd>≤{selected.sla.targetMinutes} 分钟</dd>
             </div>
             {selected.sla.fallback ? (
-              <div className="text-amber-700">排队已超过 10 分钟：可先留言或预约回电，不必一直等。</div>
+              <div className="text-watch-700">排队已超过 10 分钟：可先留言或预约回电，不必一直等。</div>
             ) : null}
             {selected.sla.urgentAlarm ? (
-              <div className="text-red-700">紧急工单已触发安全告警，服务时段将优先处理。</div>
+              <div className="text-action-700">紧急工单已触发安全告警，服务时段将优先处理。</div>
             ) : null}
             {selected.recommendedAction ? (
               <div className="flex justify-between gap-2">
@@ -331,7 +335,7 @@ function HandoffInner() {
           {selected.status === 'pending_confirm' ? (
             <div className="mt-3">
               {service && !service.canTransfer ? (
-                <p className="rounded border border-amber-300 bg-amber-50 p-2 text-meta text-amber-900">
+                <p className="rounded border border-watch-700/50 bg-watch-50 p-2 text-meta text-watch-700">
                   当前为非服务时段，只可留言或预约回电；下一个服务时段会有人跟进。紧急情况请拨打 120。
                 </p>
               ) : (
