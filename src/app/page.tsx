@@ -77,6 +77,12 @@ export default function HomePage() {
         </Link>
       </header>
 
+      <div className="flex justify-end gap-3 text-[12px] text-slate-500">
+        <Link href="/messages">消息中心</Link>
+        <Link href="/settings/profile">设置</Link>
+        <Link href="/capabilities">能力清单</Link>
+      </div>
+
       {error ? (
         <StateBlock
           kind="empty"

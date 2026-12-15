@@ -241,8 +241,20 @@ export const handoffs = pgTable('handoffs', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
-export const trackingEvents = pgTable('tracking_events', {
-  id: serial('id').primaryKey(),
+/** 授权撤回中心（DP-04 / AC-05）：逐项授权，可撤回 */
+export const userConsents = pgTable(
+  'user_consents',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    consentKey: text('consent_key').notNull(),
+    granted: boolean('granted').notNull().default(true),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('consent_user_key').on(t.userId, t.consentKey)],
+)
+
+export const trackingEvents = pgTable('tracking_events', {  id: serial('id').primaryKey(),
   eventName: text('event_name').notNull(),
   common: jsonb('common').$type<Record<string, unknown>>().notNull(),
   props: jsonb('props').$type<Record<string, unknown>>().notNull(),

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
 import { DisclaimerOverlay } from '@/components/DisclaimerOverlay'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { refusalTrace } from '@/lib/guard/trace'
 
 interface HandoffView {
   id: string
@@ -24,6 +25,7 @@ interface ChatTurn {
   checklist?: string[]
   degraded?: string | null
   handoff?: HandoffView | null
+  traceNote?: string | null
 }
 
 function ChatInner() {
@@ -34,9 +36,19 @@ function ChatInner() {
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [loading, setLoading] = useState(false)
   const [tier, setTier] = useState<string | null>(null)
-  // 用 useId 保证 SSR 与 hydration 的 sessionId 一致，避免页头链接水合不匹配
   const reactId = useId()
-  const [sessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
+  const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
+
+  // 会话管理：URL 或本地记录复用同一 sessionId，删除后立即换新
+  useEffect(() => {
+    const fromUrl = params.get('sessionId')
+    const isNew = params.get('new') === '1'
+    const stored = typeof window !== 'undefined' ? localStorage.getItem('resp-chat-session') : null
+    const id = isNew ? `s-${Date.now().toString(36)}` : fromUrl ?? stored ?? sessionId
+    setSessionId(id)
+    if (typeof window !== 'undefined') localStorage.setItem('resp-chat-session', id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (initial) void send(initial)
@@ -56,6 +68,12 @@ function ChatInner() {
       })
       const d = await res.json()
       setTier(d.tier ?? tier)
+      const trace = refusalTrace({
+        scenario: d.scenario ?? null,
+        tier: d.tier ?? null,
+        ruleIds: (d.ruleIds ?? []) as string[],
+        auditRecorded: d.auditRecorded === true,
+      })
       setTurns((t) => [
         ...t,
         {
@@ -66,6 +84,7 @@ function ChatInner() {
           checklist: d.checklist,
           degraded: d.degraded,
           handoff: d.handoff,
+          traceNote: trace.note,
         },
       ])
     } catch {
@@ -113,9 +132,12 @@ function ChatInner() {
 
       <DisclaimerOverlay />
 
-      <div className="mt-2 flex justify-end">
+      <div className="mt-2 flex justify-end gap-3">
         <Link href="/capabilities" className="text-[12px] text-slate-500 underline">
           我能做什么
+        </Link>
+        <Link href="/sessions" className="text-[12px] text-slate-500 underline">
+          会话管理
         </Link>
       </div>
 
@@ -135,6 +157,9 @@ function ChatInner() {
                     降级：{t.degraded}
                     <PlaceholderBadge />
                   </p>
+                ) : null}
+                {t.traceNote ? (
+                  <p className="mt-1 text-[12px] text-slate-500">{t.traceNote}</p>
                 ) : null}
               </div>
               {t.checklist && t.checklist.length > 0 ? (

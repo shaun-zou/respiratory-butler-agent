@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { sql } from 'drizzle-orm'
-import { runChatTurn, emptyChatSession, type ChatData, type ChatSessionState } from '@/lib/agent/chat-turn'
+import { runChatTurn, type ChatData, type ChatSessionState } from '@/lib/agent/chat-turn'
+import { getChatSession, setChatSession } from '@/lib/agent/session-store'
 import type { DispositionTier } from '@/lib/types'
 import { defaultTracker } from '@/lib/tracking/tracker'
 import { defaultRegistry } from '@/lib/rules/thresholds'
@@ -112,11 +113,9 @@ async function loadChatData(): Promise<ChatData | null> {
   }
 }
 
-// 会话级状态（档位只升不降、澄清轮次、连续未命中）。MVP 为进程内存储。
-const sessions = new Map<string, ChatSessionState>()
-
+// 会话级状态（档位只升不降、澄清轮次、连续未命中）统一放在 session-store，会话管理可清除。
 function getSession(sessionId: string): ChatSessionState {
-  return sessions.get(sessionId) ?? emptyChatSession()
+  return getChatSession(sessionId)
 }
 
 /** 第 13 步写回：消息、判定留痕；失败不影响作答（AC-21 不断供） */
@@ -174,7 +173,7 @@ export async function POST(req: Request) {
     modelAvailable: b.modelAvailable,
     data,
   })
-  sessions.set(b.sessionId, out.session)
+  setChatSession(b.sessionId, out.session)
 
   const common = {
     user_id: b.userId,
@@ -258,6 +257,7 @@ export async function POST(req: Request) {
     steps: out.steps,
     lapse: out.lapse,
     relax: out.relax,
+    auditRecorded: out.audit !== null,
     ruleVersion: defaultRegistry.ruleVersion,
     isPlaceholder: true,
   })
