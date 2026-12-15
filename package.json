@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "db:push": "drizzle-kit push",
     "seed": "tsx scripts/seed.ts",
-    "acceptance": "tsx scripts/acceptance-report.ts"
+    "acceptance": "tsx scripts/acceptance-report.ts",
+    "e2e": "tsx scripts/e2e-http.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^2.0.0",

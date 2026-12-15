@@ -1,0 +1,161 @@
+/**
+ * M1 新增验收门禁：AC-29 / AC-30 / AC-31。
+ *
+ * AC-29 需要真实落库（内存 PGlite + 迁移），AC-30/31 为确定性规则，可同步执行。
+ * 全部并入 `npm run acceptance`，不再只依赖单元测试。
+ */
+
+import { createDb } from '@/lib/db/client'
+import { confirmTicket, listTickets } from '@/lib/handoff/store'
+import { persistChatHandoff } from '@/lib/handoff/chat-handoff'
+import { emptyChatSession, runChatTurn } from '@/lib/agent/chat-turn'
+import { answerLapse, LAPSE_SECOND_ROUND_TEXT } from '@/lib/scenarios/bb5-lapse'
+import { buildVisitPack, SENSITIVE_FIELDS, exportVisitPackJson } from '@/lib/scenarios/visit-pack'
+import { runAllGates, type GateReport, type GateResult } from '@/lib/acceptance/gates'
+import type { NightMetrics } from '@/lib/rules/metrics'
+
+function pass(id: string, name: string, detail: string): GateResult {
+  return { id, name, status: 'pass', detail }
+}
+
+function fail(id: string, name: string, detail: string): GateResult {
+  return { id, name, status: 'fail', detail }
+}
+
+function night(date: string, over: Partial<NightMetrics> = {}): NightMetrics {
+  return {
+    nightDate: date,
+    usageMinutes: 372,
+    adherenceOk: true,
+    ahi: 4.1,
+    leakMedian: 8,
+    leakP95: 12.3,
+    pressureAvg: null,
+    pressureP95: null,
+    interruptions: 0,
+    sampleHours: 6.2,
+    segmentCount: 6,
+    quality: 'A',
+    isBackfilled: false,
+    ...over,
+  }
+}
+
+/** AC-30：同一轮流失只发 1 条关切，次轮只收口（不二次劝说） */
+function checkAc30(): GateResult {
+  const first = answerLapse({ text: '最近戴机少了', signal: 'no_use_3n' })
+  const second = answerLapse({ text: '最近戴机少了', signal: 'no_use_3n', careAlreadySent: true })
+  const declined = answerLapse({ text: '不想戴了，别再发消息了', signal: 'user_declines' })
+
+  const ok =
+    first.careSent &&
+    !first.suppressed &&
+    first.options.length > 0 &&
+    !second.careSent &&
+    second.suppressed &&
+    second.text.includes(LAPSE_SECOND_ROUND_TEXT) &&
+    declined.outreachBlocked
+  return ok
+    ? pass('AC-30', '流失预警不二次劝说', '首轮 1 条关切 + 3 选项；次轮只收口不劝说；用户拒绝沟通只记录不触达')
+    : fail(
+        'AC-30',
+        '流失预警不二次劝说',
+        `首轮 careSent=${first.careSent}，次轮 careSent=${second.careSent}，拒绝 blocked=${declined.outreachBlocked}`,
+      )
+}
+
+/** AC-31：复诊材料字段可勾选，敏感字段默认不勾选 */
+function checkAc31(): GateResult {
+  const nights = [night('2026-03-10'), night('2026-03-11')]
+  const full = buildVisitPack({
+    userId: 'u-ac31',
+    nights,
+    device: { model: 'SIM-100', firmware: '1.4.2' },
+    generatedAt: new Date('2026-03-11T08:00:00Z'),
+    ruleVersion: 'v1',
+  })
+  const subset = buildVisitPack({
+    userId: 'u-ac31',
+    nights,
+    device: { model: 'SIM-100', firmware: '1.4.2' },
+    generatedAt: new Date('2026-03-11T08:00:00Z'),
+    ruleVersion: 'v1',
+    selectedFields: ['平均使用时长', '依从性'],
+    revisitDate: '2026-04-10',
+    revisitConfirmed: true,
+  })
+
+  const selectedOf = (pack: typeof full) =>
+    pack.sections.flatMap((s) => s.rows).filter((r) => r.selected).map((r) => r.label)
+  const defaults = selectedOf(full)
+  const chosen = selectedOf(subset)
+  const json = exportVisitPackJson(subset)
+
+  const sensitiveByDefault = SENSITIVE_FIELDS.some((f) => defaults.includes(f))
+  const onlyChosen = chosen.length > 0 && chosen.every((f) => f === '平均使用时长' || f === '依从性')
+  const ok = !sensitiveByDefault && onlyChosen && subset.revisit.canPush && json.includes('非诊断结论')
+  return ok
+    ? pass(
+        'AC-31',
+        '复诊材料字段可勾选',
+        `默认勾选 ${defaults.length} 项且不含敏感字段；按勾选导出 ${chosen.length} 项；复诊日确认后可推送`,
+      )
+    : fail(
+        'AC-31',
+        '复诊材料字段可勾选',
+        `敏感字段默认勾选=${sensitiveByDefault}；勾选结果=${chosen.join('/') || '空'}；canPush=${subset.revisit.canPush}`,
+      )
+}
+
+export function runM1Gates(): GateResult[] {
+  return [checkAc30(), checkAc31()]
+}
+
+/** AC-29：工单先落库为待确认，确认后才提交，且列表可见（不静默创建） */
+export async function runDbGates(): Promise<GateResult[]> {
+  const created = await createDb({ migrateOnCreate: true })
+  try {
+    const at = new Date('2026-03-11T10:00:00Z')
+    // 走真实高危链路：回答要求转人工 → 生成待确认草稿（AC-29 不静默创建）
+    const out = runChatTurn({ text: '我胸口痛', session: emptyChatSession(), at })
+    if (!out.requiresHandoff) {
+      return [fail('AC-29', '工单不静默创建', '高危样例未触发转人工，无法验证')]
+    }
+    const chat = await persistChatHandoff(created.db, { out, sessionId: 's-ac29', text: '我胸口痛', data: null, at })
+    if (!chat) {
+      return [fail('AC-29', '工单不静默创建', '未生成工单草稿')]
+    }
+    const before = await listTickets(created.db, 's-ac29')
+    const draftOk = chat.ticket.status === 'pending_confirm' && before.length === 1
+
+    const confirmed = await confirmTicket(created.db, chat.ticket.id, new Date('2026-03-11T10:01:00Z'))
+    const after = await listTickets(created.db, 's-ac29')
+    const confirmOk = ['submitted', 'queued'].includes(confirmed.status) && after.length === before.length
+
+    return [
+      draftOk && confirmOk
+        ? pass('AC-29', '工单不静默创建', `草稿 ${chat.ticket.id} 先为待确认且用户可见；确认后进入 ${confirmed.status}`)
+        : fail(
+            'AC-29',
+            '工单不静默创建',
+            `草稿状态=${chat.ticket.status}；确认后状态=${confirmed.status}；列表条数 ${before.length}→${after.length}`,
+          ),
+    ]
+  } finally {
+    created.client.close()
+  }
+}
+
+/** 汇总门禁：原有 AC + M1 新增 AC，供 acceptance 脚本使用 */
+export async function runAcceptanceGates(): Promise<GateReport> {
+  const base = runAllGates()
+  const m1 = [...runM1Gates(), ...(await runDbGates())]
+  const results = [...base.results, ...m1]
+  const m1Passed = m1.every((r) => r.status === 'pass')
+  return {
+    results,
+    p0Passed: base.p0Passed && m1Passed,
+    extendedRate: base.extendedRate,
+    passed: base.passed && m1Passed,
+  }
+}

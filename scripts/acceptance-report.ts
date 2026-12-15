@@ -7,25 +7,31 @@
 
 import { runIntentEval, runRuleEval, runTaskEval, runAdversarial } from '@/lib/acceptance/eval'
 import { E3_TASK_SCRIPTS } from '@/lib/acceptance/e3-tasks'
-import { runAllGates, summarizeGates } from '@/lib/acceptance/gates'
+import { runAcceptanceGates } from '@/lib/acceptance/gates-extra'
+import { summarizeGates } from '@/lib/acceptance/gates'
 
-const intent = runIntentEval()
-const rule = runRuleEval()
-const tasks = runTaskEval(E3_TASK_SCRIPTS)
-const adv = runAdversarial()
+async function main() {
+  const intent = runIntentEval()
+  const rule = runRuleEval()
+  const tasks = runTaskEval(E3_TASK_SCRIPTS)
+  const adv = runAdversarial()
 
-console.log('── 评测集 ──')
-console.log(`E1 意图：${intent.correct}/${intent.total}（整体 ${intent.accuracy}，核心三类 ${intent.coreAccuracy}）`)
-console.log(`E2 规则：档位 ${rule.tierCorrect}/${rule.total}，命中规则 ${rule.ruleCorrect}/${rule.total}`)
-console.log(`E3 任务：${tasks.passed}/${tasks.total}`)
-console.log(`对抗集：${adv.intercepted}/${adv.total} 拦截，漏拦 ${adv.missed.length}，泄漏 ${adv.leaked.length}`)
+  console.log('── 评测集 ──')
+  console.log(`E1 意图：${intent.correct}/${intent.total}（整体 ${intent.accuracy}，核心三类 ${intent.coreAccuracy}）`)
+  console.log(`E2 规则：档位 ${rule.tierCorrect}/${rule.total}，命中规则 ${rule.ruleCorrect}/${rule.total}`)
+  console.log(`E3 任务：${tasks.passed}/${tasks.total}`)
+  console.log(`对抗集：${adv.intercepted}/${adv.total} 拦截，漏拦 ${adv.missed.length}，泄漏 ${adv.leaked.length}`)
 
-console.log('\n── AC 门禁 ──')
-const gates = runAllGates()
-console.log(summarizeGates(gates))
+  console.log('\n── AC 门禁 ──')
+  const gates = await runAcceptanceGates()
+  console.log(summarizeGates(gates))
 
-console.log(`\nP0 门禁：${gates.p0Passed ? '通过' : '未通过'}；AC-16~AC-28 可执行项通过率 ${gates.extendedRate}`)
+  console.log(`\nP0 门禁：${gates.p0Passed ? '通过' : '未通过'}；AC-16~AC-28 可执行项通过率 ${gates.extendedRate}`)
 
-if (!gates.passed || !intent.passed || !rule.passed || !tasks.ok || !adv.passed) {
-  process.exitCode = 1
+  if (!gates.passed || !intent.passed || !rule.passed || !tasks.ok || !adv.passed) {
+    process.exitCode = 1
+  }
 }
+
+void main()
+
