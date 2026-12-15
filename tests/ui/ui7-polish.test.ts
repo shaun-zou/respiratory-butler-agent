@@ -126,6 +126,16 @@ describe('打印版式（PG-15 / §9.3）', () => {
     expect(r.scalableFont).toBe(true)
     expect(r.printOk).toBe(true)
   })
+
+  it('打印按 A4 宽度排版并隐藏未勾选字段（Q6）', () => {
+    const block = extractCssBlock(css, '@media print')
+    expect(block).toContain('max-width: none')
+    expect(block).toContain('.print-hide')
+    expect(block).toContain('.print-trend li')
+    const src = page('reports/visit-pack/page.tsx')
+    expect(src).toContain('print-hide')
+    expect(src).toContain('print-trend')
+  })
 })
 
 describe('弱网与慢加载（§6.5/§9.4）', () => {

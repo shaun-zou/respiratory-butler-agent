@@ -112,6 +112,8 @@ export interface VisitPackInput {
   /** 用户勾选的字段 label；缺省按默认勾选（敏感字段与身份字段不勾选） */
   selectedFields?: string[]
   ruleVersion?: string
+  /** 最近一次设备上报时间（页脚口径，与晨间摘要一致） */
+  lastUpdate?: string | null
   /** 是否展示主观记录板块（体重 / 饮酒 / 情绪，默认不勾选） */
   includeSubjective?: boolean
   subjective?: { weight?: string | null; alcohol?: string | null; mood?: string | null }
@@ -187,6 +189,7 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
         selected: isSelected('统计区间'),
       },
       { label: '有效样本晚数', value: `${usable.length} 晚`, selected: isSelected('有效样本晚数') },
+      { label: '最近上报', value: input.lastUpdate ?? '未提供', selected: isSelected('最近上报') },
       {
         label: '平均使用时长',
         value: avgUsage === null ? '暂无数据' : formatUsage(avgUsage),

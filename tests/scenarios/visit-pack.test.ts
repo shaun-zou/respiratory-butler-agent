@@ -65,6 +65,14 @@ describe('复诊材料 · 板块齐全（FR-CHR-04 / FR-RPT-09）', () => {
     expect(labels).toContain('依从性')
   })
 
+  it('使用概况含最近上报，页脚四件套齐全（Q6）', () => {
+    const p = pack({ userId: 'u-123456', nights: NIGHTS, lastUpdate: '2026-03-11 07:12' })
+    const rows = p.sections[0]!.rows
+    expect(rows.map((r) => r.label)).toContain('最近上报')
+    expect(rows.find((r) => r.label === '最近上报')?.value).toBe('2026-03-11 07:12')
+    expect(rows.find((r) => r.label === '最近上报')?.selected).toBe(true)
+  })
+
   it('指标趋势逐夜列出且 C 级夜不填 0', () => {
     const p = pack()
     const trend = p.sections[1]!

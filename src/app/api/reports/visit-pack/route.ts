@@ -62,16 +62,26 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
   }
 }
 
-async function loadNights(): Promise<{ nights: NightMetrics[]; device: { model: string; firmware: string } | null }> {
+async function loadNights(): Promise<{
+  nights: NightMetrics[]
+  device: { model: string; firmware: string } | null
+  lastUpdate: string | null
+}> {
   const { db } = await getDb()
   const rows = await db.execute(
     sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false`,
   )
   const segments = rows.rows.map((r) => toSegment(r as Record<string, unknown>))
   const dates = [...new Set(segments.map((s) => s.nightDate))].sort((a, b) => a.localeCompare(b)).slice(-30)
+  const latestIngest = segments.reduce<Date | null>(
+    (latest, s) => (latest === null || s.ingestedAt.getTime() > latest.getTime() ? s.ingestedAt : latest),
+    null,
+  )
   return {
     nights: dates.map((d) => computeNightMetrics(d, segments)),
     device: segments[0] ? { model: segments[0].model, firmware: segments[0].firmware } : null,
+    // 页脚「最近上报」：取全部片段的最后上报时间，缺失时明确写「未提供」
+    lastUpdate: latestIngest ? latestIngest.toISOString().slice(0, 16).replace('T', ' ') : null,
   }
 }
 
@@ -96,7 +106,7 @@ const PostBody = z.object({
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
-  const { nights, device } = await loadNights()
+  const { nights, device, lastUpdate } = await loadNights()
   const fieldsParam = searchParams.get('fields')
   const selectedFields = fieldsParam === null ? undefined : fieldsParam.split(',').filter((s) => s.length > 0)
   const questionsParam = searchParams.get('questions')
@@ -107,6 +117,7 @@ export async function GET(req: Request) {
     device,
     generatedAt: new Date(),
     ruleVersion: defaultRegistry.ruleVersion,
+    lastUpdate,
     selectedFields,
     includeSubjective: searchParams.get('subjective') === '1',
     subjective: {
@@ -147,13 +158,14 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues }, { status: 400 })
   const b = parsed.data
 
-  const { nights, device } = await loadNights()
+  const { nights, device, lastUpdate } = await loadNights()
   const pack = buildVisitPack({
     userId: b.userId,
     nights,
     device,
     generatedAt: new Date(),
     ruleVersion: defaultRegistry.ruleVersion,
+    lastUpdate,
     // 显式传入勾选结果：未勾选的字段仍可见，但不进入导出
     selectedFields: b.fields,
     includeSubjective: true,

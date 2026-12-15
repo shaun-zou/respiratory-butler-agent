@@ -141,6 +141,7 @@
 
   /* 只读材料：按钮、输入、导航与交互区不打印 */
   .no-print,
+  .print-hide,
   button,
   input,
   select,
@@ -150,6 +151,12 @@
 
   .print-only {
     display: block !important;
+  }
+
+  /* 打印按 A4 正文宽度排版：解除移动端 max-w-md 与页面内边距，避免逐行折返 */
+  main {
+    max-width: none !important;
+    padding: 0 !important;
   }
 
   a {
@@ -176,5 +183,17 @@
   h2,
   h3 {
     page-break-after: avoid;
+  }
+
+  /*
+   * 复诊材料逐晚趋势：单行紧凑排布（保留全部行与 9pt 字号），
+   * 把材料压到 1–2 页（Q6 / FR-RPT-09）。
+   */
+  .print-trend li {
+    break-inside: avoid;
+    margin-top: 0 !important;
+    /* 逐晚趋势统一 9pt 正文，避免 text-sm 的 10.5pt 把每行挤成两行 */
+    font-size: 9pt !important;
+    line-height: 1.4;
   }
 }

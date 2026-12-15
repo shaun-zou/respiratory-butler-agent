@@ -175,13 +175,19 @@ export default function VisitPackPage() {
       </section>
 
       {pack.sections.map((section) => (
-        <section key={section.key} className="rounded-card border border-line bg-surface p-4">
+        <section
+          key={section.key}
+          className={`rounded-card border border-line bg-surface p-4${section.key === 'trend' ? ' print-trend' : ''}`}
+        >
           <h2 className="text-sm font-medium text-ink-500">{section.title}</h2>
           <ul className="mt-2 space-y-2">
             {section.rows.map((row) => {
               const sensitive = pack.sensitiveFields.includes(row.label)
               return (
-                <li key={`${section.key}-${row.label}`} className="flex flex-wrap items-start gap-x-2 gap-y-1 text-sm">
+                <li
+                  key={`${section.key}-${row.label}`}
+                  className={`flex flex-wrap items-start gap-x-2 gap-y-1 text-sm${selected.has(row.label) ? '' : ' print-hide'}`}
+                >
                   <input
                     aria-label={`勾选 ${row.label}`}
                     type="checkbox"
@@ -201,7 +207,7 @@ export default function VisitPackPage() {
         </section>
       ))}
 
-      <p className="text-meta text-ink-600">已勾选 {selected.size} / {allRows.length} 项字段</p>
+      <p className="no-print text-meta text-ink-600">已勾选 {selected.size} / {allRows.length} 项字段</p>
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -228,12 +234,12 @@ export default function VisitPackPage() {
           模拟导出失败
         </button>
       </div>
-      <p className="text-meta text-ink-600">至少勾选 1 项才能导出；导出失败会给分享链接与工单两条替代路径。</p>
+      <p className="no-print text-meta text-ink-600">至少勾选 1 项才能导出；导出失败会给分享链接与工单两条替代路径。</p>
 
-      {message ? <p className="text-sm text-ink-700">{message}</p> : null}
+      {message ? <p className="no-print text-sm text-ink-700">{message}</p> : null}
 
       {failure ? (
-        <section className="rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
+        <section className="no-print rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
           <p>{failure.notice}</p>
           <p className="mt-1">替代路径：</p>
           <ul className="mt-1 list-disc pl-5">
