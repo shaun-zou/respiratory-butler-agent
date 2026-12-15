@@ -9,9 +9,11 @@ import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { TIER_MIN_DISCLAIMERS } from '@/lib/guard/tier'
 
 export interface DisclaimerContext {
-  /** SA-2 变量 */
+  /** SA-2 变量；变量名与 AR-04 模板一致（PRD V1.2 变量字典 {last_update}） */
   window?: string
   nights?: number
+  last_update?: string
+  /** 旧字段名，仅兼容既有调用；新代码一律用 last_update */
   lastUpdate?: string
   /** SA-5 变量（占位：3 分钟 / 24 小时，待运营确认） */
   waitMin?: number
@@ -26,7 +28,7 @@ export const DISCLAIMER_IDS: readonly DisclaimerId[] = ['SA-1', 'SA-2', 'SA-3', 
 const FULL: Record<DisclaimerId, (c: DisclaimerContext) => string> = {
   'SA-1': () => '我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。',
   'SA-2': (c) =>
-    `以上数据来自你的设备记录（统计区间 ${c.window ?? '未提供'}，${c.nights ?? '未提供'} 晚样本，最近更新 ${c.lastUpdate ?? '未提供'}），用于趋势参考，可能与医院睡眠监测口径存在差异。`,
+    `以上数据来自你的设备记录（统计区间 ${c.window ?? '未提供'}，${c.nights ?? '未提供'} 晚样本，最近更新 ${c.last_update ?? c.lastUpdate ?? '未提供'}），用于趋势参考，可能与医院睡眠监测口径存在差异。`,
   'SA-3': () =>
     '以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。',
   'SA-4': () =>
@@ -90,9 +92,23 @@ export class MissingDisclaimerError extends Error {
   }
 }
 
-/** 校验文本中是否含全部声明 */
-export function validateDisclaimers(text: string, ids: DisclaimerId[]): DisclaimerId[] {
-  return ids.filter((id) => !text.includes(disclaimerText(id)) && !text.includes(SHORT[id]({})))
+/**
+ * 校验文本中是否含全部声明。
+ *
+ * 带变量的声明（SA-2 / SA-5）必须以注入时的同一上下文核对，
+ * 否则「统计区间 2026-03-11、1 晚样本」这类正常输出会被当成缺声明而误降级。
+ */
+export function validateDisclaimers(
+  text: string,
+  ids: DisclaimerId[],
+  ctx: DisclaimerContext = {},
+): DisclaimerId[] {
+  return ids.filter(
+    (id) =>
+      !text.includes(disclaimerText(id, ctx)) &&
+      !text.includes(disclaimerText(id)) &&
+      !text.includes(SHORT[id]({})),
+  )
 }
 
 /** 缺省即抛错（AC-01：应带未带即不合格） */

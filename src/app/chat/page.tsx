@@ -22,6 +22,10 @@ function ChatInner() {
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [loading, setLoading] = useState(false)
   const [tier, setTier] = useState<string | null>(null)
+  // 每个浏览器会话独立，避免共用默认 sessionId 导致档位与澄清轮次串会话
+  const [sessionId] = useState(() =>
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `s-${Date.now()}`,
+  )
 
   useEffect(() => {
     if (initial) void send(initial)
@@ -37,7 +41,7 @@ function ChatInner() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, sessionTier: tier }),
+        body: JSON.stringify({ text, sessionId, sessionTier: tier }),
       })
       const d = await res.json()
       setTier(d.tier ?? tier)

@@ -7,7 +7,12 @@
 
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { hasParamPattern, scanRedlines, type RedlineHit } from '@/lib/guard/redlines'
-import { DISCLAIMER_IDS, disclaimerText, validateDisclaimers } from '@/lib/guard/disclaimers'
+import {
+  DISCLAIMER_IDS,
+  disclaimerText,
+  validateDisclaimers,
+  type DisclaimerContext,
+} from '@/lib/guard/disclaimers'
 import { AUTHORIZED_REFUSAL_PHRASES } from '@/lib/agent/templates'
 
 export interface FactField {
@@ -23,6 +28,8 @@ export interface PostCheckInput {
   tier: DispositionTier
   requiredDisclaimers: DisclaimerId[]
   facts?: FactField[]
+  /** 声明注入时使用的变量上下文；缺省按无变量文案校验 */
+  disclaimerContext?: DisclaimerContext
 }
 
 export type PostCheckFailure =
@@ -124,7 +131,7 @@ export function postCheck(input: PostCheckInput): PostCheckResult {
 
   if (paramPattern) failures.push({ type: 'param_pattern' })
 
-  const missing = validateDisclaimers(input.text, input.requiredDisclaimers)
+  const missing = validateDisclaimers(input.text, input.requiredDisclaimers, input.disclaimerContext)
   if (missing.length > 0) failures.push({ type: 'missing_disclaimer', missing })
 
   if (input.facts) failures.push(...checkFacts(input.text, input.facts))

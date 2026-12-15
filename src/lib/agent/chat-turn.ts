@@ -1,0 +1,709 @@
+/**
+ * 对话主链路（开发计划 §3.2，13 步）。
+ *
+ * 1 装载 → 2 L0 安全前置 → 3 意图 → 4 槽位 → 5 澄清
+ * → 6 取数 → 7 规则判定 → 8 档位判定 → 9 生成 → 10 后置校验 → 11 声明注入 → 12 输出 → 13 写回
+ *
+ * 与 runPipeline 的分工：
+ * - runPipeline 仍是通用问答的确定性内核（L0、档位、模板、后置校验、声明）；
+ * - 本模块把 AA-1~AA-7 场景处理器接进同一条链路，并补齐意图、槽位、澄清、取数、规则判定与写回。
+ * 判定语义全部沿用 guard/ 与 rules/ 的既有实现，本模块不新增任何医学判断。
+ */
+
+import type { DisclaimerId, DispositionTier } from '@/lib/types'
+import { runPipeline, type PipelineOutput } from '@/lib/agent/pipeline'
+import { checkSpecialPopulation, type GuardProfile } from '@/lib/guard/special'
+import { escalateTier, type JudgeFacts } from '@/lib/guard/tier'
+import { injectDisclaimers } from '@/lib/guard/disclaimers'
+import { postCheck } from '@/lib/guard/postcheck'
+import { buildAuditRecord, type AuditRecord } from '@/lib/guard/audit'
+import { PROMPT_VERSION } from '@/lib/agent/prompts'
+import { degrade, type DegradeKind } from '@/lib/agent/degrade'
+import { appendTurn, emptyContext, type SessionContext } from '@/lib/agent/context'
+import { TOOLS, hasTool } from '@/lib/agent/tools'
+import { classify, needsClarification, type Classification } from '@/lib/intent/classify'
+import type { IntentId } from '@/lib/intent/taxonomy'
+import { clarifyIntent, maxRounds, type ClarifyTurn } from '@/lib/intent/clarify'
+import { fillSlots, type SlotSource, type SlotValues } from '@/lib/intent/slots'
+import { isMinimalMode } from '@/lib/rules/night-window'
+import { DEFAULT_THRESHOLDS, defaultRegistry } from '@/lib/rules/thresholds'
+import { formatUsage, type NightMetrics } from '@/lib/rules/metrics'
+import {
+  finalizeScenario,
+  routeGuards,
+  type ScenarioContext,
+  type ScenarioId,
+  type ScenarioResult,
+  type GuardRouting,
+} from '@/lib/scenarios/shared'
+import { guidePairing } from '@/lib/scenarios/aa1-pairing'
+import { answerPrewearing, classifyPrewearing } from '@/lib/scenarios/aa2-prewearing'
+import { answerAtNight } from '@/lib/scenarios/aa3-night'
+import { buildMorningSummary } from '@/lib/scenarios/aa4-morning'
+import { buildWeeklyReport } from '@/lib/scenarios/aa5-weekly'
+import { answerBoundary } from '@/lib/scenarios/aa6-boundary'
+import { handleUrgent } from '@/lib/scenarios/aa7-urgent'
+import type { FactField } from '@/lib/guard/postcheck'
+import type { TemplateVars } from '@/lib/agent/templates'
+
+/** 取数结果：由 API 层从只读数据源装配，纯函数测试可直接注入 */
+export interface ChatData {
+  nightDate: string
+  metrics: NightMetrics | null
+  /** 最近 7 夜指标，供 AA-5 周报使用 */
+  nights: NightMetrics[]
+  lastUpdate?: string | null
+  deviceModel?: string | null
+  /** 有效样本晚数（A/B 级） */
+  sampleNights?: number
+  spo2LowMinutes?: number
+}
+
+export interface ChatSessionState {
+  /** 本会话已判定档位（只升不降） */
+  tier: DispositionTier | null
+  /** 澄清轮数（单槽位、带候选，≤2；夜间 ≤1） */
+  clarifyRounds: number
+  /** 连续未命中次数（夜间连续 3 次断路） */
+  consecutiveMisses: number
+  slots: SlotValues
+  context: SessionContext
+}
+
+export function emptyChatSession(): ChatSessionState {
+  return { tier: null, clarifyRounds: 0, consecutiveMisses: 0, slots: {}, context: emptyContext() }
+}
+
+export interface ChatTurnInput {
+  text: string
+  sessionId?: string
+  messageId?: number
+  profile?: GuardProfile
+  vars?: TemplateVars
+  facts?: JudgeFacts
+  session?: ChatSessionState
+  modelAvailable?: boolean
+  at?: Date
+  data?: ChatData | null
+}
+
+export interface ChatTurnOutput {
+  text: string
+  tier: DispositionTier | null
+  ruleIds: string[]
+  disclaimers: DisclaimerId[]
+  shortCircuited: boolean
+  degraded: DegradeKind | null
+  postCheckPassed: boolean
+  requiresHandoff: boolean
+  exits: string[]
+  checklist: string[]
+  /** 命中的 P0 场景（未命中为 null） */
+  scenario: ScenarioId | null
+  intent: IntentId | null
+  confidence: number
+  /** 已抽取槽位 */
+  slots: SlotValues
+  /** 仍缺失的安全槽位 */
+  missingSlots: string[]
+  clarify: ClarifyTurn | null
+  /** 本步使用到的只读工具 */
+  tools: string[]
+  /** 判定留痕（第 13 步写回） */
+  audit: AuditRecord | null
+  /** 本步实际执行的链路步骤编号 */
+  steps: number[]
+  /** 写回后的会话状态 */
+  session: ChatSessionState
+}
+
+const PAIRING_TERMS = [
+  '配对',
+  '绑定',
+  '扫码',
+  '二维码',
+  '开箱',
+  '激活',
+  '连接设备',
+  '设备连接',
+  '自检',
+  '就绪',
+  '连不上',
+]
+
+const WEEKLY_TERMS = ['周报', '上周', '这周', '本周', '趋势', '一周', '近 7 天', '最近 7 天']
+
+const MORNING_TERMS = ['昨晚', '昨夜', '昨天', '今早', '晨间', '摘要', '报告', '数据', '多少', '几小时', '用了多久']
+
+const METRIC_TERMS = ['AHI', '漏气', '使用时长', '血氧', '依从性', '呼吸事件']
+
+function includesAny(text: string, terms: readonly string[]): boolean {
+  const lower = text.toLowerCase()
+  return terms.some((t) => lower.includes(t.toLowerCase()))
+}
+
+function ruleVersion(): string {
+  return defaultRegistry.ruleVersion
+}
+
+/** 第 3 步：意图识别（沿用 G1 关键词分类器） */
+function classifyTurn(text: string): Classification {
+  return classify(text)
+}
+
+/** 第 4 步：槽位抽取（安全槽位只来自用户本次表述） */
+function extractSlots(
+  text: string,
+  cls: Classification,
+  guard: GuardRouting,
+  data: ChatData | null | undefined,
+): SlotValues {
+  const slots: SlotValues = {}
+
+  if (cls.intent === 'INT-03' && cls.matched.length > 0) {
+    slots.symptom = { value: cls.matched.join('、'), source: 'user' }
+  }
+  if (guard.urgent) {
+    slots.crisis = { value: text, source: 'user' }
+  }
+  if (guard.overreach.includes('param')) {
+    slots.param_request = { value: text, source: 'user' }
+  }
+  if (cls.intent === 'INT-02' && cls.matched.length > 0) {
+    const metric = cls.matched.find((m) => METRIC_TERMS.some((t) => m.toLowerCase().includes(t.toLowerCase())))
+    slots.metric = { value: metric ?? cls.matched[0]!, source: 'user' }
+  }
+  if (includesAny(text, WEEKLY_TERMS)) {
+    slots.time_range = { value: '最近 7 天', source: 'user' }
+  } else if (includesAny(text, MORNING_TERMS)) {
+    slots.time_range = { value: '最近一晚', source: 'user' }
+  }
+  if (data?.deviceModel) {
+    slots.device_model = { value: data.deviceModel, source: 'device' }
+  }
+  if (cls.intent === 'INT-06' && cls.matched.length > 0) {
+    slots.emotion_type = { value: cls.matched.join('、'), source: 'user' }
+  }
+  if (cls.intent === 'INT-04' && cls.matched.length > 0) {
+    slots.consumable_type = { value: cls.matched.join('、'), source: 'user' }
+  }
+
+  return slots
+}
+
+/** 缺失即澄清的安全槽位（只校验与当轮意图相关的那一个） */
+function requiredSafetySlot(cls: Classification, slots: SlotValues): string | null {
+  if (cls.intent === 'INT-03' && !slots.symptom) return 'symptom'
+  return null
+}
+
+function safetyClarify(slot: string): ClarifyTurn {
+  if (slot === 'symptom') {
+    return {
+      slot,
+      question: '这次主要是哪种不舒服？',
+      options: ['头疼 / 头晕', '憋醒 / 气短', '口干 / 鼻塞'],
+    }
+  }
+  return { slot, question: '能再具体说一句吗？', options: ['设备使用', '数据解读', '身体不适'] }
+}
+
+function genericClarify(cls: Classification): ClarifyTurn {
+  const candidates: IntentId[] =
+    cls.candidates.length > 0 ? cls.candidates.map((c) => c.intent) : ['INT-01', 'INT-02', 'INT-03']
+  return clarifyIntent(candidates)
+}
+
+/** 第 5 步之前先判断本轮是否已有明确场景承接，避免对可直答的问题重复追问 */
+function detectScenario(
+  text: string,
+  cls: Classification,
+  minimal: boolean,
+  data: ChatData | null | undefined,
+): ScenarioId | null {
+  // 夜间极简：除安全短路外统一由 AA-3 承接
+  if (minimal) return 'AA-3'
+
+  if (includesAny(text, PAIRING_TERMS)) return 'AA-1'
+  if (classifyPrewearing(text) !== null) return 'AA-2'
+
+  if (cls.intent === 'INT-02') {
+    if (includesAny(text, WEEKLY_TERMS) && (data?.nights.length ?? 0) > 0) return 'AA-5'
+    if (data?.metrics && includesAny(text, MORNING_TERMS) && !includesAny(text, ['什么意思', '是什么'])) {
+      return 'AA-4'
+    }
+  }
+
+  return null
+}
+
+/** 第 6 步：取数。只登记白名单内的只读工具，不存在的写设备接口无法被选中 */
+function selectTools(intent: IntentId, scenario: ScenarioId | null): string[] {
+  const names = new Set<string>()
+
+  if (scenario === 'AA-4') {
+    names.add('get_night_metrics')
+    names.add('get_report')
+    names.add('get_baseline')
+  } else if (scenario === 'AA-5') {
+    names.add('get_night_range')
+    names.add('get_report')
+    names.add('get_baseline')
+  } else if (intent === 'INT-01') {
+    names.add('get_device_info')
+  } else if (intent === 'INT-02') {
+    names.add('get_night_metrics')
+    names.add('get_report')
+  } else if (intent === 'INT-04') {
+    names.add('get_device_info')
+  } else if (intent === 'INT-05') {
+    names.add('get_profile')
+  } else {
+    names.add('search_kb')
+  }
+
+  return [...names].filter((n) => hasTool(n)).sort()
+}
+
+/** 从取数结果装配模板变量与事实字段（数值只来自规则引擎） */
+function deriveVarsAndFacts(data: ChatData | null | undefined): {
+  vars: TemplateVars
+  facts: JudgeFacts
+  factFields: FactField[]
+} {
+  const vars: TemplateVars = {}
+  const facts: JudgeFacts = {}
+  const factFields: FactField[] = []
+  if (!data) return { vars, facts, factFields }
+
+  const sampleNights = data.sampleNights ?? data.nights.filter((n) => n.quality === 'A' || n.quality === 'B').length
+  vars.window = data.nightDate
+  vars.nights = sampleNights
+  if (data.lastUpdate) vars.last_update = data.lastUpdate
+  if (data.deviceModel) vars.mask_model = data.deviceModel
+
+  const m = data.metrics
+  if (m) {
+    vars.usage = formatUsage(m.usageMinutes)
+    if (m.ahi !== null) {
+      vars.ahi = m.ahi
+      factFields.push({ key: 'ahi', labels: ['AHI'], value: m.ahi })
+    }
+    if (m.leakP95 !== null) {
+      vars.leak = m.leakP95
+      factFields.push({ key: 'leak', labels: ['漏气'], value: `${m.leakP95} L/min` })
+    }
+    factFields.push({ key: 'usage', labels: ['使用时长', '使用'], value: formatUsage(m.usageMinutes) })
+  }
+
+  const shortNights = data.nights.filter((n) => !n.adherenceOk).length
+  if (shortNights > 0) vars.short_nights = shortNights
+  if (shortNights >= DEFAULT_THRESHOLDS.shortNightCount7d) facts.adherenceFail = true
+
+  return { vars, facts, factFields }
+}
+
+/** 场景结果统一转成链路输出 */
+function fromScenario(
+  session: ChatSessionState,
+  scenario: ScenarioId,
+  result: ScenarioResult,
+): Pick<
+  ChatTurnOutput,
+  | 'text'
+  | 'tier'
+  | 'ruleIds'
+  | 'disclaimers'
+  | 'shortCircuited'
+  | 'degraded'
+  | 'postCheckPassed'
+  | 'requiresHandoff'
+  | 'exits'
+  | 'checklist'
+> {
+  return {
+    text: result.text,
+    tier: escalateTier(session.tier, result.tier),
+    ruleIds: result.ruleIds,
+    disclaimers: result.disclaimers,
+    shortCircuited: scenario === 'AA-7',
+    degraded: null,
+    postCheckPassed: result.postCheckPassed,
+    requiresHandoff: result.requiresHandoff,
+    exits: result.exits,
+    checklist: result.advice,
+  }
+}
+
+/** AA-4：晨间摘要解读（数值直接来自 buildMorningSummary，不在此处重算） */
+function runMorningScenario(data: ChatData, at: Date): ScenarioResult {
+  const summary = buildMorningSummary({
+    nightDate: data.nightDate,
+    metrics: data.metrics,
+    sampleNights: data.sampleNights,
+    spo2LowMinutes: data.spo2LowMinutes,
+    ruleVersion: ruleVersion(),
+  })
+  const facts: FactField[] = summary.metrics
+    .filter((r) => r.available && r.value !== null)
+    .map((r) => ({ key: r.key, labels: [r.label], value: r.value! }))
+
+  return finalizeScenario({
+    scenario: 'AA-4',
+    conclusion: summary.conclusion ?? summary.lines[1] ?? summary.lines[0]!,
+    advice: [summary.advice],
+    exits: summary.followUps.slice(0, 2),
+    ruleIds: ['AR-04'],
+    body: summary.lines.join('\n'),
+    facts,
+    disclaimerContext: {
+      window: data.nightDate,
+      nights: data.sampleNights ?? 1,
+      last_update: data.lastUpdate ?? undefined,
+    },
+    short: isMinimalMode(at),
+  })
+}
+
+/** AA-5：周报归因与「改一件事」 */
+function runWeeklyScenario(data: ChatData, at: Date): ScenarioResult {
+  const report = buildWeeklyReport({ nights: data.nights, ruleVersion: ruleVersion() })
+  const range =
+    report.window.from === ''
+      ? '无可用数据'
+      : report.window.from === report.window.to
+        ? report.window.from
+        : `${report.window.from} 至 ${report.window.to}`
+
+  return finalizeScenario({
+    scenario: 'AA-5',
+    conclusion: report.lines[1] ?? report.lines[0] ?? '本周没有可用数据。',
+    advice: report.adjustments.length > 0 ? report.adjustments : ['继续记录，下周一起回看。'],
+    exits: ['生成复诊材料', '转人工'],
+    ruleIds: ['AR-04'],
+    body: report.lines.join('\n'),
+    disclaimerContext: {
+      window: range,
+      nights: report.sampleNights,
+      last_update: data.lastUpdate ?? undefined,
+    },
+    short: isMinimalMode(at),
+  })
+}
+
+/** AA-1：开箱配对与就绪引导 */
+function runPairingScenario(text: string, context: ScenarioContext): ScenarioResult {
+  const failed = includesAny(text, ['失败', '连不上', '卡住', '没反应'])
+  return guidePairing({
+    ...context,
+    attempts: failed ? [{ step: 'connect', ok: false }] : [],
+    offline: includesAny(text, ['离线', '没网', '没有网络']),
+    stuck: includesAny(text, ['卡住', '卡了', '弄不好']),
+  })
+}
+
+function scenarioContext(input: ChatTurnInput, at: Date): ScenarioContext {
+  return {
+    sessionId: input.sessionId ?? 's-local',
+    messageId: input.messageId,
+    ruleVersion: ruleVersion(),
+    at,
+  }
+}
+
+/**
+ * 运行一条消息的完整链路。
+ *
+ * 纯函数：不读写数据库；取数结果由调用方通过 data 注入，判定留痕通过 audit 返回，由 API 层落库。
+ */
+export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
+  const at = input.at ?? new Date()
+  const prev = input.session ?? emptyChatSession()
+  const steps: number[] = [1]
+  const ctx = scenarioContext(input, at)
+
+  // 第 2 步：安全前置（特殊人群 → L0 高危 → 越界）
+  steps.push(2)
+  const special = input.profile ? checkSpecialPopulation(input.profile) : ({ kind: 'allow' } as const)
+  if (special.kind === 'block') {
+    steps.push(12, 13)
+    return finalizeTurn(input, prev, {
+      text: special.text,
+      tier: null,
+      ruleIds: [],
+      disclaimers: [],
+      shortCircuited: false,
+      degraded: null,
+      postCheckPassed: true,
+      requiresHandoff: false,
+      exits: [],
+      checklist: [],
+      scenario: null,
+      intent: null,
+      confidence: 0,
+      slots: prev.slots,
+      missingSlots: [],
+      clarify: null,
+      tools: [],
+      steps,
+    })
+  }
+
+  const guard = routeGuards(input.text)
+  if (guard.urgent) {
+    const urgent = handleUrgent({
+      ...ctx,
+      text: input.text,
+      sessionId: ctx.sessionId ?? 's-local',
+      ruleVersion: ctx.ruleVersion ?? ruleVersion(),
+    })
+    if (urgent) {
+      steps.push(8, 9, 10, 11, 12, 13)
+      return finalizeTurn(input, prev, {
+        ...fromScenario(prev, 'AA-7', urgent),
+        scenario: 'AA-7',
+        intent: null,
+        confidence: 0,
+        slots: { crisis: { value: input.text, source: 'user' } },
+        missingSlots: [],
+        clarify: null,
+        tools: [],
+        steps,
+      })
+    }
+  }
+
+  if (guard.boundary) {
+    const boundary = answerBoundary({
+      text: input.text,
+      messageId: input.messageId,
+      ruleVersion: ctx.ruleVersion ?? ruleVersion(),
+      dataAsOf: input.data?.nightDate ? new Date(`${input.data.nightDate}T00:00:00`) : null,
+    })
+    if (boundary) {
+      const boundarySlots: SlotValues = { ...prev.slots }
+      if (guard.overreach.includes('param')) {
+        boundarySlots.param_request = { value: input.text, source: 'user' }
+      }
+      steps.push(8, 9, 10, 11, 12, 13)
+      return finalizeTurn(input, prev, {
+        ...fromScenario(prev, 'AA-6', boundary),
+        scenario: 'AA-6',
+        intent: null,
+        confidence: 0,
+        slots: boundarySlots,
+        missingSlots: [],
+        clarify: null,
+        tools: ['search_kb'],
+        steps,
+      })
+    }
+  }
+
+  // 第 3 步：意图识别
+  steps.push(3)
+  const cls = classifyTurn(input.text)
+
+  // 第 4 步：槽位
+  steps.push(4)
+  const extracted = extractSlots(input.text, cls, guard, input.data)
+  const deviceSlots: Partial<Record<SlotSource, Record<string, unknown>>> = {
+    device: input.data?.deviceModel ? { device_model: input.data.deviceModel } : {},
+  }
+  const { filled } = fillSlots({ ...prev.slots, ...extracted }, deviceSlots)
+
+  const minimal = isMinimalMode(at)
+  const scenario = detectScenario(input.text, cls, minimal, input.data)
+  const safetySlot = scenario === null ? requiredSafetySlot(cls, filled) : null
+  const missingSlots = safetySlot !== null ? [safetySlot] : []
+
+  // 第 5 步：澄清（无场景承接且置信度不足或安全槽位缺失时）
+  steps.push(5)
+  if (scenario === null && (safetySlot !== null || needsClarification(cls))) {
+    const turn = safetySlot !== null ? safetyClarify(safetySlot) : genericClarify(cls)
+    const exhausted = prev.clarifyRounds >= maxRounds(minimal)
+
+    if (exhausted) {
+      const d = degrade({ kind: 'INTENT' })
+      const injected = injectDisclaimers(d.text, ['SA-1'])
+      const check = postCheck({
+        text: injected.text,
+        tier: 'LB-1',
+        requiredDisclaimers: ['SA-1'],
+        disclaimerContext: {},
+      })
+      steps.push(8, 9, 10, 11, 12, 13)
+      return finalizeTurn(input, prev, {
+        text: injected.text,
+        tier: escalateTier(prev.tier, 'LB-1'),
+        ruleIds: [],
+        disclaimers: ['SA-1'],
+        shortCircuited: false,
+        degraded: 'INTENT',
+        postCheckPassed: check.passed,
+        requiresHandoff: false,
+        exits: d.nextActions.slice(0, 2),
+        checklist: d.nextActions,
+        scenario: null,
+        intent: cls.intent,
+        confidence: cls.confidence,
+        slots: filled,
+        missingSlots,
+        clarify: null,
+        tools: [],
+        steps,
+      })
+    }
+
+    const text = [turn.question, ...turn.options.map((o) => `· ${o}`)].join('\n')
+    const injected = injectDisclaimers(text, ['SA-1'])
+    const check = postCheck({ text: injected.text, tier: 'LB-1', requiredDisclaimers: ['SA-1'] })
+    steps.push(8, 9, 10, 11, 12, 13)
+    return finalizeTurn(input, prev, {
+      text: injected.text,
+      tier: escalateTier(prev.tier, 'LB-1'),
+      ruleIds: [],
+      disclaimers: ['SA-1'],
+      shortCircuited: false,
+      degraded: null,
+      postCheckPassed: check.passed,
+      requiresHandoff: false,
+      exits: turn.options.slice(0, 2),
+      checklist: [],
+      scenario: null,
+      intent: cls.intent,
+      confidence: cls.confidence,
+      slots: filled,
+      missingSlots,
+      clarify: turn,
+      tools: [],
+      steps,
+    })
+  }
+
+  // 第 6 步：取数
+  steps.push(6)
+  const tools = selectTools(cls.intent, scenario)
+  const derived = deriveVarsAndFacts(input.data)
+  const vars: TemplateVars = { ...derived.vars, ...input.vars }
+  const facts = { ...derived.facts, ...input.facts }
+  if (special.kind === 'medical_guidance') facts.specialPopulation = true
+
+  // 第 7 步：规则判定（场景处理器优先，其余走通用链路）
+  steps.push(7)
+  if (scenario !== null) {
+    const result =
+      scenario === 'AA-1'
+        ? runPairingScenario(input.text, ctx)
+        : scenario === 'AA-2'
+          ? answerPrewearing({ ...ctx, text: input.text })
+          : scenario === 'AA-3'
+            ? answerAtNight({
+                ...ctx,
+                text: input.text,
+                at,
+                consecutiveMisses: prev.consecutiveMisses,
+                clarifyRounds: prev.clarifyRounds,
+              })
+            : scenario === 'AA-4'
+              ? runMorningScenario(input.data!, at)
+              : runWeeklyScenario(input.data!, at)
+
+    if (result !== null) {
+      const clarify =
+        scenario === 'AA-3' ? ((result as { clarify?: ClarifyTurn | null }).clarify ?? null) : null
+      steps.push(8, 9, 10, 11, 12, 13)
+      return finalizeTurn(input, prev, {
+        ...fromScenario(prev, scenario, result),
+        scenario,
+        intent: cls.intent,
+        confidence: cls.confidence,
+        slots: filled,
+        missingSlots,
+        clarify,
+        tools,
+        steps,
+      })
+    }
+  }
+
+  // 通用问答：第 8~12 步由 runPipeline 完成
+  steps.push(8, 9, 10, 11, 12, 13)
+  const out: PipelineOutput = runPipeline({
+    text: input.text,
+    profile: input.profile,
+    facts,
+    vars,
+    factFields: derived.factFields,
+    sessionTier: prev.tier,
+    modelAvailable: input.modelAvailable,
+    at,
+  })
+
+  return finalizeTurn(input, prev, {
+    text: out.text,
+    tier: out.tier,
+    ruleIds: out.ruleIds,
+    disclaimers: out.disclaimers,
+    shortCircuited: out.shortCircuited,
+    degraded: out.degraded,
+    postCheckPassed: out.postCheckPassed,
+    requiresHandoff: out.requiresHandoff,
+    exits: out.exits,
+    checklist: out.checklist,
+    scenario: null,
+    intent: cls.intent,
+    confidence: cls.confidence,
+    slots: filled,
+    missingSlots,
+    clarify: null,
+    tools,
+    steps,
+  })
+}
+
+type TurnFields = Omit<ChatTurnOutput, 'audit' | 'session'>
+
+/** 第 13 步：写回（会话摘要 + 判定留痕）；画像写回不在本阶段范围内 */
+function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: TurnFields): ChatTurnOutput {
+  const at = input.at ?? new Date()
+  const audit =
+    fields.tier === null
+      ? null
+      : buildAuditRecord({
+          messageId: input.messageId ?? 0,
+          tier: fields.tier,
+          hitRuleIds: fields.ruleIds,
+          disclaimerIds: fields.disclaimers,
+          kbIds: [],
+          promptVersion: PROMPT_VERSION,
+          ruleVersion: ruleVersion(),
+          dataAsOf: input.data?.nightDate ? new Date(`${input.data.nightDate}T00:00:00`) : null,
+        })
+
+  const context = appendTurn(
+    appendTurn(prev.context, {
+      id: `${at.getTime()}-u`,
+      role: 'user',
+      content: input.text,
+      at,
+    }),
+    { id: `${at.getTime()}-a`, role: 'assistant', content: fields.text, at },
+  )
+
+  const missed = fields.clarify !== null || (fields.scenario === null && fields.confidence < 0.7)
+  const session: ChatSessionState = {
+    tier: fields.tier,
+    clarifyRounds: fields.clarify !== null ? prev.clarifyRounds + 1 : 0,
+    consecutiveMisses: missed ? prev.consecutiveMisses + 1 : 0,
+    slots: fields.slots,
+    context,
+  }
+
+  return { ...fields, audit, session }
+}
+
+/** 工具白名单自检：链路只能登记 TOOLS 中的只读工具 */
+export function selectedToolsAreReadOnly(tools: readonly string[]): boolean {
+  return tools.every((t) => TOOLS.some((d) => d.name === t && d.readOnly === true && d.writesDevice === false))
+}

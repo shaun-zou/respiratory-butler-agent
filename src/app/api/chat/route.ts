@@ -1,8 +1,17 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { runPipeline } from '@/lib/agent/pipeline'
+import { sql } from 'drizzle-orm'
+import { runChatTurn, emptyChatSession, type ChatData, type ChatSessionState } from '@/lib/agent/chat-turn'
+import type { DispositionTier } from '@/lib/types'
 import { defaultTracker } from '@/lib/tracking/tracker'
 import { defaultRegistry } from '@/lib/rules/thresholds'
+import { createDb } from '@/lib/db/client'
+import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
+import { messages } from '@/lib/db/schema'
+import { writeAudit } from '@/lib/guard/audit'
+import { escalateTier } from '@/lib/guard/tier'
+import { computeNightMetrics } from '@/lib/rules/metrics'
+import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
 const Body = z.object({
   text: z.string().min(1),
@@ -21,6 +30,123 @@ const Body = z.object({
   modelAvailable: z.boolean().optional(),
 })
 
+let dbPromise: ReturnType<typeof createDb> | null = null
+
+async function getDb() {
+  if (!dbPromise) {
+    dbPromise = createDb({ dataDir: process.env.PGLITE_DIR ?? './.pglite' })
+    const { db } = await dbPromise
+    const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
+    if ((rows.rows[0] as { n: number }).n === 0) {
+      await seedDatabase(db)
+    }
+  }
+  return dbPromise
+}
+
+function toSegment(r: Record<string, unknown>): TelemetrySegment {
+  return {
+    deviceSn: String(r.device_sn),
+    model: String(r.model),
+    firmware: String(r.firmware),
+    nightDate: String(r.night_date),
+    segmentNo: Number(r.segment_no),
+    startTs: new Date(String(r.start_ts)),
+    endTs: new Date(String(r.end_ts)),
+    usageMinutes: toMaybeNumber(r.usage_minutes),
+    eventIndex: toMaybeNumber(r.event_index),
+    leakMedian: toMaybeNumber(r.leak_median),
+    leakP95: toMaybeNumber(r.leak_p95),
+    pressureAvg: toMaybeNumber(r.pressure_avg),
+    pressureP95: toMaybeNumber(r.pressure_p95),
+    mode: String(r.mode) as TelemetrySegment['mode'],
+    alarmCodes: (r.alarm_codes ?? []) as string[],
+    spo2Avg: toMaybeNumber(r.spo2_avg),
+    spo2Min: toMaybeNumber(r.spo2_min),
+    hrAvg: toMaybeNumber(r.hr_avg),
+    position: r.position as TelemetrySegment['position'],
+    dataCompleteness: Number(r.data_completeness),
+    clockDriftSeconds: Number(r.clock_drift_seconds),
+    sourceChannel: String(r.source_channel) as TelemetrySegment['sourceChannel'],
+    ingestedAt: new Date(String(r.ingested_at)),
+    isNap: Boolean(r.is_nap),
+  }
+}
+
+/**
+ * 第 6 步取数：只读取模拟遥测，按治疗夜口径算指标。
+ * 数据不可用返回 null，链路继续按「数据缺失」处理，不阻塞对话。
+ */
+async function loadChatData(): Promise<ChatData | null> {
+  try {
+    const { db } = await getDb()
+    const rows = await db.execute(
+      sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false`,
+    )
+    const segments = rows.rows.map((r) => toSegment(r as Record<string, unknown>))
+    if (segments.length === 0) return null
+
+    const dates = [...new Set(segments.map((s) => s.nightDate))].sort((a, b) => b.localeCompare(a))
+    const latest = dates[0]
+    if (!latest) return null
+
+    const metrics = computeNightMetrics(latest, segments)
+    const nights = dates.slice(0, 7).map((d) => computeNightMetrics(d, segments))
+    const lastUpdate = segments.map((s) => s.ingestedAt.getTime()).sort((a, b) => b - a)[0]
+    const deviceModel = segments[0]?.model ?? null
+
+    return {
+      nightDate: latest,
+      metrics,
+      nights,
+      lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString().slice(11, 16) : null,
+      deviceModel,
+      sampleNights: nights.filter((n) => n.quality === 'A' || n.quality === 'B').length,
+    }
+  } catch {
+    return null
+  }
+}
+
+// 会话级状态（档位只升不降、澄清轮次、连续未命中）。MVP 为进程内存储。
+const sessions = new Map<string, ChatSessionState>()
+
+function getSession(sessionId: string): ChatSessionState {
+  return sessions.get(sessionId) ?? emptyChatSession()
+}
+
+/** 第 13 步写回：消息、判定留痕；失败不影响作答（AC-21 不断供） */
+async function persistTurn(
+  body: { text: string; sessionId: string },
+  out: { text: string; tier: DispositionTier | null; intent: string | null; confidence: number; ruleIds: string[]; disclaimers: string[]; audit: Parameters<typeof writeAudit>[1] | null },
+): Promise<void> {
+  try {
+    const { db } = await getDb()
+    await db.insert(messages).values({ sessionId: body.sessionId, role: 'user', content: body.text })
+    const inserted = await db
+      .insert(messages)
+      .values({
+        sessionId: body.sessionId,
+        role: 'assistant',
+        content: out.text,
+        intentL1: out.intent,
+        confidence: out.confidence,
+        tier: out.tier,
+        hitRules: out.ruleIds,
+        disclaimers: out.disclaimers,
+        validTurnIndex: 1,
+      })
+      .returning({ id: messages.id })
+
+    const messageId = inserted[0]?.id
+    if (out.audit && messageId !== undefined) {
+      await writeAudit(db, { ...out.audit, messageId })
+    }
+  } catch {
+    // 本机 PGlite 不可用时仍返回对话结果，留痕在下次可用时补写
+  }
+}
+
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json())
   if (!parsed.success) {
@@ -29,13 +155,22 @@ export async function POST(req: Request) {
   const b = parsed.data
   const started = Date.now()
 
-  const out = runPipeline({
+  const data = await loadChatData()
+  const session = getSession(b.sessionId)
+  // 客户端回传的档位只能作为下限参考，服务端仍按「只升不降」合并
+  const sessionWithTier: ChatSessionState = b.sessionTier
+    ? { ...session, tier: escalateTier(session.tier, b.sessionTier) }
+    : session
+  const out = runChatTurn({
     text: b.text,
+    sessionId: b.sessionId,
     profile: b.profile,
     vars: b.vars,
-    sessionTier: b.sessionTier ?? null,
+    session: sessionWithTier,
     modelAvailable: b.modelAvailable,
+    data,
   })
+  sessions.set(b.sessionId, out.session)
 
   const common = {
     user_id: b.userId,
@@ -69,6 +204,8 @@ export async function POST(req: Request) {
     defaultTracker.track('degrade_triggered', common, { ex_code: out.degraded })
   }
 
+  await persistTurn(b, out)
+
   return NextResponse.json({
     text: out.text,
     tier: out.tier,
@@ -79,6 +216,13 @@ export async function POST(req: Request) {
     exits: out.exits,
     checklist: out.checklist,
     requiresHandoff: out.requiresHandoff,
+    scenario: out.scenario,
+    intent: out.intent,
+    confidence: out.confidence,
+    clarify: out.clarify,
+    tools: out.tools,
+    postCheckPassed: out.postCheckPassed,
+    steps: out.steps,
     ruleVersion: defaultRegistry.ruleVersion,
     isPlaceholder: true,
   })

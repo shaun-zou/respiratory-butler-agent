@@ -131,17 +131,16 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
   // 第 11 步：声明注入
   const disclaimers = [...new Set([...judged.disclaimers, ...tpl.disclaimers])]
   const minimal = isMinimalMode(at)
-  const injected = injectDisclaimers(minimal ? nightTrim(body) : body, disclaimers, {
-    short: minimal,
-    ...input.vars,
-  })
+  const disclaimerContext = { short: minimal, ...input.vars }
+  const injected = injectDisclaimers(minimal ? nightTrim(body) : body, disclaimers, disclaimerContext)
 
-  // 第 10 步：后置校验
+  // 第 10 步：后置校验（声明按注入时的同一变量上下文核对）
   const check = postCheck({
     text: injected.text,
     tier,
     requiredDisclaimers: disclaimers,
     facts: input.factFields,
+    disclaimerContext,
   })
 
   if (!check.passed) {

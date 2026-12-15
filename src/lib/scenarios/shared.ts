@@ -13,7 +13,7 @@ import {
   type DispositionTier,
 } from '@/lib/types'
 import { TIER_MIN_DISCLAIMERS, arRule } from '@/lib/guard/tier'
-import { injectDisclaimers } from '@/lib/guard/disclaimers'
+import { injectDisclaimers, type DisclaimerContext } from '@/lib/guard/disclaimers'
 import { FALLBACK_TEXT, postCheck, type FactField } from '@/lib/guard/postcheck'
 import { highRiskKinds, type HighRiskKind } from '@/lib/guard/highrisk'
 import { overreachKinds, type OverreachKind } from '@/lib/guard/overreach'
@@ -110,6 +110,8 @@ export interface FinalizeInput {
   raiseSecurityAlert?: boolean
   /** 夜间极简：短版声明 */
   short?: boolean
+  /** 声明变量上下文（SA-2 的统计区间 / 样本晚数 / 更新时间） */
+  disclaimerContext?: DisclaimerContext
 }
 
 export function finalizeScenario(input: FinalizeInput): ScenarioResult {
@@ -117,17 +119,19 @@ export function finalizeScenario(input: FinalizeInput): ScenarioResult {
   const advice = [...(input.advice ?? [])]
   const body = input.body ?? [input.conclusion, ...advice].filter((s) => s.length > 0).join('')
   const short = input.short ?? false
+  const disclaimerContext = { short, ...input.disclaimerContext }
 
-  const injected = injectDisclaimers(body, disclaimers, { short })
+  const injected = injectDisclaimers(body, disclaimers, disclaimerContext)
   const check = postCheck({
     text: injected.text,
     tier,
     requiredDisclaimers: disclaimers,
     facts: input.facts,
+    disclaimerContext,
   })
 
   // 校验不通过时回退模板句，但声明仍须齐全
-  const text = check.passed ? injected.text : injectDisclaimers(FALLBACK_TEXT, disclaimers, { short }).text
+  const text = check.passed ? injected.text : injectDisclaimers(FALLBACK_TEXT, disclaimers, disclaimerContext).text
 
   return {
     scenario: input.scenario,
