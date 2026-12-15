@@ -52,11 +52,16 @@ describe('PG-09 睡前清单 · 3 组 5 项（§5.4.2，FR-PREP-10）', () => {
     expect(groups.reduce((sum, g) => sum + g.total, 0)).toBe(5)
   })
 
-  it('页面按组渲染，并保留「都好了 / 今晚先这样」两个动作', () => {
+  it('页面只渲染 3 个组级勾选，5 个检查点降为条内提示（Q9）', () => {
     const src = page('readiness/page.tsx')
     expect(src).toContain('groupReadiness(view)')
     expect(src).toContain('group.label')
+    expect(src).toContain('toggleReadinessGroup')
+    expect(src).toContain('完成 {view.rowDoneCount}/{view.rowTotal} 条')
     expect(src).toContain('24 小时内不再提醒')
+    // 源码里只有一个 checkbox 元素（组级），不再逐项渲染勾选框
+    expect((src.match(/type="checkbox"/g) ?? []).length).toBe(1)
+    expect(src).not.toContain('item.hint')
   })
 })
 

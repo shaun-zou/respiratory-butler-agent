@@ -5,47 +5,68 @@ const BASE = {
   deviceModel: 'SIM-100',
   latestNight: '2026-03-31',
   sampleNights: 12,
-  handoffOpen: true,
   nightMinimal: false,
 }
 
-describe('PG-06 · 能力入口清单（FR-CHAT-03）', () => {
-  it('固定 6 项，一行一能力', () => {
+describe('PG-06 · 能力入口清单（FR-CHAT-03，Q3 裁决）', () => {
+  it('固定 6 项，与首页五项并轨为六大能力', () => {
     const items = capabilityList(BASE)
     expect(items).toHaveLength(CAPABILITY_COUNT)
-    expect(items.map((i) => i.id)).toEqual(['data', 'wear', 'pairing', 'reports', 'handoff', 'chronic'])
+    expect(items.map((i) => i.id)).toEqual([
+      'prepare',
+      'monitor',
+      'reports',
+      'chronic',
+      'lifestyle',
+      'chat',
+    ])
+    expect(items.map((i) => i.label)).toEqual([
+      '智能准备',
+      '实时监测',
+      '报告与洞察',
+      '慢病管理',
+      '生活方式',
+      '智能交互',
+    ])
     expect(items.every((i) => i.boundary.length > 0)).toBe(true)
   })
 
+  it('转人工不计入能力入口（Q3）', () => {
+    expect(capabilityList(BASE).map((i) => i.id as string)).not.toContain('handoff')
+    expect(capabilityList(BASE).some((i) => i.label.includes('人工服务'))).toBe(false)
+  })
+
+  it('第 6 项为智能交互，指向输入框', () => {
+    const chat = capabilityList(BASE).find((i) => i.id === 'chat')!
+    expect(chat.available).toBe(true)
+    expect(chat.href).toContain('/chat?focus=input')
+  })
+
   it('未开通项标注「首发版本不含」并给替代路径', () => {
-    const chronic = capabilityList(BASE).find((i) => i.id === 'chronic')!
-    expect(chronic.available).toBe(false)
-    expect(chronic.status).toBe(UNAVAILABLE_STATUS)
-    expect(chronic.note).toBeTruthy()
+    const lifestyle = capabilityList(BASE).find((i) => i.id === 'lifestyle')!
+    expect(lifestyle.available).toBe(false)
+    expect(lifestyle.status).toBe(UNAVAILABLE_STATUS)
+    expect(lifestyle.note).toBeTruthy()
   })
 
-  it('状态来自真实数据：设备、样本、服务时段', () => {
-    const withDevice = capabilityList(BASE).find((i) => i.id === 'pairing')!
-    expect(withDevice.status).toContain('SIM-100')
+  it('状态来自真实数据：最近一夜、样本、夜间极简', () => {
+    const reports = capabilityList(BASE).find((i) => i.id === 'reports')!
+    expect(reports.status).toContain('样本 12 晚')
 
-    const noDevice = capabilityList({ ...BASE, deviceModel: null }).find((i) => i.id === 'pairing')!
-    expect(noDevice.status).toContain('还没有绑定设备')
-
-    const closed = capabilityList({ ...BASE, handoffOpen: false }).find((i) => i.id === 'handoff')!
-    expect(closed.status).toContain('留言')
-
-    const empty = capabilityList({ ...BASE, latestNight: null }).find((i) => i.id === 'data')!
+    const empty = capabilityList({ ...BASE, latestNight: null }).find((i) => i.id === 'reports')!
     expect(empty.status).toBe('昨夜数据未上报')
-  })
 
-  it('夜间极简时段如实反映在状态里', () => {
-    const wear = capabilityList({ ...BASE, nightMinimal: true }).find((i) => i.id === 'wear')!
-    expect(wear.status).toContain('夜间极简')
+    const monitor = capabilityList(BASE).find((i) => i.id === 'monitor')!
+    expect(monitor.status).toBe('设备运行中')
+
+    const night = capabilityList({ ...BASE, nightMinimal: true }).find((i) => i.id === 'monitor')!
+    expect(night.status).toContain('夜间极简')
   })
 
   it('所有入口都指向统一对话流或既有承接页', () => {
     for (const item of capabilityList(BASE)) {
-      expect(item.href.startsWith('/chat') || item.href === '/handoff').toBe(true)
+      expect(item.href.startsWith('/chat')).toBe(true)
+      if (item.pageHref) expect(item.pageHref.startsWith('/')).toBe(true)
     }
   })
 })

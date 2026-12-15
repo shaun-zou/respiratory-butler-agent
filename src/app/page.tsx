@@ -9,6 +9,7 @@ import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morni
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
+import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
 import type { ConclusionGrade } from '@/lib/types'
 
 /**
@@ -39,7 +40,7 @@ interface MorningReport {
 
 /** 5 个能力入口 + 状态文案；落点按 §4.4，未开通项不灰置、可点开说明 */
 const CAPABILITIES = [
-  { href: '/readiness', label: '智能准备', status: '3 组 5 项' },
+  { href: '/readiness', label: '智能准备', status: '3 条待确认' },
   { href: '/using', label: '实时监测', status: '设备运行中' },
   { href: '/reports/morning', label: '报告', status: '与首页同源' },
   { href: '/reports/visit-pack', label: '慢病管理', status: '复诊材料' },
@@ -48,7 +49,7 @@ const CAPABILITIES = [
 
 /** 今夜待办 ≤3 条，按「安全 > 时间紧 > 依从」排序（§5.1.2） */
 const TODOS = [
-  { label: '睡前就绪清单', detail: '3/5', action: '去完成', href: '/readiness' },
+  { label: '睡前就绪清单', detail: '3 条待确认', action: '去完成', href: '/readiness' },
   { label: '面罩贴合检查', detail: '戴上前后各一次', action: '看步骤', href: '/prewear' },
   { label: '23:30 后免打扰', detail: '已开启', action: '查看', href: '/messages' },
 ] as const
@@ -71,6 +72,8 @@ export default function HomePage() {
   const [greeting, setGreeting] = useState('你好')
   const [dateLabel, setDateLabel] = useState('')
   const [draft, setDraft] = useState('')
+  /** 睡前列清单对外 3 条：能读到本地状态才显示 x/3，否则只显示「3 条待确认」（Q9） */
+  const [readinessDetail, setReadinessDetail] = useState('3 条待确认')
   const router = useRouter()
 
   async function loadMorning() {
@@ -89,6 +92,17 @@ export default function HomePage() {
     fetchJson<ChurnState>('/api/churn/scan')
       .then((d) => setChurn(d))
       .catch(() => setChurn(null))
+    // 睡前清单：读本地状态后显示 x/3，读不到时保留「3 条待确认」，不假报进度
+    try {
+      const raw = localStorage.getItem(READINESS_STORAGE_KEY)
+      const saved = parseReadiness(raw)
+      if (raw) {
+        const v = readinessView(saved)
+        setReadinessDetail(`${v.rowDoneCount}/${v.rowTotal}`)
+      }
+    } catch {
+      // 本地存储不可用时维持「3 条待确认」
+    }
     // 问候按当地时段切换；首帧统一「你好」，避免服务端与客户端时间不一致导致水合差异
     const now = new Date()
     const hour = now.getHours()
@@ -224,7 +238,9 @@ export default function HomePage() {
             >
               <span>
                 <span className="text-sm text-ink-900">{todo.label}</span>
-                <span className="ml-2 text-meta text-ink-600">{todo.detail}</span>
+                <span className="ml-2 text-meta text-ink-600">
+                  {todo.label === '睡前就绪清单' ? readinessDetail : todo.detail}
+                </span>
               </span>
               <Link
                 href={todo.href}

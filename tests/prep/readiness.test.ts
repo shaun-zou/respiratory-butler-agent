@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  READINESS_GROUPS,
   READINESS_ITEMS,
   emptyReadiness,
+  groupReadiness,
   parseReadiness,
   readinessView,
   serializeReadiness,
   toggleReadiness,
+  toggleReadinessGroup,
 } from '@/lib/prep/readiness'
 
 const NOW = new Date(2026, 2, 10, 20, 30, 0)
@@ -51,5 +54,30 @@ describe('PG-09 · 睡前就绪清单（FR-PREP-10）', () => {
   it('本地存储坏数据回到空状态，不抛错', () => {
     expect(parseReadiness('not-json')).toEqual(emptyReadiness())
     expect(parseReadiness(serializeReadiness({ completed: { water: 'bad' } }))).toEqual(emptyReadiness())
+  })
+
+  it('对外 3 条（3 组 5 检查点），组完成 = 组内全部完成（Q9）', () => {
+    expect(READINESS_GROUPS).toHaveLength(3)
+    let state = emptyReadiness()
+    state = toggleReadiness(state, 'mask', NOW)
+    const half = readinessView(state, NOW)
+    expect(half.rowTotal).toBe(3)
+    expect(half.rowDoneCount).toBe(0)
+
+    state = toggleReadiness(state, 'headband', NOW)
+    const full = readinessView(state, NOW)
+    expect(full.rowDoneCount).toBe(1)
+    expect(groupReadiness(full).find((g) => g.id === 'mask_headband')?.done).toBe(true)
+    expect(full.summary).toContain('2 条')
+  })
+
+  it('组级勾选 = 组内全部完成；取消 = 组内全部清除', () => {
+    const on = toggleReadinessGroup(emptyReadiness(), 'tube_power', NOW)
+    const view = readinessView(on, NOW)
+    expect(view.rowDoneCount).toBe(1)
+    expect(view.items.filter((i) => i.done).map((i) => i.id).sort()).toEqual(['battery', 'tube'])
+
+    const off = toggleReadinessGroup(on, 'tube_power', NOW)
+    expect(readinessView(off, NOW).rowDoneCount).toBe(0)
   })
 })

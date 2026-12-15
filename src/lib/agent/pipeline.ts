@@ -17,6 +17,7 @@ import { arTemplate } from '@/lib/agent/templates'
 import { renderTemplate, type TemplateVars } from '@/lib/agent/templates'
 import { degrade, type DegradeKind } from '@/lib/agent/degrade'
 import { isMinimalMode } from '@/lib/rules/night-window'
+import { serviceWindowState } from '@/lib/handoff/service-window'
 
 export interface PipelineInput {
   text: string
@@ -62,7 +63,8 @@ function capExits(exits: string[]): string[] {
 export function runPipeline(input: PipelineInput): PipelineOutput {
   const at = input.at ?? new Date()
   const minimal = isMinimalMode(at)
-  const disclaimerContext = { short: minimal, ...input.vars }
+  // SA-5 需要服务时段上下文（Q5）：非服务时段不得出现「正在转接 / 预计等待」
+  const disclaimerContext = { short: minimal, serviceOpen: serviceWindowState(at).open, ...input.vars }
   const base: PipelineOutput = {
     text: '',
     tier: null,

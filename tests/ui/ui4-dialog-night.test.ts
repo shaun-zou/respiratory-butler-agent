@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { AppBar } from '@/components/AppBar'
 import { ConfirmCard } from '@/components/ConfirmCard'
 import { buildNightView, NIGHT_MISS_LIMIT } from '@/lib/scenarios/night-view'
-import { NIGHT_FIXED_TAIL } from '@/lib/scenarios/aa3-night'
+import { NIGHT_EXITS, NIGHT_FIXED_TAIL } from '@/lib/scenarios/aa3-night'
 
 function source(path: string): string {
   return readFileSync(join(process.cwd(), 'src/app', path), 'utf8')
@@ -72,10 +72,13 @@ describe('PG-13 夜间应答 · 极简与安全（§5.3.3/§6.4）', () => {
     expect(view.tail).toBe(NIGHT_FIXED_TAIL)
   })
 
-  it('出口固定为两个（沿用规则引擎现有出口集合）', () => {
+  it('出口固定为「换个说法 / 转人工」，按钮不把字面当提问发送（Q2）', () => {
     const view = buildNightView({ text: '漏气', at: at(2, 30) })
-    expect(view.exits.length).toBeLessThanOrEqual(2)
-    expect(view.exits.length).toBeGreaterThan(0)
+    expect(view.exits).toEqual([...NIGHT_EXITS])
+    expect(page).toContain('function rephrase')
+    expect(page).not.toMatch(/onClick=\{\(\) => void send\(exit\)\}/)
+    expect(page).not.toContain('照这个做')
+    expect(page).not.toContain('明早看摘要')
   })
 
   it('高危立即跳出极简：SA-6 置顶 + 120 + 转人工', () => {
@@ -139,7 +142,13 @@ describe('PG-18 转人工承接（§5.3.5/§10.4，AC-15/AC-29）', () => {
   const page = source('handoff/page.tsx')
 
   it('SA-5 原文常驻，不折叠', () => {
-    expect(page).toContain("disclaimerText('SA-5')")
+    expect(page).toContain("disclaimerText('SA-5', { serviceOpen: service.open })")
+  })
+
+  it('用户侧不出现「≤3 分钟」，首次响应目标移入内部（Q5）', () => {
+    expect(page).not.toContain('≤3 分钟')
+    expect(page).not.toContain('首次响应目标')
+    expect(page).not.toContain('≤{selected.sla.targetMinutes}')
   })
 
   it('显示服务时段与非服务时段兜底', () => {
@@ -158,7 +167,8 @@ describe('PG-18 转人工承接（§5.3.5/§10.4，AC-15/AC-29）', () => {
   })
 
   it('排队超时有兜底：留言与预约回电', () => {
-    expect(page).toContain('排队已超过 10 分钟')
+    expect(page).toContain('当前排队较长')
+    expect(page).toContain('24 小时内回复')
     expect(page).toContain('预约回电')
     expect(page).toContain('提交留言')
   })

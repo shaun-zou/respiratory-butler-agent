@@ -16,7 +16,8 @@ describe('PG-18 · 转人工服务时段（FR-CHAT-07 / HO 二、五节）', () 
     expect(state.canMessage).toBe(true)
     expect(state.canCallback).toBe(true)
     expect(state.hours).toBe(SERVICE_HOURS_LABEL)
-    expect(state.notice).toContain('服务时段')
+    expect(state.notice).toContain(SERVICE_HOURS_LABEL)
+    expect(state.notice).toContain('可转接人工')
   })
 
   it('非服务时段只留留言与回电，不显示转接（PG-18 状态补充）', () => {

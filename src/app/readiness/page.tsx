@@ -13,7 +13,8 @@ import {
   parseReadiness,
   readinessView,
   serializeReadiness,
-  toggleReadiness,
+  toggleReadinessGroup,
+  type ReadinessGroupId,
   type ReadinessItemDef,
   type ReadinessState,
   type ReadinessView,
@@ -25,7 +26,7 @@ interface LoadState {
   latestNight: string | null
 }
 
-/** PG-09 睡前就绪清单（FR-PREP-10）：5 项勾选，已完成项 24 小时内不重复提醒。 */
+/** PG-09 睡前就绪清单（FR-PREP-10，Q9）：对外 3 条（3 组），组内 5 检查点只作条内提示。 */
 export default function ReadinessPage() {
   const [data, setData] = useState<LoadState | null>(null)
   const [state, setState] = useState<ReadinessState>(emptyReadiness())
@@ -46,9 +47,9 @@ export default function ReadinessPage() {
       .catch(() => setError('这次没加载出来，可以稍后再试。'))
   }, [])
 
-  function toggle(id: ReadinessItemDef['id']) {
+  function toggleGroup(id: ReadinessGroupId) {
     const now = new Date()
-    const next = toggleReadiness(state, id, now)
+    const next = toggleReadinessGroup(state, id, now)
     setState(next)
     setView(readinessView(next, now))
     try {
@@ -91,7 +92,7 @@ export default function ReadinessPage() {
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-ink-900">{view.summary}</p>
               <span className="text-meta text-ink-600">
-                {view.doneCount}/{view.items.length}
+                完成 {view.rowDoneCount}/{view.rowTotal} 条
               </span>
             </div>
             <p className="mt-1 text-meta text-ink-600">
@@ -100,31 +101,26 @@ export default function ReadinessPage() {
             </p>
             <ul className="mt-3 space-y-3">
               {groupReadiness(view).map((group) => (
-                <li key={group.id}>
-                  <p className="text-meta text-ink-600">
-                    {group.label} · {group.doneCount}/{group.total}
-                  </p>
-                  <ul className="mt-1 space-y-2">
-                    {group.items.map((item) => (
-                      <li key={item.id}>
-                        <label className="flex min-h-touch items-start gap-2 rounded border border-line p-2">
-                          <input
-                            type="checkbox"
-                            checked={item.done}
-                            onChange={() => toggle(item.id)}
-                            className="mt-1 h-5 w-5"
-                          />
-                          <span>
-                            <span className="text-sm text-ink-900">{item.label}</span>
-                            <span className="ml-2 text-meta text-ink-600">{item.hint}</span>
-                            {item.suppressed ? (
-                              <span className="block text-meta text-good-700">已完成，24 小时内不再提醒</span>
-                            ) : null}
-                          </span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
+                <li key={group.id} className="rounded border border-line p-2">
+                  <label className="flex min-h-touch items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={group.done}
+                      onChange={() => toggleGroup(group.id)}
+                      className="mt-1 h-5 w-5"
+                    />
+                    <span>
+                      <span className="text-sm text-ink-900">{group.label}</span>
+                      <span className="mt-1 block text-meta text-ink-600">{group.hint}</span>
+                      {group.done ? (
+                        <span className="mt-1 block text-meta text-good-700">已完成，24 小时内不再提醒</span>
+                      ) : null}
+                      <span className="mt-1 block text-meta text-ink-500">
+                        {/* 5 个检查点降为条内提示，不单独占勾选项 */}
+                        {group.items.map((item) => (item.suppressed ? `${item.label}（已完成）` : item.label)).join(' · ')}
+                      </span>
+                    </span>
+                  </label>
                 </li>
               ))}
             </ul>

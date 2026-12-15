@@ -49,6 +49,24 @@ describe('声明文案 · 六条齐全', () => {
     expect(t).toContain('5 分钟')
     expect(t).toContain('12 小时')
   })
+
+  it('SA-5 按服务时段选版本：非服务时段不出现「正在转接 / 预计等待」（Q5）', () => {
+    const open = disclaimerText('SA-5', { serviceOpen: true })
+    expect(open).toContain('正在为你转接')
+    expect(open).toContain('约 3 分钟')
+    expect(open).not.toContain('≤')
+
+    const closed = disclaimerText('SA-5', { serviceOpen: false })
+    expect(closed).not.toContain('正在转接')
+    expect(closed).not.toContain('预计等待')
+    expect(closed).toContain('非服务时段')
+    expect(closed).toContain('9:00–21:00')
+    expect(closed).toContain('24 小时')
+
+    const closedShort = disclaimerText('SA-5', { short: true, serviceOpen: false })
+    expect(closedShort).not.toContain('正在转人工')
+    expect(closedShort).toContain('服务时段')
+  })
 })
 
 describe('注入规则 · 呈现硬规则', () => {

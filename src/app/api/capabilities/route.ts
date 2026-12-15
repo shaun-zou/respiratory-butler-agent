@@ -13,7 +13,6 @@ import { devices } from '@/lib/db/schema'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { isMinimalMode } from '@/lib/rules/night-window'
-import { serviceWindowState } from '@/lib/handoff/service-window'
 import { capabilityList } from '@/lib/agent/capabilities'
 import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
@@ -82,7 +81,6 @@ export async function GET() {
       deviceModel: device?.model ?? null,
       latestNight,
       sampleNights,
-      handoffOpen: serviceWindowState(now).open,
       nightMinimal: isMinimalMode(now),
     }),
     ruleVersion: defaultRegistry.ruleVersion,

@@ -27,9 +27,6 @@ export default function VisitPackPage() {
   const [confirmed, setConfirmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failure, setFailure] = useState<ExportFailure | null>(null)
-  /** 身份默认脱敏；开启显示全名需二次确认（§5.2.5） */
-  const [showFullName, setShowFullName] = useState(false)
-  const [confirmFullName, setConfirmFullName] = useState(false)
 
   useEffect(() => {
     fetch('/api/reports/visit-pack?subjective=1')
@@ -155,44 +152,10 @@ export default function VisitPackPage() {
           {pack.revisit.note}
           {pack.revisit.estimated ? '（按处方周期估算）' : ''}
         </p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="text-meta text-ink-600">身份 {pack.identity.masked}（已脱敏）</span>
-          {confirmFullName ? (
-            <>
-              <span className="text-meta text-watch-700">开启后姓名会出现在导出材料里，确认？</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowFullName(true)
-                  setConfirmFullName(false)
-                }}
-                className="min-h-touch rounded border border-line-strong px-3 text-meta text-ink-700"
-              >
-                确认显示全名
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmFullName(false)}
-                className="min-h-touch rounded border border-line-strong px-3 text-meta text-ink-700"
-              >
-                取消
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmFullName(true)}
-              className="min-h-touch rounded border border-line-strong px-3 text-meta text-ink-700"
-            >
-              {showFullName ? '已开启显示全名' : '显示全名'}
-            </button>
-          )}
-        </div>
-        {showFullName ? (
-          <p className="mt-1 text-meta text-watch-700">
-            本机演示数据不存全名，导出仍按脱敏显示；是否展示全名待合规确认。
-          </p>
-        ) : null}
+        {/* Q6：M1 身份只读脱敏 */}
+        <p className="mt-2 text-meta text-ink-600">
+          身份信息（已脱敏）｜M1 仅支持脱敏显示；全名展示待合规确认后开放。当前值 {pack.identity.masked}
+        </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
             aria-label="复诊日"

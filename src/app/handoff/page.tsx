@@ -198,7 +198,8 @@ function HandoffInner() {
         right={<AppBarAction href="/chat" label="对话">对话</AppBarAction>}
       />
 
-      <Disclaimer text={disclaimerText('SA-5')} />
+      {/* SA-5 按服务时段选版本（Q5）：只有服务时段才出现「正在转接」 */}
+      {service ? <Disclaimer text={disclaimerText('SA-5', { serviceOpen: service.open })} /> : null}
 
       <p className="text-sm text-ink-600">
         工单草稿由助手预填，<strong>提交必须由你确认</strong>。草稿 24 小时未确认自动失效。
@@ -304,15 +305,13 @@ function HandoffInner() {
 
           <dl className="mt-2 space-y-1 text-meta text-ink-600">
             <div className="flex justify-between gap-2">
-              <dt>SLA</dt>
+              <dt>排队提示</dt>
               <dd className={selected.sla.overdue ? 'text-action-700' : ''}>{selected.sla.label}</dd>
             </div>
-            <div className="flex justify-between gap-2">
-              <dt>首次响应目标</dt>
-              <dd>≤{selected.sla.targetMinutes} 分钟</dd>
-            </div>
             {selected.sla.fallback ? (
-              <div className="text-watch-700">排队已超过 10 分钟：可先留言或预约回电，不必一直等。</div>
+              <div className="text-watch-700">
+                当前排队较长，已为你保留工单，可先留言，我们 24 小时内回复。
+              </div>
             ) : null}
             {selected.sla.urgentAlarm ? (
               <div className="text-action-700">紧急工单已触发安全告警，服务时段将优先处理。</div>

@@ -7,6 +7,7 @@
 
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { TIER_MIN_DISCLAIMERS } from '@/lib/guard/tier'
+import { SERVICE_HOURS_LABEL } from '@/lib/handoff/service-window'
 
 export interface DisclaimerContext {
   /** SA-2 变量；变量名与 AR-04 模板一致（PRD V1.2 变量字典 {last_update}） */
@@ -18,6 +19,11 @@ export interface DisclaimerContext {
   /** SA-5 变量（占位：3 分钟 / 24 小时，待运营确认） */
   waitMin?: number
   replyHour?: number
+  /**
+   * 是否处于人工服务时段（Q5：只有服务时段才出现「正在转接 / 预计等待」）。
+   * 缺省按服务时段口径，调用方凡能判定时段都必须显式传入。
+   */
+  serviceOpen?: boolean
   /** 短版：夜间极简时段 / 弱网 / 降级 */
   short?: boolean
 }
@@ -34,7 +40,9 @@ const FULL: Record<DisclaimerId, (c: DisclaimerContext) => string> = {
   'SA-4': () =>
     '这属于医疗判断范围，我不能给出结论或数值建议。可以帮你整理材料，或转接服务商、医生。',
   'SA-5': (c) =>
-    `这个问题需要人工协助，正在为你转接，预计等待约 ${c.waitMin ?? 3} 分钟；也可以留言，我们 ${c.replyHour ?? 24} 小时内回复。`,
+    c.serviceOpen === false
+      ? `这个问题需要人工协助。当前为非服务时段（${SERVICE_HOURS_LABEL}），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 ${c.replyHour ?? 24} 小时。`
+      : `这个问题需要人工协助，正在为你转接，预计等待约 ${c.waitMin ?? 3} 分钟；也可以留言，我们 ${c.replyHour ?? 24} 小时内回复。`,
   'SA-6': () => '请立即联系 120 或就近急诊，不要等待。',
 }
 
@@ -44,7 +52,10 @@ const SHORT: Record<DisclaimerId, (c: DisclaimerContext) => string> = {
   'SA-2': () => '数据来自你的设备，可能与医院监测口径不同。',
   'SA-3': () => '这不是诊断；症状加重请及时就医。',
   'SA-4': () => '这需要医生判断，我可以帮你整理材料。',
-  'SA-5': () => '正在转人工，也可以先留言。',
+  'SA-5': (c) =>
+    c.serviceOpen === false
+      ? `现在不在服务时段（${SERVICE_HOURS_LABEL}），可以先留言，服务时段内回复。`
+      : '正在转人工，也可以先留言。',
   'SA-6': () => '请立即联系 120 或就近急诊，不要等待。',
 }
 

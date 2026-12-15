@@ -39,10 +39,11 @@ describe('PG-15 复诊材料 · 字段勾选与脱敏（AC-31）', () => {
     expect(src).toContain('defaultSelectedFields')
   })
 
-  it('身份默认脱敏，显示全名需二次确认', () => {
+  it('身份只读脱敏，不提供「显示全名」开关（Q6）', () => {
     expect(src).toContain('已脱敏')
-    expect(src).toContain('显示全名')
-    expect(src).toContain('开启后姓名会出现在导出材料里，确认？')
+    expect(src).toContain('仅支持脱敏')
+    expect(src).not.toContain('显示全名')
+    expect(src).not.toContain('确认显示全名')
   })
 
   it('敏感字段默认不勾选并就地标注', () => {
@@ -189,7 +190,9 @@ describe('PG-06 能力清单（FR-CHAT-03）', () => {
     expect(src).toContain('item.boundary')
   })
 
-  it('首页 5 项与本页 6 项的数量口径标注待确认', () => {
-    expect(src).toContain('两处数量口径待产品确认')
+  it('六项与首页五项并轨，不再标「数量口径待确认」（Q3）', () => {
+    expect(src).not.toContain('两处数量口径待产品确认')
+    expect(src).toContain('智能交互')
+    expect(src).toContain('不计入能力入口')
   })
 })

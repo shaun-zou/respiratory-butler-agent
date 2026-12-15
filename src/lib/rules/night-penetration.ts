@@ -31,6 +31,7 @@ export const NOT_PENETRABLE: readonly string[] = [
   'AR-14 退款与售后',
   'AR-17 涉法涉诉',
   'AR-18 特殊人群',
+  'AR-09 血氧 / 心率异常（M1 按 LA-3 静默、只落库，待医学确认 #65）',
   'LA-1 自助建议',
   'LA-2 推送关怀',
   'LA-3 建议就医',

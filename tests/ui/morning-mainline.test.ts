@@ -91,6 +91,13 @@ describe('PG-01 首页 · 分区顺序与入口落点（§4.4/§4.6）', () => {
     expect((block.match(/action:/g) ?? []).length).toBeLessThanOrEqual(3)
   })
 
+  it('睡前清单不显示 3/5，读不到本地状态时只说「3 条待确认」（Q9）', () => {
+    expect(home).not.toContain('3/5')
+    expect(home).toContain('3 条待确认')
+    expect(home).toContain('readinessDetail')
+    expect(home).toContain('rowDoneCount')
+  })
+
   it('「昨夜未使用」与「未绑定」区分：空态出口是记录感受，不是去配对', () => {
     expect(home).toContain("action={{ label: '记录昨晚感受', href: '/disconnect' }}")
     expect(home).not.toMatch(/昨夜未使用[\s\S]{0,80}去配对/)
