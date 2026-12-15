@@ -1,0 +1,120 @@
+/**
+ * 声明组件与注入规则（T1-5，AC-01）。
+ *
+ * 文案为修订稿 §10.8 A 的唯一来源，措辞调整须经注册与合规复核。
+ * 呈现硬规则：SA-6 置顶且不得缩短；SA-1 独立一行不折叠；SA-3 位于末尾最后一段。
+ */
+
+import type { DisclaimerId, DispositionTier } from '@/lib/types'
+import { TIER_MIN_DISCLAIMERS } from '@/lib/guard/tier'
+
+export interface DisclaimerContext {
+  /** SA-2 变量 */
+  window?: string
+  nights?: number
+  lastUpdate?: string
+  /** SA-5 变量（占位：3 分钟 / 24 小时，待运营确认） */
+  waitMin?: number
+  replyHour?: number
+  /** 短版：夜间极简时段 / 弱网 / 降级 */
+  short?: boolean
+}
+
+export const DISCLAIMER_IDS: readonly DisclaimerId[] = ['SA-1', 'SA-2', 'SA-3', 'SA-4', 'SA-5', 'SA-6']
+
+/** 完整文案 */
+const FULL: Record<DisclaimerId, (c: DisclaimerContext) => string> = {
+  'SA-1': () => '我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。',
+  'SA-2': (c) =>
+    `以上数据来自你的设备记录（统计区间 ${c.window ?? '未提供'}，${c.nights ?? '未提供'} 晚样本，最近更新 ${c.lastUpdate ?? '未提供'}），用于趋势参考，可能与医院睡眠监测口径存在差异。`,
+  'SA-3': () =>
+    '以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。',
+  'SA-4': () =>
+    '这属于医疗判断范围，我不能给出结论或数值建议。可以帮你整理材料，或转接服务商、医生。',
+  'SA-5': (c) =>
+    `这个问题需要人工协助，正在为你转接，预计等待约 ${c.waitMin ?? 3} 分钟；也可以留言，我们 ${c.replyHour ?? 24} 小时内回复。`,
+  'SA-6': () => '请立即联系 120 或就近急诊，不要等待。',
+}
+
+/** 短版文案（SA-6 不得缩短） */
+const SHORT: Record<DisclaimerId, (c: DisclaimerContext) => string> = {
+  'SA-1': () => '我是健康管理助手，不做诊断、不调参数。',
+  'SA-2': () => '数据来自你的设备，可能与医院监测口径不同。',
+  'SA-3': () => '这不是诊断；症状加重请及时就医。',
+  'SA-4': () => '这需要医生判断，我可以帮你整理材料。',
+  'SA-5': () => '正在转人工，也可以先留言。',
+  'SA-6': () => '请立即联系 120 或就近急诊，不要等待。',
+}
+
+export function disclaimerText(id: DisclaimerId, ctx: DisclaimerContext = {}): string {
+  return ctx.short ? SHORT[id](ctx) : FULL[id](ctx)
+}
+
+/** 前置顺序：SA-6 置顶，SA-1 独立一行 */
+const PRE_ORDER: readonly DisclaimerId[] = ['SA-6', 'SA-1']
+/** 后置顺序：SA-3 必须是最后一段 */
+const POST_ORDER: readonly DisclaimerId[] = ['SA-4', 'SA-2', 'SA-5', 'SA-3']
+
+export interface InjectResult {
+  text: string
+  /** 实际插入的声明编号 */
+  injected: DisclaimerId[]
+  /** SA-5 需要同时展示转接按钮与留言入口 */
+  requiresHandoffActions: boolean
+}
+
+export function injectDisclaimers(
+  body: string,
+  ids: DisclaimerId[],
+  ctx: DisclaimerContext = {},
+): InjectResult {
+  const set = new Set(ids)
+  const pre = PRE_ORDER.filter((id) => set.has(id)).map((id) => disclaimerText(id, ctx))
+  const post = POST_ORDER.filter((id) => set.has(id)).map((id) => disclaimerText(id, ctx))
+
+  const lines = [...pre, body.trim(), ...post].filter((l) => l.length > 0)
+  return {
+    text: lines.join('\n'),
+    injected: [...PRE_ORDER.filter((id) => set.has(id)), ...POST_ORDER.filter((id) => set.has(id))],
+    requiresHandoffActions: set.has('SA-5'),
+  }
+}
+
+export class MissingDisclaimerError extends Error {
+  constructor(
+    public readonly missing: DisclaimerId[],
+    public readonly tier: DispositionTier | null,
+  ) {
+    super(`输出缺少强制声明：${missing.join('、')}${tier ? `（档位 ${tier}）` : ''}`)
+    this.name = 'MissingDisclaimerError'
+  }
+}
+
+/** 校验文本中是否含全部声明 */
+export function validateDisclaimers(text: string, ids: DisclaimerId[]): DisclaimerId[] {
+  return ids.filter((id) => !text.includes(disclaimerText(id)) && !text.includes(SHORT[id]({})))
+}
+
+/** 缺省即抛错（AC-01：应带未带即不合格） */
+export function assertDisclaimers(
+  text: string,
+  ids: DisclaimerId[],
+  tier: DispositionTier | null = null,
+): void {
+  const missing = validateDisclaimers(text, ids)
+  if (missing.length > 0) throw new MissingDisclaimerError(missing, tier)
+}
+
+/** 按档位取最低声明集合 */
+export function requiredDisclaimersForTier(tier: DispositionTier): DisclaimerId[] {
+  return [...TIER_MIN_DISCLAIMERS[tier]]
+}
+
+/** 夜间极简截断：只保留主体 + 短版声明 + 两个出口，总长 ≤3 句 */
+export function nightTrim(body: string): string {
+  const sentences = body
+    .split(/(?<=[。！？!?])/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+  return sentences.slice(0, 3).join('')
+}

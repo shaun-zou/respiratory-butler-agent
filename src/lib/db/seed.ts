@@ -1,0 +1,128 @@
+/**
+ * 种子数据（T0-7）：30 晚，含全部异常类型。
+ *
+ * 质量分布预期：正常夜 A 级、漏气/断连/补传夜 A 级（结构正常）、
+ * 脏夜 D 级、样本不足夜 C 级、机型不支持夜 B 级。
+ */
+
+import type { Db } from '@/lib/db/client'
+import { devices, telemetrySegments, users } from '@/lib/db/schema'
+import { assessQuality } from '@/lib/rules/quality'
+import { ingestSegments, sortSegments } from '@/lib/telemetry/ingest'
+import { simulateNap, simulateNight, type NightKind } from '@/lib/telemetry/simulator'
+import { UNSUPPORTED, type TelemetrySegment } from '@/lib/telemetry/fields'
+
+export const SEED_USER_ID = 'u-seed-1'
+export const SEED_DEVICE_SN = 'SIM-001'
+export const SEED_MODEL = 'SIM-100'
+
+/** 30 晚的配方分布 */
+export const SEED_PLAN: Array<{ nightDate: string; kind: NightKind }> = (() => {
+  const kinds: NightKind[] = [
+    'normal', 'normal', 'normal', 'leak', 'normal',
+    'normal', 'disconnect', 'normal', 'normal', 'normal',
+    'backfill', 'normal', 'normal', 'leak', 'normal',
+    'normal', 'short', 'normal', 'normal', 'dirty',
+    'normal', 'normal', 'leak', 'normal', 'disconnect',
+    'normal', 'normal', 'backfill', 'normal', 'dirty',
+  ]
+  return kinds.map((kind, i) => {
+    const day = 2 + i
+    const nightDate = `2026-03-${String(day).padStart(2, '0')}`
+    return { nightDate, kind }
+  })
+})()
+
+export interface SeedResult {
+  nights: number
+  segments: number
+  qualityCounts: Record<string, number>
+  kinds: Record<string, number>
+}
+
+function toRow(s: TelemetrySegment, quality: string, reasons: Array<{ code: string; detail: string }>) {
+  return {
+    deviceSn: s.deviceSn,
+    model: s.model,
+    firmware: s.firmware,
+    nightDate: s.nightDate,
+    segmentNo: s.segmentNo,
+    startTs: s.startTs,
+    endTs: s.endTs,
+    usageMinutes: s.usageMinutes,
+    eventIndex: s.eventIndex,
+    leakMedian: s.leakMedian,
+    leakP95: s.leakP95,
+    pressureAvg: s.pressureAvg,
+    pressureP95: s.pressureP95,
+    mode: s.mode,
+    alarmCodes: s.alarmCodes,
+    spo2Avg: s.spo2Avg,
+    spo2Min: s.spo2Min,
+    hrAvg: s.hrAvg,
+    position:
+      s.position === UNSUPPORTED || s.position === null || typeof s.position === 'string'
+        ? s.position
+        : { ...s.position },
+    dataCompleteness: s.dataCompleteness,
+    clockDriftSeconds: s.clockDriftSeconds,
+    sourceChannel: s.sourceChannel,
+    ingestedAt: s.ingestedAt,
+    isNap: s.isNap ?? false,
+    quality,
+    qualityReasons: reasons,
+  }
+}
+
+export async function seedDatabase(db: Db): Promise<SeedResult> {
+  await db.insert(users).values({
+    id: SEED_USER_ID,
+    cohort: 'PB-2',
+    timezone: 'Asia/Shanghai',
+    ageGroup: 'adult',
+  })
+
+  await db.insert(devices).values({
+    id: 'd-seed-1',
+    userId: SEED_USER_ID,
+    deviceSn: SEED_DEVICE_SN,
+    model: SEED_MODEL,
+    firmware: '1.4.2',
+    capabilities: { leak: true, spo2: true, position: true, pressure: true },
+  })
+
+  const qualityCounts: Record<string, number> = {}
+  const kinds: Record<string, number> = {}
+  let totalSegments = 0
+
+  for (const plan of SEED_PLAN) {
+    const segs = simulateNight({
+      kind: plan.kind,
+      nightDate: plan.nightDate,
+      deviceSn: SEED_DEVICE_SN,
+      model: SEED_MODEL,
+      seed: 1000 + plan.nightDate.charCodeAt(9),
+    })
+    const { inserted } = ingestSegments([], segs)
+    const sorted = sortSegments(inserted)
+    const { quality, reasons } = assessQuality(sorted)
+
+    await db.insert(telemetrySegments).values(
+      sorted.map((s) => toRow(s, quality, reasons.map((r) => ({ code: r.code, detail: r.detail })))),
+    )
+
+    qualityCounts[quality] = (qualityCounts[quality] ?? 0) + 1
+    kinds[plan.kind] = (kinds[plan.kind] ?? 0) + 1
+    totalSegments += sorted.length
+  }
+
+  // 一段白天补觉：单独记账，不并入当夜达标判定
+  const nap = simulateNap('2026-03-10', SEED_DEVICE_SN, 99)
+  const napQuality = assessQuality([nap])
+  await db.insert(telemetrySegments).values(
+    toRow(nap, napQuality.quality, napQuality.reasons.map((r) => ({ code: r.code, detail: r.detail }))),
+  )
+  totalSegments += 1
+
+  return { nights: SEED_PLAN.length, segments: totalSegments, qualityCounts, kinds }
+}

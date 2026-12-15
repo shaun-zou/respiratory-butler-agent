@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+
+# production
+build/
+dist/
+
+# pglite (process-local postgres data)
+.pglite/
+.pglite-*
+
+# environment variables
+.env
+.env.local
+.env.*.local
+
+# debug / logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+
+# vercel / deployment
+.vercel
+.turbo
+
+# IDE
+.vscode/
+.idea/
