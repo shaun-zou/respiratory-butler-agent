@@ -28,6 +28,73 @@ export interface VisitPackRow {
   selected: boolean
 }
 
+/** 身份字段默认脱敏，且默认不勾选（AC-31：0 例默认全选） */
+export const IDENTITY_FIELD = '身份信息'
+
+/** 敏感字段默认不勾选，由用户逐项开启（FR-CHR-04 / AC-31） */
+export const SENSITIVE_FIELDS = ['体重', '饮酒', '情绪'] as const
+
+const DEFAULT_UNSELECTED = [IDENTITY_FIELD, ...SENSITIVE_FIELDS]
+
+/** 无明确复诊日时的处方周期估算（天） */
+export const DEFAULT_PRESCRIPTION_DAYS = 30
+
+export interface RevisitPlan {
+  date: string | null
+  /** 是否由处方周期估算 */
+  estimated: boolean
+  /** 用户是否已确认复诊日 */
+  confirmed: boolean
+  /** 确认前不推送、不导出（FR-CHR-04） */
+  canPush: boolean
+  note: string
+}
+
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/** 复诊日：有明确日期即用；没有则按处方周期估算，确认后才允许出站 */
+export function planRevisit(input: {
+  explicitDate?: string | null
+  latestNightDate?: string | null
+  prescriptionDays?: number
+  confirmed?: boolean
+}): RevisitPlan {
+  if (input.explicitDate) {
+    return {
+      date: input.explicitDate,
+      estimated: false,
+      confirmed: true,
+      canPush: true,
+      note: '已按明确的复诊日准备材料。',
+    }
+  }
+  const latest = input.latestNightDate ?? null
+  if (latest === null) {
+    return {
+      date: null,
+      estimated: true,
+      confirmed: false,
+      canPush: false,
+      note: '还没有可用数据，无法估算复诊日。',
+    }
+  }
+  const date = addDays(latest, input.prescriptionDays ?? DEFAULT_PRESCRIPTION_DAYS)
+  const confirmed = input.confirmed === true
+  return {
+    date,
+    estimated: true,
+    confirmed,
+    canPush: confirmed,
+    note: confirmed
+      ? '复诊日已确认，可以导出材料。'
+      : `按处方周期估算为 ${date}，请先确认复诊日，确认前不推送。`,
+  }
+}
+
 export interface VisitPackSection {
   key: string
   title: string
@@ -41,9 +108,16 @@ export interface VisitPackInput {
   questions?: string[]
   device?: { model: string; firmware: string } | null
   generatedAt?: Date
-  /** 用户勾选的字段 label；缺省全选 */
+  /** 用户勾选的字段 label；缺省按默认勾选（敏感字段与身份字段不勾选） */
   selectedFields?: string[]
   ruleVersion?: string
+  /** 是否展示主观记录板块（体重 / 饮酒 / 情绪，默认不勾选） */
+  includeSubjective?: boolean
+  subjective?: { weight?: string | null; alcohol?: string | null; mood?: string | null }
+  /** 明确复诊日；缺省按处方周期估算并等待用户确认 */
+  revisitDate?: string | null
+  revisitConfirmed?: boolean
+  prescriptionDays?: number
 }
 
 export interface VisitPack {
@@ -55,6 +129,11 @@ export interface VisitPack {
   sourceStatement: string
   aiDisclosure: string
   selectableFields: string[]
+  /** 默认勾选字段（敏感字段与身份字段不在其中） */
+  defaultSelectedFields: string[]
+  /** 敏感字段，默认不勾选 */
+  sensitiveFields: string[]
+  revisit: RevisitPlan
   layout: { text: string; badge: '示例' | null }
   ruleVersion: string
   /** 打印版 HTML（可由浏览器打印为 PDF） */
@@ -82,8 +161,10 @@ function eventLabel(type: string): string {
 export function buildVisitPack(input: VisitPackInput): VisitPack {
   const generatedAt = input.generatedAt ?? new Date()
   const selected = new Set(input.selectedFields ?? [])
-  const allSelected = input.selectedFields === undefined
-  const isSelected = (label: string) => allSelected || selected.has(label)
+  const isDefaultSelected = (label: string) => !DEFAULT_UNSELECTED.includes(label)
+  // AC-31：默认不全选——身份与敏感字段默认不勾选；显式传入时只按用户勾选
+  const isSelected = (label: string) =>
+    input.selectedFields === undefined ? isDefaultSelected(label) : selected.has(label)
 
   const sorted = [...input.nights].sort((a, b) => a.nightDate.localeCompare(b.nightDate))
   const usable = sorted.filter((n) => n.quality === 'A' || n.quality === 'B')
@@ -93,6 +174,7 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
 
   const from = sorted[0]?.nightDate ?? ''
   const to = sorted[sorted.length - 1]?.nightDate ?? ''
+  const identity = { masked: maskIdentity(input.userId) }
 
   const overview: VisitPackSection = {
     key: 'overview',
@@ -122,6 +204,11 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
         value: input.device ? `${input.device.model} / 固件 ${input.device.firmware}` : '未提供',
         selected: isSelected('设备'),
       },
+      {
+        label: IDENTITY_FIELD,
+        value: `已脱敏 ${identity.masked}`,
+        selected: isSelected(IDENTITY_FIELD),
+      },
     ],
   }
 
@@ -140,7 +227,7 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
   const events = input.events ?? []
   const eventRows: VisitPackRow[] =
     events.length === 0
-      ? [{ label: '异常事件', value: '本区间未识别到异常事件', selected: true }]
+      ? [{ label: '异常事件', value: '本区间未识别到异常事件', selected: isSelected('异常事件') }]
       : events.map((e) => ({
           label: `${e.nightDate} ${eventLabel(e.type)}`,
           value: `${e.startTs.toISOString().slice(11, 16)}–${e.endTs.toISOString().slice(11, 16)}｜状态 ${
@@ -152,13 +239,37 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
   const questions = input.questions ?? []
   const questionRows: VisitPackRow[] =
     questions.length === 0
-      ? [{ label: '待咨询问题', value: '暂无', selected: true }]
+      ? [{ label: '待咨询问题', value: '暂无', selected: isSelected('待咨询问题') }]
       : questions.map((q, i) => ({ label: `问题 ${i + 1}`, value: q, selected: isSelected(`问题 ${i + 1}`) }))
 
-  const sections: VisitPackSection[] = [overview, trend, { key: 'events', title: '异常事件清单', rows: eventRows }, { key: 'questions', title: '待咨询问题清单', rows: questionRows }]
+  const sections: VisitPackSection[] = [
+    overview,
+    trend,
+    { key: 'events', title: '异常事件清单', rows: eventRows },
+    { key: 'questions', title: '待咨询问题清单', rows: questionRows },
+  ]
 
-  const identity = { masked: maskIdentity(input.userId) }
+  // 敏感字段默认不勾选，用户逐项开启后才出站（FR-CHR-04 / AC-31）
+  if (input.includeSubjective === true) {
+    sections.push({
+      key: 'subjective',
+      title: '主观记录（默认不勾选）',
+      rows: [
+        { label: '体重', value: input.subjective?.weight ?? '未提供', selected: isSelected('体重') },
+        { label: '饮酒', value: input.subjective?.alcohol ?? '未提供', selected: isSelected('饮酒') },
+        { label: '情绪', value: input.subjective?.mood ?? '未提供', selected: isSelected('情绪') },
+      ],
+    })
+  }
+
   const layout = renderValue(VISIT_PACK_LAYOUT)
+  const selectableFields = sections.flatMap((s) => s.rows.map((r) => r.label))
+  const revisit = planRevisit({
+    explicitDate: input.revisitDate,
+    latestNightDate: to === '' ? null : to,
+    prescriptionDays: input.prescriptionDays,
+    confirmed: input.revisitConfirmed,
+  })
 
   const pack: Omit<VisitPack, 'html'> = {
     title: '复诊材料',
@@ -167,7 +278,10 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
     sections,
     sourceStatement: DATA_SOURCE_STATEMENT,
     aiDisclosure: AI_DISCLOSURE,
-    selectableFields: sections.flatMap((s) => s.rows.map((r) => r.label)),
+    selectableFields,
+    defaultSelectedFields: selectableFields.filter(isDefaultSelected),
+    sensitiveFields: [...SENSITIVE_FIELDS],
+    revisit,
     layout: { text: layout.text, badge: layout.badge },
     ruleVersion: input.ruleVersion ?? 'v1',
   }
@@ -214,6 +328,9 @@ export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
     `<p class="meta">用户 ${esc(pack.identity.masked)}｜生成时间 ${esc(pack.generatedAt)}｜规则版本 ${esc(pack.ruleVersion)}｜版式 ${esc(pack.layout.text)}${
       pack.layout.badge ? ` <span class="badge">${esc(pack.layout.badge)}</span>` : ''
     }</p>`,
+    pack.revisit.date
+      ? `<p class="meta">复诊日 ${esc(pack.revisit.date)}${pack.revisit.estimated ? '（按处方周期估算，已确认）' : ''}</p>`
+      : '',
     sections,
     `<p class="note">${esc(pack.sourceStatement)}</p>`,
     `<p class="note">${esc(pack.aiDisclosure)}</p>`,
@@ -229,6 +346,7 @@ export function exportVisitPackJson(pack: VisitPack): string {
       generatedAt: pack.generatedAt,
       identity: pack.identity,
       ruleVersion: pack.ruleVersion,
+      revisit: pack.revisit,
       sections: pack.sections.map((s) => ({
         key: s.key,
         title: s.title,

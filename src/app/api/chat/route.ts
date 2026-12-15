@@ -256,6 +256,8 @@ export async function POST(req: Request) {
     tools: out.tools,
     postCheckPassed: out.postCheckPassed,
     steps: out.steps,
+    lapse: out.lapse,
+    relax: out.relax,
     ruleVersion: defaultRegistry.ruleVersion,
     isPlaceholder: true,
   })

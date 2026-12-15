@@ -7,6 +7,7 @@ import type { Db } from '@/lib/db/client'
 import type { ChatData, ChatTurnOutput } from '@/lib/agent/chat-turn'
 import { buildHandoffContext } from '@/lib/handoff/context'
 import { handoffEntryFor } from '@/lib/handoff/entry'
+import { lapseTicketMeta } from '@/lib/scenarios/bb5-lapse'
 import { createDraft, type StoredHandoff } from '@/lib/handoff/store'
 import { slaFor } from '@/lib/handoff/sla'
 
@@ -22,34 +23,59 @@ export async function persistChatHandoff(
 ): Promise<ChatHandoffResult | null> {
   if (!input.out.requiresHandoff) return null
 
-  const entry = handoffEntryFor({
+  const lapseMeta = input.out.lapse
+    ? lapseTicketMeta({ careSent: input.out.lapse.careSent, outreachBlocked: input.out.lapse.outreachBlocked })
+    : null
+  const entry = lapseMeta ?? handoffEntryFor({
     scenario: input.out.scenario,
     tier: input.out.tier,
     text: input.text,
   })
   const turns = input.out.session.context.turns
+  const nights = (input.data?.nights ?? []).map((n) => ({
+    nightDate: n.nightDate,
+    usageMinutes: n.usageMinutes,
+    ahi: n.ahi,
+    leakP95: n.leakP95,
+    quality: n.quality,
+  }))
+  const interventions = turns
+    .slice(0, -1)
+    .filter((t) => t.role === 'assistant')
+    .slice(-2)
+    .map((t) => t.content.slice(0, 80))
   const context = buildHandoffContext({
     sessionId: input.sessionId,
     trigger: entry.trigger,
     topic: entry.topic,
     messages: turns.map((t) => ({ role: t.role, content: t.content, at: t.at })),
-    nights: (input.data?.nights ?? []).map((n) => ({
-      nightDate: n.nightDate,
-      usageMinutes: n.usageMinutes,
-      ahi: n.ahi,
-      leakP95: n.leakP95,
-      quality: n.quality,
-    })),
+    nights,
     device: input.data?.deviceModel
       ? { model: input.data.deviceModel, firmware: input.data.deviceFirmware ?? 'unknown' }
       : null,
     tier: input.out.tier ?? 'LB-1',
     hitRuleIds: input.out.ruleIds,
     disclaimerIds: input.out.disclaimers,
-    aiActions: ['已完成规则判定并给出回答', '已展示转人工入口'],
-    userRejections: [],
+    aiActions: lapseMeta
+      ? lapseMeta.aiActions
+      : ['已完成规则判定并给出回答', '已展示转人工入口'],
+    userRejections: input.out.lapse?.outreachBlocked ? ['用户明确拒绝沟通'] : [],
     emotionalFlag: false,
     plan: null,
+    lapse: input.out.lapse
+      ? {
+          signal: input.out.lapse.signal,
+          blockerGuess: input.out.lapse.blockerGuess,
+          adherenceCurve: (input.data?.nights ?? []).map((n) => ({
+            nightDate: n.nightDate,
+            usageMinutes: n.usageMinutes,
+            adherenceOk: n.adherenceOk,
+          })),
+          interventions,
+          careSent: input.out.lapse.careSent,
+          outreachBlocked: input.out.lapse.outreachBlocked,
+        }
+      : null,
   })
 
   const { ticket, merged } = await createDraft(db, {
@@ -59,11 +85,12 @@ export async function persistChatHandoff(
     priority: entry.priority,
     context,
     userExpectation:
-      entry.topic === 'urgent_symptom'
+      lapseMeta?.userExpectation ??
+      (entry.topic === 'urgent_symptom'
         ? '希望尽快获得人工帮助'
         : entry.topic === 'device_pairing'
           ? '希望解决设备配对问题'
-          : '希望人工协助处理',
+          : '希望人工协助处理'),
     recommendedAction: entry.recommendedAction,
     at: input.at,
   })

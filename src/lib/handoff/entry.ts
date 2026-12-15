@@ -21,6 +21,8 @@ export const TOPIC_LABELS: Record<string, string> = {
   user_request: '用户主动转人工',
   safety_boundary: '安全边界/越界诉求',
   data_question: '数据与报告疑问',
+  lapse_followup: '依从性流失随访',
+  export_failure: '复诊材料导出失败',
   general: '其他',
 }
 
@@ -29,6 +31,14 @@ export function handoffEntryFor(input: {
   tier: DispositionTier | null
   text: string
 }): HandoffEntry {
+  if (input.scenario === 'BB-5') {
+    return {
+      topic: 'lapse_followup',
+      trigger: 'rule',
+      priority: 'high',
+      recommendedAction: '人工随访：先了解具体卡点，再与用户确认面罩或服务方案；不在对话内二次劝说',
+    }
+  }
   if (input.scenario === 'AA-7') {
     return {
       topic: 'urgent_symptom',

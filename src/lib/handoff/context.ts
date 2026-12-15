@@ -21,6 +21,19 @@ export interface HandoffNightSummary {
   quality: string
 }
 
+/** BB-5 流失随访工单补充信息（FR-CHR-08） */
+export interface HandoffLapse {
+  signal: string
+  /** 卡点猜测（漏气 / 憋闷 / 入睡难），无则 null */
+  blockerGuess: string | null
+  /** 依从性曲线：逐夜使用与达标 */
+  adherenceCurve: Array<{ nightDate: string; usageMinutes: number; adherenceOk: boolean }>
+  /** 既有干预记录（此前已给过的建议） */
+  interventions: string[]
+  careSent: boolean
+  outreachBlocked: boolean
+}
+
 export interface HandoffInput {
   sessionId: string
   trigger: 'user' | 'rule' | 'ai'
@@ -40,6 +53,8 @@ export interface HandoffInput {
   plan?: { focus: string; current: string } | null
   /** 未授权的第三方数据标签，落库前必须剔除 */
   unauthorizedTags?: string[]
+  /** BB-5 流失随访补充信息 */
+  lapse?: HandoffLapse | null
 }
 
 export interface HandoffContext {
@@ -58,6 +73,8 @@ export interface HandoffContext {
   userRejections: string[]
   emotionalFlag: boolean
   plan: { focus: string; current: string } | null
+  /** BB-5 流失随访补充信息 */
+  lapse: HandoffLapse | null
   /** 人工可读摘要 */
   readable: string
   /** 是否已剔除未授权数据 */
@@ -79,6 +96,7 @@ export function buildHandoffContext(input: HandoffInput): HandoffContext {
   const device = input.device ?? null
   const emotionalFlag = input.emotionalFlag ?? false
   const plan = input.plan ?? null
+  const lapse = input.lapse ?? null
 
   const readable = [
     `触发：${input.trigger}｜议题：${input.topic}`,
@@ -89,6 +107,12 @@ export function buildHandoffContext(input: HandoffInput): HandoffContext {
           .map((n) => `${n.nightDate} 用 ${n.usageMinutes} 分钟，AHI ${n.ahi ?? '无有效数据'}`)
           .join('；')}`
       : '近 7 夜无有效数据',
+    lapse
+      ? `流失信号：${lapse.signal}｜卡点猜测：${lapse.blockerGuess ?? '未识别'}｜${
+          lapse.outreachBlocked ? '用户明确拒绝沟通，仅内部流转' : lapse.careSent ? '已发 1 条低打扰关切' : '本轮未重复触达'
+        }`
+      : '',
+    lapse && lapse.interventions.length > 0 ? `既有干预：${lapse.interventions.join('；')}` : '',
     input.aiActions.length > 0 ? `AI 已做：${input.aiActions.join('；')}` : 'AI 未做动作',
     input.userRejections.length > 0 ? `用户拒绝：${input.userRejections.join('；')}` : '',
   ]
@@ -109,6 +133,7 @@ export function buildHandoffContext(input: HandoffInput): HandoffContext {
     userRejections: [...input.userRejections],
     emotionalFlag,
     plan,
+    lapse,
     readable,
     // 构造过程不落任何未授权第三方数据
     sanitized: true,

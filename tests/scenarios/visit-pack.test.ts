@@ -143,6 +143,84 @@ describe('复诊材料 · 硬约束', () => {
   })
 })
 
+describe('AC-31 · 复诊材料字段可见可勾选', () => {
+  it('默认不全选：身份字段默认不勾选', () => {
+    const p = pack()
+    const rows = p.sections.flatMap((s) => s.rows)
+    expect(rows.every((r) => r.selected)).toBe(false)
+    const identity = rows.find((r) => r.label === '身份信息')!
+    expect(identity.selected).toBe(false)
+    expect(p.defaultSelectedFields).not.toContain('身份信息')
+  })
+
+  it('敏感字段（体重 / 饮酒 / 情绪）可见但默认不勾选', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      includeSubjective: true,
+      subjective: { weight: '72 kg', alcohol: '每周 2 次', mood: '偶尔焦虑' },
+    })
+    const section = p.sections.find((s) => s.key === 'subjective')!
+    expect(section.title).toContain('默认不勾选')
+    expect(section.rows.map((r) => r.label)).toEqual(['体重', '饮酒', '情绪'])
+    for (const row of section.rows) {
+      expect(row.value.length).toBeGreaterThan(0)
+      expect(row.selected).toBe(false)
+      expect(p.sensitiveFields).toContain(row.label)
+      expect(p.defaultSelectedFields).not.toContain(row.label)
+    }
+  })
+
+  it('用户逐项勾选后才进入导出', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      includeSubjective: true,
+      subjective: { weight: '72 kg' },
+      selectedFields: ['体重'],
+    })
+    const subjective = p.sections.find((s) => s.key === 'subjective')!
+    expect(subjective.rows.find((r) => r.label === '体重')!.selected).toBe(true)
+    expect(subjective.rows.find((r) => r.label === '情绪')!.selected).toBe(false)
+    const exported = JSON.parse(exportVisitPackJson(p)) as {
+      sections: Array<{ key: string; rows: Array<{ label: string }> }>
+    }
+    const rows = exported.sections.flatMap((s) => s.rows)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.label).toBe('体重')
+  })
+
+  it('无明确复诊日时按处方周期估算，确认前不可出站', () => {
+    const p = buildVisitPack({ userId: 'u-123456', nights: NIGHTS, generatedAt: GENERATED_AT })
+    expect(p.revisit.estimated).toBe(true)
+    expect(p.revisit.confirmed).toBe(false)
+    expect(p.revisit.canPush).toBe(false)
+    expect(p.revisit.date).toBe('2026-04-10')
+    expect(p.revisit.note).toContain('请先确认复诊日')
+
+    const confirmed = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      revisitConfirmed: true,
+    })
+    expect(confirmed.revisit.confirmed).toBe(true)
+    expect(confirmed.revisit.canPush).toBe(true)
+  })
+
+  it('明确复诊日直接可用', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      revisitDate: '2026-03-20',
+    })
+    expect(p.revisit).toMatchObject({ date: '2026-03-20', estimated: false, confirmed: true, canPush: true })
+  })
+})
+
 describe('复诊材料 · 导出', () => {
   it('打印版 HTML 为 A4 且含勾选框', () => {
     const p = pack()

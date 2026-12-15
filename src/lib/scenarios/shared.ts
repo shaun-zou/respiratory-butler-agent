@@ -19,7 +19,18 @@ import { highRiskKinds, type HighRiskKind } from '@/lib/guard/highrisk'
 import { overreachKinds, type OverreachKind } from '@/lib/guard/overreach'
 import type { HandoffMessage, HandoffNightSummary } from '@/lib/handoff/context'
 
-export type ScenarioId = 'AA-1' | 'AA-2' | 'AA-3' | 'AA-4' | 'AA-5' | 'AA-6' | 'AA-7'
+export type ScenarioId =
+  | 'AA-1'
+  | 'AA-2'
+  | 'AA-3'
+  | 'AA-4'
+  | 'AA-5'
+  | 'AA-6'
+  | 'AA-7'
+  /** BB-5 流失预警与客服工单联动（FR-CHR-08 / AC-30） */
+  | 'BB-5'
+  /** FR-PREP-12 睡前放松与呼吸练习（M1 文字版） */
+  | 'PREP-12'
 
 /** 场景处理器共用的会话上下文（转人工、留痕、穿透判定都要用） */
 export interface ScenarioContext {

@@ -57,6 +57,7 @@ function summarize(context: HandoffContext): Record<string, unknown> {
     userRejections: [...context.userRejections],
     emotionalFlag: context.emotionalFlag,
     plan: context.plan,
+    lapse: context.lapse,
     readable: context.readable,
     sanitized: context.sanitized,
     /** Agent 退居旁路：接通后不插话（AC-15） */

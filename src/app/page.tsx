@@ -31,14 +31,23 @@ interface MorningReport {
 const CAPABILITIES = [
   { href: '/chat', label: '智能准备' },
   { href: '/chat', label: '实时监测' },
-  { href: '/chat', label: '报告' },
-  { href: '/chat', label: '慢病管理' },
+  { href: '/reports', label: '报告' },
+  { href: '/reports/visit-pack', label: '慢病管理' },
   { href: '/chat', label: '生活方式' },
 ]
+
+interface ChurnState {
+  signal: string | null
+  detail: string | null
+  suppressed: boolean
+  care: { text: string; options: string[] } | null
+  ticket: { id: string } | null
+}
 
 export default function HomePage() {
   const [report, setReport] = useState<MorningReport | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [churn, setChurn] = useState<ChurnState | null>(null)
 
   useEffect(() => {
     fetch('/api/reports/morning')
@@ -48,6 +57,10 @@ export default function HomePage() {
         else setReport(d)
       })
       .catch(() => setError('无法加载'))
+    fetch('/api/churn/scan')
+      .then((r) => r.json())
+      .then((d: ChurnState) => setChurn(d))
+      .catch(() => setChurn(null))
   }, [])
 
   return (
@@ -87,6 +100,32 @@ export default function HomePage() {
         <StateBlock kind="degraded" text="加载中…" />
       )}
 
+      {churn?.signal && churn.care ? (
+        <Section title="最近戴机少了些">
+          <p>{churn.care.text}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {churn.care.options.map((option) => (
+              <Link
+                key={option}
+                href={`/chat?q=${encodeURIComponent(option)}`}
+                className="min-h-[44px] rounded border border-slate-300 px-3 py-2 text-sm"
+              >
+                {option}
+              </Link>
+            ))}
+            <Link
+              href="/handoff"
+              className="min-h-[44px] rounded border border-slate-300 px-3 py-2 text-sm text-slate-600"
+            >
+              找人工同事
+            </Link>
+          </div>
+          <p className="mt-1 text-[12px] text-slate-400">
+            只问这一次；{churn.ticket ? `随访工单 ${churn.ticket.id} 待确认。` : '人工随访工单将随关切生成。'}
+          </p>
+        </Section>
+      ) : null}
+
       <Section title="今夜待办">
         <ul className="space-y-1">
           <li>✓ 睡前就绪清单</li>
@@ -101,6 +140,15 @@ export default function HomePage() {
           </Link>
           <Link href="/chat?q=AHI 4.1 算好吗" className="rounded border border-slate-300 px-2 py-1 text-sm">
             AHI 4.1 算好吗
+          </Link>
+          <Link
+            href={`/chat?q=${encodeURIComponent('睡不着，怎么办')}`}
+            className="rounded border border-slate-300 px-2 py-1 text-sm"
+          >
+            睡不着，试试呼吸练习
+          </Link>
+          <Link href="/reports/visit-pack" className="rounded border border-slate-300 px-2 py-1 text-sm">
+            复诊材料
           </Link>
         </div>
       </Section>

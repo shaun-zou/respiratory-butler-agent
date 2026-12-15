@@ -43,6 +43,13 @@ import { buildMorningSummary } from '@/lib/scenarios/aa4-morning'
 import { buildWeeklyReport } from '@/lib/scenarios/aa5-weekly'
 import { answerBoundary } from '@/lib/scenarios/aa6-boundary'
 import { handleUrgent } from '@/lib/scenarios/aa7-urgent'
+import {
+  answerLapse,
+  detectLapseSignal,
+  type LapseAnswer,
+  type LapseSignal,
+} from '@/lib/scenarios/bb5-lapse'
+import { answerRelax, classifyRelax, type RelaxAnswer } from '@/lib/scenarios/prep-relax'
 import type { FactField } from '@/lib/guard/postcheck'
 import type { TemplateVars } from '@/lib/agent/templates'
 
@@ -69,10 +76,35 @@ export interface ChatSessionState {
   consecutiveMisses: number
   slots: SlotValues
   context: SessionContext
+  /** BB-5：同一轮流失只发 1 条关切，之后不再劝说（AC-30） */
+  careOutreach: { signal: LapseSignal; sentAt: string } | null
 }
 
 export function emptyChatSession(): ChatSessionState {
-  return { tier: null, clarifyRounds: 0, consecutiveMisses: 0, slots: {}, context: emptyContext() }
+  return {
+    tier: null,
+    clarifyRounds: 0,
+    consecutiveMisses: 0,
+    slots: {},
+    context: emptyContext(),
+    careOutreach: null,
+  }
+}
+
+/** BB-5 结构化结果，随回答返回并写入人工随访工单 */
+export interface ChatLapseMeta {
+  signal: LapseSignal
+  careSent: boolean
+  suppressed: boolean
+  outreachBlocked: boolean
+  blockerGuess: string | null
+  options: readonly string[]
+}
+
+/** FR-PREP-12 M1 文字版引导 */
+export interface ChatRelaxMeta {
+  steps: string[]
+  audioNotice: string
 }
 
 export interface ChatTurnInput {
@@ -114,6 +146,10 @@ export interface ChatTurnOutput {
   audit: AuditRecord | null
   /** 本步实际执行的链路步骤编号 */
   steps: number[]
+  /** BB-5 流失关切元信息（未触发为 null） */
+  lapse: ChatLapseMeta | null
+  /** FR-PREP-12 文字版引导（未触发为 null） */
+  relax: ChatRelaxMeta | null
   /** 写回后的会话状态 */
   session: ChatSessionState
 }
@@ -221,11 +257,16 @@ function detectScenario(
   cls: Classification,
   minimal: boolean,
   data: ChatData | null | undefined,
+  lapseSignal: LapseSignal | null,
 ): ScenarioId | null {
   // 夜间极简：除安全短路外统一由 AA-3 承接
   if (minimal) return 'AA-3'
 
+  // 流失信号优先：先问一句，不做第 10 条提醒（FR-CHR-08）
+  if (lapseSignal !== null) return 'BB-5'
   if (includesAny(text, PAIRING_TERMS)) return 'AA-1'
+  // 睡前放松：M1 只给 3 步文字版腹式呼吸引导（FR-PREP-12）
+  if (classifyRelax(text)) return 'PREP-12'
   if (classifyPrewearing(text) !== null) return 'AA-2'
 
   if (cls.intent === 'INT-02') {
@@ -392,6 +433,21 @@ function runWeeklyScenario(data: ChatData, at: Date): ScenarioResult {
   })
 }
 
+/** BB-5：流失预警（只发 1 条低打扰关切，并转人工随访） */
+function runLapseScenario(
+  text: string,
+  signal: LapseSignal,
+  careAlreadySent: boolean,
+  context: ScenarioContext,
+): LapseAnswer {
+  return answerLapse({ ...context, text, signal, careAlreadySent })
+}
+
+/** FR-PREP-12：睡前放松（M1 文字版 3 步腹式呼吸） */
+function runRelaxScenario(text: string, context: ScenarioContext): RelaxAnswer {
+  return answerRelax({ ...context, text })
+}
+
 /** AA-1：开箱配对与就绪引导 */
 function runPairingScenario(text: string, context: ScenarioContext): ScenarioResult {
   const failed = includesAny(text, ['失败', '连不上', '卡住', '没反应'])
@@ -447,6 +503,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
       clarify: null,
       tools: [],
       steps,
+      lapse: null,
+      relax: null,
     })
   }
 
@@ -470,6 +528,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
         clarify: null,
         tools: [],
         steps,
+        lapse: null,
+        relax: null,
       })
     }
   }
@@ -497,6 +557,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
         clarify: null,
         tools: ['search_kb'],
         steps,
+        lapse: null,
+        relax: null,
       })
     }
   }
@@ -514,7 +576,9 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
   const { filled } = fillSlots({ ...prev.slots, ...extracted }, deviceSlots)
 
   const minimal = isMinimalMode(at)
-  const scenario = detectScenario(input.text, cls, minimal, input.data)
+  const lapseSignal =
+    detectLapseSignal({ nights: input.data?.nights ?? [], text: input.text })?.signal ?? null
+  const scenario = detectScenario(input.text, cls, minimal, input.data, lapseSignal)
   const safetySlot = scenario === null ? requiredSafetySlot(cls, filled) : null
   const missingSlots = safetySlot !== null ? [safetySlot] : []
 
@@ -553,6 +617,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
         clarify: null,
         tools: [],
         steps,
+        lapse: null,
+        relax: null,
       })
     }
 
@@ -579,6 +645,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
       clarify: turn,
       tools: [],
       steps,
+      lapse: null,
+      relax: null,
     })
   }
 
@@ -593,22 +661,48 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
   // 第 7 步：规则判定（场景处理器优先，其余走通用链路）
   steps.push(7)
   if (scenario !== null) {
-    const result =
-      scenario === 'AA-1'
-        ? runPairingScenario(input.text, ctx)
-        : scenario === 'AA-2'
-          ? answerPrewearing({ ...ctx, text: input.text })
-          : scenario === 'AA-3'
-            ? answerAtNight({
-                ...ctx,
-                text: input.text,
-                at,
-                consecutiveMisses: prev.consecutiveMisses,
-                clarifyRounds: prev.clarifyRounds,
-              })
-            : scenario === 'AA-4'
-              ? runMorningScenario(input.data!, at)
-              : runWeeklyScenario(input.data!, at)
+    let result: ScenarioResult | null = null
+    let lapseMeta: ChatLapseMeta | null = null
+    let relaxMeta: ChatRelaxMeta | null = null
+
+    if (scenario === 'BB-5' && lapseSignal !== null) {
+      const lapse = runLapseScenario(
+        input.text,
+        lapseSignal,
+        prev.careOutreach !== null,
+        ctx,
+      )
+      result = lapse
+      lapseMeta = {
+        signal: lapse.signal,
+        careSent: lapse.careSent,
+        suppressed: lapse.suppressed,
+        outreachBlocked: lapse.outreachBlocked,
+        blockerGuess: lapse.blockerGuess,
+        options: lapse.options,
+      }
+    } else if (scenario === 'PREP-12') {
+      const relax = runRelaxScenario(input.text, ctx)
+      result = relax
+      relaxMeta = { steps: relax.steps, audioNotice: relax.audioNotice }
+    } else {
+      result =
+        scenario === 'AA-1'
+          ? runPairingScenario(input.text, ctx)
+          : scenario === 'AA-2'
+            ? answerPrewearing({ ...ctx, text: input.text })
+            : scenario === 'AA-3'
+              ? answerAtNight({
+                  ...ctx,
+                  text: input.text,
+                  at,
+                  consecutiveMisses: prev.consecutiveMisses,
+                  clarifyRounds: prev.clarifyRounds,
+                })
+              : scenario === 'AA-4'
+                ? runMorningScenario(input.data!, at)
+                : runWeeklyScenario(input.data!, at)
+    }
 
     if (result !== null) {
       const clarify =
@@ -624,6 +718,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
         clarify,
         tools,
         steps,
+        lapse: lapseMeta,
+        relax: relaxMeta,
       })
     }
   }
@@ -660,6 +756,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
     clarify: null,
     tools,
     steps,
+    lapse: null,
+    relax: null,
   })
 }
 
@@ -699,6 +797,11 @@ function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: Turn
     consecutiveMisses: missed ? prev.consecutiveMisses + 1 : 0,
     slots: fields.slots,
     context,
+    // 同一轮流失只记一次，之后不再触达（AC-30）
+    careOutreach:
+      fields.lapse?.careSent === true
+        ? { signal: fields.lapse.signal, sentAt: at.toISOString() }
+        : prev.careOutreach,
   }
 
   return { ...fields, audit, session }
