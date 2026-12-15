@@ -4,6 +4,7 @@ import { Suspense, useEffect, useId, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
+import { DisclaimerOverlay } from '@/components/DisclaimerOverlay'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 
 interface HandoffView {
@@ -110,7 +111,15 @@ function ChatInner() {
         </Link>
       </header>
 
-      <div className="mt-3 flex-1 space-y-3 overflow-y-auto">
+      <DisclaimerOverlay />
+
+      <div className="mt-2 flex justify-end">
+        <Link href="/capabilities" className="text-[12px] text-slate-500 underline">
+          我能做什么
+        </Link>
+      </div>
+
+      <div className="mt-1 flex-1 space-y-3 overflow-y-auto">
         <Disclaimer text="我是健康管理助手，不做诊断、不开处方、不调整治疗参数。" />
         {turns.map((t, i) =>
           t.role === 'user' ? (

@@ -82,18 +82,21 @@ export default function MorningPage() {
             </div>
 
             <div className="mt-3 grid grid-cols-3 gap-2">
-              {view.metrics.map((metric) => (
-                <div key={metric.label}>
-                  <p
-                    className={`text-[24px] font-semibold leading-tight ${
-                      metric.available ? 'text-slate-900' : 'text-slate-400'
-                    }`}
-                  >
-                    {metric.value}
-                  </p>
-                  <p className="text-[12px] text-slate-500">{metric.label}</p>
-                </div>
-              ))}
+              {view.metrics.map((metric) => {
+                const key = metric.label === '使用时长' ? 'usage' : metric.label === 'AHI' ? 'ahi' : 'leak'
+                return (
+                  <Link key={metric.label} href={`/reports/metric?m=${key}`} className="block">
+                    <p
+                      className={`text-[24px] font-semibold leading-tight ${
+                        metric.available ? 'text-slate-900' : 'text-slate-400'
+                      }`}
+                    >
+                      {metric.value}
+                    </p>
+                    <p className="text-[12px] text-slate-500">{metric.label} ›</p>
+                  </Link>
+                )
+              })}
             </div>
 
             {view.conclusion ? (

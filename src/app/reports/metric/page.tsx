@@ -1,0 +1,195 @@
+'use client'
+
+import { Suspense, useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Disclaimer } from '@/components/Disclaimer'
+import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { Section, StateBlock } from '@/components/cards'
+import { disclaimerText } from '@/lib/guard/disclaimers'
+import { formatUsage } from '@/lib/rules/metrics'
+import { METRIC_KEYS, isMetricKey, type MetricDetailView, type MetricKey } from '@/lib/reports/metric-detail'
+
+const LABEL: Record<MetricKey, string> = { usage: '使用时长', ahi: 'AHI', leak: '漏气' }
+
+function baselineText(metric: MetricKey, value: number): string {
+  if (metric === 'usage') return formatUsage(value)
+  if (metric === 'leak') return `${value} L/min`
+  return String(value)
+}
+
+/** PG-03 指标详情（FR-RPT-04/06、FR-MON-13；AC-10/AC-23）。 */
+function MetricInner() {
+  const params = useSearchParams()
+  const router = useRouter()
+  const raw = params.get('m') ?? 'ahi'
+  const metric: MetricKey = isMetricKey(raw) ? raw : 'ahi'
+  const [detail, setDetail] = useState<MetricDetailView | null>(null)
+  const [empty, setEmpty] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setError(null)
+    setDetail(null)
+    try {
+      const res = await fetch(`/api/reports/metric?metric=${metric}`)
+      const data = await res.json()
+      if (!res.ok) throw new Error('加载失败')
+      if (data.empty) {
+        setEmpty(true)
+        return
+      }
+      setEmpty(false)
+      setDetail(data.detail as MetricDetailView)
+    } catch {
+      setError('这次没加载出来，可以稍后再试。')
+    }
+  }, [metric])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+      <header className="flex items-center justify-between">
+        <Link href="/reports/morning" className="text-sm text-slate-500">
+          ← 晨间摘要
+        </Link>
+        <h1 className="text-base font-semibold text-slate-900">
+          指标详情
+          <PlaceholderBadge />
+        </h1>
+        <Link href="/reports" className="text-sm text-slate-500">
+          周报
+        </Link>
+      </header>
+
+      <div className="flex gap-2">
+        {METRIC_KEYS.map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => router.replace(`/reports/metric?m=${key}`)}
+            className={`min-h-[44px] flex-1 rounded border text-sm ${
+              key === metric ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-600'
+            }`}
+          >
+            {LABEL[key]}
+          </button>
+        ))}
+      </div>
+
+      {error ? (
+        <StateBlock kind="degraded" text={error} action="重试" onAction={() => void load()} />
+      ) : null}
+      {!detail && !error && !empty ? (
+        <div className="space-y-3" aria-busy="true">
+          <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+        </div>
+      ) : null}
+
+      {empty ? (
+        <StateBlock kind="empty" text="还没有可用的治疗夜数据，先完成配对或记录下来。" action="去配对" />
+      ) : null}
+
+      {detail ? (
+        <>
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-[12px] text-slate-500">{detail.label} · 最近一夜</p>
+            <p className={`mt-1 text-[28px] font-semibold leading-tight ${detail.current ? 'text-slate-900' : 'text-slate-400'}`}>
+              {detail.current ?? '无有效数据'}
+            </p>
+            <p className="mt-2 text-sm text-slate-800">{detail.trend.text}</p>
+            <p className="mt-1 text-[12px] text-slate-400">
+              基于近 {detail.points.length} 晚 · 有效样本 {detail.sampleNights} 晚
+            </p>
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <h2 className="text-sm font-medium text-slate-500">个体基线</h2>
+            <p className="mt-1 text-[12px] text-slate-600">
+              来源：{detail.baseline.sourceLabel} · 中位 {baselineText(detail.metric, detail.baseline.p50)} · 90 分位{' '}
+              {baselineText(detail.metric, detail.baseline.p90)}
+            </p>
+            {detail.baseline.isAbsoluteFallback ? (
+              <p className="mt-2 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+                个人基线还没建立，还需 {detail.baseline.nightsNeeded} 晚；现在按绝对标准对比。
+              </p>
+            ) : (
+              <p className="mt-2 text-[12px] text-slate-500">
+                基线窗口 {detail.baseline.windowNights} 晚，按分位数计算，医生设定值优先。
+              </p>
+            )}
+          </section>
+
+          {detail.termCard ? (
+            <section className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-medium text-slate-500">术语卡</h2>
+                <span className="text-[12px] text-slate-400">
+                  {detail.termCard.kbId} · {detail.termCard.version}
+                </span>
+              </div>
+              <p className="mt-1 text-sm font-medium text-slate-900">{detail.termCard.title}</p>
+              <p className="mt-1 text-sm text-slate-700">{detail.termCard.plain}</p>
+              <p className="mt-1 text-[12px] text-slate-400">来源：{detail.termCard.source}</p>
+            </section>
+          ) : null}
+
+          <Section title="常见原因">
+            {detail.causes.length > 0 ? (
+              <ul className="space-y-1">
+                {detail.causes.map((cause) => (
+                  <li key={cause.kbId} className="rounded border border-slate-200 p-2 text-sm">
+                    <span className="text-[12px] text-slate-400">{cause.kbId}</span> {cause.title}
+                    <p className="text-slate-700">{cause.plain}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {detail.causesNote ? (
+              <p className="mt-1 text-[12px] text-slate-500">{detail.causesNote}</p>
+            ) : null}
+            <Link
+              href={`/chat?q=${encodeURIComponent(`${detail.label}是什么`)}`}
+              className="mt-2 inline-flex min-h-[44px] items-center rounded border border-slate-300 px-3 text-sm"
+            >
+              在对话里继续问
+            </Link>
+          </Section>
+
+          <Section title="近 14 晚记录">
+            <ul className="space-y-1 text-sm">
+              {detail.points.map((point) => (
+                <li key={point.nightDate} className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">{point.nightDate}</span>
+                  <span className={point.value === null ? 'text-slate-400' : 'text-slate-900'}>
+                    {point.value === null ? '—（无有效数据）' : point.display}
+                    {point.quality === 'A' ? ' ✓' : point.quality === 'B' ? ' !' : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-[12px] text-slate-400">
+              ✓ A 级完整 · ! B 级样本 · — 无有效数据（不填 0）
+            </p>
+          </Section>
+
+          <p className="text-[12px] text-slate-400">规则版本 {detail.ruleVersion} · 设备端口径，可能与医院睡眠监测不同。</p>
+        </>
+      ) : null}
+
+      <Disclaimer text={disclaimerText('SA-1')} />
+    </main>
+  )
+}
+
+export default function MetricPage() {
+  return (
+    <Suspense fallback={<main className="p-6 text-sm text-slate-400">加载中…</main>}>
+      <MetricInner />
+    </Suspense>
+  )
+}

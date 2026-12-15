@@ -1,0 +1,217 @@
+'use client'
+
+import { useEffect, useId, useState } from 'react'
+import Link from 'next/link'
+import { Disclaimer } from '@/components/Disclaimer'
+import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { StateBlock } from '@/components/cards'
+import { disclaimerText } from '@/lib/guard/disclaimers'
+import type { DisclaimerId } from '@/lib/types'
+import {
+  DISCONNECT_REASONS,
+  type DisconnectReason,
+  type DisconnectView,
+} from '@/lib/scenarios/prep13-disconnect'
+
+interface LoadState {
+  empty: boolean
+  nights: string[]
+  selectedNight: string | null
+  view: DisconnectView
+}
+
+/**
+ * PG-11 摘机与放弃承接（FR-PREP-13）。
+ * 昨夜事实 + 原因归类 + 1 条改进 + 不追责表述；连续 3 晚放弃给转人工候选。
+ */
+export default function DisconnectPage() {
+  const reactId = useId()
+  const [sessionId] = useState(() => `s-disconnect-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
+  const [state, setState] = useState<LoadState | null>(null)
+  const [view, setView] = useState<DisconnectView | null>(null)
+  const [handoff, setHandoff] = useState<{ id: string; notice: string } | null>(null)
+  const [night, setNight] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function load(nightDate: string | null) {
+    setError(null)
+    setHandoff(null)
+    try {
+      const query = nightDate ? `?night=${encodeURIComponent(nightDate)}` : ''
+      const res = await fetch(`/api/night/disconnect${query}`)
+      const d = await res.json()
+      if (!res.ok) throw new Error('加载失败')
+      setState(d as LoadState)
+      setView(d.view as DisconnectView)
+      setNight((d.selectedNight ?? null) as string | null)
+    } catch {
+      setError('这次没加载出来，可以稍后再试。')
+    }
+  }
+
+  useEffect(() => {
+    void load(null)
+  }, [])
+
+  async function choose(reason: DisconnectReason) {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/night/disconnect', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reason, sessionId, night: night ?? undefined }),
+      })
+      const d = await res.json()
+      if (!res.ok) throw new Error('提交失败')
+      setView(d.view as DisconnectView)
+      setHandoff(d.handoff ?? null)
+    } catch {
+      setError('这次没提交成功，可以再点一次。')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+      <header className="flex items-center justify-between">
+        <Link href="/" className="text-sm text-slate-500">
+          ← 首页
+        </Link>
+        <h1 className="text-base font-semibold text-slate-900">
+          昨夜摘机
+          <PlaceholderBadge />
+        </h1>
+        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-slate-500">
+          转人工
+        </Link>
+      </header>
+
+      {error ? <StateBlock kind="degraded" text={error} /> : null}
+
+      {state && state.nights.length > 0 ? (
+        <div className="flex flex-wrap gap-1">
+          {[...state.nights].reverse().map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => void load(d)}
+              className={`rounded border px-2 py-1 text-[12px] ${
+                d === night ? 'border-slate-900 text-slate-900' : 'border-slate-200 text-slate-500'
+              }`}
+            >
+              {d.slice(5)}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {!state && !error ? (
+        <div className="space-y-2" aria-busy="true">
+          <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+        </div>
+      ) : null}
+
+      {state && (!state.view.triggered || state.empty) ? (
+        <StateBlock
+          kind="empty"
+          text="这一夜没有达到摘机承接的条件；可以切换日期看其他夜。"
+          action="看昨夜摘要"
+          onAction={() => {
+            window.location.href = '/reports/morning'
+          }}
+        />
+      ) : null}
+
+      {view && view.triggered ? (
+        <>
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-[12px] text-slate-400">{night ?? '最近一夜'} 夜间记录</p>
+            <p className="mt-1 text-sm font-medium text-slate-900">{view.fact}</p>
+            <p className="mt-1 text-sm text-slate-600">{view.tone}</p>
+            {view.consecutiveLowNights > 1 ? (
+              <p className="mt-1 text-[12px] text-slate-500">
+                已连续 {view.consecutiveLowNights} 晚戴得不久
+                {view.handoffCandidate ? '，可以找人工一起看看。' : '。'}
+              </p>
+            ) : null}
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <h2 className="text-sm font-medium text-slate-500">昨晚主要是哪一步不顺</h2>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {(Object.keys(DISCONNECT_REASONS) as DisconnectReason[]).map((reason) => (
+                <button
+                  key={reason}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void choose(reason)}
+                  className={`min-h-[44px] rounded border px-2 text-sm ${
+                    view.reason === reason ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-700'
+                  } disabled:opacity-50`}
+                >
+                  {DISCONNECT_REASONS[reason]}
+                </button>
+              ))}
+            </div>
+            {view.improvement ? (
+              <div className="mt-3 rounded border border-slate-200 bg-slate-50 p-3">
+                <p className="text-[12px] text-slate-500">今晚只改这一件</p>
+                <p className="mt-1 text-sm text-slate-800">{view.improvement}</p>
+              </div>
+            ) : (
+              <p className="mt-2 text-[12px] text-slate-400">选一个最接近的原因，我只给一条改进。</p>
+            )}
+          </section>
+
+          {handoff ? (
+            <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <p>{handoff.notice}</p>
+              <Link
+                href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
+                className="mt-2 inline-flex min-h-[44px] items-center rounded border border-amber-300 px-3 text-sm"
+              >
+                查看并确认转人工
+              </Link>
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/prewear"
+              className="min-h-[44px] rounded bg-slate-900 px-4 text-sm leading-[44px] text-white"
+            >
+              今晚换一种方式开始
+            </Link>
+            <Link
+              href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
+              className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+            >
+              找人工
+            </Link>
+            <Link
+              href="/"
+              className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+            >
+              暂不需要
+            </Link>
+          </div>
+
+          {view.disclaimers.length > 0 ? (
+            <p className="whitespace-pre-line text-[12px] text-slate-500">
+              {(view.disclaimers as DisclaimerId[]).map((id) => disclaimerText(id)).join('\n')}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+
+      <p className="text-[12px] text-slate-400">
+        只看现象、不评价；连续 3 晚戴得不久会生成人工随访草稿，须你确认后才提交。
+      </p>
+      <Disclaimer text={disclaimerText('SA-1')} />
+    </main>
+  )
+}

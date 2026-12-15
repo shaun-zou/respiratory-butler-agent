@@ -31,6 +31,8 @@ export type ScenarioId =
   | 'BB-5'
   /** FR-PREP-12 睡前放松与呼吸练习（M1 文字版） */
   | 'PREP-12'
+  /** FR-PREP-13 摘机与放弃后的次日承接 */
+  | 'PREP-13'
 
 /** 场景处理器共用的会话上下文（转人工、留痕、穿透判定都要用） */
 export interface ScenarioContext {

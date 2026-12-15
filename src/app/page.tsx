@@ -149,6 +149,12 @@ export default function HomePage() {
           <Link href="/setup" className="rounded border border-slate-300 px-2 py-1 text-sm">
             配对与自检
           </Link>
+          <Link href="/readiness" className="rounded border border-slate-300 px-2 py-1 text-sm">
+            睡前清单
+          </Link>
+          <Link href="/disconnect" className="rounded border border-slate-300 px-2 py-1 text-sm">
+            昨夜摘机
+          </Link>
         </div>
       </Section>
 
