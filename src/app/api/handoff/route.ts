@@ -17,6 +17,7 @@ import { serviceWindowState } from '@/lib/handoff/service-window'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
+import { APP_VERSION } from '@/lib/version'
 
 let dbPromise: ReturnType<typeof createDb> | null = null
 
@@ -151,7 +152,7 @@ export async function POST(req: Request) {
     user_id: 'u-local',
     cohort: 'PB-2' as const,
     session_id: b.sessionId,
-    app_version: '0.1.0',
+    app_version: APP_VERSION,
     os: 'web',
     device_model: b.device?.model ?? 'SIM-100',
     ts_client: Date.now(),

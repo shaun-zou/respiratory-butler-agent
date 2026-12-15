@@ -18,6 +18,7 @@ import { encodeEvent, splitFirstChunk, STAGE_TEXT, STREAM_TIMEOUT_MS, type Strea
 import { buildChatTurnEvents, type EntrySource } from '@/lib/tracking/chat-events'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import type { CommonProps } from '@/lib/tracking/events'
+import { APP_VERSION } from '@/lib/version'
 
 const Body = z.object({
   text: z.string().min(1),
@@ -248,7 +249,7 @@ export async function POST(req: Request) {
     user_id: b.userId,
     cohort: b.cohort,
     session_id: b.sessionId,
-    app_version: '0.1.0',
+    app_version: APP_VERSION,
     os: 'web',
     device_model: 'SIM-100',
     ts_client: started,

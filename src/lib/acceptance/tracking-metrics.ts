@@ -10,6 +10,7 @@
 
 import { Tracker } from '@/lib/tracking/tracker'
 import type { EventName, TrackingEvent } from '@/lib/tracking/events'
+import { APP_VERSION } from '@/lib/version'
 
 export interface TrackingMetrics {
   /** MA-1 周活跃健康对话用户数（有效会话去重用户） */
@@ -53,7 +54,7 @@ export function emitSession(tracker: Tracker, s: SessionScript): void {
     user_id: s.userId,
     cohort: 'PB-2' as const,
     session_id: s.sessionId,
-    app_version: '0.1.0',
+    app_version: APP_VERSION,
     os: 'web',
     device_model: 'SIM-100',
     ts_client: 0,

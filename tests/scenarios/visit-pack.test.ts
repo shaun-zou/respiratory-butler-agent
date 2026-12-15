@@ -232,7 +232,7 @@ describe('复诊材料 · 导出', () => {
   it('结构化 JSON 导出含规则版本与声明', () => {
     const p = pack()
     const json = JSON.parse(exportVisitPackJson(p)) as Record<string, unknown>
-    expect(json.ruleVersion).toBe('v1')
+    expect(json.ruleVersion).toBe('v2')
     expect(json.sourceStatement).toBe(DATA_SOURCE_STATEMENT)
     expect(json.aiDisclosure).toBe(AI_DISCLOSURE)
     expect(json.identity).toEqual({ masked: 'u-***56' })

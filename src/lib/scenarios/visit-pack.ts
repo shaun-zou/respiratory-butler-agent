@@ -10,6 +10,7 @@
 import { computeCompliance, formatUsage, type NightMetrics } from '@/lib/rules/metrics'
 import type { NightEvent } from '@/lib/rules/events'
 import { placeholder, renderValue } from '@/lib/placeholder'
+import { defaultRegistry } from '@/lib/rules/thresholds'
 
 export const DATA_SOURCE_STATEMENT = '数据来源：设备端口径，非诊断结论。'
 export const AI_DISCLOSURE = '本材料由健康管理助手整理，属于健康管理信息，非医疗建议。'
@@ -283,7 +284,7 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
     sensitiveFields: [...SENSITIVE_FIELDS],
     revisit,
     layout: { text: layout.text, badge: layout.badge },
-    ruleVersion: input.ruleVersion ?? 'v1',
+    ruleVersion: input.ruleVersion ?? defaultRegistry.ruleVersion,
   }
 
   return { ...pack, html: renderVisitPackHtml(pack) }

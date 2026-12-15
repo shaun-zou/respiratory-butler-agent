@@ -18,6 +18,7 @@ import {
 } from '@/lib/handoff/store'
 import { slaFor } from '@/lib/handoff/sla'
 import { TicketTransitionError } from '@/lib/handoff/ticket'
+import { APP_VERSION } from '@/lib/version'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
 
@@ -83,7 +84,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             user_id: 'u-local',
             cohort: 'PB-2',
             session_id: ticket.sessionId,
-            app_version: '0.1.0',
+            app_version: APP_VERSION,
             os: 'web',
             device_model: 'SIM-100',
             ts_client: Date.now(),

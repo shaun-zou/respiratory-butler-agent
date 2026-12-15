@@ -66,7 +66,9 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   highAhiConsecutiveNights: 3,
   highAhiAbsolute: 10,
   highAhiRelativeRise: 0.5,
+  /** 血氧低阈值：示例数据，待审核（AR-09，#65 待医学确认） */
   spo2LowThreshold: 88,
+  /** 血氧低累计分钟：示例数据，待审核（AR-09，#65 待医学确认） */
   spo2LowMinutes: 12,
   leakP95Watch: 24,
   leakConsecutiveNights: 2,
@@ -182,4 +184,8 @@ export class ThresholdRegistry {
   }
 }
 
-export const defaultRegistry = new ThresholdRegistry()
+/**
+ * 全站默认规则注册表。
+ * Q1/Q2/Q5/Q9 涉及判定输出词、出口与话术变更，按修订稿 §7.3 升 RULE_VERSION 到 v2。
+ */
+export const defaultRegistry = new ThresholdRegistry(DEFAULT_THRESHOLDS, 2)
