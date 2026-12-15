@@ -214,6 +214,31 @@ export const handoffs = pgTable('handoffs', {
   status: text('status').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+  /** 场景分类（PRD HO 三节工单字段） */
+  topic: text('topic').notNull().default('general'),
+  /** 状态机流转留痕：status / at / by / note */
+  statusHistory: jsonb('status_history')
+    .$type<Array<{ status: string; at: string; by: 'user' | 'agent' | 'system'; note?: string }>>()
+    .notNull()
+    .default([]),
+  /** 留言记录：user / agent / system */
+  messages: jsonb('messages')
+    .$type<Array<{ role: 'user' | 'agent' | 'system'; content: string; at: string }>>()
+    .notNull()
+    .default([]),
+  /** 预约回电登记 */
+  callback: jsonb('callback').$type<{ phone: string; window: string; createdAt: string } | null>(),
+  /** 用户期望 */
+  userExpectation: text('user_expectation'),
+  /** 建议动作 */
+  recommendedAction: text('recommended_action'),
+  mergedCount: integer('merged_count').notNull().default(0),
+  queuedAt: timestamp('queued_at', { withTimezone: true }),
+  pickedUpAt: timestamp('picked_up_at', { withTimezone: true }),
+  firstReplyAt: timestamp('first_reply_at', { withTimezone: true }),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
 export const trackingEvents = pgTable('tracking_events', {

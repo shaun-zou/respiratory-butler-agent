@@ -6,10 +6,12 @@ import type { DispositionTier } from '@/lib/types'
 import { defaultTracker } from '@/lib/tracking/tracker'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { createDb } from '@/lib/db/client'
+import { getRuntimeDb } from '@/lib/db/runtime'
 import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
 import { messages } from '@/lib/db/schema'
 import { writeAudit } from '@/lib/guard/audit'
 import { escalateTier } from '@/lib/guard/tier'
+import { persistChatHandoff, chatHandoffView } from '@/lib/handoff/chat-handoff'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
@@ -34,7 +36,7 @@ let dbPromise: ReturnType<typeof createDb> | null = null
 
 async function getDb() {
   if (!dbPromise) {
-    dbPromise = createDb({ dataDir: process.env.PGLITE_DIR ?? './.pglite' })
+    dbPromise = getRuntimeDb()
     const { db } = await dbPromise
     const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
     if ((rows.rows[0] as { n: number }).n === 0) {
@@ -94,6 +96,7 @@ async function loadChatData(): Promise<ChatData | null> {
     const nights = dates.slice(0, 7).map((d) => computeNightMetrics(d, segments))
     const lastUpdate = segments.map((s) => s.ingestedAt.getTime()).sort((a, b) => b - a)[0]
     const deviceModel = segments[0]?.model ?? null
+    const deviceFirmware = segments[0]?.firmware ?? null
 
     return {
       nightDate: latest,
@@ -101,6 +104,7 @@ async function loadChatData(): Promise<ChatData | null> {
       nights,
       lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString().slice(11, 16) : null,
       deviceModel,
+      deviceFirmware,
       sampleNights: nights.filter((n) => n.quality === 'A' || n.quality === 'B').length,
     }
   } catch {
@@ -206,6 +210,34 @@ export async function POST(req: Request) {
 
   await persistTurn(b, out)
 
+  // 转人工：生成待确认草稿并随回答返回，确保用户可见、可追溯（AC-29）
+  let handoff = null
+  if (out.requiresHandoff) {
+    try {
+      const { db } = await getDb()
+      const created = await persistChatHandoff(db, {
+        out,
+        sessionId: b.sessionId,
+        text: b.text,
+        data,
+      })
+      if (created) {
+        handoff = chatHandoffView(created)
+        if (!created.merged) {
+          defaultTracker.track('svc_ticket_created', common, {
+            category: created.ticket.topic,
+            priority: created.ticket.priority,
+            trigger: created.ticket.trigger,
+          })
+          defaultTracker.track('svc_handoff_started', common, { trigger: created.ticket.trigger })
+        }
+        defaultTracker.track('svc_context_persisted', common, { success: true, elapsed_ms: 0 })
+      }
+    } catch {
+      // 工单落库失败不影响回答；页面可再次发起转人工
+    }
+  }
+
   return NextResponse.json({
     text: out.text,
     tier: out.tier,
@@ -216,6 +248,7 @@ export async function POST(req: Request) {
     exits: out.exits,
     checklist: out.checklist,
     requiresHandoff: out.requiresHandoff,
+    handoff,
     scenario: out.scenario,
     intent: out.intent,
     confidence: out.confidence,

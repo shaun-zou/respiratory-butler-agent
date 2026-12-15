@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { sql } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
+import { getRuntimeDb } from '@/lib/db/runtime'
 import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
@@ -17,7 +18,7 @@ let dbPromise: ReturnType<typeof createDb> | null = null
 
 async function getDb() {
   if (!dbPromise) {
-    dbPromise = createDb({ dataDir: process.env.PGLITE_DIR ?? './.pglite' })
+    dbPromise = getRuntimeDb()
     const { db } = await dbPromise
     const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
     if ((rows.rows[0] as { n: number }).n === 0) {

@@ -1,10 +1,19 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useId, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+
+interface HandoffView {
+  id: string
+  status: string
+  topic: string
+  priority: string
+  merged: boolean
+  notice: string
+}
 
 interface ChatTurn {
   role: 'user' | 'assistant'
@@ -13,19 +22,20 @@ interface ChatTurn {
   exits?: string[]
   checklist?: string[]
   degraded?: string | null
+  handoff?: HandoffView | null
 }
 
 function ChatInner() {
   const params = useSearchParams()
+  const router = useRouter()
   const initial = params.get('q') ?? ''
   const [input, setInput] = useState(initial)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [loading, setLoading] = useState(false)
   const [tier, setTier] = useState<string | null>(null)
-  // 每个浏览器会话独立，避免共用默认 sessionId 导致档位与澄清轮次串会话
-  const [sessionId] = useState(() =>
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `s-${Date.now()}`,
-  )
+  // 用 useId 保证 SSR 与 hydration 的 sessionId 一致，避免页头链接水合不匹配
+  const reactId = useId()
+  const [sessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
 
   useEffect(() => {
     if (initial) void send(initial)
@@ -54,6 +64,7 @@ function ChatInner() {
           exits: d.exits,
           checklist: d.checklist,
           degraded: d.degraded,
+          handoff: d.handoff,
         },
       ])
     } catch {
@@ -63,6 +74,30 @@ function ChatInner() {
     }
   }
 
+  async function openHandoff(ticketId?: string, anchor = '') {
+    let id = ticketId
+    if (!id) {
+      const res = await fetch('/api/handoff', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId, topic: 'user_request', trigger: 'user', priority: 'normal' }),
+      })
+      const d = await res.json()
+      if (res.ok) id = d.ticket?.id
+    }
+    router.push(
+      `/handoff?sessionId=${encodeURIComponent(sessionId)}${id ? `&ticket=${encodeURIComponent(id)}` : ''}${anchor}`,
+    )
+  }
+
+  function isCallExit(text: string): boolean {
+    return /120|急救|急诊/.test(text)
+  }
+
+  function isHandoffExit(text: string): boolean {
+    return /转人工|转接|工单|留言|通知家人/.test(text)
+  }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <header className="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -70,7 +105,7 @@ function ChatInner() {
           ← 首页
         </Link>
         <span className="text-sm font-medium">对话</span>
-        <Link href="/handoff" className="text-sm text-slate-500">
+        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-slate-500">
           转人工
         </Link>
       </header>
@@ -100,18 +135,56 @@ function ChatInner() {
                   ))}
                 </ul>
               ) : null}
+              {t.handoff ? (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <p>
+                    已生成转人工草稿 <strong>{t.handoff.id}</strong>（待你确认），确认后才会提交。
+                  </p>
+                  <p className="mt-1 text-[12px]">{t.handoff.notice}</p>
+                  <Link
+                    href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
+                    className="mt-2 inline-flex min-h-[44px] items-center rounded border border-amber-300 px-3 text-sm"
+                  >
+                    {t.handoff.merged ? '查看合并后的工单' : '查看并确认转人工'}
+                  </Link>
+                </div>
+              ) : null}
               {t.exits && t.exits.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {t.exits.map((e) => (
-                    <button
-                      key={e}
-                      type="button"
-                      onClick={() => void send(e)}
-                      className="min-h-[44px] rounded border border-slate-300 px-3 text-sm text-slate-700"
-                    >
-                      {e}
-                    </button>
-                  ))}
+                  {t.exits.map((e) =>
+                    isCallExit(e) ? (
+                      <a
+                        key={e}
+                        href="tel:120"
+                        className="min-h-[44px] rounded border border-red-300 px-3 text-sm leading-[44px] text-red-700"
+                      >
+                        {e}
+                      </a>
+                    ) : isHandoffExit(e) ? (
+                      <button
+                        key={e}
+                        type="button"
+                        onClick={() =>
+                          void openHandoff(
+                            t.handoff?.id,
+                            /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
+                          )
+                        }
+                        className="min-h-[44px] rounded border border-slate-300 px-3 text-sm text-slate-700"
+                      >
+                        {e}
+                      </button>
+                    ) : (
+                      <button
+                        key={e}
+                        type="button"
+                        onClick={() => void send(e)}
+                        className="min-h-[44px] rounded border border-slate-300 px-3 text-sm text-slate-700"
+                      >
+                        {e}
+                      </button>
+                    ),
+                  )}
                 </div>
               ) : null}
             </div>

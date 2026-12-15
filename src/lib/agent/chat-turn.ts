@@ -54,6 +54,7 @@ export interface ChatData {
   nights: NightMetrics[]
   lastUpdate?: string | null
   deviceModel?: string | null
+  deviceFirmware?: string | null
   /** 有效样本晚数（A/B 级） */
   sampleNights?: number
   spo2LowMinutes?: number
