@@ -26,14 +26,14 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
   const valueLabel = (v: number | null) => (v === null ? '无有效数据' : `${v} ${chart.unit}`)
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4">
-      <h3 className="text-sm font-semibold text-slate-900">{chart.title}</h3>
-      <p className="mt-1 text-[12px] text-slate-500">
+    <section className="rounded-card border border-line bg-surface p-4">
+      <h3 className="text-sm font-semibold text-ink-900">{chart.title}</h3>
+      <p className="mt-1 text-meta text-ink-600">
         主变量：{chart.metric}｜单位：{chart.unit}
       </p>
 
       {chart.points.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-500">暂无可展示的数据。</p>
+        <p className="mt-3 text-sm text-ink-500">暂无可展示的数据。</p>
       ) : (
         <>
           <svg
@@ -72,10 +72,10 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
           </svg>
 
           {chart.mode === 'scatter' && chart.note ? (
-            <p className="text-[12px] text-amber-800">{chart.note}</p>
+            <p className="text-meta text-amber-800">{chart.note}</p>
           ) : null}
 
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-slate-600">
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-meta text-ink-600">
             {chart.legend.map((l) => (
               <li key={l.status}>
                 <span aria-hidden="true">{l.marker}</span> {l.label}
@@ -83,7 +83,7 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
             ))}
           </ul>
 
-          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] text-slate-600">
+          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-meta text-ink-600">
             {chart.points.map((p) => {
               const legend = chart.legend.find((l) => l.status === p.status)
               return (
@@ -96,7 +96,7 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
         </>
       )}
 
-      <p className="mt-2 text-[11px] text-slate-400">{chart.caliber}</p>
+      <p className="mt-2 text-meta text-ink-600">{chart.caliber}</p>
     </section>
   )
 }

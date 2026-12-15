@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import type { ServiceWindowState } from '@/lib/handoff/service-window'
 
 interface SlaView {
@@ -184,22 +185,21 @@ function HandoffInner() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
-          ← 首页
-        </Link>
-        <h1 className="text-base font-semibold">
-          转人工
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/chat" className="text-sm text-slate-500">
-          对话
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            转人工
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={<AppBarAction href="/chat" label="对话">对话</AppBarAction>}
+      />
 
       <Disclaimer text={disclaimerText('SA-5')} />
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-ink-600">
         工单草稿由助手预填，<strong>提交必须由你确认</strong>。草稿 24 小时未确认自动失效。
       </p>
 
@@ -207,7 +207,7 @@ function HandoffInner() {
         <p
           className={`rounded border p-3 text-sm ${
             service.open
-              ? 'border-slate-200 bg-slate-50 text-slate-600'
+              ? 'border-line bg-canvas text-ink-600'
               : 'border-amber-300 bg-amber-50 text-amber-900'
           }`}
         >
@@ -233,43 +233,43 @@ function HandoffInner() {
         <button
           type="button"
           onClick={() => void createDraft('device_fault')}
-          className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+          className="min-h-touch rounded border border-line-strong px-3 text-sm"
         >
           新建：设备故障
         </button>
         <button
           type="button"
           onClick={() => void createDraft('data_question')}
-          className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+          className="min-h-touch rounded border border-line-strong px-3 text-sm"
         >
           新建：数据疑问
         </button>
         <button
           type="button"
           onClick={() => void load()}
-          className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+          className="min-h-touch rounded border border-line-strong px-3 text-sm"
         >
           刷新状态
         </button>
       </div>
 
-      {loading ? <p className="text-sm text-slate-400">加载中…</p> : null}
+      {loading ? <p className="text-sm text-ink-600">加载中…</p> : null}
 
       {tickets.length === 0 && !loading ? (
-        <p className="rounded border border-slate-200 bg-white p-3 text-sm text-slate-500">
+        <p className="rounded border border-line bg-surface p-3 text-sm text-ink-500">
           暂无工单草稿。可以先在对话里说「转人工」，或从上方新建。
         </p>
       ) : null}
 
       {tickets.length > 1 ? (
-        <div className="flex flex-wrap gap-1 text-[12px]">
+        <div className="flex flex-wrap gap-1 text-meta">
           {tickets.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setSelectedId(t.id)}
               className={`rounded border px-2 py-1 ${
-                t.id === selected?.id ? 'border-slate-900 text-slate-900' : 'border-slate-200 text-slate-500'
+                t.id === selected?.id ? 'border-brand-700 text-ink-900' : 'border-line text-ink-500'
               }`}
             >
               {t.id} · {t.topicLabel}
@@ -279,26 +279,26 @@ function HandoffInner() {
       ) : null}
 
       {selected ? (
-        <section className="rounded-lg border border-slate-200 bg-white p-3">
+        <section className="rounded-lg border border-line bg-surface p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-sm font-medium">
                 {selected.topicLabel}
                 {selected.mergedCount > 0 ? (
-                  <span className="ml-1 text-[12px] text-slate-400">已合并 {selected.mergedCount} 次</span>
+                  <span className="ml-1 text-meta text-ink-600">已合并 {selected.mergedCount} 次</span>
                 ) : null}
               </p>
-              <p className="text-[12px] text-slate-400">
+              <p className="text-meta text-ink-600">
                 工单 {selected.id} · {PRIORITY_TEXT[selected.priority] ?? selected.priority} ·{' '}
                 {time(selected.createdAt)}
               </p>
             </div>
-            <span className="rounded bg-slate-100 px-2 py-1 text-[12px] text-slate-700">
+            <span className="rounded bg-surface-2 px-2 py-1 text-meta text-ink-700">
               {STATUS_TEXT[selected.status] ?? selected.status}
             </span>
           </div>
 
-          <dl className="mt-2 space-y-1 text-[12px] text-slate-600">
+          <dl className="mt-2 space-y-1 text-meta text-ink-600">
             <div className="flex justify-between gap-2">
               <dt>SLA</dt>
               <dd className={selected.sla.overdue ? 'text-red-700' : ''}>{selected.sla.label}</dd>
@@ -321,9 +321,9 @@ function HandoffInner() {
             ) : null}
           </dl>
 
-          <details className="mt-2 text-[12px] text-slate-600">
+          <details className="mt-2 text-meta text-ink-600">
             <summary className="cursor-pointer">查看交接上下文（近 10 轮 / 近 7 夜）</summary>
-            <pre className="mt-1 whitespace-pre-wrap rounded bg-slate-50 p-2">
+            <pre className="mt-1 whitespace-pre-wrap rounded bg-canvas p-2">
               {String(selected.contextSummary.readable ?? '暂无摘要')}
             </pre>
           </details>
@@ -331,14 +331,14 @@ function HandoffInner() {
           {selected.status === 'pending_confirm' ? (
             <div className="mt-3">
               {service && !service.canTransfer ? (
-                <p className="rounded border border-amber-300 bg-amber-50 p-2 text-[12px] text-amber-900">
+                <p className="rounded border border-amber-300 bg-amber-50 p-2 text-meta text-amber-900">
                   当前为非服务时段，只可留言或预约回电；下一个服务时段会有人跟进。紧急情况请拨打 120。
                 </p>
               ) : (
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
-                  className="min-h-[44px] w-full rounded bg-slate-900 px-3 text-sm text-white"
+                  className="min-h-touch w-full rounded bg-brand-700 px-3 text-sm text-white"
                 >
                   确认并转接人工
                 </button>
@@ -346,7 +346,7 @@ function HandoffInner() {
               <button
                 type="button"
                 onClick={() => void patch(selected.id, { action: 'cancel' }, '已取消。')}
-                className="mt-2 min-h-[44px] w-full rounded border border-slate-300 px-3 text-sm"
+                className="mt-2 min-h-touch w-full rounded border border-line-strong px-3 text-sm"
               >
                 不用
               </button>
@@ -355,8 +355,8 @@ function HandoffInner() {
 
           {active ? (
             <>
-              <div className="mt-3 border-t border-slate-100 pt-3">
-                <label className="text-[12px] text-slate-500" htmlFor="handoff-message">
+              <div className="mt-3 border-t border-line pt-3">
+                <label className="text-meta text-ink-600" htmlFor="handoff-message">
                   留言（坐席会看到，不必重复描述）
                 </label>
                 <textarea
@@ -364,20 +364,20 @@ function HandoffInner() {
                   value={message}
                   maxLength={1000}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="mt-1 min-h-[72px] w-full rounded border border-slate-300 p-2 text-sm"
+                  className="mt-1 min-h-[72px] w-full rounded border border-line-strong p-2 text-sm"
                   placeholder="例如：希望晚上 7 点后联系"
                 />
                 <button
                   type="button"
                   onClick={() => void sendMessage(selected.id)}
-                  className="mt-1 min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-touch rounded border border-line-strong px-3 text-sm"
                 >
                   提交留言
                 </button>
               </div>
 
-              <div className="mt-3 border-t border-slate-100 pt-3">
-                <label className="text-[12px] text-slate-500" htmlFor="handoff-phone">
+              <div className="mt-3 border-t border-line pt-3">
+                <label className="text-meta text-ink-600" htmlFor="handoff-phone">
                   预约回电
                 </label>
                 <div className="mt-1 flex gap-2">
@@ -387,13 +387,13 @@ function HandoffInner() {
                     onChange={(e) => setPhone(e.target.value)}
                     inputMode="tel"
                     maxLength={11}
-                    className="min-w-0 flex-1 rounded border border-slate-300 px-2 text-sm"
+                    className="min-w-0 flex-1 rounded border border-line-strong px-2 text-sm"
                     placeholder="11 位手机号"
                   />
                   <select
                     value={callbackWindow}
                     onChange={(e) => setCallbackWindow(e.target.value)}
-                    className="rounded border border-slate-300 px-2 text-sm"
+                    className="rounded border border-line-strong px-2 text-sm"
                   >
                     <option value="尽快">尽快</option>
                     <option value="今天下午">今天下午</option>
@@ -404,12 +404,12 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void sendCallback(selected.id)}
-                  className="mt-1 min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-touch rounded border border-line-strong px-3 text-sm"
                 >
                   登记回电
                 </button>
                 {selected.callback ? (
-                  <p className="mt-1 text-[12px] text-slate-500">
+                  <p className="mt-1 text-meta text-ink-600">
                     已登记：{selected.callback.window} · {selected.callback.phone.slice(0, 3)}****
                     {selected.callback.phone.slice(-4)}
                   </p>
@@ -419,12 +419,12 @@ function HandoffInner() {
           ) : null}
 
           {selected.messages.length > 0 ? (
-            <div className="mt-3 border-t border-slate-100 pt-3">
-              <p className="text-[12px] text-slate-500">留言记录</p>
+            <div className="mt-3 border-t border-line pt-3">
+              <p className="text-meta text-ink-600">留言记录</p>
               <ul className="mt-1 space-y-1 text-sm">
                 {selected.messages.map((m, i) => (
-                  <li key={`${m.at}-${i}`} className="rounded bg-slate-50 p-2">
-                    <span className="text-[12px] text-slate-400">
+                  <li key={`${m.at}-${i}`} className="rounded bg-canvas p-2">
+                    <span className="text-meta text-ink-600">
                       {m.role === 'agent' ? '坐席' : '我'} · {time(m.at)}
                     </span>
                     <p>{m.content}</p>
@@ -435,13 +435,13 @@ function HandoffInner() {
           ) : null}
 
           {active && selected.status !== 'pending_confirm' ? (
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-              <span className="w-full text-[12px] text-slate-400">本机演示（模拟坐席动作）：</span>
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+              <span className="w-full text-meta text-ink-600">本机演示（模拟坐席动作）：</span>
               {selected.status === 'queued' ? (
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'advance', status: 'processing' }, '坐席已接起。')}
-                  className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+                  className="min-h-touch rounded border border-line-strong px-3 text-sm"
                 >
                   坐席接起
                 </button>
@@ -450,7 +450,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'advance', status: 'resolved' }, '工单已解决。')}
-                  className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+                  className="min-h-touch rounded border border-line-strong px-3 text-sm"
                 >
                   标记已解决
                 </button>
@@ -460,7 +460,7 @@ function HandoffInner() {
         </section>
       ) : null}
 
-      <p className="text-[12px] text-slate-400">
+      <p className="text-meta text-ink-600">
         非服务时段可留言或预约回电；紧急情况请直接拨打 120。本页为 Phase 1 本机演示，工单状态与坐席动作为占位。
       </p>
     </main>
@@ -469,7 +469,7 @@ function HandoffInner() {
 
 export default function HandoffPage() {
   return (
-    <Suspense fallback={<main className="p-6 text-sm text-slate-400">加载中…</main>}>
+    <Suspense fallback={<main className="p-6 text-sm text-ink-600">加载中…</main>}>
       <HandoffInner />
     </Suspense>
   )

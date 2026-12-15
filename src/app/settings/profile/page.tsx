@@ -83,14 +83,14 @@ export default function ProfileSettingsPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
+        <Link href="/" className="text-sm text-ink-500">
           ← 首页
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           方案与画像
           <PlaceholderBadge />
         </h1>
-        <Link href="/settings/privacy" className="text-sm text-slate-500">
+        <Link href="/settings/privacy" className="text-sm text-ink-500">
           隐私
         </Link>
       </header>
@@ -101,23 +101,23 @@ export default function ProfileSettingsPage() {
       ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-20 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-20 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
       {data?.blocks.map((block) => (
-        <section key={block.key} className="rounded-xl border border-slate-200 bg-white p-4">
+        <section key={block.key} className="rounded-card border border-line bg-surface p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-medium text-slate-900">{block.label}</p>
-              <p className="mt-1 text-[12px] text-slate-500">{block.hint}</p>
+              <p className="text-sm font-medium text-ink-900">{block.label}</p>
+              <p className="mt-1 text-meta text-ink-600">{block.hint}</p>
             </div>
             <div className="flex shrink-0 gap-1">
               <button
                 type="button"
                 onClick={() => begin(block.key)}
-                className="min-h-[32px] rounded border border-slate-300 px-2 text-[12px]"
+                className="min-h-touch rounded border border-line-strong px-2 text-meta"
               >
                 修改
               </button>
@@ -125,44 +125,44 @@ export default function ProfileSettingsPage() {
                 type="button"
                 disabled={!block.previousSummary}
                 onClick={() => void submit(block.key, 'rollback')}
-                className="min-h-[32px] rounded border border-slate-300 px-2 text-[12px] disabled:opacity-40"
+                className="min-h-touch rounded border border-line-strong px-2 text-meta disabled:opacity-40"
               >
                 回滚
               </button>
             </div>
           </div>
-          <p className="mt-2 text-sm text-slate-800">{block.summary}</p>
+          <p className="mt-2 text-sm text-ink-900">{block.summary}</p>
           {block.previousSummary ? (
-            <p className="mt-1 text-[12px] text-slate-400">上一版：{block.previousSummary}</p>
+            <p className="mt-1 text-meta text-ink-600">上一版：{block.previousSummary}</p>
           ) : (
-            <p className="mt-1 text-[12px] text-slate-400">还没有上一版</p>
+            <p className="mt-1 text-meta text-ink-600">还没有上一版</p>
           )}
           {block.warning ? (
-            <p className="mt-2 rounded border border-amber-200 bg-amber-50 p-2 text-[12px] text-amber-900">
+            <p className="mt-2 rounded border border-amber-200 bg-amber-50 p-2 text-meta text-amber-900">
               {block.warning}
             </p>
           ) : null}
 
           {editing === block.key ? (
-            <div className="mt-3 space-y-2 rounded border border-slate-200 p-2">
+            <div className="mt-3 space-y-2 rounded border border-line p-2">
               {block.key === 'sleep' ? (
                 <div className="flex gap-2">
-                  <label className="flex-1 text-[12px] text-slate-600">
+                  <label className="flex-1 text-meta text-ink-600">
                     入睡
                     <input
                       type="time"
                       value={String(draft.start ?? '23:30')}
                       onChange={(e) => setDraft({ ...draft, start: e.target.value })}
-                      className="mt-1 block w-full rounded border border-slate-300 px-2 py-1 text-sm"
+                      className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
                     />
                   </label>
-                  <label className="flex-1 text-[12px] text-slate-600">
+                  <label className="flex-1 text-meta text-ink-600">
                     起床
                     <input
                       type="time"
                       value={String(draft.end ?? '07:00')}
                       onChange={(e) => setDraft({ ...draft, end: e.target.value })}
-                      className="mt-1 block w-full rounded border border-slate-300 px-2 py-1 text-sm"
+                      className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
                     />
                   </label>
                 </div>
@@ -175,8 +175,8 @@ export default function ProfileSettingsPage() {
                       key={key}
                       type="button"
                       onClick={() => setDraft({ type: key })}
-                      className={`min-h-[36px] rounded border px-2 text-[12px] ${
-                        draft.type === key ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-600'
+                      className={`min-h-touch rounded border px-2 text-meta ${
+                        draft.type === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
                       }`}
                     >
                       {GOAL_LABEL[key]}
@@ -188,22 +188,22 @@ export default function ProfileSettingsPage() {
               {block.key === 'reminder' ? (
                 <>
                   <div className="flex gap-2">
-                    <label className="flex-1 text-[12px] text-slate-600">
+                    <label className="flex-1 text-meta text-ink-600">
                       免打扰开始
                       <input
                         type="time"
                         value={String(draft.quietStart ?? '23:30')}
                         onChange={(e) => setDraft({ ...draft, quietStart: e.target.value })}
-                        className="mt-1 block w-full rounded border border-slate-300 px-2 py-1 text-sm"
+                        className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
                       />
                     </label>
-                    <label className="flex-1 text-[12px] text-slate-600">
+                    <label className="flex-1 text-meta text-ink-600">
                       免打扰结束
                       <input
                         type="time"
                         value={String(draft.quietEnd ?? '07:00')}
                         onChange={(e) => setDraft({ ...draft, quietEnd: e.target.value })}
-                        className="mt-1 block w-full rounded border border-slate-300 px-2 py-1 text-sm"
+                        className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
                       />
                     </label>
                   </div>
@@ -213,8 +213,8 @@ export default function ProfileSettingsPage() {
                         key={key}
                         type="button"
                         onClick={() => setDraft({ ...draft, frequency: key })}
-                        className={`min-h-[36px] flex-1 rounded border px-2 text-[12px] ${
-                          draft.frequency === key ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-600'
+                        className={`min-h-touch flex-1 rounded border px-2 text-meta ${
+                          draft.frequency === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
                         }`}
                       >
                         {FREQUENCY_LABEL[key]}
@@ -231,8 +231,8 @@ export default function ProfileSettingsPage() {
                       key={key}
                       type="button"
                       onClick={() => setDraft({ style: key })}
-                      className={`min-h-[36px] flex-1 rounded border px-2 text-[12px] ${
-                        draft.style === key ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-600'
+                      className={`min-h-touch flex-1 rounded border px-2 text-meta ${
+                        draft.style === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
                       }`}
                     >
                       {STYLE_LABEL[key]}
@@ -245,20 +245,20 @@ export default function ProfileSettingsPage() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="为什么改（必填，会保留在版本记录里）"
-                className="min-h-[40px] w-full rounded border border-slate-300 px-2 text-sm"
+                className="min-h-touch w-full rounded border border-line-strong px-2 text-sm"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => void submit(block.key, 'update', draft)}
-                  className="min-h-[40px] flex-1 rounded bg-slate-900 text-sm text-white"
+                  className="min-h-touch flex-1 rounded bg-brand-700 text-sm text-white"
                 >
                   保存这一版
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="min-h-[40px] rounded border border-slate-300 px-3 text-sm"
+                  className="min-h-touch rounded border border-line-strong px-3 text-sm"
                 >
                   取消
                 </button>
@@ -269,9 +269,9 @@ export default function ProfileSettingsPage() {
       ))}
 
       {data && data.history.length > 0 ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-medium text-slate-500">最近变更</h2>
-          <ul className="mt-2 space-y-1 text-[12px] text-slate-600">
+        <section className="rounded-card border border-line bg-surface p-4">
+          <h2 className="text-sm font-medium text-ink-500">最近变更</h2>
+          <ul className="mt-2 space-y-1 text-meta text-ink-600">
             {data.history.map((h, i) => (
               <li key={`${h.at}-${i}`}>
                 {new Date(h.at).toLocaleString('zh-CN', { hour12: false })} · {h.block} ·{' '}
@@ -282,7 +282,7 @@ export default function ProfileSettingsPage() {
         </section>
       ) : null}
 
-      <p className="text-[12px] text-slate-400">
+      <p className="text-meta text-ink-600">
         目标冲突时以医嘱为准；引导风格只影响文案长度与追问次数，不影响安全提示与声明。
       </p>
       <Disclaimer text={disclaimerText('SA-1')} />

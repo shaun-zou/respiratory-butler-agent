@@ -47,14 +47,14 @@ export default function MorningPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
+        <Link href="/" className="text-sm text-ink-500">
           ← 首页
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           晨间摘要
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="text-sm text-slate-500">
+        <Link href="/reports" className="text-sm text-ink-500">
           完整报告
         </Link>
       </header>
@@ -63,8 +63,8 @@ export default function MorningPage() {
 
       {!payload && !error && !empty ? (
         <div className="space-y-3" aria-busy="true">
-          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-24 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-16 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
@@ -81,36 +81,36 @@ export default function MorningPage() {
 
       {view ? (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-slate-500">
+              <h2 className="text-sm font-medium text-ink-500">
                 昨夜 · {payload?.nightDate}
               </h2>
               {view.sampleNote ? (
-                <span className="text-[12px] text-slate-400">{view.sampleNote}</span>
+                <span className="text-meta text-ink-600">{view.sampleNote}</span>
               ) : null}
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
               {view.metrics.map((metric) => {
                 const key = metric.label === '使用时长' ? 'usage' : metric.label === 'AHI' ? 'ahi' : 'leak'
                 return (
                   <Link key={metric.label} href={`/reports/metric?m=${key}`} className="block">
                     <p
-                      className={`text-[24px] font-semibold leading-tight ${
-                        metric.available ? 'text-slate-900' : 'text-slate-400'
+                      className={`text-display font-semibold leading-tight ${
+                        metric.available ? 'text-ink-900' : 'text-ink-600'
                       }`}
                     >
                       {metric.value}
                     </p>
-                    <p className="text-[12px] text-slate-500">{metric.label} ›</p>
+                    <p className="text-meta text-ink-600">{metric.label} ›</p>
                   </Link>
                 )
               })}
             </div>
 
             {view.conclusion && (trace === null || trace.conclusionAllowed) ? (
-              <p className="mt-3 text-sm font-medium text-slate-900">{view.conclusion}</p>
+              <p className="mt-3 text-sm font-medium text-ink-900">{view.conclusion}</p>
             ) : null}
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
               <p className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
@@ -127,7 +127,7 @@ export default function MorningPage() {
             ) : null}
 
             {view.kind === 'empty' ? (
-              <ul className="mt-3 space-y-1 text-sm text-slate-700">
+              <ul className="mt-3 space-y-1 text-sm text-ink-700">
                 {view.lines.slice(1).map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -135,13 +135,13 @@ export default function MorningPage() {
             ) : null}
 
             {view.advice && view.kind !== 'empty' ? (
-              <p className="mt-2 text-sm text-slate-700">今日建议：{view.advice}</p>
+              <p className="mt-2 text-sm text-ink-700">今日建议：{view.advice}</p>
             ) : null}
 
             {view.action ? (
               <Link
                 href={view.action.href}
-                className="mt-3 inline-flex min-h-[44px] items-center rounded bg-slate-900 px-4 text-sm text-white"
+                className="mt-3 inline-flex min-h-touch items-center rounded bg-brand-700 px-4 text-sm text-white"
               >
                 {view.action.label}
               </Link>
@@ -155,27 +155,27 @@ export default function MorningPage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="min-h-[44px] rounded border border-slate-300 px-3 py-2 text-sm"
+                    className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
                   >
                     {item.label}
                   </Link>
                 ))}
               </div>
-              <p className="mt-1 text-[12px] text-slate-400">
+              <p className="mt-1 text-meta text-ink-600">
                 追问沿用当前报告上下文，不需要重新描述背景。
               </p>
             </Section>
           ) : null}
 
           <Section title="数据与口径">
-            <p className="text-[12px] text-slate-500">
+            <p className="text-meta text-ink-600">
               统计区间 {payload?.window} · 有效样本 {payload?.sampleNights ?? 0} 晚
             </p>
-            <p className="text-[12px] text-slate-500">
+            <p className="text-meta text-ink-600">
               最近更新 {payload?.lastUpdate ?? '未上报'} · 规则版本 {view.ruleVersion}
             </p>
-            <p className="text-[12px] text-slate-500">{payload?.trace.caliberNote}</p>
-            <Link href="/reports/trace?scope=morning" className="mt-2 inline-flex min-h-[44px] items-center rounded border border-slate-300 px-3 text-sm text-slate-700">
+            <p className="text-meta text-ink-600">{payload?.trace.caliberNote}</p>
+            <Link href="/reports/trace?scope=morning" className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700">
               查看依据（PG-25）
               {trace ? ` · ${trace.refs.length > 0 ? `${trace.refs.length} 条已准入条目` : '暂无已准入依据'}` : ''}
             </Link>
@@ -184,13 +184,13 @@ export default function MorningPage() {
           <div className="flex gap-2">
             <Link
               href="/reports"
-              className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+              className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
             >
               查看完整报告
             </Link>
             <Link
               href="/chat?q=昨晚漏气为什么高"
-              className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+              className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
             >
               继续追问
             </Link>

@@ -41,11 +41,11 @@ export function DisclaimerOverlay() {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-slate-900/50 p-4" role="dialog" aria-modal="true">
-      <section className="w-full rounded-xl bg-white p-4">
-        <h2 className="text-base font-semibold text-slate-900">先说清楚边界</h2>
-        <p className="mt-2 text-sm text-slate-700">{disclaimerText('SA-1')}</p>
-        <ul className="mt-2 space-y-1 text-[12px] text-slate-600">
+    <div className="fixed inset-0 z-50 flex items-end bg-ink-900/50 p-4" role="dialog" aria-modal="true">
+      <section className="w-full rounded-card bg-surface p-4">
+        <h2 className="text-base font-semibold text-ink-900">先说清楚边界</h2>
+        <p className="mt-2 text-sm text-ink-700">{disclaimerText('SA-1')}</p>
+        <ul className="mt-2 space-y-1 text-meta text-ink-600">
           <li>· 数据来自你的设备记录，可能与医院睡眠监测口径不同</li>
           <li>· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断</li>
           <li>· 紧急情况请立即联系 120 或就近急诊</li>
@@ -54,18 +54,18 @@ export function DisclaimerOverlay() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="min-h-[44px] flex-1 rounded bg-slate-900 px-3 text-sm text-white"
+            className="min-h-touch flex-1 rounded bg-brand-700 px-3 text-sm text-white"
           >
             我知道了
           </button>
           <Link
             href="/disclaimer"
-            className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+            className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
           >
             完整说明
           </Link>
         </div>
-        <p className="mt-2 text-[12px] text-slate-400">
+        <p className="mt-2 text-meta text-ink-600">
           这个浮层每天最多 1 次、每 7 天最多 2 次，与页面常驻的声明小字分开计数。
         </p>
       </section>

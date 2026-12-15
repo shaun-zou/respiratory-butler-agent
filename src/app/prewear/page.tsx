@@ -54,16 +54,16 @@ export default function PrewearPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
+        <Link href="/" className="text-sm text-ink-500">
           ← 首页
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           佩戴前卡点
           <PlaceholderBadge />
         </h1>
         <Link
           href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-          className="text-sm text-slate-500"
+          className="text-sm text-ink-500"
         >
           转人工
         </Link>
@@ -72,8 +72,8 @@ export default function PrewearPage() {
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {loading ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-16 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-16 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
@@ -82,8 +82,8 @@ export default function PrewearPage() {
       ) : null}
 
       {topics.length > 0 ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-medium text-slate-500">今晚卡在哪一步</h2>
+        <section className="rounded-card border border-line bg-surface p-4">
+          <h2 className="text-sm font-medium text-ink-500">今晚卡在哪一步</h2>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {topics.map((topic) => (
               <button
@@ -91,17 +91,17 @@ export default function PrewearPage() {
                 type="button"
                 disabled={pending !== null}
                 onClick={() => void choose(topic.topic)}
-                className={`min-h-[44px] rounded border px-3 text-sm ${
+                className={`min-h-touch rounded border px-3 text-sm ${
                   answer?.topic === topic.topic
-                    ? 'border-slate-900 text-slate-900'
-                    : 'border-slate-300 text-slate-700'
+                    ? 'border-brand-700 text-ink-900'
+                    : 'border-line-strong text-ink-700'
                 } disabled:opacity-50`}
               >
                 {topic.label}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-slate-400">
+          <p className="mt-2 text-meta text-ink-600">
             回答只给今晚能做的动作，不涉及治疗参数；单条不超过 3 句。
           </p>
         </section>
@@ -112,23 +112,23 @@ export default function PrewearPage() {
       ) : null}
 
       {answer ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="rounded-card border border-line bg-surface p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-slate-500">{answer.label}</h2>
-            <span className="text-[12px] text-slate-400">{answer.sentences} 句</span>
+            <h2 className="text-sm font-medium text-ink-500">{answer.label}</h2>
+            <span className="text-meta text-ink-600">{answer.sentences} 句</span>
           </div>
-          <p className="mt-2 text-sm font-medium text-slate-900">{answer.conclusion}</p>
-          <div className="mt-2 space-y-2 text-sm text-slate-700">
+          <p className="mt-2 text-sm font-medium text-ink-900">{answer.conclusion}</p>
+          <div className="mt-2 space-y-2 text-sm text-ink-700">
             <p>
-              <span className="text-slate-500">主行动：</span>
+              <span className="text-ink-500">主行动：</span>
               {answer.primary}
             </p>
             <p>
-              <span className="text-slate-500">备选：</span>
+              <span className="text-ink-500">备选：</span>
               {answer.fallback}
             </p>
           </div>
-          <p className="mt-2 text-[12px] text-slate-400">
+          <p className="mt-2 text-meta text-ink-600">
             档位 {answer.tier}
             {answer.requiresHandoff ? ' · 建议人工协助' : ''}
           </p>
@@ -136,25 +136,25 @@ export default function PrewearPage() {
             <button
               type="button"
               onClick={() => setAnswer(null)}
-              className="min-h-[44px] rounded bg-slate-900 px-4 text-sm text-white"
+              className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white"
             >
               照这个做
             </button>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
             >
               还是不舒服，找人工
             </Link>
             <Link
               href="/chat?q=还是不舒服"
-              className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
             >
               再问问
             </Link>
           </div>
           {answer.disclaimers.length > 0 ? (
-            <p className="mt-3 whitespace-pre-line text-[12px] text-slate-500">
+            <p className="mt-3 whitespace-pre-line text-meta text-ink-600">
               {answer.disclaimers.map((id) => disclaimerText(id)).join('\n')}
             </p>
           ) : null}

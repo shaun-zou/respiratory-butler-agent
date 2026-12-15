@@ -1,1 +1,118 @@
 @import "tailwindcss";
+
+/*
+ * 设计令牌（UI-1，见《UI-交互设计规范-M1》§7.1/§7.2）。
+ * 全部字号用 rem，系统字号放大到 1.5 倍时不破版；正文对比度 ≥4.5:1（AC-20）。
+ * 禁用 text-slate-400（白底 2.56:1），次要文字用 ink-600（7.69:1）。
+ */
+@theme {
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f7;
+  --color-line: #e4e7ec;
+  --color-line-strong: #d0d5dd;
+
+  --color-ink-900: #101828;
+  --color-ink-700: #344054;
+  --color-ink-600: #475467;
+  --color-ink-500: #667085;
+  --color-ink-300: #d0d5dd;
+  --color-ink-200: #eaecf0;
+
+  --color-brand-800: #07565f;
+  --color-brand-700: #0b6b77;
+  --color-brand-600: #0e7490;
+  --color-brand-50: #e8f4f6;
+
+  --color-good-700: #0f766e;
+  --color-good-50: #ecfdf5;
+  --color-watch-700: #b45309;
+  --color-watch-50: #fffbeb;
+  --color-action-700: #b42318;
+  --color-action-50: #fef3f2;
+
+  --color-night-bg: #0b1220;
+  --color-night-surface: #131c2e;
+  --color-night-line: #26324a;
+  --color-night-text: #e6eaf2;
+  --color-night-muted: #a3aec2;
+  --color-night-brand: #7dd3fc;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei",
+    "Noto Sans SC", sans-serif;
+
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.2;
+  --text-display--font-weight: 600;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-title--font-weight: 600;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.4;
+  --text-heading--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.5;
+  --text-night: 1.125rem;
+  --text-night--line-height: 1.6;
+
+  /* 间距：4pt 栅格；48pt 顶栏、44pt 最小触控、56pt 输入区 */
+  --spacing-touch: 2.75rem;
+  --spacing-input: 3.5rem;
+  --spacing-topbar: 3rem;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.625rem;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
+  --animate-fade: fade 150ms ease-out;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+  }
+
+  /* 焦点环统一：2px brand-700 + 2px offset（AC-20 禁止 outline: none） */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
+
+  /* 数字用等宽数字，读数不跳动 */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 夜间极简：不做位移与闪烁动画（§6.4/§8.6） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

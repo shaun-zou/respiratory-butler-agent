@@ -77,14 +77,14 @@ export default function DisconnectPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
+        <Link href="/" className="text-sm text-ink-500">
           ← 首页
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           昨夜摘机
           <PlaceholderBadge />
         </h1>
-        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-slate-500">
+        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-ink-500">
           转人工
         </Link>
       </header>
@@ -98,8 +98,8 @@ export default function DisconnectPage() {
               key={d}
               type="button"
               onClick={() => void load(d)}
-              className={`rounded border px-2 py-1 text-[12px] ${
-                d === night ? 'border-slate-900 text-slate-900' : 'border-slate-200 text-slate-500'
+              className={`rounded border px-2 py-1 text-meta ${
+                d === night ? 'border-brand-700 text-ink-900' : 'border-line text-ink-500'
               }`}
             >
               {d.slice(5)}
@@ -110,8 +110,8 @@ export default function DisconnectPage() {
 
       {!state && !error ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-20 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-16 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
@@ -128,29 +128,29 @@ export default function DisconnectPage() {
 
       {view && view.triggered ? (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-[12px] text-slate-400">{night ?? '最近一夜'} 夜间记录</p>
-            <p className="mt-1 text-sm font-medium text-slate-900">{view.fact}</p>
-            <p className="mt-1 text-sm text-slate-600">{view.tone}</p>
+          <section className="rounded-card border border-line bg-surface p-4">
+            <p className="text-meta text-ink-600">{night ?? '最近一夜'} 夜间记录</p>
+            <p className="mt-1 text-sm font-medium text-ink-900">{view.fact}</p>
+            <p className="mt-1 text-sm text-ink-600">{view.tone}</p>
             {view.consecutiveLowNights > 1 ? (
-              <p className="mt-1 text-[12px] text-slate-500">
+              <p className="mt-1 text-meta text-ink-600">
                 已连续 {view.consecutiveLowNights} 晚戴得不久
                 {view.handoffCandidate ? '，可以找人工一起看看。' : '。'}
               </p>
             ) : null}
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="text-sm font-medium text-slate-500">昨晚主要是哪一步不顺</h2>
-            <div className="mt-2 grid grid-cols-3 gap-2">
+          <section className="rounded-card border border-line bg-surface p-4">
+            <h2 className="text-sm font-medium text-ink-500">昨晚主要是哪一步不顺</h2>
+            <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
               {(Object.keys(DISCONNECT_REASONS) as DisconnectReason[]).map((reason) => (
                 <button
                   key={reason}
                   type="button"
                   disabled={loading}
                   onClick={() => void choose(reason)}
-                  className={`min-h-[44px] rounded border px-2 text-sm ${
-                    view.reason === reason ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-700'
+                  className={`min-h-touch rounded border px-2 text-sm ${
+                    view.reason === reason ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-700'
                   } disabled:opacity-50`}
                 >
                   {DISCONNECT_REASONS[reason]}
@@ -158,12 +158,12 @@ export default function DisconnectPage() {
               ))}
             </div>
             {view.improvement ? (
-              <div className="mt-3 rounded border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[12px] text-slate-500">今晚只改这一件</p>
-                <p className="mt-1 text-sm text-slate-800">{view.improvement}</p>
+              <div className="mt-3 rounded border border-line bg-canvas p-3">
+                <p className="text-meta text-ink-600">今晚只改这一件</p>
+                <p className="mt-1 text-sm text-ink-900">{view.improvement}</p>
               </div>
             ) : (
-              <p className="mt-2 text-[12px] text-slate-400">选一个最接近的原因，我只给一条改进。</p>
+              <p className="mt-2 text-meta text-ink-600">选一个最接近的原因，我只给一条改进。</p>
             )}
           </section>
 
@@ -172,7 +172,7 @@ export default function DisconnectPage() {
               <p>{handoff.notice}</p>
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-2 inline-flex min-h-[44px] items-center rounded border border-amber-300 px-3 text-sm"
+                className="mt-2 inline-flex min-h-touch items-center rounded border border-amber-300 px-3 text-sm"
               >
                 查看并确认转人工
               </Link>
@@ -182,33 +182,33 @@ export default function DisconnectPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="min-h-[44px] rounded bg-slate-900 px-4 text-sm leading-[44px] text-white"
+              className="min-h-touch rounded bg-brand-700 px-4 text-sm leading-[2.75rem] text-white"
             >
               今晚换一种方式开始
             </Link>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
             >
               找人工
             </Link>
             <Link
               href="/"
-              className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
             >
               暂不需要
             </Link>
           </div>
 
           {view.disclaimers.length > 0 ? (
-            <p className="whitespace-pre-line text-[12px] text-slate-500">
+            <p className="whitespace-pre-line text-meta text-ink-600">
               {(view.disclaimers as DisclaimerId[]).map((id) => disclaimerText(id)).join('\n')}
             </p>
           ) : null}
         </>
       ) : null}
 
-      <p className="text-[12px] text-slate-400">
+      <p className="text-meta text-ink-600">
         只看现象、不评价；连续 3 晚戴得不久会生成人工随访草稿，须你确认后才提交。
       </p>
       <Disclaimer text={disclaimerText('SA-1')} />

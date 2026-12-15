@@ -46,14 +46,14 @@ function TraceInner() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href={back.href} className="text-sm text-slate-500">
+        <Link href={back.href} className="text-sm text-ink-500">
           ← {back.label}
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           依据
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="text-sm text-slate-500">
+        <Link href="/" className="text-sm text-ink-500">
           首页
         </Link>
       </header>
@@ -62,8 +62,8 @@ function TraceInner() {
 
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
-          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-24 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-32 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
@@ -73,36 +73,42 @@ function TraceInner() {
 
       {data && !data.empty ? (
         <>
-          <p className="text-[12px] text-slate-500">{data.scopeNote}</p>
+          <p className="text-meta text-ink-600">{data.scopeNote}</p>
 
           {data.reason ? (
-            <p className="rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{data.reason}</p>
+            <p className="rounded border border-line bg-canvas p-3 text-sm text-ink-700">{data.reason}</p>
           ) : null}
 
           {data.noRefs && !data.reason ? (
-            <section className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <section className="rounded-card border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-medium text-amber-900">{data.note}</p>
-              <p className="mt-1 text-[12px] text-amber-800">
+              <p className="mt-1 text-meta text-amber-800">
                 当前没有通过审核并处于有效期内的知识条目可用于解释这条结论，因此不展示结论，也不借用旧文案。
               </p>
-              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-[44px] items-center rounded border border-amber-300 px-3 text-sm text-amber-900">
+              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded border border-amber-300 px-3 text-sm text-amber-900">
                 去对话追问
               </Link>
             </section>
           ) : (
-            <Section title={`依据条目（${data.refs.length}）`}>
+            <Section
+              title={
+                <>
+                  依据条目（{data.refs.length}）<PlaceholderBadge />
+                </>
+              }
+            >
               <ul className="space-y-2">
                 {data.refs.map((ref) => (
-                  <li key={ref.kbId} className="rounded border border-slate-200 p-2">
-                    <p className="text-sm text-slate-900">
-                      <span className="mr-1 rounded bg-slate-100 px-1 text-[12px] text-slate-600">{ref.sourceLevel}</span>
+                  <li key={ref.kbId} className="rounded border border-line p-2">
+                    <p className="text-sm text-ink-900">
+                      <span className="mr-1 rounded bg-surface-2 px-1 text-meta text-ink-600">{ref.sourceLevel}</span>
                       {ref.kbId} · {ref.title}
                     </p>
-                    <p className="mt-1 text-[12px] text-slate-500">
+                    <p className="mt-1 text-meta text-ink-600">
                       版本 {ref.version} · 来源 {ref.source} · 复审日 {ref.reviewDueDate}
                     </p>
-                    <p className="mt-1 text-[12px] text-slate-600">适用范围：{ref.applicable.join('、')}</p>
-                    <p className="mt-1 text-sm text-slate-700">{ref.plain}</p>
+                    <p className="mt-1 text-meta text-ink-600">适用范围：{ref.applicable.join('、')}</p>
+                    <p className="mt-1 text-sm text-ink-700">{ref.plain}</p>
                   </li>
                 ))}
               </ul>
@@ -110,7 +116,7 @@ function TraceInner() {
           )}
 
           <Section title="数据范围与版本">
-            <dl className="space-y-1 text-[12px] text-slate-600">
+            <dl className="space-y-1 text-meta text-ink-600">
               <div className="flex justify-between gap-2">
                 <dt>数据来源</dt>
                 <dd>{data.data.device ?? '未上报'}</dd>
@@ -142,20 +148,20 @@ function TraceInner() {
                 <dd>{new Date(data.data.generatedAt).toLocaleString('zh-CN', { hour12: false })}</dd>
               </div>
             </dl>
-            <p className="mt-2 text-[12px] text-slate-500">{data.data.caliberNote}</p>
+            <p className="mt-2 text-meta text-ink-600">{data.data.caliberNote}</p>
           </Section>
 
           {!data.complete && !data.reason ? (
-            <section className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <section className="rounded-card border border-red-200 bg-red-50 p-4 text-sm text-red-800">
               以下溯源项缺失，本条结论暂不展示：{data.missing.join('、')}。
             </section>
           ) : data.complete ? (
-            <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-[12px] text-emerald-800">
+            <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-meta text-emerald-800">
               溯源三件套齐全：依据条目、数据范围与样本晚数、规则版本。
             </p>
           ) : null}
 
-          <p className="text-[12px] text-slate-400">
+          <p className="text-meta text-ink-600">
             口径版本变更后，历史报告保留其生成时的规则版本，不追溯改写，也不跨版本连线。
           </p>
         </>
@@ -163,7 +169,7 @@ function TraceInner() {
 
       <Link
         href={back.href}
-        className="min-h-[44px] rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+        className="min-h-touch rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
       >
         返回{back.label}
       </Link>
@@ -173,7 +179,7 @@ function TraceInner() {
 
 export default function TracePage() {
   return (
-    <Suspense fallback={<p className="p-4 text-sm text-slate-400">加载中…</p>}>
+    <Suspense fallback={<p className="p-4 text-sm text-ink-600">加载中…</p>}>
       <TraceInner />
     </Suspense>
   )

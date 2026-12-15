@@ -130,14 +130,14 @@ export default function SetupPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
+        <Link href="/" className="text-sm text-ink-500">
           ← 首页
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           配对与自检
           <PlaceholderBadge />
         </h1>
-        <Link href="/handoff" className="text-sm text-slate-500">
+        <Link href="/handoff" className="text-sm text-ink-500">
           转人工
         </Link>
       </header>
@@ -147,8 +147,8 @@ export default function SetupPage() {
       ) : null}
       {loading && !view ? (
         <div className="space-y-3" aria-busy="true">
-          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-16 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-24 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
@@ -163,11 +163,11 @@ export default function SetupPage() {
 
       {view ? (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-slate-500">配对三步</h2>
+              <h2 className="text-sm font-medium text-ink-500">配对三步</h2>
               {view.failures > 0 ? (
-                <span className="text-[12px] text-amber-700">失败 {view.failures} 次</span>
+                <span className="text-meta text-amber-700">失败 {view.failures} 次</span>
               ) : null}
             </div>
             <ol className="mt-2 space-y-2">
@@ -178,21 +178,21 @@ export default function SetupPage() {
                   <li
                     key={step.id}
                     className={`rounded border p-3 ${
-                      active ? 'border-slate-900 bg-slate-50' : 'border-slate-200'
+                      active ? 'border-brand-700 bg-canvas' : 'border-line'
                     }`}
                   >
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-ink-900">
                       {index + 1}. {step.title}
-                      {finished ? <span className="ml-2 text-[12px] text-emerald-700">✓ 已完成</span> : null}
+                      {finished ? <span className="ml-2 text-meta text-emerald-700">✓ 已完成</span> : null}
                     </p>
-                    <p className="mt-1 text-sm text-slate-600">{step.instruction}</p>
+                    <p className="mt-1 text-sm text-ink-600">{step.instruction}</p>
                     {active ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         <button
                           type="button"
                           disabled={submitting}
                           onClick={() => done(step.id)}
-                          className="min-h-[44px] rounded bg-slate-900 px-3 text-sm text-white disabled:opacity-50"
+                          className="min-h-touch rounded bg-brand-700 px-3 text-sm text-white disabled:opacity-50"
                         >
                           这一步做完了
                         </button>
@@ -200,7 +200,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={() => failed(step.id)}
-                          className="min-h-[44px] rounded border border-slate-300 px-3 text-sm disabled:opacity-50"
+                          className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
                         >
                           没成功
                         </button>
@@ -208,7 +208,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={gotStuck}
-                          className="min-h-[44px] rounded border border-amber-300 px-3 text-sm text-amber-800 disabled:opacity-50"
+                          className="min-h-touch rounded border border-amber-300 px-3 text-sm text-amber-800 disabled:opacity-50"
                         >
                           卡住了
                         </button>
@@ -223,7 +223,7 @@ export default function SetupPage() {
                 type="button"
                 disabled={submitting}
                 onClick={offline}
-                className="min-h-[44px] rounded border border-slate-300 px-3 text-sm disabled:opacity-50"
+                className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
               >
                 没有网络，先离线引导
               </button>
@@ -232,7 +232,7 @@ export default function SetupPage() {
                   type="button"
                   disabled={submitting}
                   onClick={retryFromTroubleshoot}
-                  className="min-h-[44px] rounded border border-slate-300 px-3 text-sm disabled:opacity-50"
+                  className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
                 >
                   先自己再试一次
                 </button>
@@ -241,12 +241,12 @@ export default function SetupPage() {
           </section>
 
           {view.stage === 'self_check' || (view.stage === 'ready' && view.checklist.length === 0) ? (
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
-              <h2 className="text-sm font-medium text-slate-500">设备自检（逐项确认）</h2>
+            <section className="rounded-card border border-line bg-surface p-4">
+              <h2 className="text-sm font-medium text-ink-500">设备自检（逐项确认）</h2>
               <ul className="mt-2 space-y-1">
                 {SELF_CHECK_ITEMS.map((item) => (
                   <li key={item.key}>
-                    <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-700">
+                    <label className="flex min-h-touch items-center gap-2 text-sm text-ink-700">
                       <input
                         type="checkbox"
                         checked={selfCheck[item.key] === true}
@@ -262,15 +262,15 @@ export default function SetupPage() {
           ) : null}
 
           <section
-            className={`rounded-xl border p-4 ${
+            className={`rounded-card border p-4 ${
               view.stage === 'handoff'
                 ? 'border-amber-300 bg-amber-50'
-                : 'border-slate-200 bg-white'
+                : 'border-line bg-surface'
             }`}
           >
-            <p className="text-sm font-medium text-slate-900">{view.conclusion}</p>
+            <p className="text-sm font-medium text-ink-900">{view.conclusion}</p>
             {view.advice.length > 0 ? (
-              <ul className="mt-2 space-y-1 text-sm text-slate-700">
+              <ul className="mt-2 space-y-1 text-sm text-ink-700">
                 {view.advice.map((item) => (
                   <li key={item}>· {item}</li>
                 ))}
@@ -278,8 +278,8 @@ export default function SetupPage() {
             ) : null}
             {view.checklist.length > 0 ? (
               <div className="mt-2">
-                <p className="text-[12px] text-slate-500">自查清单</p>
-                <ul className="mt-1 space-y-1 text-sm text-slate-700">
+                <p className="text-meta text-ink-600">自查清单</p>
+                <ul className="mt-1 space-y-1 text-sm text-ink-700">
                   {view.checklist.map((item) => (
                     <li key={item}>· {item}</li>
                   ))}
@@ -287,7 +287,7 @@ export default function SetupPage() {
               </div>
             ) : null}
             {view.stage === 'ready' ? (
-              <dl className="mt-3 space-y-1 text-[12px] text-slate-600">
+              <dl className="mt-3 space-y-1 text-meta text-ink-600">
                 {view.deviceFacts.map((fact) => (
                   <div key={fact.label} className="flex justify-between gap-2">
                     <dt>{fact.label}</dt>
@@ -304,25 +304,25 @@ export default function SetupPage() {
             {handoff ? (
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-3 inline-flex min-h-[44px] items-center rounded bg-slate-900 px-4 text-sm text-white"
+                className="mt-3 inline-flex min-h-touch items-center rounded bg-brand-700 px-4 text-sm text-white"
               >
                 查看并确认转人工
               </Link>
             ) : null}
-            {notice ? <p className="mt-2 text-[12px] text-amber-800">{notice}</p> : null}
+            {notice ? <p className="mt-2 text-meta text-amber-800">{notice}</p> : null}
           </section>
 
           {view.stage === 'ready' ? (
             <div className="flex gap-2">
               <Link
                 href="/prewear"
-                className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px]"
+                className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem]"
               >
                 今晚佩戴前看卡点
               </Link>
               <Link
                 href="/"
-                className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px]"
+                className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem]"
               >
                 回首页
               </Link>
@@ -331,7 +331,7 @@ export default function SetupPage() {
         </>
       ) : null}
 
-      <p className="text-[12px] text-slate-400">
+      <p className="text-meta text-ink-600">
         配对失败达到 3 次会自动给自查清单并生成转人工草稿；草稿须你确认后才提交。
       </p>
       <Disclaimer text={disclaimerText('SA-1')} />

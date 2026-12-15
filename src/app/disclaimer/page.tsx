@@ -42,49 +42,49 @@ export default function DisclaimerPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/chat" className="text-sm text-slate-500">
+        <Link href="/chat" className="text-sm text-ink-500">
           ← 对话
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           免责与能力边界
           <PlaceholderBadge />
         </h1>
-        <Link href="/capabilities" className="text-sm text-slate-500">
+        <Link href="/capabilities" className="text-sm text-ink-500">
           能力清单
         </Link>
       </header>
 
       <Disclaimer text={disclaimerText('SA-1')} />
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-medium text-slate-500">一次性浮层频次</h2>
-        <p className="mt-1 text-[12px] text-slate-600">
+      <section className="rounded-card border border-line bg-surface p-4">
+        <h2 className="text-sm font-medium text-ink-500">一次性浮层频次</h2>
+        <p className="mt-1 text-meta text-ink-600">
           {counts
             ? `今日已展示 ${counts.today}/${OVERLAY_DAILY_MAX} 次 · 近 7 天 ${counts.week}/${OVERLAY_WEEKLY_MAX} 次`
             : '读取中…'}
         </p>
-        <p className="mt-1 text-[12px] text-slate-400">
+        <p className="mt-1 text-meta text-ink-600">
           浮层只在首次进入对话时展示一次，与页面常驻的 SA-1 小字独立计数；关闭后当天不再弹出。
         </p>
       </section>
 
       <ul className="space-y-2">
         {items.map((item) => (
-          <li key={item.id} className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-[12px] text-slate-400">
+          <li key={item.id} className="rounded-card border border-line bg-surface p-3">
+            <p className="text-meta text-ink-600">
               {item.id} · {item.title}
             </p>
-            <p className="mt-1 text-sm text-slate-800">{item.text}</p>
+            <p className="mt-1 text-sm text-ink-900">{item.text}</p>
           </li>
         ))}
       </ul>
 
-      <p className="text-[12px] text-slate-400">
+      <p className="text-meta text-ink-600">
         涉及药物、剂量、治疗参数与检查解读的问题，回复末尾会附边界句；不会调整你的设备参数。
       </p>
       <Link
         href="/chat"
-        className="min-h-[44px] rounded bg-slate-900 px-4 text-center text-sm leading-[44px] text-white"
+        className="min-h-touch rounded bg-brand-700 px-4 text-center text-sm leading-[2.75rem] text-white"
       >
         我知道了，回对话
       </Link>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import type { VisitPack } from '@/lib/scenarios/visit-pack'
+import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 
 type VisitPackPreview = Omit<VisitPack, 'html'>
 
@@ -113,25 +114,28 @@ export default function VisitPackPage() {
     setMessage('已按勾选字段导出。')
   }
 
-  if (error) return <main className="p-6 text-sm text-slate-700">{error}</main>
-  if (!state) return <main className="p-6 text-sm text-slate-500">加载中…</main>
+  if (error) return <main className="p-6 text-sm text-ink-700">{error}</main>
+  if (!state) return <main className="p-6 text-sm text-ink-500">加载中…</main>
 
   const { pack } = state
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-900">复诊材料</h1>
-        <Link href="/" className="text-sm text-slate-500">
+        <h1 className="text-xl font-semibold text-ink-900">
+          复诊材料
+          <PlaceholderBadge />
+        </h1>
+        <Link href="/" className="text-sm text-ink-500">
           回首页
         </Link>
       </header>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+      <section className="rounded-card border border-line bg-surface p-4 text-sm text-ink-700">
         <p>
           用户 {pack.identity.masked}｜规则版本 {pack.ruleVersion}
         </p>
-        <p className="mt-1 text-[12px] text-slate-500">
+        <p className="mt-1 text-meta text-ink-600">
           {pack.revisit.note}
           {pack.revisit.estimated ? '（按处方周期估算）' : ''}
         </p>
@@ -141,12 +145,12 @@ export default function VisitPackPage() {
             type="date"
             value={revisitDate}
             onChange={(e) => setRevisitDate(e.target.value)}
-            className="min-h-[44px] rounded border border-slate-300 px-2 text-sm"
+            className="min-h-touch rounded border border-line-strong px-2 text-sm"
           />
           <button
             type="button"
             onClick={() => setConfirmed(true)}
-            className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+            className="min-h-touch rounded border border-line-strong px-3 text-sm"
           >
             {confirmed ? '复诊日已确认' : '确认复诊日'}
           </button>
@@ -154,8 +158,8 @@ export default function VisitPackPage() {
       </section>
 
       {pack.sections.map((section) => (
-        <section key={section.key} className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-medium text-slate-500">{section.title}</h2>
+        <section key={section.key} className="rounded-card border border-line bg-surface p-4">
+          <h2 className="text-sm font-medium text-ink-500">{section.title}</h2>
           <ul className="mt-2 space-y-2">
             {section.rows.map((row) => {
               const sensitive = pack.sensitiveFields.includes(row.label)
@@ -168,11 +172,11 @@ export default function VisitPackPage() {
                     onChange={() => toggle(row.label)}
                     className="mt-1 h-4 w-4"
                   />
-                  <span className="w-24 shrink-0 text-slate-500">
+                  <span className="w-24 shrink-0 text-ink-500">
                     {row.label}
-                    {sensitive ? <span className="ml-1 text-[11px] text-amber-700">默认不勾选</span> : null}
+                    {sensitive ? <span className="ml-1 text-meta text-amber-700">默认不勾选</span> : null}
                   </span>
-                  <span className="flex-1 text-slate-800">{row.value}</span>
+                  <span className="flex-1 text-ink-900">{row.value}</span>
                 </li>
               )
             })}
@@ -180,33 +184,33 @@ export default function VisitPackPage() {
         </section>
       ))}
 
-      <p className="text-[12px] text-slate-400">已勾选 {selected.size} / {allRows.length} 项字段</p>
+      <p className="text-meta text-ink-600">已勾选 {selected.size} / {allRows.length} 项字段</p>
 
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => exportPack('json')}
-          className="min-h-[44px] rounded bg-slate-900 px-4 text-sm text-white"
+          className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white"
         >
           导出 JSON
         </button>
         <button
           type="button"
           onClick={() => exportPack('html')}
-          className="min-h-[44px] rounded border border-slate-300 px-4 text-sm"
+          className="min-h-touch rounded border border-line-strong px-4 text-sm"
         >
           打印版（PDF）
         </button>
         <button
           type="button"
           onClick={() => exportPack('json', true)}
-          className="min-h-[44px] rounded border border-amber-300 px-4 text-sm text-amber-800"
+          className="min-h-touch rounded border border-amber-300 px-4 text-sm text-amber-800"
         >
           模拟导出失败
         </button>
       </div>
 
-      {message ? <p className="text-sm text-slate-700">{message}</p> : null}
+      {message ? <p className="text-sm text-ink-700">{message}</p> : null}
 
       {failure ? (
         <section className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
@@ -223,8 +227,8 @@ export default function VisitPackPage() {
         </section>
       ) : null}
 
-      <p className="text-[12px] text-slate-400">{pack.sourceStatement}</p>
-      <p className="text-[12px] text-slate-400">{pack.aiDisclosure}</p>
+      <p className="text-meta text-ink-600">{pack.sourceStatement}</p>
+      <p className="text-meta text-ink-600">{pack.aiDisclosure}</p>
     </main>
   )
 }

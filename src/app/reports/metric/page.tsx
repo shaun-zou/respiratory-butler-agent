@@ -53,14 +53,14 @@ function MetricInner() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/reports/morning" className="text-sm text-slate-500">
+        <Link href="/reports/morning" className="text-sm text-ink-500">
           ← 晨间摘要
         </Link>
-        <h1 className="text-base font-semibold text-slate-900">
+        <h1 className="text-base font-semibold text-ink-900">
           指标详情
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="text-sm text-slate-500">
+        <Link href="/reports" className="text-sm text-ink-500">
           周报
         </Link>
       </header>
@@ -71,8 +71,8 @@ function MetricInner() {
             key={key}
             type="button"
             onClick={() => router.replace(`/reports/metric?m=${key}`)}
-            className={`min-h-[44px] flex-1 rounded border text-sm ${
-              key === metric ? 'border-slate-900 text-slate-900' : 'border-slate-300 text-slate-600'
+            className={`min-h-touch flex-1 rounded border text-sm ${
+              key === metric ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
             }`}
           >
             {LABEL[key]}
@@ -81,7 +81,7 @@ function MetricInner() {
       </div>
 
       <div className="flex justify-end">
-        <Link href={`/reports/trace?scope=metric&m=${metric}`} className="text-[12px] text-slate-500 underline">
+        <Link href={`/reports/trace?scope=metric&m=${metric}`} className="text-meta text-ink-600 underline">
           这条指标的依据
         </Link>
       </div>
@@ -91,8 +91,8 @@ function MetricInner() {
       ) : null}
       {!detail && !error && !empty ? (
         <div className="space-y-3" aria-busy="true">
-          <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-20 animate-pulse rounded-card bg-surface-2" />
+          <div className="h-24 animate-pulse rounded-card bg-surface-2" />
         </div>
       ) : null}
 
@@ -102,20 +102,23 @@ function MetricInner() {
 
       {detail ? (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-[12px] text-slate-500">{detail.label} · 最近一夜</p>
-            <p className={`mt-1 text-[28px] font-semibold leading-tight ${detail.current ? 'text-slate-900' : 'text-slate-400'}`}>
+          <section className="rounded-card border border-line bg-surface p-4">
+            <p className="text-meta text-ink-600">{detail.label} · 最近一夜</p>
+            <p className={`mt-1 text-display font-semibold leading-tight ${detail.current ? 'text-ink-900' : 'text-ink-600'}`}>
               {detail.current ?? '无有效数据'}
             </p>
-            <p className="mt-2 text-sm text-slate-800">{detail.trend.text}</p>
-            <p className="mt-1 text-[12px] text-slate-400">
+            <p className="mt-2 text-sm text-ink-900">{detail.trend.text}</p>
+            <p className="mt-1 text-meta text-ink-600">
               基于近 {detail.points.length} 晚 · 有效样本 {detail.sampleNights} 晚
             </p>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="text-sm font-medium text-slate-500">个体基线</h2>
-            <p className="mt-1 text-[12px] text-slate-600">
+          <section className="rounded-card border border-line bg-surface p-4">
+            <h2 className="text-sm font-medium text-ink-500">
+              个体基线
+              <PlaceholderBadge />
+            </h2>
+            <p className="mt-1 text-meta text-ink-600">
               来源：{detail.baseline.sourceLabel} · 中位 {baselineText(detail.metric, detail.baseline.p50)} · 90 分位{' '}
               {baselineText(detail.metric, detail.baseline.p90)}
             </p>
@@ -124,23 +127,26 @@ function MetricInner() {
                 个人基线还没建立，还需 {detail.baseline.nightsNeeded} 晚；现在按绝对标准对比。
               </p>
             ) : (
-              <p className="mt-2 text-[12px] text-slate-500">
+              <p className="mt-2 text-meta text-ink-600">
                 基线窗口 {detail.baseline.windowNights} 晚，按分位数计算，医生设定值优先。
               </p>
             )}
           </section>
 
           {detail.termCard ? (
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <section className="rounded-card border border-line bg-surface p-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-medium text-slate-500">术语卡</h2>
-                <span className="text-[12px] text-slate-400">
+                <h2 className="text-sm font-medium text-ink-500">
+                  术语卡
+                  <PlaceholderBadge />
+                </h2>
+                <span className="text-meta text-ink-600">
                   {detail.termCard.kbId} · {detail.termCard.version}
                 </span>
               </div>
-              <p className="mt-1 text-sm font-medium text-slate-900">{detail.termCard.title}</p>
-              <p className="mt-1 text-sm text-slate-700">{detail.termCard.plain}</p>
-              <p className="mt-1 text-[12px] text-slate-400">来源：{detail.termCard.source}</p>
+              <p className="mt-1 text-sm font-medium text-ink-900">{detail.termCard.title}</p>
+              <p className="mt-1 text-sm text-ink-700">{detail.termCard.plain}</p>
+              <p className="mt-1 text-meta text-ink-600">来源：{detail.termCard.source}</p>
             </section>
           ) : null}
 
@@ -148,19 +154,19 @@ function MetricInner() {
             {detail.causes.length > 0 ? (
               <ul className="space-y-1">
                 {detail.causes.map((cause) => (
-                  <li key={cause.kbId} className="rounded border border-slate-200 p-2 text-sm">
-                    <span className="text-[12px] text-slate-400">{cause.kbId}</span> {cause.title}
-                    <p className="text-slate-700">{cause.plain}</p>
+                  <li key={cause.kbId} className="rounded border border-line p-2 text-sm">
+                    <span className="text-meta text-ink-600">{cause.kbId}</span> {cause.title}
+                    <p className="text-ink-700">{cause.plain}</p>
                   </li>
                 ))}
               </ul>
             ) : null}
             {detail.causesNote ? (
-              <p className="mt-1 text-[12px] text-slate-500">{detail.causesNote}</p>
+              <p className="mt-1 text-meta text-ink-600">{detail.causesNote}</p>
             ) : null}
             <Link
               href={`/chat?q=${encodeURIComponent(`${detail.label}是什么`)}`}
-              className="mt-2 inline-flex min-h-[44px] items-center rounded border border-slate-300 px-3 text-sm"
+              className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm"
             >
               在对话里继续问
             </Link>
@@ -170,20 +176,20 @@ function MetricInner() {
             <ul className="space-y-1 text-sm">
               {detail.points.map((point) => (
                 <li key={point.nightDate} className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">{point.nightDate}</span>
-                  <span className={point.value === null ? 'text-slate-400' : 'text-slate-900'}>
+                  <span className="text-ink-500">{point.nightDate}</span>
+                  <span className={point.value === null ? 'text-ink-600' : 'text-ink-900'}>
                     {point.value === null ? '—（无有效数据）' : point.display}
                     {point.quality === 'A' ? ' ✓' : point.quality === 'B' ? ' !' : ''}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-1 text-[12px] text-slate-400">
+            <p className="mt-1 text-meta text-ink-600">
               ✓ A 级完整 · ! B 级样本 · — 无有效数据（不填 0）
             </p>
           </Section>
 
-          <p className="text-[12px] text-slate-400">规则版本 {detail.ruleVersion} · 设备端口径，可能与医院睡眠监测不同。</p>
+          <p className="text-meta text-ink-600">规则版本 {detail.ruleVersion} · 设备端口径，可能与医院睡眠监测不同。</p>
         </>
       ) : null}
 
@@ -194,7 +200,7 @@ function MetricInner() {
 
 export default function MetricPage() {
   return (
-    <Suspense fallback={<main className="p-6 text-sm text-slate-400">加载中…</main>}>
+    <Suspense fallback={<main className="p-6 text-sm text-ink-600">加载中…</main>}>
       <MetricInner />
     </Suspense>
   )

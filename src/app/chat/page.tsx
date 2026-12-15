@@ -6,7 +6,9 @@ import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
 import { DisclaimerOverlay } from '@/components/DisclaimerOverlay'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { refusalTrace } from '@/lib/guard/trace'
+import { timeLabel } from '@/lib/ui/clock'
 
 interface HandoffView {
   id: string
@@ -43,6 +45,9 @@ function ChatInner() {
   /** 正在流式接收的正文片段 */
   const [streamingText, setStreamingText] = useState<string | null>(null)
   const [firstTokenMs, setFirstTokenMs] = useState<number | null>(null)
+  /** 夜间守卫跳转过来时带 night=1：顶栏换夜间态并说明原因 */
+  const nightMode = params.get('night') === '1'
+  const [nightTime, setNightTime] = useState<string | null>(null)
   const reactId = useId()
   const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
 
@@ -56,6 +61,10 @@ function ChatInner() {
     if (typeof window !== 'undefined') localStorage.setItem('resp-chat-session', id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (params.get('night') === '1') setNightTime(timeLabel(new Date()))
+  }, [params])
 
   useEffect(() => {
     if (initial) void send(initial)
@@ -194,23 +203,32 @@ function ChatInner() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
-      <header className="flex items-center justify-between border-b border-slate-100 pb-2">
-        <Link href="/" className="text-sm text-slate-500">
-          ← 首页
-        </Link>
-        <span className="text-sm font-medium">对话</span>
-        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-slate-500">
-          转人工
-        </Link>
-      </header>
+      <AppBar
+        title="对话"
+        backHref="/"
+        backLabel="首页"
+        night={nightMode}
+        timeLabel={nightMode ? nightTime ?? undefined : undefined}
+        right={
+          <AppBarAction href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} label="转人工">
+            转人工
+          </AppBarAction>
+        }
+      />
 
       <DisclaimerOverlay />
 
+      {nightMode ? (
+        <p className="mt-2 rounded-card border border-night-line bg-night-bg p-3 text-body-sm text-night-text">
+          现在是夜间极简时段，明早再看报告。你可以先告诉我哪里不舒服。
+        </p>
+      ) : null}
+
       <div className="mt-2 flex justify-end gap-3">
-        <Link href="/capabilities" className="text-[12px] text-slate-500 underline">
+        <Link href="/capabilities" className="text-meta text-ink-600 underline">
           我能做什么
         </Link>
-        <Link href="/sessions" className="text-[12px] text-slate-500 underline">
+        <Link href="/sessions" className="text-meta text-ink-600 underline">
           会话管理
         </Link>
       </div>
@@ -220,33 +238,34 @@ function ChatInner() {
         {turns.map((t, i) =>
           t.role === 'user' ? (
             <div key={i} className="flex justify-end">
-              <p className="max-w-[80%] rounded-lg bg-slate-900 px-3 py-2 text-sm text-white">{t.text}</p>
+              <p className="max-w-[80%] rounded-lg bg-ink-900 px-3 py-2 text-sm text-white">{t.text}</p>
             </div>
           ) : (
             <div key={i} className="space-y-2">
-              <div className="rounded-lg border border-slate-200 bg-white p-3">
-                <p className="whitespace-pre-line text-sm text-slate-800">{t.text}</p>
+              <div className="rounded-lg border border-line bg-surface p-3">
+                <p className="whitespace-pre-line text-sm text-ink-900">{t.text}</p>
                 {t.degraded ? (
-                  <p className="mt-1 text-[12px] text-amber-700">
+                  <p className="mt-1 text-meta text-amber-700">
                     降级：{t.degraded}
                     <PlaceholderBadge />
                   </p>
                 ) : null}
                 {t.traceNote ? (
-                  <p className="mt-1 text-[12px] text-slate-500">{t.traceNote}</p>
+                  <p className="mt-1 text-meta text-ink-600">{t.traceNote}</p>
                 ) : null}
                 {t.kb && t.kb.length > 0 ? (
-                  <p className="mt-1 text-[12px] text-slate-500">
+                  <p className="mt-1 text-meta text-ink-600">
                     依据：
                     {t.kb.map((r) => `${r.sourceLevel} ${r.kbId} ${r.title}（${r.version}）`).join('；')}
+                    <PlaceholderBadge />
                   </p>
                 ) : null}
                 {t.evidenceNote ? (
-                  <p className="mt-1 text-[12px] text-amber-700">{t.evidenceNote}</p>
+                  <p className="mt-1 text-meta text-amber-700">{t.evidenceNote}</p>
                 ) : null}
               </div>
               {t.checklist && t.checklist.length > 0 ? (
-                <ul className="ml-1 space-y-1 text-sm text-slate-600">
+                <ul className="ml-1 space-y-1 text-sm text-ink-600">
                   {t.checklist.map((c) => (
                     <li key={c}>· {c}</li>
                   ))}
@@ -257,10 +276,10 @@ function ChatInner() {
                   <p>
                     已生成转人工草稿 <strong>{t.handoff.id}</strong>（待你确认），确认后才会提交。
                   </p>
-                  <p className="mt-1 text-[12px]">{t.handoff.notice}</p>
+                  <p className="mt-1 text-meta">{t.handoff.notice}</p>
                   <Link
                     href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
-                    className="mt-2 inline-flex min-h-[44px] items-center rounded border border-amber-300 px-3 text-sm"
+                    className="mt-2 inline-flex min-h-touch items-center rounded border border-amber-300 px-3 text-sm"
                   >
                     {t.handoff.merged ? '查看合并后的工单' : '查看并确认转人工'}
                   </Link>
@@ -273,7 +292,7 @@ function ChatInner() {
                       <a
                         key={e}
                         href="tel:120"
-                        className="min-h-[44px] rounded border border-red-300 px-3 text-sm leading-[44px] text-red-700"
+                        className="min-h-touch rounded border border-red-300 px-3 text-sm leading-[2.75rem] text-red-700"
                       >
                         {e}
                       </a>
@@ -287,7 +306,7 @@ function ChatInner() {
                             /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
                           )
                         }
-                        className="min-h-[44px] rounded border border-slate-300 px-3 text-sm text-slate-700"
+                        className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
                       >
                         {e}
                       </button>
@@ -296,7 +315,7 @@ function ChatInner() {
                         key={e}
                         type="button"
                         onClick={() => void send(e)}
-                        className="min-h-[44px] rounded border border-slate-300 px-3 text-sm text-slate-700"
+                        className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
                       >
                         {e}
                       </button>
@@ -308,15 +327,15 @@ function ChatInner() {
           ),
         )}
         {streamingText !== null ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="whitespace-pre-line text-sm text-slate-800">{streamingText}</p>
-            <p className="mt-1 text-[12px] text-slate-400">正在输出…</p>
+          <div className="rounded-lg border border-line bg-surface p-3">
+            <p className="whitespace-pre-line text-sm text-ink-900">{streamingText}</p>
+            <p className="mt-1 text-meta text-ink-600">正在输出…</p>
           </div>
         ) : null}
-        {stage ? <p className="text-sm text-slate-400">{stage}</p> : null}
-        {loading && !stage && streamingText === null ? <p className="text-sm text-slate-400">生成中…</p> : null}
+        {stage ? <p className="text-sm text-ink-600">{stage}</p> : null}
+        {loading && !stage && streamingText === null ? <p className="text-sm text-ink-600">生成中…</p> : null}
         {firstTokenMs !== null ? (
-          <p className="text-[10px] text-slate-300">本次首字 {firstTokenMs}ms（真实测量）</p>
+          <p className="text-meta text-ink-600">本次首字 {firstTokenMs}ms（真实测量）</p>
         ) : null}
       </div>
 
@@ -331,9 +350,9 @@ function ChatInner() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="继续问…"
-          className="min-h-[44px] flex-1 rounded-lg border border-slate-300 px-3 text-sm"
+          className="min-h-touch flex-1 rounded-lg border border-line-strong px-3 text-sm"
         />
-        <button type="submit" className="min-h-[44px] rounded-lg bg-slate-900 px-4 text-sm text-white">
+        <button type="submit" className="min-h-touch rounded-lg bg-brand-700 px-4 text-sm text-white">
           发送
         </button>
       </form>
@@ -343,7 +362,7 @@ function ChatInner() {
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<p className="p-4 text-sm text-slate-400">加载中…</p>}>
+    <Suspense fallback={<p className="p-4 text-sm text-ink-600">加载中…</p>}>
       <ChatInner />
     </Suspense>
   )

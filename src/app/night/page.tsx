@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { NIGHT_MISS_LIMIT, type NightView } from '@/lib/scenarios/night-view'
 
@@ -63,28 +64,31 @@ export default function NightPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-3 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-slate-500">
-          ← 首页
-        </Link>
-        <h1 className="text-base font-semibold text-slate-900">
-          夜间通道
-          <PlaceholderBadge />
-        </h1>
-        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-slate-500">
-          转人工
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            夜间通道
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={
+          <AppBarAction href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} label="转人工">
+            转人工
+          </AppBarAction>
+        }
+      />
 
-      <p className="text-[12px] text-slate-500">
+      <p className="text-meta text-ink-600">
         夜间只给最简短的回答，不加解释、不推课程；回答末尾固定一句就医提示。
       </p>
 
       {view ? (
         <p
-          className={`rounded border p-2 text-[12px] ${
+          className={`rounded border p-2 text-meta ${
             view.minimal
-              ? 'border-slate-200 bg-slate-50 text-slate-600'
+              ? 'border-line bg-canvas text-ink-600'
               : 'border-amber-200 bg-amber-50 text-amber-800'
           }`}
         >
@@ -94,9 +98,9 @@ export default function NightPage() {
       ) : null}
 
       {!view ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-600">
+        <div className="rounded-lg border border-line bg-surface p-3 text-sm text-ink-600">
           <p>半夜不舒服时，说一句就行，比如「漏气」「憋闷」「口干」。</p>
-          <p className="mt-1 text-[12px] text-slate-400">
+          <p className="mt-1 text-meta text-ink-600">
             连续 {NIGHT_MISS_LIMIT} 次答不上来会直接给「明早联系顾问 / 就医」两个出口。
           </p>
         </div>
@@ -108,27 +112,27 @@ export default function NightPage() {
 
       {view ? (
         <section
-          className={`rounded-xl border p-4 ${
-            view.shortCircuited ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white'
+          className={`rounded-card border p-4 ${
+            view.shortCircuited ? 'border-red-300 bg-red-50' : 'border-line bg-surface'
           }`}
         >
           {view.shortCircuited ? (
             <Disclaimer text={disclaimerText('SA-6')} urgent />
           ) : null}
-          <p className="text-base font-medium text-slate-900">{view.conclusion}</p>
+          <p className="text-base font-medium text-ink-900">{view.conclusion}</p>
           {view.actions.length > 0 ? (
-            <ul className="mt-2 space-y-1 text-sm text-slate-700">
+            <ul className="mt-2 space-y-1 text-sm text-ink-700">
               {view.actions.map((action) => (
                 <li key={action}>· {action}</li>
               ))}
             </ul>
           ) : null}
-          {view.tail ? <p className="mt-2 text-sm text-slate-700">{view.tail}</p> : null}
+          {view.tail ? <p className="mt-2 text-sm text-ink-700">{view.tail}</p> : null}
           {view.clarify ? (
-            <p className="mt-2 text-[12px] text-slate-500">夜间只澄清一次。</p>
+            <p className="mt-2 text-meta text-ink-600">夜间只澄清一次。</p>
           ) : null}
           {view.circuitBroken ? (
-            <p className="mt-2 text-[12px] text-amber-800">
+            <p className="mt-2 text-meta text-amber-800">
               连续 {NIGHT_MISS_LIMIT} 次没答上来，今晚不再追问。
             </p>
           ) : null}
@@ -139,7 +143,7 @@ export default function NightPage() {
                 <a
                   key={exit}
                   href="tel:120"
-                  className="min-h-[44px] rounded bg-red-600 px-4 text-sm leading-[44px] text-white"
+                  className="min-h-touch rounded bg-red-600 px-4 text-sm leading-[2.75rem] text-white"
                 >
                   {exit}
                 </a>
@@ -147,7 +151,7 @@ export default function NightPage() {
                 <Link
                   key={exit}
                   href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
-                  className="min-h-[44px] rounded border border-slate-300 px-4 text-sm leading-[44px] text-slate-700"
+                  className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
                 >
                   {exit}
                 </Link>
@@ -156,7 +160,7 @@ export default function NightPage() {
                   key={exit}
                   type="button"
                   onClick={() => void send(exit)}
-                  className="min-h-[44px] rounded border border-slate-300 px-4 text-sm text-slate-700"
+                  className="min-h-touch rounded border border-line-strong px-4 text-sm text-ink-700"
                 >
                   {exit}
                 </button>
@@ -165,7 +169,7 @@ export default function NightPage() {
           </div>
 
           {view.disclaimers.length > 0 && !view.shortCircuited ? (
-            <p className="mt-3 whitespace-pre-line text-[12px] text-slate-500">
+            <p className="mt-3 whitespace-pre-line text-meta text-ink-600">
               {view.disclaimers.map((id) => disclaimerText(id)).join('\n')}
             </p>
           ) : null}
@@ -179,7 +183,7 @@ export default function NightPage() {
             setPreview(true)
             void send(lastQuestion, true)
           }}
-          className="min-h-[44px] rounded border border-slate-300 px-3 text-sm text-slate-600"
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-600"
         >
           按夜间极简口径再看一遍
         </button>
@@ -192,7 +196,7 @@ export default function NightPage() {
             type="button"
             disabled={loading}
             onClick={() => void send(q)}
-            className="min-h-[44px] rounded border border-slate-300 px-3 text-sm disabled:opacity-50"
+            className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
           >
             {q}
           </button>
@@ -210,12 +214,12 @@ export default function NightPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="说一句就好…"
-          className="min-h-[44px] flex-1 rounded-lg border border-slate-300 px-3 text-sm"
+          className="min-h-touch flex-1 rounded-lg border border-line-strong px-3 text-sm"
         />
         <button
           type="submit"
           disabled={loading}
-          className="min-h-[44px] rounded-lg bg-slate-900 px-4 text-sm text-white disabled:opacity-50"
+          className="min-h-touch rounded-lg bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
         >
           {loading ? '…' : '发送'}
         </button>
