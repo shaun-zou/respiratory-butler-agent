@@ -13,6 +13,7 @@ import { messages as messagesTable, nights as nightsTable } from '@/lib/db/schem
 import { buildHandoffContext, type HandoffMessage, type HandoffNightSummary } from '@/lib/handoff/context'
 import { createDraft, expireStaleDrafts, listTickets, type StoredHandoff } from '@/lib/handoff/store'
 import { slaFor } from '@/lib/handoff/sla'
+import { serviceWindowState } from '@/lib/handoff/service-window'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
@@ -108,7 +109,8 @@ export async function GET(req: Request) {
   const { db } = await getDb()
   await expireStaleDrafts(db)
   const tickets = await listTickets(db, sessionId)
-  return NextResponse.json({ tickets: tickets.map(serialize) })
+  // PG-18：非服务时段只留留言与预约回电，页面据此收起转接按钮
+  return NextResponse.json({ tickets: tickets.map(serialize), serviceWindow: serviceWindowState() })
 }
 
 export async function POST(req: Request) {

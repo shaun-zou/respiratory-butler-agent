@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import type { ServiceWindowState } from '@/lib/handoff/service-window'
 
 interface SlaView {
   status: string
@@ -97,6 +98,7 @@ function HandoffInner() {
   const [message, setMessage] = useState('')
   const [phone, setPhone] = useState('')
   const [callbackWindow, setCallbackWindow] = useState('尽快')
+  const [service, setService] = useState<ServiceWindowState | null>(null)
 
   useEffect(() => {
     if (typeof window !== 'undefined') localStorage.setItem('resp-handoff-session', sessionId)
@@ -110,6 +112,7 @@ function HandoffInner() {
       if (!res.ok) throw new Error(d.error ?? '加载失败')
       const list = (d.tickets ?? []) as TicketView[]
       setTickets(list)
+      setService((d.serviceWindow ?? null) as ServiceWindowState | null)
       setSelectedId((id) => id ?? list[0]?.id ?? null)
       // 用户点「转人工」进入本页即生成可见草稿；仍需确认后才提交（AC-29）
       if (list.length === 0 && !initialTicketId && !autoCreated.current) {
@@ -199,6 +202,18 @@ function HandoffInner() {
       <p className="text-sm text-slate-600">
         工单草稿由助手预填，<strong>提交必须由你确认</strong>。草稿 24 小时未确认自动失效。
       </p>
+
+      {service ? (
+        <p
+          className={`rounded border p-3 text-sm ${
+            service.open
+              ? 'border-slate-200 bg-slate-50 text-slate-600'
+              : 'border-amber-300 bg-amber-50 text-amber-900'
+          }`}
+        >
+          {service.label}：{service.notice}
+        </p>
+      ) : null}
 
       {fromChat ? (
         <p className="rounded border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
@@ -314,20 +329,26 @@ function HandoffInner() {
           </details>
 
           {selected.status === 'pending_confirm' ? (
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3">
+              {service && !service.canTransfer ? (
+                <p className="rounded border border-amber-300 bg-amber-50 p-2 text-[12px] text-amber-900">
+                  当前为非服务时段，只可留言或预约回电；下一个服务时段会有人跟进。紧急情况请拨打 120。
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
+                  className="min-h-[44px] w-full rounded bg-slate-900 px-3 text-sm text-white"
+                >
+                  确认并转接人工
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void patch(selected.id, { action: 'cancel' }, '已取消。')}
-                className="min-h-[44px] rounded border border-slate-300 px-3 text-sm"
+                className="mt-2 min-h-[44px] w-full rounded border border-slate-300 px-3 text-sm"
               >
                 不用
-              </button>
-              <button
-                type="button"
-                onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
-                className="min-h-[44px] rounded bg-slate-900 px-3 text-sm text-white"
-              >
-                确认提交
               </button>
             </div>
           ) : null}

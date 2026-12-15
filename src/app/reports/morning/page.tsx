@@ -1,0 +1,182 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { Disclaimer } from '@/components/Disclaimer'
+import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { Section, StateBlock } from '@/components/cards'
+import { disclaimerText } from '@/lib/guard/disclaimers'
+import { buildMorningView, type MorningView } from '@/lib/reports/morning-view'
+import type { MorningReportPayload } from '@/lib/reports/morning'
+
+/**
+ * PG-02 晨间摘要详情（FR-RPT-01/02/07/08/11，AA-4，AC-09）。
+ * 3 核心指标 + 1 句结论 + 1 条当日建议 + 一键追问；B 级标样本晚数，C/D 不出结论。
+ */
+export default function MorningPage() {
+  const [payload, setPayload] = useState<MorningReportPayload | null>(null)
+  const [empty, setEmpty] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetch('/api/reports/morning')
+      .then(async (res) => {
+        const data = await res.json()
+        if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : '加载失败')
+        if (data.empty) {
+          setEmpty(true)
+          return
+        }
+        setPayload(data as MorningReportPayload)
+      })
+      .catch(() => setError('这次没加载出来，可以稍后再试。'))
+  }, [])
+
+  const view: MorningView | null = payload ? buildMorningView(payload) : null
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+      <header className="flex items-center justify-between">
+        <Link href="/" className="text-sm text-slate-500">
+          ← 首页
+        </Link>
+        <h1 className="text-base font-semibold text-slate-900">
+          晨间摘要
+          <PlaceholderBadge />
+        </h1>
+        <Link href="/reports" className="text-sm text-slate-500">
+          完整报告
+        </Link>
+      </header>
+
+      {error ? <StateBlock kind="degraded" text={error} /> : null}
+
+      {!payload && !error && !empty ? (
+        <div className="space-y-3" aria-busy="true">
+          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+        </div>
+      ) : null}
+
+      {empty ? (
+        <StateBlock
+          kind="empty"
+          text="昨夜还没有可用数据，先去看看设备或记录今晚的佩戴。"
+          action="检查设备连接"
+          onAction={() => {
+            window.location.href = '/setup'
+          }}
+        />
+      ) : null}
+
+      {view ? (
+        <>
+          <section className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-medium text-slate-500">
+                昨夜 · {payload?.nightDate}
+              </h2>
+              {view.sampleNote ? (
+                <span className="text-[12px] text-slate-400">{view.sampleNote}</span>
+              ) : null}
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {view.metrics.map((metric) => (
+                <div key={metric.label}>
+                  <p
+                    className={`text-[24px] font-semibold leading-tight ${
+                      metric.available ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    {metric.value}
+                  </p>
+                  <p className="text-[12px] text-slate-500">{metric.label}</p>
+                </div>
+              ))}
+            </div>
+
+            {view.conclusion ? (
+              <p className="mt-3 text-sm font-medium text-slate-900">{view.conclusion}</p>
+            ) : null}
+            {view.conclusionNote ? (
+              <p className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+                {view.conclusionNote}
+              </p>
+            ) : null}
+
+            {view.kind === 'empty' ? (
+              <ul className="mt-3 space-y-1 text-sm text-slate-700">
+                {view.lines.slice(1).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+
+            {view.advice && view.kind !== 'empty' ? (
+              <p className="mt-2 text-sm text-slate-700">今日建议：{view.advice}</p>
+            ) : null}
+
+            {view.action ? (
+              <Link
+                href={view.action.href}
+                className="mt-3 inline-flex min-h-[44px] items-center rounded bg-slate-900 px-4 text-sm text-white"
+              >
+                {view.action.label}
+              </Link>
+            ) : null}
+          </section>
+
+          {view.followUps.length > 0 && view.kind !== 'empty' ? (
+            <Section title="一键追问">
+              <div className="flex flex-wrap gap-2">
+                {view.followUps.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className="min-h-[44px] rounded border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+              <p className="mt-1 text-[12px] text-slate-400">
+                追问沿用当前报告上下文，不需要重新描述背景。
+              </p>
+            </Section>
+          ) : null}
+
+          <Section title="数据与口径">
+            <p className="text-[12px] text-slate-500">
+              统计区间 {payload?.window} · 有效样本 {payload?.sampleNights ?? 0} 晚
+            </p>
+            <p className="text-[12px] text-slate-500">
+              最近更新 {payload?.lastUpdate ?? '未上报'} · 规则版本 {view.ruleVersion}
+            </p>
+            <p className="text-[12px] text-slate-500">{payload?.trace.caliberNote}</p>
+            <p className="mt-1 text-[12px] text-slate-400">
+              依据溯源（PG-25）需 SRC 与 kb_id，知识库接线后开放，本页先展示口径与样本范围。
+            </p>
+          </Section>
+
+          <div className="flex gap-2">
+            <Link
+              href="/reports"
+              className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+            >
+              查看完整报告
+            </Link>
+            <Link
+              href="/chat?q=昨晚漏气为什么高"
+              className="min-h-[44px] flex-1 rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+            >
+              继续追问
+            </Link>
+          </div>
+        </>
+      ) : null}
+
+      <Disclaimer text={disclaimerText('SA-1')} />
+    </main>
+  )
+}

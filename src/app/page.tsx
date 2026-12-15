@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { SummaryCard, StateBlock, Section } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morning'
@@ -29,8 +30,8 @@ interface MorningReport {
 }
 
 const CAPABILITIES = [
-  { href: '/chat', label: '智能准备' },
-  { href: '/chat', label: '实时监测' },
+  { href: '/prewear', label: '智能准备' },
+  { href: '/night', label: '实时监测' },
   { href: '/reports', label: '报告' },
   { href: '/reports/visit-pack', label: '慢病管理' },
   { href: '/chat', label: '生活方式' },
@@ -48,6 +49,7 @@ export default function HomePage() {
   const [report, setReport] = useState<MorningReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [churn, setChurn] = useState<ChurnState | null>(null)
+  const router = useRouter()
 
   useEffect(() => {
     fetch('/api/reports/morning')
@@ -76,7 +78,12 @@ export default function HomePage() {
       </header>
 
       {error ? (
-        <StateBlock kind="empty" text={error} action="去配对" />
+        <StateBlock
+          kind="empty"
+          text={error}
+          action="去配对"
+          onAction={() => router.push('/setup')}
+        />
       ) : report ? (
         <SummaryCard
           title={`昨夜 · ${report.nightDate}`}
@@ -94,6 +101,7 @@ export default function HomePage() {
               : report.lines.slice(1).join(' ')
           }
           primaryAction="看详情"
+          onPrimary={() => router.push('/reports/morning')}
           sampleNote={report.quality === 'B' ? `基于 ${report.sampleNights} 晚` : undefined}
         />
       ) : (
@@ -131,6 +139,17 @@ export default function HomePage() {
           <li>✓ 睡前就绪清单</li>
           <li>○ 侧卧提醒</li>
         </ul>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Link href="/prewear" className="rounded border border-slate-300 px-2 py-1 text-sm">
+            佩戴前卡点
+          </Link>
+          <Link href="/night" className="rounded border border-slate-300 px-2 py-1 text-sm">
+            夜间不舒服
+          </Link>
+          <Link href="/setup" className="rounded border border-slate-300 px-2 py-1 text-sm">
+            配对与自检
+          </Link>
+        </div>
       </Section>
 
       <Section title="快捷提问">

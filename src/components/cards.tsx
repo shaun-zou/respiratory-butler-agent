@@ -53,13 +53,15 @@ export function SummaryCard({
         >
           {primaryAction}
         </button>
-        <button
-          type="button"
-          onClick={onTrace}
-          className="min-h-[44px] rounded border border-slate-300 px-4 text-sm text-slate-700"
-        >
-          依据
-        </button>
+        {onTrace ? (
+          <button
+            type="button"
+            onClick={onTrace}
+            className="min-h-[44px] rounded border border-slate-300 px-4 text-sm text-slate-700"
+          >
+            依据
+          </button>
+        ) : null}
       </div>
     </section>
   )
