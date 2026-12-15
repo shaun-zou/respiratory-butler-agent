@@ -24,11 +24,11 @@ export type DialogState =
 /** 结论分档（FR-RPT-07）：只有三档，禁用「正常/异常/严重/轻度」 */
 export type ConclusionGrade = 'GOOD' | 'WATCH' | 'ACTION'
 
-/** 结论分档的中文展示词，与 §10.8 `{grade}` 变量一致 */
+/** 结论分档中文展示词唯一来源（FR-RPT-07，Q1 裁决：ACTION 统一「建议处理」） */
 export const GRADE_LABEL: Record<ConclusionGrade, string> = {
   GOOD: '良好',
   WATCH: '需关注',
-  ACTION: '需行动',
+  ACTION: '建议处理',
 }
 
 /** 数据质量 */

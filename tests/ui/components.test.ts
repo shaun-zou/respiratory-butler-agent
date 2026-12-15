@@ -129,7 +129,7 @@ describe('GradeChip · 三档结论', () => {
 
     const action = html(createElement(GradeChip, { grade: 'ACTION' }))
     expect(action).toContain('→')
-    expect(action).toContain('需行动')
+    expect(action).toContain('建议处理')
   })
 
   it('label 由调用方传入时优先（不前端另拼）', () => {

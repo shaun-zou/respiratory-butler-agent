@@ -4,8 +4,8 @@ import { GRADE_LABEL, type ConclusionGrade } from '@/lib/types'
  * 三档结论标签（UI-1，设计规范 §7.3/§8.4）。
  *
  * 颜色只作辅助：必须同时有图标（✓ / ! / →）与文字，灰度下仍可区分。
- * 文字默认取规则引擎既有 GRADE_LABEL（良好 / 需关注 / 需行动），不改话术；
- * Q1 裁决「建议处理」后再统一替换。
+ * 文字只读规则引擎 GRADE_LABEL（良好 / 需关注 / 建议处理），已按 Q1 裁决定稿；
+ * 禁止前端另拼展示词。
  */
 const ICON: Record<ConclusionGrade, string> = {
   GOOD: '✓',
