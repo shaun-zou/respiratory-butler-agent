@@ -67,7 +67,7 @@ export default function CapabilitiesPage() {
                   </div>
                   <span
                     className={`shrink-0 rounded px-2 py-1 text-meta ${
-                      item.available ? 'bg-emerald-50 text-emerald-800' : 'bg-surface-2 text-ink-600'
+                      item.available ? 'bg-good-50 text-good-700' : 'bg-surface-2 text-ink-600'
                     }`}
                   >
                     {item.status}
@@ -76,7 +76,7 @@ export default function CapabilitiesPage() {
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Link
                     href={item.href}
-                    className={`min-h-touch rounded px-3 text-sm leading-[2.75rem] ${
+                    className={`inline-flex min-h-touch items-center rounded px-3 text-sm ${
                       item.available
                         ? 'bg-brand-700 text-white'
                         : 'border border-line-strong text-ink-500'
@@ -87,18 +87,21 @@ export default function CapabilitiesPage() {
                   {item.available && item.pageHref ? (
                     <Link
                       href={item.pageHref}
-                      className="min-h-touch rounded border border-line-strong px-3 text-sm leading-[2.75rem] text-ink-700"
+                      className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
                     >
                       直接打开
                     </Link>
                   ) : null}
                 </div>
-                {item.note ? <p className="mt-2 text-meta text-amber-800">{item.note}</p> : null}
+                {item.note ? <p className="mt-2 text-meta text-watch-700">{item.note}</p> : null}
               </li>
             ))}
           </ul>
           <p className="text-meta text-ink-600">
             入口默认进入统一对话流，不另起独立模块；未开通项已标注「首发版本不含」。
+          </p>
+          <p className="text-meta text-ink-600">
+            首页是 5 个能力入口 + 输入框，本页为 5 个能力域 + 人工服务共 6 项；两处数量口径待产品确认（设计规范 C1）。
           </p>
         </>
       ) : null}

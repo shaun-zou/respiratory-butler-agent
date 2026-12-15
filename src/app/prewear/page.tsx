@@ -142,13 +142,13 @@ export default function PrewearPage() {
             </button>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
+              className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
             >
               还是不舒服，找人工
             </Link>
             <Link
               href="/chat?q=还是不舒服"
-              className="min-h-touch rounded border border-line-strong px-4 text-sm leading-[2.75rem] text-ink-700"
+              className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
             >
               再问问
             </Link>
@@ -160,6 +160,15 @@ export default function PrewearPage() {
           ) : null}
         </section>
       ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        <Link href="/using" className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm">
+          使用中纠错
+        </Link>
+        <Link href="/readiness" className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm">
+          睡前清单
+        </Link>
+      </div>
 
       <Disclaimer text={disclaimerText('SA-1')} />
     </main>

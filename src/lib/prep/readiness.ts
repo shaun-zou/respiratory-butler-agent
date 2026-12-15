@@ -26,6 +26,24 @@ export const READINESS_ITEMS: readonly ReadinessItemDef[] = [
 
 export const READINESS_SUPPRESS_MS = 24 * 3600 * 1000
 
+/**
+ * 3 组 5 项（§5.4.2 PG-09 / 设计规范 C4）。
+ * 分组只影响展示顺序，不增减项数，也不改 FR-PREP-10 的 24 小时抑制口径。
+ */
+export type ReadinessGroupId = 'water_supply' | 'mask_headband' | 'tube_power'
+
+export interface ReadinessGroupDef {
+  id: ReadinessGroupId
+  label: string
+  itemIds: readonly ReadinessItemId[]
+}
+
+export const READINESS_GROUPS: readonly ReadinessGroupDef[] = [
+  { id: 'water_supply', label: '水与耗材', itemIds: ['water'] },
+  { id: 'mask_headband', label: '面罩与头带', itemIds: ['mask', 'headband'] },
+  { id: 'tube_power', label: '管路与电源', itemIds: ['battery', 'tube'] },
+]
+
 export interface ReadinessState {
   /** itemId → 完成时间（ISO） */
   completed: Record<string, string>
@@ -80,8 +98,7 @@ export function readinessView(state: ReadinessState, now: Date = new Date()): Re
   }
 }
 
-/** 勾选 / 取消勾选；取消时删除记录，不做软删除 */
-export function toggleReadiness(
+/** 勾选 / 取消勾选；取消时删除记录，不做软删除 */export function toggleReadiness(
   state: ReadinessState,
   id: ReadinessItemId,
   now: Date = new Date(),
@@ -90,6 +107,30 @@ export function toggleReadiness(
   if (next[id]) delete next[id]
   else next[id] = now.toISOString()
   return { completed: next }
+}
+
+export interface ReadinessGroupView {
+  id: ReadinessGroupId
+  label: string
+  items: ReadinessItemView[]
+  doneCount: number
+  total: number
+}
+
+/** 按 3 组 5 项分组展示；只重排顺序，不改项的状态与抑制口径 */
+export function groupReadiness(view: ReadinessView): ReadinessGroupView[] {
+  return READINESS_GROUPS.map((group) => {
+    const items = group.itemIds
+      .map((id) => view.items.find((item) => item.id === id))
+      .filter((item): item is ReadinessItemView => item !== undefined)
+    return {
+      id: group.id,
+      label: group.label,
+      items,
+      doneCount: items.filter((item) => item.done).length,
+      total: items.length,
+    }
+  })
 }
 
 /** 解析 localStorage 原始值；坏数据一律回到空状态，不抛错 */

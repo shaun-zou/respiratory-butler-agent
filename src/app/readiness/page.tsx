@@ -9,6 +9,7 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import {
   READINESS_STORAGE_KEY,
   emptyReadiness,
+  groupReadiness,
   parseReadiness,
   readinessView,
   serializeReadiness,
@@ -97,47 +98,60 @@ export default function ReadinessPage() {
               {data.device ? `设备已连接 · ${data.device.model}` : '还没有绑定设备，今晚数据可能补不上'}
               {data.latestNight ? ` · 最近一夜 ${data.latestNight}` : ''}
             </p>
-            <ul className="mt-3 space-y-2">
-              {view.items.map((item) => (
-                <li key={item.id}>
-                  <label className="flex min-h-touch items-start gap-2 rounded border border-line p-2">
-                    <input
-                      type="checkbox"
-                      checked={item.done}
-                      onChange={() => toggle(item.id)}
-                      className="mt-1 h-5 w-5"
-                    />
-                    <span>
-                      <span className="text-sm text-ink-900">{item.label}</span>
-                      <span className="ml-2 text-meta text-ink-600">{item.hint}</span>
-                      {item.suppressed ? (
-                        <span className="block text-meta text-emerald-700">
-                          已完成，24 小时内不再提醒
-                        </span>
-                      ) : null}
-                    </span>
-                  </label>
+            <ul className="mt-3 space-y-3">
+              {groupReadiness(view).map((group) => (
+                <li key={group.id}>
+                  <p className="text-meta text-ink-600">
+                    {group.label} · {group.doneCount}/{group.total}
+                  </p>
+                  <ul className="mt-1 space-y-2">
+                    {group.items.map((item) => (
+                      <li key={item.id}>
+                        <label className="flex min-h-touch items-start gap-2 rounded border border-line p-2">
+                          <input
+                            type="checkbox"
+                            checked={item.done}
+                            onChange={() => toggle(item.id)}
+                            className="mt-1 h-5 w-5"
+                          />
+                          <span>
+                            <span className="text-sm text-ink-900">{item.label}</span>
+                            <span className="ml-2 text-meta text-ink-600">{item.hint}</span>
+                            {item.suppressed ? (
+                              <span className="block text-meta text-good-700">已完成，24 小时内不再提醒</span>
+                            ) : null}
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
           </section>
 
           {view.allDone ? (
-            <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+            <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">
               今天可以了。躺下前把面罩戴上就好。
             </p>
           ) : null}
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem]"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
             >
               戴上后不舒服
             </Link>
             <Link
+              href="/using"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+            >
+              使用中纠错
+            </Link>
+            <Link
               href="/night"
-              className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem]"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
             >
               夜间通道
             </Link>
