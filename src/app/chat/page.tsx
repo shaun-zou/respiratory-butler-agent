@@ -7,6 +7,8 @@ import { Disclaimer } from '@/components/Disclaimer'
 import { DisclaimerOverlay } from '@/components/DisclaimerOverlay'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
+import { StateBlock } from '@/components/cards'
+import { disclaimerText } from '@/lib/guard/disclaimers'
 import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
 
@@ -201,6 +203,48 @@ function ChatInner() {
     return /转人工|转接|工单|留言|通知家人/.test(text)
   }
 
+  /** 单条出口：急救电话 / 转人工 / 普通重发；每轮最多展示 2 个，其余收进「更多」 */
+  function renderExit(e: string, turn: ChatTurn) {
+    if (isCallExit(e)) {
+      return (
+        <a
+          key={e}
+          href="tel:120"
+          className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
+        >
+          {e}
+        </a>
+      )
+    }
+    if (isHandoffExit(e)) {
+      return (
+        <button
+          key={e}
+          type="button"
+          onClick={() =>
+            void openHandoff(
+              turn.handoff?.id,
+              /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
+            )
+          }
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </button>
+      )
+    }
+    return (
+      <button
+        key={e}
+        type="button"
+        onClick={() => void send(e)}
+        className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+      >
+        {e}
+      </button>
+    )
+  }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <AppBar
@@ -233,8 +277,16 @@ function ChatInner() {
         </Link>
       </div>
 
-      <div className="mt-1 flex-1 space-y-3 overflow-y-auto">
-        <Disclaimer text="我是健康管理助手，不做诊断、不开处方、不调整治疗参数。" />
+      <div className="mt-1 flex-1 space-y-3 overflow-y-auto" role="log" aria-live="polite" aria-label="对话消息">
+        <Disclaimer text={disclaimerText('SA-1', { short: true })} />
+        {turns.length === 0 && !loading && !stage && !streamingText ? (
+          <StateBlock
+            kind="empty"
+            text="先说一句就行，或者看看我能做什么。"
+            action={{ label: '看能力清单', href: '/capabilities' }}
+            secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
+          />
+        ) : null}
         {turns.map((t, i) =>
           t.role === 'user' ? (
             <div key={i} className="flex justify-end">
@@ -287,40 +339,33 @@ function ChatInner() {
               ) : null}
               {t.exits && t.exits.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {t.exits.map((e) =>
-                    isCallExit(e) ? (
-                      <a
-                        key={e}
-                        href="tel:120"
-                        className="min-h-touch rounded border border-red-300 px-3 text-sm leading-[2.75rem] text-red-700"
-                      >
-                        {e}
-                      </a>
-                    ) : isHandoffExit(e) ? (
-                      <button
-                        key={e}
-                        type="button"
-                        onClick={() =>
-                          void openHandoff(
-                            t.handoff?.id,
-                            /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
-                          )
-                        }
-                        className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
-                      >
-                        {e}
-                      </button>
-                    ) : (
-                      <button
-                        key={e}
-                        type="button"
-                        onClick={() => void send(e)}
-                        className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
-                      >
-                        {e}
-                      </button>
-                    ),
-                  )}
+                  {/* 每轮出口 ≤2：1 主行动 + 1 退路，第三项起收进「更多」（§5.3.1/§5.3.2） */}
+                  {t.exits.slice(0, 2).map((e) => renderExit(e, t))}
+                  {t.exits.length > 2 ? (
+                    <details className="w-full">
+                      <summary className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-600">
+                        更多
+                      </summary>
+                      <div className="mt-2 flex flex-wrap gap-2">{t.exits.slice(2).map((e) => renderExit(e, t))}</div>
+                    </details>
+                  ) : null}
+                </div>
+              ) : null}
+              {t.degraded ? (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void send(turns.slice(0, i).reverse().find((x) => x.role === 'user')?.text ?? '')}
+                    className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+                  >
+                    换个说法
+                  </button>
+                  <Link
+                    href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
+                    className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+                  >
+                    转人工
+                  </Link>
                 </div>
               ) : null}
             </div>

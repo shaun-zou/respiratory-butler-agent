@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import {
@@ -19,6 +19,14 @@ import {
  */
 export function DisclaimerOverlay() {
   const [open, setOpen] = useState(false)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const restoreRef = useRef<Element | null>(null)
+
+  const close = useCallback(() => {
+    setOpen(false)
+    // 关闭后焦点回到触发元素（§7.3 浮层规则）
+    if (restoreRef.current instanceof HTMLElement) restoreRef.current.focus()
+  }, [])
 
   useEffect(() => {
     let stamps: string[] = []
@@ -38,12 +46,34 @@ export function DisclaimerOverlay() {
     setOpen(true)
   }, [])
 
+  // 打开时聚焦「我知道了」，Esc 关闭（CD-05：浮层必须可键盘关闭）
+  useEffect(() => {
+    if (!open) return
+    restoreRef.current = document.activeElement
+    closeRef.current?.focus()
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') close()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open, close])
+
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-ink-900/50 p-4" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50 flex items-end bg-ink-900/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="disclaimer-overlay-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close()
+      }}
+    >
       <section className="w-full rounded-card bg-surface p-4">
-        <h2 className="text-base font-semibold text-ink-900">先说清楚边界</h2>
+        <h2 id="disclaimer-overlay-title" className="text-base font-semibold text-ink-900">
+          先说清楚边界
+        </h2>
         <p className="mt-2 text-sm text-ink-700">{disclaimerText('SA-1')}</p>
         <ul className="mt-2 space-y-1 text-meta text-ink-600">
           <li>· 数据来自你的设备记录，可能与医院睡眠监测口径不同</li>
@@ -52,15 +82,16 @@ export function DisclaimerOverlay() {
         </ul>
         <div className="mt-3 flex gap-2">
           <button
+            ref={closeRef}
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={close}
             className="min-h-touch flex-1 rounded bg-brand-700 px-3 text-sm text-white"
           >
             我知道了
           </button>
           <Link
             href="/disclaimer"
-            className="min-h-touch flex-1 rounded border border-line-strong px-3 text-center text-sm leading-[2.75rem] text-ink-700"
+            className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-sm text-ink-700"
           >
             完整说明
           </Link>
