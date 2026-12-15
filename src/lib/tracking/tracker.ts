@@ -60,6 +60,11 @@ function validate(name: EventName, common: CommonProps, props: Record<string, un
   }
 }
 
+/** 对外暴露校验，供事件构建与落库前二次校验 */
+export function validateTrackingEvent(name: EventName, common: CommonProps, props: Record<string, unknown>): void {
+  validate(name, common, props)
+}
+
 /** 内存埋点收集器。Phase 2 换成落库实现，接口不变。 */
 export class Tracker {
   private events: TrackingEvent[] = []

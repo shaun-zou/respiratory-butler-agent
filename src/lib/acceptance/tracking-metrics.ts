@@ -92,9 +92,9 @@ export function emitSession(tracker: Tracker, s: SessionScript): void {
   }
 }
 
-/** 纯事件流计算：不读取会话脚本，只读 Tracker */
-export function computeMetricsFromEvents(tracker: Tracker): TrackingMetrics {
-  const byName = (name: EventName): TrackingEvent[] => tracker.byName(name)
+/** 纯事件流计算：不读取会话脚本，只读事件数组（内存 Tracker 或 DB 读回） */
+export function computeMetricsFromEventList(events: readonly TrackingEvent[]): TrackingMetrics {
+  const byName = (name: EventName): TrackingEvent[] => events.filter((e) => e.name === name)
 
   const turnsBySession = new Map<string, number>()
   for (const e of byName('chat_message_sent')) {
@@ -141,7 +141,12 @@ export function computeMetricsFromEvents(tracker: Tracker): TrackingMetrics {
 export function computeMetrics(sessions: SessionScript[]): TrackingMetrics {
   const tracker = new Tracker()
   for (const s of sessions) emitSession(tracker, s)
-  return computeMetricsFromEvents(tracker)
+  return computeMetricsFromEventList(tracker.all())
+}
+
+/** 兼容旧调用：从 Tracker 内事件流计算 */
+export function computeMetricsFromEvents(tracker: Tracker): TrackingMetrics {
+  return computeMetricsFromEventList(tracker.all())
 }
 
 function round(v: number): number {

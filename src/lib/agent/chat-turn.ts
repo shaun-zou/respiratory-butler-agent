@@ -155,6 +155,8 @@ export interface ChatTurnOutput {
   kb?: KbEvidenceRef[]
   /** 无依据时的既有提示，不替换回答正文 */
   evidenceNote?: string | null
+  /** 无召回原因（只用于埋点 kb_no_hit） */
+  evidenceNoHitReason?: string | null
   /** 写回后的会话状态 */
   session: ChatSessionState
 }
@@ -815,7 +817,14 @@ function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: Turn
         : prev.careOutreach,
   }
 
-  return { ...fields, audit, session, kb: evidence.refs, evidenceNote: evidence.note }
+  return {
+    ...fields,
+    audit,
+    session,
+    kb: evidence.refs,
+    evidenceNote: evidence.note,
+    evidenceNoHitReason: evidence.noHitReason,
+  }
 }
 
 /** 工具白名单自检：链路只能登记 TOOLS 中的只读工具 */

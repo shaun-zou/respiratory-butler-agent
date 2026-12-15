@@ -4,17 +4,20 @@ import { sql } from 'drizzle-orm'
 import { runChatTurn, type ChatData, type ChatSessionState } from '@/lib/agent/chat-turn'
 import { getChatSession, setChatSession } from '@/lib/agent/session-store'
 import type { DispositionTier } from '@/lib/types'
-import { defaultTracker } from '@/lib/tracking/tracker'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
 import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
-import { messages } from '@/lib/db/schema'
+import { messages, sessions } from '@/lib/db/schema'
 import { writeAudit } from '@/lib/guard/audit'
 import { escalateTier } from '@/lib/guard/tier'
 import { persistChatHandoff, chatHandoffView } from '@/lib/handoff/chat-handoff'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { encodeEvent, splitFirstChunk, STAGE_TEXT, STREAM_TIMEOUT_MS, type StreamEvent } from '@/lib/chat/stream'
+import { buildChatTurnEvents, type EntrySource } from '@/lib/tracking/chat-events'
+import { persistTrackingEvents } from '@/lib/tracking/store'
+import type { CommonProps } from '@/lib/tracking/events'
 
 const Body = z.object({
   text: z.string().min(1),
@@ -31,6 +34,9 @@ const Body = z.object({
   vars: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
   sessionTier: z.enum(['LB-1', 'LB-2', 'LB-3', 'LB-4']).nullable().optional(),
   modelAvailable: z.boolean().optional(),
+  /** 幂等键：同一请求重复提交只产生一条回答（FR-CHAT-04） */
+  requestId: z.string().min(1).max(120).optional(),
+  entrySource: z.enum(['home', 'push', 'voice', 'report_page', 'handoff']).default('home'),
 })
 
 let dbPromise: ReturnType<typeof createDb> | null = null
@@ -76,10 +82,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
   }
 }
 
-/**
- * 第 6 步取数：只读取模拟遥测，按治疗夜口径算指标。
- * 数据不可用返回 null，链路继续按「数据缺失」处理，不阻塞对话。
- */
+/** 第 6 步取数：只读取模拟遥测，按治疗夜口径算指标；失败返回 null 不阻塞对话 */
 async function loadChatData(): Promise<ChatData | null> {
   try {
     const { db } = await getDb()
@@ -113,19 +116,46 @@ async function loadChatData(): Promise<ChatData | null> {
   }
 }
 
-// 会话级状态（档位只升不降、澄清轮次、连续未命中）统一放在 session-store，会话管理可清除。
 function getSession(sessionId: string): ChatSessionState {
   return getChatSession(sessionId)
 }
 
-/** 第 13 步写回：消息、判定留痕；失败不影响作答（AC-21 不断供） */
+interface TurnPersistence {
+  ok: boolean
+  turnIndex: number | null
+  messageId: number | null
+  auditWritten: boolean
+  duplicate: boolean
+}
+
+/**
+ * 第 13 步写回：会话、消息、判定留痕。
+ * 真实 valid_turn_index 由库内该会话的用户消息数决定；requestId 冲突即幂等命中。
+ */
 async function persistTurn(
-  body: { text: string; sessionId: string },
+  body: { text: string; sessionId: string; userId: string; requestId?: string },
   out: { text: string; tier: DispositionTier | null; intent: string | null; confidence: number; ruleIds: string[]; disclaimers: string[]; audit: Parameters<typeof writeAudit>[1] | null },
-): Promise<void> {
+  firstTokenMs: number,
+): Promise<TurnPersistence> {
   try {
     const { db } = await getDb()
-    await db.insert(messages).values({ sessionId: body.sessionId, role: 'user', content: body.text })
+    await db.insert(sessions).values({ id: body.sessionId, userId: body.userId }).onConflictDoNothing({ target: sessions.id })
+
+    const countRows = await db.execute(
+      sql`select count(*)::int as n from messages where session_id = ${body.sessionId} and role = 'user'`,
+    )
+    const turnIndex = Number((countRows.rows[0] as { n: number }).n) + 1
+
+    await db
+      .insert(messages)
+      .values({
+        sessionId: body.sessionId,
+        role: 'user',
+        content: body.text,
+        clientRequestId: body.requestId ? `${body.requestId}:user` : null,
+      })
+      .onConflictDoNothing({ target: messages.clientRequestId })
+
     const inserted = await db
       .insert(messages)
       .values({
@@ -137,17 +167,36 @@ async function persistTurn(
         tier: out.tier,
         hitRules: out.ruleIds,
         disclaimers: out.disclaimers,
-        validTurnIndex: 1,
+        firstTokenMs,
+        validTurnIndex: turnIndex,
+        clientRequestId: body.requestId ?? null,
       })
+      .onConflictDoNothing({ target: messages.clientRequestId })
       .returning({ id: messages.id })
 
-    const messageId = inserted[0]?.id
-    if (out.audit && messageId !== undefined) {
+    const messageId = inserted[0]?.id ?? null
+    const duplicate = messageId === null
+    let auditWritten = false
+    if (!duplicate && out.audit && messageId !== null) {
       await writeAudit(db, { ...out.audit, messageId })
+      auditWritten = true
     }
+    return { ok: true, turnIndex, messageId, auditWritten, duplicate }
   } catch {
-    // 本机 PGlite 不可用时仍返回对话结果，留痕在下次可用时补写
+    // 本机 PGlite 不可用时仍返回对话结果（AC-21 不断供），由下一次可用时补写
+    return { ok: false, turnIndex: null, messageId: null, auditWritten: false, duplicate: false }
   }
+}
+
+/** 幂等缓存：同 requestId 直接回放同一结果（进程内；DB 唯一键兜底） */
+const idempotentResponses = new Map<string, Record<string, unknown>>()
+
+function rememberResponse(key: string, payload: Record<string, unknown>): void {
+  if (idempotentResponses.size >= 200) {
+    const oldest = idempotentResponses.keys().next().value
+    if (oldest) idempotentResponses.delete(oldest)
+  }
+  idempotentResponses.set(key, payload)
 }
 
 export async function POST(req: Request) {
@@ -158,7 +207,23 @@ export async function POST(req: Request) {
   const b = parsed.data
   const started = Date.now()
 
-  const data = await loadChatData()
+  if (b.requestId) {
+    const cached = idempotentResponses.get(b.requestId)
+    if (cached) {
+      return NextResponse.json({ ...cached, duplicate: true })
+    }
+  }
+
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const raced = await Promise.race([
+    loadChatData(),
+    new Promise<'timeout'>((resolve) => {
+      timer = setTimeout(() => resolve('timeout'), STREAM_TIMEOUT_MS)
+    }),
+  ])
+  if (timer) clearTimeout(timer)
+  const timedOut = raced === 'timeout'
+  const data = timedOut ? null : raced
   const session = getSession(b.sessionId)
   // 客户端回传的档位只能作为下限参考，服务端仍按「只升不降」合并
   const sessionWithTier: ChatSessionState = b.sessionTier
@@ -170,12 +235,16 @@ export async function POST(req: Request) {
     profile: b.profile,
     vars: b.vars,
     session: sessionWithTier,
-    modelAvailable: b.modelAvailable,
+    // 超时按模型不可用走确定性降级模板（FR-CHAT-04 异常分支）
+    modelAvailable: timedOut ? false : b.modelAvailable,
     data,
   })
   setChatSession(b.sessionId, out.session)
 
-  const common = {
+  // 真实首字时延：从请求到首段回答可下发（不含 ack 阶段提示）
+  const firstTokenMs = Math.max(0, Date.now() - started)
+  const { first, rest } = splitFirstChunk(out.text)
+  const common: CommonProps = {
     user_id: b.userId,
     cohort: b.cohort,
     session_id: b.sessionId,
@@ -183,61 +252,61 @@ export async function POST(req: Request) {
     os: 'web',
     device_model: 'SIM-100',
     ts_client: started,
-    ts_server: started,
-    // Phase 1 本机自测：全部输出标为占位
-    is_placeholder: true,
+    ts_server: Date.now(),
   }
 
-  defaultTracker.track('chat_message_sent', common, { valid_turn_index: 1 })
-
-  if (out.tier) {
-    defaultTracker.track('chat_response_delivered', common, {
-      tier: out.tier,
-      first_token_ms: Date.now() - started,
-      is_degraded: out.degraded !== null,
-      has_disclaimer: out.disclaimers.length > 0,
-      is_intercepted: !out.postCheckPassed,
-      intercept_rule_ids: out.postCheckPassed ? [] : ['POSTCHECK'],
-      fact_check_passed: out.postCheckPassed,
-      hallucinated_fields: [],
-    })
-  }
-
-  if (out.degraded) {
-    defaultTracker.track('degrade_triggered', common, { ex_code: out.degraded })
-  }
-
-  await persistTurn(b, out)
+  const persistence = await persistTurn(b, out, firstTokenMs)
 
   // 转人工：生成待确认草稿并随回答返回，确保用户可见、可追溯（AC-29）
   let handoff = null
   if (out.requiresHandoff) {
     try {
       const { db } = await getDb()
-      const created = await persistChatHandoff(db, {
-        out,
-        sessionId: b.sessionId,
-        text: b.text,
-        data,
-      })
-      if (created) {
-        handoff = chatHandoffView(created)
-        if (!created.merged) {
-          defaultTracker.track('svc_ticket_created', common, {
-            category: created.ticket.topic,
-            priority: created.ticket.priority,
-            trigger: created.ticket.trigger,
-          })
-          defaultTracker.track('svc_handoff_started', common, { trigger: created.ticket.trigger })
-        }
-        defaultTracker.track('svc_context_persisted', common, { success: true, elapsed_ms: 0 })
-      }
+      const created = await persistChatHandoff(db, { out, sessionId: b.sessionId, text: b.text, data })
+      if (created) handoff = chatHandoffView(created)
     } catch {
       // 工单落库失败不影响回答；页面可再次发起转人工
     }
   }
 
-  return NextResponse.json({
+  const events = buildChatTurnEvents({
+    common,
+    out,
+    firstTokenMs,
+    validTurnIndex: persistence.turnIndex ?? 0,
+    firstTurn: persistence.turnIndex === 1,
+    entrySource: b.entrySource as EntrySource,
+    clarifyRound: out.session.clarifyRounds,
+    ruleVersion: defaultRegistry.ruleVersion,
+  })
+  if (timedOut) {
+    events.push({ name: 'model_timeout', common, props: { timeout_ms: STREAM_TIMEOUT_MS } })
+  }
+  if (handoff) {
+    const trackerEvents = [
+      {
+        name: 'svc_ticket_created' as const,
+        common,
+        props: { category: handoff.topic, priority: handoff.priority, trigger: 'user' },
+      },
+      {
+        name: 'svc_context_persisted' as const,
+        common,
+        props: { success: true, elapsed_ms: 0 },
+      },
+    ]
+    events.push(...trackerEvents)
+  }
+
+  let tracking = { written: 0, skipped: 0, failed: 0 }
+  try {
+    const { db } = await getDb()
+    tracking = await persistTrackingEvents(db, events)
+  } catch {
+    // 埋点失败不影响作答
+  }
+
+  const payload: Record<string, unknown> = {
     text: out.text,
     tier: out.tier,
     ruleIds: out.ruleIds,
@@ -257,10 +326,50 @@ export async function POST(req: Request) {
     steps: out.steps,
     lapse: out.lapse,
     relax: out.relax,
-    auditRecorded: out.audit !== null,
+    auditRecorded: out.audit !== null && persistence.auditWritten,
     kb: out.kb ?? [],
     evidenceNote: out.evidenceNote ?? null,
     ruleVersion: defaultRegistry.ruleVersion,
+    firstTokenMs,
+    validTurnIndex: persistence.turnIndex,
+    timedOut,
+    persistence: {
+      messages: persistence.ok,
+      audit: persistence.auditWritten,
+      session: persistence.ok,
+      tracking,
+    },
     isPlaceholder: true,
+  }
+
+  if (b.requestId) rememberResponse(b.requestId, payload)
+
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (ev: StreamEvent) => controller.enqueue(encodeEvent(ev))
+      send({ type: 'ack', text: STAGE_TEXT.received, stage: 'received' })
+      if (timedOut) send({ type: 'stage', stage: 'timeout', text: STAGE_TEXT.timeout })
+      send({ type: 'stage', stage: 'reading_data', text: STAGE_TEXT.reading_data })
+      send({ type: 'stage', stage: 'generating', text: STAGE_TEXT.generating })
+      send({ type: 'chunk', text: first })
+      if (rest) send({ type: 'chunk', text: rest })
+      send({
+        type: 'final',
+        payload,
+        firstTokenMs,
+        stages: timedOut
+          ? ['received', 'timeout', 'reading_data', 'generating']
+          : ['received', 'reading_data', 'generating'],
+      })
+      controller.close()
+    },
+  })
+
+  return new Response(stream, {
+    headers: {
+      'content-type': 'application/x-ndjson; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-stream-timeout-ms': String(STREAM_TIMEOUT_MS),
+    },
   })
 }

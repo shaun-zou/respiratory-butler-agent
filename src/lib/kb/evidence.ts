@@ -25,6 +25,8 @@ export interface KbEvidenceRef {
   reviewDueDate: string
   /** 面向用户的白话版，只作解释，不参与结论生成 */
   plain: string
+  /** 召回分数（同一会话内用于埋点 kb_retrieved，不展示给用户） */
+  score?: number
 }
 
 /** 指标 → 口径条目（SRC-2，均已发布） */
@@ -141,7 +143,7 @@ export function buildTraceBundle(input: TraceBundleInput): TraceBundle {
 export function chatEvidence(
   query: string,
   opts: { model?: string | null; usedSearchKb?: boolean; now?: Date } = {},
-): { refs: KbEvidenceRef[]; note: string | null } {
+): { refs: KbEvidenceRef[]; note: string | null; noHitReason: string | null } {
   const now = opts.now ?? new Date()
   const result = retrieve(SEED_ENTRIES, {
     query,
@@ -151,9 +153,11 @@ export function chatEvidence(
     now,
     limit: 3,
   })
-  const refs = evidenceRefs(result.kbIds, now)
+  const scoreOf = new Map(result.hits.map((h) => [h.entry.kbId, h.score]))
+  const refs = evidenceRefs(result.kbIds, now).map((r) => ({ ...r, score: scoreOf.get(r.kbId) }))
   return {
     refs,
     note: refs.length === 0 && opts.usedSearchKb === true ? result.noHitText : null,
+    noHitReason: refs.length === 0 && opts.usedSearchKb === true ? result.noHitReason : null,
   }
 }

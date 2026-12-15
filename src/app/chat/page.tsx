@@ -38,6 +38,11 @@ function ChatInner() {
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [loading, setLoading] = useState(false)
   const [tier, setTier] = useState<string | null>(null)
+  /** 流式阶段提示（FR-CHAT-04：已收到 / 读数据 / 生成结论） */
+  const [stage, setStage] = useState<string | null>(null)
+  /** 正在流式接收的正文片段 */
+  const [streamingText, setStreamingText] = useState<string | null>(null)
+  const [firstTokenMs, setFirstTokenMs] = useState<number | null>(null)
   const reactId = useId()
   const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
 
@@ -57,44 +62,109 @@ function ChatInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  function applyFinal(d: Record<string, unknown>) {
+    const dd = d as {
+      text: string
+      tier?: string | null
+      exits?: string[]
+      checklist?: string[]
+      degraded?: string | null
+      handoff?: HandoffView | null
+      scenario?: string | null
+      ruleIds?: string[]
+      auditRecorded?: boolean
+      kb?: ChatTurn['kb']
+      evidenceNote?: string | null
+      firstTokenMs?: number
+    }
+    setTier(dd.tier ?? tier)
+    if (typeof dd.firstTokenMs === 'number') setFirstTokenMs(dd.firstTokenMs)
+    const trace = refusalTrace({
+      scenario: (dd.scenario ?? null) as Parameters<typeof refusalTrace>[0]['scenario'],
+      tier: dd.tier ?? null,
+      ruleIds: dd.ruleIds ?? [],
+      auditRecorded: dd.auditRecorded === true,
+    })
+    setTurns((t) => [
+      ...t,
+      {
+        role: 'assistant',
+        text: dd.text,
+        tier: dd.tier,
+        exits: dd.exits,
+        checklist: dd.checklist,
+        degraded: dd.degraded,
+        handoff: dd.handoff,
+        traceNote: trace.note,
+        kb: dd.kb ?? [],
+        evidenceNote: dd.evidenceNote ?? null,
+      },
+    ])
+  }
+
   async function send(text: string) {
     if (!text.trim()) return
     setTurns((t) => [...t, { role: 'user', text }])
     setInput('')
     setLoading(true)
+    setStage('已收到 · 正在查你的数据')
+    setStreamingText(null)
     try {
+      const requestId = `${sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, sessionId, sessionTier: tier }),
+        body: JSON.stringify({ text, sessionId, sessionTier: tier, requestId }),
       })
-      const d = await res.json()
-      setTier(d.tier ?? tier)
-      const trace = refusalTrace({
-        scenario: d.scenario ?? null,
-        tier: d.tier ?? null,
-        ruleIds: (d.ruleIds ?? []) as string[],
-        auditRecorded: d.auditRecorded === true,
-      })
-      setTurns((t) => [
-        ...t,
-        {
-          role: 'assistant',
-          text: d.text,
-          tier: d.tier,
-          exits: d.exits,
-          checklist: d.checklist,
-          degraded: d.degraded,
-          handoff: d.handoff,
-          traceNote: trace.note,
-          kb: d.kb ?? [],
-          evidenceNote: d.evidenceNote ?? null,
-        },
-      ])
+      if (!res.ok) throw new Error('请求失败')
+
+      const contentType = res.headers.get('content-type') ?? ''
+      if (!contentType.includes('ndjson') || !res.body) {
+        // 幂等回放或旧接口：一次性 JSON
+        applyFinal(await res.json())
+        return
+      }
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let acc = ''
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() ?? ''
+        for (const line of lines) {
+          if (!line.trim()) continue
+          const ev = JSON.parse(line) as
+            | { type: 'ack'; text: string }
+            | { type: 'stage'; stage: string; text: string }
+            | { type: 'chunk'; text: string }
+            | { type: 'final'; payload: Record<string, unknown> }
+            | { type: 'error'; error: string; degraded: string }
+          if (ev.type === 'ack' || ev.type === 'stage') {
+            setStage(ev.text)
+          } else if (ev.type === 'chunk') {
+            acc += ev.text
+            setStreamingText(acc)
+            setStage(null)
+          } else if (ev.type === 'final') {
+            applyFinal(ev.payload)
+            setStreamingText(null)
+            setStage(null)
+          } else if (ev.type === 'error') {
+            setTurns((t) => [...t, { role: 'assistant', text: ev.error, degraded: ev.degraded }])
+            setStage(null)
+          }
+        }
+      }
     } catch {
       setTurns((t) => [...t, { role: 'assistant', text: '这次没生成好，我换个说法。', degraded: 'LLM' }])
     } finally {
       setLoading(false)
+      setStage(null)
+      setStreamingText(null)
     }
   }
 
@@ -237,7 +307,17 @@ function ChatInner() {
             </div>
           ),
         )}
-        {loading ? <p className="text-sm text-slate-400">生成中…</p> : null}
+        {streamingText !== null ? (
+          <div className="rounded-lg border border-slate-200 bg-white p-3">
+            <p className="whitespace-pre-line text-sm text-slate-800">{streamingText}</p>
+            <p className="mt-1 text-[12px] text-slate-400">正在输出…</p>
+          </div>
+        ) : null}
+        {stage ? <p className="text-sm text-slate-400">{stage}</p> : null}
+        {loading && !stage && streamingText === null ? <p className="text-sm text-slate-400">生成中…</p> : null}
+        {firstTokenMs !== null ? (
+          <p className="text-[10px] text-slate-300">本次首字 {firstTokenMs}ms（真实测量）</p>
+        ) : null}
       </div>
 
       <form

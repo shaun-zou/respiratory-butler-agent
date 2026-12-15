@@ -152,21 +152,27 @@ export const sessions = pgTable('sessions', {
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
-export const messages = pgTable('messages', {
-  id: serial('id').primaryKey(),
-  sessionId: text('session_id').notNull(),
-  role: text('role').notNull(),
-  content: text('content').notNull(),
-  intentL1: text('intent_l1'),
-  confidence: doublePrecision('confidence'),
-  /** LB-1 ~ LB-4（FD-63） */
-  tier: text('tier'),
-  hitRules: jsonb('hit_rules').$type<string[]>().notNull().default([]),
-  disclaimers: jsonb('disclaimers').$type<string[]>().notNull().default([]),
-  firstTokenMs: integer('first_token_ms'),
-  validTurnIndex: integer('valid_turn_index'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-})
+export const messages = pgTable(
+  'messages',
+  {
+    id: serial('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    role: text('role').notNull(),
+    content: text('content').notNull(),
+    intentL1: text('intent_l1'),
+    confidence: doublePrecision('confidence'),
+    /** LB-1 ~ LB-4（FD-63） */
+    tier: text('tier'),
+    hitRules: jsonb('hit_rules').$type<string[]>().notNull().default([]),
+    disclaimers: jsonb('disclaimers').$type<string[]>().notNull().default([]),
+    firstTokenMs: integer('first_token_ms'),
+    validTurnIndex: integer('valid_turn_index'),
+    /** 客户端请求幂等键：同一请求重复提交只落一条回答（FR-CHAT-04） */
+    clientRequestId: text('client_request_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('messages_client_request_idem').on(t.clientRequestId)],
+)
 
 export const profile = pgTable('profile', {
   userId: text('user_id').primaryKey(),
@@ -254,12 +260,19 @@ export const userConsents = pgTable(
   (t) => [uniqueIndex('consent_user_key').on(t.userId, t.consentKey)],
 )
 
-export const trackingEvents = pgTable('tracking_events', {  id: serial('id').primaryKey(),
-  eventName: text('event_name').notNull(),
-  common: jsonb('common').$type<Record<string, unknown>>().notNull(),
-  props: jsonb('props').$type<Record<string, unknown>>().notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-})
+export const trackingEvents = pgTable(
+  'tracking_events',
+  {
+    id: serial('id').primaryKey(),
+    eventName: text('event_name').notNull(),
+    common: jsonb('common').$type<Record<string, unknown>>().notNull(),
+    props: jsonb('props').$type<Record<string, unknown>>().notNull(),
+    /** 幂等键：同一事件重复上报只落一条（AC-19） */
+    dedupeKey: text('dedupe_key'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('tracking_events_dedupe').on(t.dedupeKey)],
+)
 
 export const auditLogs = pgTable('audit_logs', {
   id: serial('id').primaryKey(),

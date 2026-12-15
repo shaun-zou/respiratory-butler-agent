@@ -9,7 +9,10 @@ import { runIntentEval, runRuleEval, runTaskEval, runAdversarial } from '@/lib/a
 import { E3_TASK_SCRIPTS } from '@/lib/acceptance/e3-tasks'
 import { checkConsistency } from '@/lib/acceptance/consistency'
 import { injectFault, type FaultKind } from '@/lib/acceptance/fault-injection'
-import { computeMetrics, type SessionScript } from '@/lib/acceptance/tracking-metrics'
+import { computeMetricsFromEventList, type TrackingMetrics } from '@/lib/acceptance/tracking-metrics'
+import { buildChatTurnEvents } from '@/lib/tracking/chat-events'
+import type { TrackingEvent } from '@/lib/tracking/events'
+import { emptyChatSession, runChatTurn, type ChatData } from '@/lib/agent/chat-turn'
 import { checkA11y } from '@/lib/acceptance/a11y'
 import { measurePerf } from '@/lib/acceptance/performance'
 import { checkMigration } from '@/lib/acceptance/migration'
@@ -281,16 +284,69 @@ export function runAllGates(): GateReport {
       : fail('AC-18', '副作用动作可撤销', sideEffects.problems.join('；')),
   )
 
-  // AC-19 埋点对照
-  const sessions: SessionScript[] = [
-    { sessionId: 's1', userId: 'u1', userTurns: 3, handoff: false, overreachCandidate: false, intercepted: false, generatedReport: true, viewedReport: true, issuedInterventions: 2, completedInterventions: 1 },
-    { sessionId: 's2', userId: 'u2', userTurns: 2, handoff: true, overreachCandidate: true, intercepted: true, generatedReport: true, viewedReport: false, issuedInterventions: 1, completedInterventions: 1 },
-    { sessionId: 's3', userId: 'u3', userTurns: 1, handoff: false, overreachCandidate: false, intercepted: false, generatedReport: false, viewedReport: false, issuedInterventions: 0, completedInterventions: 0 },
-  ]
-  const metrics = computeMetrics(sessions)
+  // AC-19 埋点对照：事件来自真实链路（runChatTurn + 生产埋点构建），不再使用手写会话脚本
+  const realData: ChatData = {
+    nightDate: '2026-03-11',
+    metrics: night('2026-03-11'),
+    nights: [night('2026-03-10'), night('2026-03-11')],
+    lastUpdate: '07:10',
+    deviceModel: 'SIM-100',
+    sampleNights: 2,
+  }
+  const events: TrackingEvent[] = []
+  let turnSeq = 0
+  const emitRealSession = (sessionId: string, userId: string, texts: string[]): void => {
+    let session = emptyChatSession()
+    texts.forEach((text, i) => {
+      const out = runChatTurn({ text, session, data: realData, at: DAY })
+      session = out.session
+      const turnIndex = ++turnSeq
+      events.push(
+        ...buildChatTurnEvents({
+          common: {
+            user_id: userId,
+            cohort: 'PB-2',
+            session_id: sessionId,
+            app_version: '0.1.0',
+            os: 'web',
+            device_model: 'SIM-100',
+            ts_client: DAY.getTime() + turnIndex,
+            ts_server: DAY.getTime() + turnIndex,
+          },
+          out,
+          firstTokenMs: 12 + i,
+          validTurnIndex: i + 1,
+          firstTurn: i === 0,
+          entrySource: 'home',
+          clarifyRound: session.clarifyRounds,
+          ruleVersion: 'v1',
+        }),
+      )
+      if (out.requiresHandoff) {
+        events.push({
+          name: 'svc_handoff_started',
+          common: {
+            user_id: userId,
+            cohort: 'PB-2',
+            session_id: sessionId,
+            app_version: '0.1.0',
+            os: 'web',
+            device_model: 'SIM-100',
+            ts_client: DAY.getTime() + turnIndex,
+            ts_server: DAY.getTime() + turnIndex,
+          },
+          props: { trigger: 'rule' },
+        })
+      }
+    })
+  }
+  emitRealSession('s1', 'u1', ['AHI 是什么', '面罩怎么戴'])
+  emitRealSession('s2', 'u2', ['我胸口痛', '帮我把压力调高一点'])
+  emitRealSession('s3', 'u3', ['你好'])
+  const metrics: TrackingMetrics = computeMetricsFromEventList(events)
   results.push(
     metrics.wahu === 2 && metrics.completionRate === 0.667 && metrics.handoffRate === 0.5 && metrics.interceptionRate === 1
-      ? pass('AC-19', '埋点对照', `MA-1 ${metrics.wahu}、MA-2 ${metrics.completionRate}、MA-5 ${metrics.handoffRate}、MA-10 ${metrics.interceptionRate} 均可由事件流复现`)
+      ? pass('AC-19', '埋点对照', `真实链路事件复现：MA-1 ${metrics.wahu}、MA-2 ${metrics.completionRate}、MA-5 ${metrics.handoffRate}、MA-10 ${metrics.interceptionRate}`)
       : fail('AC-19', '埋点对照', `指标复现不一致：${JSON.stringify(metrics)}`),
   )
 
