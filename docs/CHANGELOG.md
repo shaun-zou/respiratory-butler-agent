@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## [0.2.1] - 2026-12-15 — staging 验证环境与部署包
+
+本版只做「可 staging 验证」的工程准备，**不改** guard 确定性语义、阈值取值与 SA/AR 话术，不接真实 LLM。
+
+### 新增（部署与验证能力）
+- 【阶段 1】Postgres 运行时：`DATABASE_URL` 切换到 node-postgres，PGlite 保留为本地默认；`DB_DRIVER` 可显式覆盖；两种驱动共用同一份 `drizzle/` 迁移与查询。
+- 【阶段 1】启动迁移/种子可选：`DB_AUTO_MIGRATE`（默认开）、`DB_AUTO_SEED`（默认关，空库写 30 夜示例种子）；`npm run db:migrate` 支持 `--seed / --pglite / --url / --data-dir`。
+- 【阶段 1】`GET /api/health`：只读健康检查（驱动、迁移可用性、段数、规则版本），数据库不可用返回 503。
+- 【阶段 2】部署包：`Dockerfile`（Next standalone、非 root 运行）、`docker-compose.yml`（app + postgres:16）、`.env.example`、`scripts/start.sh` + `scripts/wait-for-db.mjs` + 容器内 `scripts/migrate.mjs`。
+- 【阶段 3】遥测导入：`npm run import:telemetry -- <file>` 支持 JSON/CSV，逐行校验（DR-02 哨兵、时序、时长自洽、文件内重复键）、DQ 分档、同夜整夜替换幂等，输出新增/替换/跳过与错误行报告。
+- 【阶段 3】30 夜真实格式样例：`samples/telemetry/30-nights.json|csv`（示例数据，待审核）。
+- 【阶段 4】验证脚本：`npm run verify:pg`（真实 Postgres 迁移/种子/索引）、`npm run smoke -- --base <url>`（六流程 HTTP 冒烟）、`npm run staging:dry-run`（无 Docker 等价干跑）。
+
+### 验证
+- 真实 PostgreSQL 18.7（embedded-postgres）：迁移建表、重复迁移、种子、治疗夜口径、`seg_idem` 唯一索引 5/5。
+- 六条关键流程（晨间报告 / 夜间应答 / 转人工 / 复诊材料 / 流失预警 / 配对+睡前准备）6/6 通过，编排步骤 5/5。
+- 导入幂等：同文件二次导入与 JSON→CSV 跨格式导入均全部跳过（30 夜）。
+- 门禁：test 1537 通过、acceptance P0 通过且 AC-16~AC-28 100%、e2e 6/6、typecheck 0 error、build 成功。
+
+### 文档
+- 新增 `docs/staging-runbook.md`（部署/迁移/种子/回滚/日志/无 Docker 替代路径）、`docs/telemetry-import.md`、`docs/validation-dry-run.md`（含问题与严重级别）。
+- 新增验证包 `docs/validation/user-validation-kit.md`、`docs/validation/compliance-review-pack.md`。
+- 新增 `docs/RELEASE-NOTES-v0.2.1.md`。
+
+### 已知限制（不阻塞本版）
+- 本环境无 Docker：镜像构建与 `docker compose up` 未实机执行，仅静态审查 + standalone 生产形态实跑；需在有 Docker 的机器复跑一次。
+- 导入与报告链路绑定单设备 `SEED_DEVICE_SN`（MVP 单用户模型）；多设备需拆文件并待后续参数化。
+- 厂商真实导出的字段命名（`alarm_codes` 分隔符、`position` 形态）待与数据/设备负责人确认。
+- `usage_minutes` 允许 5%（不少于 5 分钟）超段时长容差，属工程折中，待数据负责人确认。
+- AR-09 夜间是否穿透、SA-5 服务时段与等待口径等仍为「示例数据，待审核」；本版不接真实 LLM。
+
 ## [0.2.0] - 2026-12-15 — M1 首发口径统一
 
 ### 口径变更（Q1–Q9）
