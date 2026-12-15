@@ -20,9 +20,10 @@ export default function ReportsPage() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-slate-900">周报</h1>
-        <Link href="/" className="text-sm text-slate-500">
-          回首页
-        </Link>
+        <div className="flex gap-3 text-sm text-slate-500">
+          <Link href="/reports/trace?scope=weekly">依据</Link>
+          <Link href="/">回首页</Link>
+        </div>
       </header>
 
       {error ? <p className="text-sm text-slate-700">{error}</p> : null}

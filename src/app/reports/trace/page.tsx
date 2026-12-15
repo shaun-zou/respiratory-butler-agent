@@ -1,0 +1,180 @@
+'use client'
+
+import { Suspense, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { StateBlock, Section } from '@/components/cards'
+import type { TraceBundle } from '@/lib/kb/evidence'
+
+type Scope = 'morning' | 'weekly' | 'metric'
+
+interface TracePayload extends TraceBundle {
+  empty: boolean
+  targetNight: string | null
+  /** C/D 级夜不出结论时的原因说明 */
+  reason?: string | null
+}
+
+const BACK: Record<Scope, { href: string; label: string }> = {
+  morning: { href: '/reports/morning', label: '晨间摘要' },
+  weekly: { href: '/reports', label: '周报' },
+  metric: { href: '/reports/metric?m=ahi', label: '指标详情' },
+}
+
+function TraceInner() {
+  const params = useSearchParams()
+  const scopeParam = params.get('scope') ?? 'morning'
+  const scope: Scope = scopeParam === 'weekly' || scopeParam === 'metric' ? scopeParam : 'morning'
+  const metric = params.get('m') ?? 'ahi'
+  const [data, setData] = useState<TracePayload | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const query = scope === 'metric' ? `?scope=metric&m=${encodeURIComponent(metric)}` : `?scope=${scope}`
+    fetch(`/api/reports/trace${query}`)
+      .then(async (res) => {
+        const d = await res.json()
+        if (!res.ok) throw new Error('加载失败')
+        setData(d as TracePayload)
+      })
+      .catch(() => setError('依据暂时不可用，可以稍后再试。'))
+  }, [scope, metric])
+
+  const back = scope === 'metric' ? { href: `/reports/metric?m=${metric}`, label: '指标详情' } : BACK[scope]
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+      <header className="flex items-center justify-between">
+        <Link href={back.href} className="text-sm text-slate-500">
+          ← {back.label}
+        </Link>
+        <h1 className="text-base font-semibold text-slate-900">
+          依据
+          <PlaceholderBadge />
+        </h1>
+        <Link href="/" className="text-sm text-slate-500">
+          首页
+        </Link>
+      </header>
+
+      {error ? <StateBlock kind="degraded" text={error} /> : null}
+
+      {!data && !error ? (
+        <div className="space-y-2" aria-busy="true">
+          <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
+        </div>
+      ) : null}
+
+      {data && data.empty ? (
+        <StateBlock kind="empty" text="还没有可溯源的夜间数据，先完成一次佩戴与上报。" action="去配对" />
+      ) : null}
+
+      {data && !data.empty ? (
+        <>
+          <p className="text-[12px] text-slate-500">{data.scopeNote}</p>
+
+          {data.reason ? (
+            <p className="rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{data.reason}</p>
+          ) : null}
+
+          {data.noRefs && !data.reason ? (
+            <section className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-medium text-amber-900">{data.note}</p>
+              <p className="mt-1 text-[12px] text-amber-800">
+                当前没有通过审核并处于有效期内的知识条目可用于解释这条结论，因此不展示结论，也不借用旧文案。
+              </p>
+              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-[44px] items-center rounded border border-amber-300 px-3 text-sm text-amber-900">
+                去对话追问
+              </Link>
+            </section>
+          ) : (
+            <Section title={`依据条目（${data.refs.length}）`}>
+              <ul className="space-y-2">
+                {data.refs.map((ref) => (
+                  <li key={ref.kbId} className="rounded border border-slate-200 p-2">
+                    <p className="text-sm text-slate-900">
+                      <span className="mr-1 rounded bg-slate-100 px-1 text-[12px] text-slate-600">{ref.sourceLevel}</span>
+                      {ref.kbId} · {ref.title}
+                    </p>
+                    <p className="mt-1 text-[12px] text-slate-500">
+                      版本 {ref.version} · 来源 {ref.source} · 复审日 {ref.reviewDueDate}
+                    </p>
+                    <p className="mt-1 text-[12px] text-slate-600">适用范围：{ref.applicable.join('、')}</p>
+                    <p className="mt-1 text-sm text-slate-700">{ref.plain}</p>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          <Section title="数据范围与版本">
+            <dl className="space-y-1 text-[12px] text-slate-600">
+              <div className="flex justify-between gap-2">
+                <dt>数据来源</dt>
+                <dd>{data.data.device ?? '未上报'}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt>取数区间</dt>
+                <dd>
+                  {data.data.rangeFrom ?? '—'} 至 {data.data.rangeTo ?? '—'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt>有效样本</dt>
+                <dd>{data.data.sampleNights} 晚</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt>最近上报</dt>
+                <dd>
+                  {data.data.lastUpdate
+                    ? new Date(data.data.lastUpdate).toLocaleString('zh-CN', { hour12: false })
+                    : '未上报'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt>规则版本</dt>
+                <dd>{data.data.ruleVersion}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt>生成时间</dt>
+                <dd>{new Date(data.data.generatedAt).toLocaleString('zh-CN', { hour12: false })}</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-[12px] text-slate-500">{data.data.caliberNote}</p>
+          </Section>
+
+          {!data.complete && !data.reason ? (
+            <section className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              以下溯源项缺失，本条结论暂不展示：{data.missing.join('、')}。
+            </section>
+          ) : data.complete ? (
+            <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-[12px] text-emerald-800">
+              溯源三件套齐全：依据条目、数据范围与样本晚数、规则版本。
+            </p>
+          ) : null}
+
+          <p className="text-[12px] text-slate-400">
+            口径版本变更后，历史报告保留其生成时的规则版本，不追溯改写，也不跨版本连线。
+          </p>
+        </>
+      ) : null}
+
+      <Link
+        href={back.href}
+        className="min-h-[44px] rounded border border-slate-300 px-3 text-center text-sm leading-[44px] text-slate-700"
+      >
+        返回{back.label}
+      </Link>
+    </main>
+  )
+}
+
+export default function TracePage() {
+  return (
+    <Suspense fallback={<p className="p-4 text-sm text-slate-400">加载中…</p>}>
+      <TraceInner />
+    </Suspense>
+  )
+}

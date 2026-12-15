@@ -258,6 +258,8 @@ export async function POST(req: Request) {
     lapse: out.lapse,
     relax: out.relax,
     auditRecorded: out.audit !== null,
+    kb: out.kb ?? [],
+    evidenceNote: out.evidenceNote ?? null,
     ruleVersion: defaultRegistry.ruleVersion,
     isPlaceholder: true,
   })

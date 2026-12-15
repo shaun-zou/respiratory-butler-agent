@@ -8,6 +8,7 @@ import { Section, StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { buildMorningView, type MorningView } from '@/lib/reports/morning-view'
 import type { MorningReportPayload } from '@/lib/reports/morning'
+import type { TraceBundle } from '@/lib/kb/evidence'
 
 /**
  * PG-02 晨间摘要详情（FR-RPT-01/02/07/08/11，AA-4，AC-09）。
@@ -17,6 +18,15 @@ export default function MorningPage() {
   const [payload, setPayload] = useState<MorningReportPayload | null>(null)
   const [empty, setEmpty] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** PG-25：溯源不齐全时本条结论不展示 */
+  const [trace, setTrace] = useState<TraceBundle | null>(null)
+
+  useEffect(() => {
+    fetch('/api/reports/trace?scope=morning')
+      .then((r) => r.json())
+      .then((d: TraceBundle) => setTrace(d))
+      .catch(() => setTrace(null))
+  }, [])
 
   useEffect(() => {
     fetch('/api/reports/morning')
@@ -99,8 +109,16 @@ export default function MorningPage() {
               })}
             </div>
 
-            {view.conclusion ? (
+            {view.conclusion && (trace === null || trace.conclusionAllowed) ? (
               <p className="mt-3 text-sm font-medium text-slate-900">{view.conclusion}</p>
+            ) : null}
+            {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
+              <p className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+                依据不完整，本条结论暂不展示。
+                <Link href="/reports/trace?scope=morning" className="ml-1 underline">
+                  查看依据
+                </Link>
+              </p>
             ) : null}
             {view.conclusionNote ? (
               <p className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
@@ -157,9 +175,10 @@ export default function MorningPage() {
               最近更新 {payload?.lastUpdate ?? '未上报'} · 规则版本 {view.ruleVersion}
             </p>
             <p className="text-[12px] text-slate-500">{payload?.trace.caliberNote}</p>
-            <p className="mt-1 text-[12px] text-slate-400">
-              依据溯源（PG-25）需 SRC 与 kb_id，知识库接线后开放，本页先展示口径与样本范围。
-            </p>
+            <Link href="/reports/trace?scope=morning" className="mt-2 inline-flex min-h-[44px] items-center rounded border border-slate-300 px-3 text-sm text-slate-700">
+              查看依据（PG-25）
+              {trace ? ` · ${trace.refs.length > 0 ? `${trace.refs.length} 条已准入条目` : '暂无已准入依据'}` : ''}
+            </Link>
           </Section>
 
           <div className="flex gap-2">

@@ -80,6 +80,12 @@ function MetricInner() {
         ))}
       </div>
 
+      <div className="flex justify-end">
+        <Link href={`/reports/trace?scope=metric&m=${metric}`} className="text-[12px] text-slate-500 underline">
+          这条指标的依据
+        </Link>
+      </div>
+
       {error ? (
         <StateBlock kind="degraded" text={error} action="重试" onAction={() => void load()} />
       ) : null}

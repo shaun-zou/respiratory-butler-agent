@@ -26,6 +26,8 @@ interface ChatTurn {
   degraded?: string | null
   handoff?: HandoffView | null
   traceNote?: string | null
+  kb?: Array<{ kbId: string; title: string; version: string; sourceLevel: string }>
+  evidenceNote?: string | null
 }
 
 function ChatInner() {
@@ -85,6 +87,8 @@ function ChatInner() {
           degraded: d.degraded,
           handoff: d.handoff,
           traceNote: trace.note,
+          kb: d.kb ?? [],
+          evidenceNote: d.evidenceNote ?? null,
         },
       ])
     } catch {
@@ -160,6 +164,15 @@ function ChatInner() {
                 ) : null}
                 {t.traceNote ? (
                   <p className="mt-1 text-[12px] text-slate-500">{t.traceNote}</p>
+                ) : null}
+                {t.kb && t.kb.length > 0 ? (
+                  <p className="mt-1 text-[12px] text-slate-500">
+                    依据：
+                    {t.kb.map((r) => `${r.sourceLevel} ${r.kbId} ${r.title}（${r.version}）`).join('；')}
+                  </p>
+                ) : null}
+                {t.evidenceNote ? (
+                  <p className="mt-1 text-[12px] text-amber-700">{t.evidenceNote}</p>
                 ) : null}
               </div>
               {t.checklist && t.checklist.length > 0 ? (

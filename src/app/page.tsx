@@ -114,6 +114,12 @@ export default function HomePage() {
         <StateBlock kind="degraded" text="加载中…" />
       )}
 
+      <div className="flex justify-end">
+        <Link href="/reports/trace?scope=morning" className="text-[12px] text-slate-500 underline">
+          昨夜结论的依据
+        </Link>
+      </div>
+
       {churn?.signal && churn.care ? (
         <Section title="最近戴机少了些">
           <p>{churn.care.text}</p>

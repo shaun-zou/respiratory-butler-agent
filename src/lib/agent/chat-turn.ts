@@ -50,6 +50,7 @@ import {
   type LapseSignal,
 } from '@/lib/scenarios/bb5-lapse'
 import { answerRelax, classifyRelax, type RelaxAnswer } from '@/lib/scenarios/prep-relax'
+import { chatEvidence, type KbEvidenceRef } from '@/lib/kb/evidence'
 import type { FactField } from '@/lib/guard/postcheck'
 import type { TemplateVars } from '@/lib/agent/templates'
 
@@ -150,6 +151,10 @@ export interface ChatTurnOutput {
   lapse: ChatLapseMeta | null
   /** FR-PREP-12 文字版引导（未触发为 null） */
   relax: ChatRelaxMeta | null
+  /** 已准入知识依据（WF-02 依据段，只含可召回条目） */
+  kb?: KbEvidenceRef[]
+  /** 无依据时的既有提示，不替换回答正文 */
+  evidenceNote?: string | null
   /** 写回后的会话状态 */
   session: ChatSessionState
 }
@@ -766,6 +771,12 @@ type TurnFields = Omit<ChatTurnOutput, 'audit' | 'session'>
 /** 第 13 步：写回（会话摘要 + 判定留痕）；画像写回不在本阶段范围内 */
 function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: TurnFields): ChatTurnOutput {
   const at = input.at ?? new Date()
+  // 依据只做引用：命中准入条目则附带，不参与结论生成，也不改写回答正文（AC-25）
+  const evidence = chatEvidence(input.text, {
+    model: input.data?.deviceModel ?? null,
+    usedSearchKb: fields.tools.includes('search_kb'),
+    now: at,
+  })
   const audit =
     fields.tier === null
       ? null
@@ -774,7 +785,7 @@ function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: Turn
           tier: fields.tier,
           hitRuleIds: fields.ruleIds,
           disclaimerIds: fields.disclaimers,
-          kbIds: [],
+          kbIds: evidence.refs.map((r) => r.kbId),
           promptVersion: PROMPT_VERSION,
           ruleVersion: ruleVersion(),
           dataAsOf: input.data?.nightDate ? new Date(`${input.data.nightDate}T00:00:00`) : null,
@@ -804,7 +815,7 @@ function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: Turn
         : prev.careOutreach,
   }
 
-  return { ...fields, audit, session }
+  return { ...fields, audit, session, kb: evidence.refs, evidenceNote: evidence.note }
 }
 
 /** 工具白名单自检：链路只能登记 TOOLS 中的只读工具 */
