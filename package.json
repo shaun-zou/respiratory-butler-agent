@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:push": "drizzle-kit push",
+    "db:migrate": "tsx scripts/db-migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "import:telemetry": "tsx scripts/import-telemetry.ts",
+    "verify:pg": "tsx scripts/verify-postgres.ts",
     "acceptance": "tsx scripts/acceptance-report.ts",
     "e2e": "tsx scripts/e2e-http.ts"
   },
@@ -21,6 +24,7 @@
     "ai": "^5.0.0",
     "drizzle-orm": "^0.44.0",
     "next": "^15.5.0",
+    "pg": "^8.23.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zod": "^3.25.0"
@@ -28,9 +32,11 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "drizzle-kit": "^0.31.0",
+    "embedded-postgres": "18.7.0-beta.19",
     "postcss": "^8.5.0",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.20.0",

@@ -6,6 +6,7 @@
  */
 
 import type { Db } from '@/lib/db/client'
+import { sql } from 'drizzle-orm'
 import { devices, telemetrySegments, users } from '@/lib/db/schema'
 import { assessQuality } from '@/lib/rules/quality'
 import { ingestSegments, sortSegments } from '@/lib/telemetry/ingest'
@@ -125,4 +126,22 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
   totalSegments += 1
 
   return { nights: SEED_PLAN.length, segments: totalSegments, qualityCounts, kinds }
+}
+
+/**
+ * 空库时写入种子（启动脚本 / DB_AUTO_SEED=1 用）。
+ *
+ * 以 telemetry_segments 是否有数据作为判据，重复启动不会重复写入；
+ * 已有数据时一律跳过，避免把 staging 上的真实导入数据覆盖掉。
+ */
+export async function ensureSeeded(
+  db: Db,
+): Promise<{ seeded: boolean; nights: number; segments: number }> {
+  const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
+  const segments = Number((rows.rows[0] as { n: number } | undefined)?.n ?? 0)
+  if (segments > 0) {
+    return { seeded: false, nights: 0, segments }
+  }
+  const result = await seedDatabase(db)
+  return { seeded: true, nights: result.nights, segments: result.segments }
 }
