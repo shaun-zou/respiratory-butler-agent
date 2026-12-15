@@ -4,6 +4,7 @@ out
 .git
 .pglite
 .pglite-*
+.pg-*
 .pg-staging
 .pg-verify
 *.log

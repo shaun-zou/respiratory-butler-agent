@@ -1,9 +1,10 @@
 # 生产镜像：Next 15 standalone + Postgres（compose 提供）
 #
 # 说明：
-# - 仓库 .npmrc 把 script-shell 固定为 Windows cmd.exe，Linux 构建必须显式 --script-shell=/bin/sh
-# - 运行产物只保留 .next/standalone + static + drizzle 迁移目录 + 启动脚本
-# - 数据库连接由 DATABASE_URL 决定；启动顺序在 scripts/start.sh（等待库 → 迁移/种子由应用启动钩子执行）
+# - 仓库根 .npmrc 的 script-shell 指向 Windows cmd.exe（本机开发需要）。容器内所有 npm 调用
+#   （含依赖生命周期脚本）必须走 POSIX shell，否则 npm 以 enoent 失败 —— 发布阻塞项，已在 deps 阶段重写 .npmrc 兜底。
+# - Windows 检出可能带 CRLF：构建与运行前统一去 CR，并补执行位，避免 "bad interpreter"。
+# - 运行产物只保留 .next/standalone + static + drizzle 迁移目录 + 启动脚本。
 
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
@@ -11,13 +12,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS deps
 COPY package.json package-lock.json .npmrc ./
-RUN npm ci --script-shell=/bin/sh --no-audit --no-fund
+# 覆盖仓库根的 Windows script-shell（与 Dockerfile 注释呼应），容器内 npm 全部用 /bin/sh
+RUN printf 'script-shell=/bin/sh\n' > .npmrc \
+  && npm ci --no-audit --no-fund
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NODE_ENV=production
-RUN npm run build --script-shell=/bin/sh
+# 去 CRLF（Windows 检出）+ 构建；npm 使用上一步重写后的 .npmrc
+RUN sed -i 's/\r$//' scripts/start.sh scripts/wait-for-db.mjs scripts/migrate.mjs \
+  && npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production
@@ -29,12 +34,19 @@ RUN groupadd --system --gid 1001 nodejs \
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-# 迁移目录：应用启动钩子与 npm run db:migrate 共用
+# drizzle-orm 会被打进 server bundle，但 scripts/migrate.mjs 在运行时直接 import，
+# standalone 不会自动拷贝（已实测 ERR_MODULE_NOT_FOUND）；drizzle-orm 无运行时依赖，单独补一份即可。
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
+# 迁移目录：容器启动前 scripts/migrate.mjs 与应用运行时共用
 COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/start.sh ./scripts/start.sh
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/wait-for-db.mjs ./scripts/wait-for-db.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/migrate.mjs ./scripts/migrate.mjs
-RUN chmod +x ./scripts/start.sh
+# 非 root 运行：脚本去 CRLF、补执行位；standalone 运行期需要可写的 .next/cache
+RUN sed -i 's/\r$//' scripts/start.sh scripts/wait-for-db.mjs scripts/migrate.mjs \
+  && chmod +x scripts/start.sh \
+  && mkdir -p .next/cache \
+  && chown -R nextjs:nodejs .next
 
 USER nextjs
 EXPOSE 3000
