@@ -4,22 +4,27 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SummaryCard, StateBlock, Section } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
+import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morning'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 
 interface MorningReport {
   nightDate: string
-  usage: string
-  ahi: number | null
-  leakP95: number | null
-  quality: string
+  usage: string | null
+  ahi: string | null
+  leakP95: string | null
+  quality: string | null
   grade: string | null
   gradeLabel: string | null
   reasons: Array<{ code: string; field: string; detail: string }>
   sampleNights: number
   window: string
-  lastUpdate: string
+  lastUpdate: string | null
   ruleVersion: string
+  branch: MorningBranch
+  conclusion: string | null
+  advice: string
+  lines: string[]
   isPlaceholder: boolean
 }
 
@@ -64,17 +69,19 @@ export default function HomePage() {
           title={`昨夜 · ${report.nightDate}`}
           isPlaceholder={report.isPlaceholder}
           metrics={[
-            { label: '使用', value: report.usage },
-            { label: 'AHI', value: report.ahi !== null ? String(report.ahi) : '—' },
-            { label: '漏气', value: report.leakP95 !== null ? `${report.leakP95}` : '—' },
+            { label: '使用', value: report.usage ?? missingMetricText(report.branch) },
+            { label: 'AHI', value: report.ahi ?? missingMetricText(report.branch) },
+            { label: '漏气', value: report.leakP95 ?? missingMetricText(report.branch) },
           ]}
           conclusion={
-            report.grade
-              ? `${report.gradeLabel}${report.reasons.length > 0 ? '：' + report.reasons[0]!.detail : ''}`
-              : '昨夜数据不完整，不出结论。'
+            report.branch === 'normal'
+              ? report.grade
+                ? `${report.gradeLabel}${report.reasons.length > 0 ? '：' + report.reasons[0]!.detail : ''}`
+                : '数据不完整，不出结论。'
+              : report.lines.slice(1).join(' ')
           }
           primaryAction="看详情"
-          sampleNote={`基于 ${report.sampleNights} 晚`}
+          sampleNote={report.quality === 'B' ? `基于 ${report.sampleNights} 晚` : undefined}
         />
       ) : (
         <StateBlock kind="degraded" text="加载中…" />

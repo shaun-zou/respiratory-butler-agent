@@ -8,12 +8,12 @@
 
 import { GRADE_LABEL, type ConclusionGrade, type DataQuality } from '@/lib/types'
 import { formatUsage, type NightMetrics } from '@/lib/rules/metrics'
-import { gradeNight } from '@/lib/rules/grade'
+import { gradeNight, type GradeReason } from '@/lib/rules/grade'
 import { assessSilence, type SilenceResult } from '@/lib/rules/silence'
 import type { Baseline } from '@/lib/rules/baseline'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
 
-export type MorningBranch = 'normal' | 'data_missing' | 'not_used' | 'device_offline'
+export type MorningBranch = 'normal' | 'data_missing' | 'not_used' | 'device_offline' | 'not_reported'
 
 export interface MorningInput {
   nightDate: string
@@ -69,6 +69,8 @@ export interface MorningSummary {
   /** 全篇行（≤5 行） */
   lines: string[]
   grade: ConclusionGrade | null
+  /** 分档依据（D/C 级为空） */
+  reasons: GradeReason[]
   quality: DataQuality | null
   silence: SilenceResult | null
   trace: MorningTrace
@@ -77,6 +79,21 @@ export interface MorningSummary {
 
 export const CALIBER_NOTE = '数据来自你的设备记录，可能与医院睡眠监测口径存在差异。'
 export const MAX_MORNING_LINES = 5
+/** 个人基线窗口：近 14 天（FR-RPT-05） */
+export const MORNING_SAMPLE_WINDOW_NIGHTS = 14
+
+/**
+ * 样本晚数：窗口内 A/B 级夜数。
+ * PRD EX-03 / PG-02：B 级在结论前标注「基于 N 晚样本」，C/D 不参与样本统计。
+ */
+export function sampleNightsOf(nights: ReadonlyArray<NightMetrics>): number {
+  return nights.filter((n) => n.quality === 'A' || n.quality === 'B').length
+}
+
+/** D 级显示「未上报」，其余缺失显示「无有效数据」（PRD 附录页面清单 / 异常矩阵 EX-05） */
+export function missingMetricText(branch: MorningBranch): string {
+  return branch === 'not_reported' ? '未上报' : '无有效数据'
+}
 
 const ADVICE: Record<ConclusionGrade, string> = {
   GOOD: '今晚保持现在的佩戴方式就好。',
@@ -118,12 +135,15 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
   }
 
   if (silence.silent) {
-    const branch: MorningBranch =
-      silence.category === 'connection'
+    const notReported = quality === 'D' && silence.category === 'quality'
+    const branch: MorningBranch = notReported
+      ? 'not_reported'
+      : silence.category === 'connection'
         ? 'device_offline'
         : silence.category === 'wearing'
           ? 'not_used'
           : 'data_missing'
+    const reasonText = notReported ? '昨夜数据未上报。' : silence.text
 
     return {
       branch,
@@ -132,12 +152,9 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
       conclusion: null,
       advice: silence.actions[0] ?? '联系服务商检查设备',
       followUps: ['怎么检查设备连接', '昨晚的数据什么时候能补上'],
-      lines: [
-        `昨夜（${input.nightDate}）`,
-        silence.text,
-        `下一步：${silence.actions.join('；')}`,
-      ],
+      lines: [`昨夜（${input.nightDate}）`, reasonText, `下一步：${silence.actions.join('；')}`],
       grade: null,
+      reasons: [],
       quality,
       silence,
       trace,
@@ -187,7 +204,7 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
   const grade = graded.grade
   const conclusion = grade === null ? null : `结论：${GRADE_LABEL[grade]}`
   const advice = grade === null ? '今晚先按设备提示检查面罩和管路。' : ADVICE[grade]
-  const sampleNights = input.sampleNights ?? 1
+  const sampleNights = input.sampleNights ?? 0
 
   const followUps = ['AHI 是什么意思']
   if (m!.leakP95 !== null) followUps.push('昨晚漏气为什么偏高')
@@ -216,6 +233,7 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
     followUps,
     lines,
     grade,
+    reasons: graded.reasons,
     quality,
     silence: null,
     trace: {

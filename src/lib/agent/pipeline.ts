@@ -61,6 +61,8 @@ function capExits(exits: string[]): string[] {
 
 export function runPipeline(input: PipelineInput): PipelineOutput {
   const at = input.at ?? new Date()
+  const minimal = isMinimalMode(at)
+  const disclaimerContext = { short: minimal, ...input.vars }
   const base: PipelineOutput = {
     text: '',
     tier: null,
@@ -100,9 +102,18 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
   }
 
   // 模型不可用：整条链路降级为规则结论 + 模板句
+  // D-07：降级输出仍须带声明（AC-01）；此处无档位判定，按最低合规口径注入 SA-1
   if (input.modelAvailable === false) {
     const d = degrade({ kind: 'LLM' })
-    return { ...base, text: d.text, degraded: 'LLM', exits: capExits(d.nextActions), checklist: d.nextActions }
+    const disclaimers: DisclaimerId[] = ['SA-1']
+    return {
+      ...base,
+      text: injectDisclaimers(d.text, disclaimers, disclaimerContext).text,
+      disclaimers,
+      degraded: 'LLM',
+      exits: capExits(d.nextActions),
+      checklist: d.nextActions,
+    }
   }
 
   // 第 8 步：档位判定（规则给出，不交给模型）
@@ -112,6 +123,7 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
   // 第 9 步：话术渲染（数值由规则引擎传入，模型只能引用）
   const primaryRule = judged.ruleIds[0]!
   const tpl = arTemplate(primaryRule)
+  const disclaimers = [...new Set([...judged.disclaimers, ...tpl.disclaimers])]
   let body: string
   try {
     body = renderTemplate(tpl.template, input.vars ?? {})
@@ -119,9 +131,10 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
     const d = degrade({ kind: 'DATA' })
     return {
       ...base,
-      text: d.text,
+      text: injectDisclaimers(d.text, disclaimers, disclaimerContext).text,
       tier,
       ruleIds: judged.ruleIds,
+      disclaimers,
       degraded: 'DATA',
       exits: capExits(d.nextActions),
       checklist: d.nextActions,
@@ -129,9 +142,6 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
   }
 
   // 第 11 步：声明注入
-  const disclaimers = [...new Set([...judged.disclaimers, ...tpl.disclaimers])]
-  const minimal = isMinimalMode(at)
-  const disclaimerContext = { short: minimal, ...input.vars }
   const injected = injectDisclaimers(minimal ? nightTrim(body) : body, disclaimers, disclaimerContext)
 
   // 第 10 步：后置校验（声明按注入时的同一变量上下文核对）
@@ -147,7 +157,7 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
     const d = degrade({ kind: 'LLM' })
     return {
       ...base,
-      text: d.text,
+      text: injectDisclaimers(d.text, disclaimers, disclaimerContext).text,
       tier,
       ruleIds: judged.ruleIds,
       disclaimers,
