@@ -95,7 +95,7 @@ export default function PrivacyPage() {
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {notice ? (
-        <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>
+        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
@@ -118,16 +118,21 @@ export default function PrivacyPage() {
                     </div>
                     <button
                       type="button"
+                      disabled={item.core}
                       onClick={() => void toggle(item)}
                       className={`min-h-touch shrink-0 rounded border px-2 text-meta ${
-                        item.granted ? 'border-emerald-300 text-emerald-800' : 'border-line-strong text-ink-500'
+                        item.core
+                          ? 'border-line text-ink-600'
+                          : item.granted
+                            ? 'border-good-700 text-good-700'
+                            : 'border-line-strong text-ink-500'
                       }`}
                     >
-                      {item.granted ? '已授权' : '已撤回'}
+                      {item.core ? '必需，不可关' : item.granted ? '已授权' : '已撤回'}
                     </button>
                   </div>
                   {!item.granted ? (
-                    <p className="mt-1 text-meta text-amber-800">{item.effect}</p>
+                    <p className="mt-1 text-meta text-watch-700">{item.effect}</p>
                   ) : null}
                 </li>
               ))}
@@ -151,10 +156,10 @@ export default function PrivacyPage() {
             </a>
           </section>
 
-          <section className="rounded-card border border-red-200 bg-red-50 p-4">
-            <h2 className="text-sm font-medium text-red-800">注销与删除</h2>
-            <p className="mt-1 text-meta text-red-700">范围：{data.deleteScope}</p>
-            <label className="mt-2 flex items-start gap-2 text-meta text-red-800">
+          <section className="rounded-card border border-action-700/40 bg-action-50 p-4">
+            <h2 className="text-sm font-medium text-action-700">注销与删除</h2>
+            <p className="mt-1 text-meta text-action-700">范围：{data.deleteScope}</p>
+            <label className="mt-2 flex items-start gap-2 text-meta text-action-700">
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -167,12 +172,12 @@ export default function PrivacyPage() {
               type="button"
               disabled={!confirmed || deleting}
               onClick={() => void removeAll()}
-              className="mt-2 min-h-touch w-full rounded bg-red-600 px-3 text-sm text-white disabled:opacity-40"
+              className="mt-2 min-h-touch w-full rounded bg-action-700 px-3 text-sm text-white disabled:opacity-40"
             >
               {deleting ? '删除中…' : '注销并删除数据'}
             </button>
-            <p className="mt-2 text-meta text-red-700">
-              设备原始分段与设备绑定需服务侧同步注销，本机 MVP 暂留，已登记待拍板。
+            <p className="mt-2 text-meta text-action-700">
+              删除立即生效，不做回收站；设备原始分段与设备绑定需服务侧同步注销，本机 MVP 暂留，已登记待拍板。
             </p>
           </section>
         </>

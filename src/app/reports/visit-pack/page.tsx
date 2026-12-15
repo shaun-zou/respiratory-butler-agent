@@ -27,6 +27,9 @@ export default function VisitPackPage() {
   const [confirmed, setConfirmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failure, setFailure] = useState<ExportFailure | null>(null)
+  /** 身份默认脱敏；开启显示全名需二次确认（§5.2.5） */
+  const [showFullName, setShowFullName] = useState(false)
+  const [confirmFullName, setConfirmFullName] = useState(false)
 
   useEffect(() => {
     fetch('/api/reports/visit-pack?subjective=1')
@@ -139,6 +142,44 @@ export default function VisitPackPage() {
           {pack.revisit.note}
           {pack.revisit.estimated ? '（按处方周期估算）' : ''}
         </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-meta text-ink-600">身份 {pack.identity.masked}（已脱敏）</span>
+          {confirmFullName ? (
+            <>
+              <span className="text-meta text-watch-700">开启后姓名会出现在导出材料里，确认？</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowFullName(true)
+                  setConfirmFullName(false)
+                }}
+                className="min-h-touch rounded border border-line-strong px-3 text-meta text-ink-700"
+              >
+                确认显示全名
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmFullName(false)}
+                className="min-h-touch rounded border border-line-strong px-3 text-meta text-ink-700"
+              >
+                取消
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmFullName(true)}
+              className="min-h-touch rounded border border-line-strong px-3 text-meta text-ink-700"
+            >
+              {showFullName ? '已开启显示全名' : '显示全名'}
+            </button>
+          )}
+        </div>
+        {showFullName ? (
+          <p className="mt-1 text-meta text-watch-700">
+            本机演示数据不存全名，导出仍按脱敏显示；是否展示全名待合规确认。
+          </p>
+        ) : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
             aria-label="复诊日"
@@ -174,7 +215,7 @@ export default function VisitPackPage() {
                   />
                   <span className="w-24 shrink-0 text-ink-500">
                     {row.label}
-                    {sensitive ? <span className="ml-1 text-meta text-amber-700">默认不勾选</span> : null}
+                    {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
                   </span>
                   <span className="flex-1 text-ink-900">{row.value}</span>
                 </li>
@@ -189,31 +230,34 @@ export default function VisitPackPage() {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          disabled={selected.size === 0}
           onClick={() => exportPack('json')}
-          className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white"
+          className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white disabled:opacity-40"
         >
           导出 JSON
         </button>
         <button
           type="button"
+          disabled={selected.size === 0}
           onClick={() => exportPack('html')}
-          className="min-h-touch rounded border border-line-strong px-4 text-sm"
+          className="min-h-touch rounded border border-line-strong px-4 text-sm disabled:opacity-40"
         >
           打印版（PDF）
         </button>
         <button
           type="button"
           onClick={() => exportPack('json', true)}
-          className="min-h-touch rounded border border-amber-300 px-4 text-sm text-amber-800"
+          className="min-h-touch rounded border border-watch-700/50 px-4 text-sm text-watch-700"
         >
           模拟导出失败
         </button>
       </div>
+      <p className="text-meta text-ink-600">至少勾选 1 项才能导出；导出失败会给分享链接与工单两条替代路径。</p>
 
       {message ? <p className="text-sm text-ink-700">{message}</p> : null}
 
       {failure ? (
-        <section className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <section className="rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
           <p>{failure.notice}</p>
           <p className="mt-1">替代路径：</p>
           <ul className="mt-1 list-disc pl-5">

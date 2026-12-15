@@ -87,21 +87,20 @@ export default function SessionsPage() {
             {sessions.map((s) => (
               <li key={s.sessionId} className="rounded-card border border-line bg-surface p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm text-ink-900">
-                      {new Date(s.lastAt).toLocaleString('zh-CN', { hour12: false })}
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink-900">
+                      {s.lastUserText ?? '（未命名会话）'}
                     </p>
                     <p className="mt-1 text-meta text-ink-600">
-                      {s.turns} 条消息 · {s.maxTier ?? '未定档'} · {s.sessionId.slice(0, 12)}
+                      {new Date(s.lastAt).toLocaleString('zh-CN', { hour12: false })} · {s.turns} 条消息 ·{' '}
+                      {s.maxTier ?? '未定档'}
                     </p>
-                    <p className="mt-1 text-sm text-ink-700">
-                      {s.lastUserText ? `最后提问：${s.lastUserText}` : '（只有助手消息）'}
-                    </p>
+                    <p className="mt-1 text-meta text-ink-600">会话 {s.sessionId.slice(0, 12)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void remove(s.sessionId)}
-                    className="min-h-touch shrink-0 rounded border border-red-300 px-2 text-meta text-red-700"
+                    className="min-h-touch shrink-0 rounded border border-action-700 px-2 text-meta text-action-700"
                   >
                     删除
                   </button>
@@ -112,7 +111,7 @@ export default function SessionsPage() {
           <button
             type="button"
             onClick={() => void clearAll()}
-            className="min-h-touch rounded border border-red-300 px-3 text-sm text-red-700"
+            className="min-h-touch rounded border border-action-700 px-3 text-sm text-action-700"
           >
             清空全部会话
           </button>
@@ -122,7 +121,7 @@ export default function SessionsPage() {
       <p className="text-meta text-ink-600">
         删除立即生效且不可恢复；转人工工单不会随会话删除，仍可在转人工页查看。
       </p>
-      <Link href="/chat" className="min-h-touch rounded bg-brand-700 px-4 text-center text-sm leading-[2.75rem] text-white">
+      <Link href="/chat" className="inline-flex min-h-touch items-center justify-center rounded bg-brand-700 px-4 text-center text-sm text-white">
         继续对话
       </Link>
     </main>

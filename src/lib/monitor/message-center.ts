@@ -28,6 +28,19 @@ export interface ReminderItem {
   channel: string
   at: string | null
   nightDate: string | null
+  /** 只读跳转：消息点击后进入对应落点页（PG-27） */
+  href: string
+}
+
+/** 事件类型 → 落点页（只读映射，不新增提醒） */
+const TYPE_HREF: Record<string, string> = {
+  leak: '/reports/metric?m=leak',
+  ahi: '/reports/metric?m=ahi',
+  event: '/reports/metric?m=ahi',
+  spo2: '/reports/visit-pack',
+  usage: '/reports/morning',
+  adherence: '/reports/morning',
+  device: '/setup',
 }
 
 export interface MessageCenterView {
@@ -94,6 +107,7 @@ export function buildMessageCenter(input: {
         channel: row.channel,
         at: row.deliveredAt ? row.deliveredAt.toISOString() : null,
         nightDate: row.nightDate,
+        href: TYPE_HREF[row.eventType ?? ''] ?? '/reports/morning',
       }
     })
     .sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''))

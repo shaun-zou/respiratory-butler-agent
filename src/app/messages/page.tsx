@@ -65,13 +65,18 @@ export default function MessagesPage() {
           </section>
 
           {data.empty ? (
-            <StateBlock kind="empty" text="今天还没有推送过提醒；安全类提醒会在这里留记录。" />
+            <StateBlock
+              kind="empty"
+              text="今天还没有推送过提醒；安全类提醒会在这里留记录。"
+              action={{ label: '调整提醒策略', href: data.settingsHref }}
+              secondaryAction={{ label: '看晨间摘要', href: '/reports/morning' }}
+            />
           ) : (
             <ul className="space-y-2">
               {data.items.map((item) => (
                 <li key={item.id} className="rounded-card border border-line bg-surface p-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm text-ink-900">{item.title}</p>
                       <p className="mt-1 text-meta text-ink-600">
                         {item.at ? new Date(item.at).toLocaleString('zh-CN', { hour12: false }) : '未触达'}
@@ -80,15 +85,19 @@ export default function MessagesPage() {
                     </div>
                     <span
                       className={`shrink-0 rounded px-2 py-1 text-meta ${
-                        item.status === 'delivered'
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : 'bg-surface-2 text-ink-600'
+                        item.status === 'delivered' ? 'bg-good-50 text-good-700' : 'bg-surface-2 text-ink-600'
                       }`}
                     >
                       {item.status === 'delivered' ? '已触达' : '未触达'}
                     </span>
                   </div>
                   <p className="mt-1 text-meta text-ink-600">{item.statusText}</p>
+                  <Link
+                    href={item.href}
+                    className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+                  >
+                    看相关页面
+                  </Link>
                 </li>
               ))}
             </ul>
