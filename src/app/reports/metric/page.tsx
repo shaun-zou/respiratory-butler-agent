@@ -193,7 +193,9 @@ function MetricInner() {
         </>
       ) : null}
 
-      <Disclaimer text={disclaimerText('SA-1')} />
+      {/* 报告页固定 SA-2 + SA-3（§5.0）；本页接口不返回上报时间，SA-2 用短版避免编造变量 */}
+      <Disclaimer text={disclaimerText('SA-2', { short: true })} />
+      <Disclaimer text={disclaimerText('SA-3')} />
     </main>
   )
 }

@@ -198,7 +198,17 @@ export default function MorningPage() {
         </>
       ) : null}
 
-      <Disclaimer text={disclaimerText('SA-1')} />
+      {/* 报告页固定 SA-2 + SA-3，SA-3 永远最后一段（§5.0/§5.2.1） */}
+      {payload ? (
+        <Disclaimer
+          text={disclaimerText('SA-2', {
+            window: payload.window,
+            nights: payload.sampleNights,
+            last_update: payload.lastUpdate ?? undefined,
+          })}
+        />
+      ) : null}
+      <Disclaimer text={disclaimerText('SA-3')} />
     </main>
   )
 }
