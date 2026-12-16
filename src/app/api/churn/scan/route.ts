@@ -8,10 +8,11 @@
 
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
 import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
+import { devices } from '@/lib/db/schema'
 import { computeNightMetrics, type NightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
@@ -20,7 +21,9 @@ import {
   LAPSE_CARE_TEXT,
   LAPSE_TICKET_TOPIC,
   detectLapseSignal,
+  lapseScanSkipReason,
   lapseTicketMeta,
+  type LapseScanSkipReason,
 } from '@/lib/scenarios/bb5-lapse'
 import { buildHandoffContext } from '@/lib/handoff/context'
 import { chatHandoffView } from '@/lib/handoff/chat-handoff'
@@ -30,6 +33,7 @@ import { isTerminal, type TicketStatus } from '@/lib/handoff/ticket'
 const Body = z.object({
   sessionId: z.string().default('s-local'),
   userId: z.string().default('u-local'),
+  cohort: z.enum(['PB-1', 'PB-2', 'PB-3']).default('PB-2'),
 })
 
 let dbPromise: ReturnType<typeof createDb> | null = null
@@ -95,9 +99,46 @@ async function activeLapseTicket(sessionId: string): Promise<StoredHandoff | nul
   return rows.find((r) => r.topic === LAPSE_TICKET_TOPIC && !isTerminal(r.status as TicketStatus)) ?? null
 }
 
+/** 是否已绑定设备：无设备用户不进入流失扫描（PB-3 / EX-01） */
+async function hasBoundDevice(): Promise<boolean> {
+  const { db } = await getDb()
+  const rows = await db
+    .select({ id: devices.id })
+    .from(devices)
+    .where(eq(devices.deviceSn, SEED_DEVICE_SN))
+    .limit(1)
+  return rows.length > 0
+}
+
+async function scanGate(cohort: string): Promise<LapseScanSkipReason | null> {
+  // PB-3 明确无设备：不查库也不取数
+  const byCohort = lapseScanSkipReason({ cohort })
+  if (byCohort) return byCohort
+  return lapseScanSkipReason({ cohort, deviceBound: await hasBoundDevice() })
+}
+
+/** 跳过时的统一返回：不生成关切、不创建工单，便于调用方区分「无设备」与「无信号」 */
+function skipPayload(reason: LapseScanSkipReason) {
+  return {
+    signal: null,
+    detail: null,
+    suppressed: false,
+    skipped: true,
+    skipReason: reason,
+    care: null,
+    ticket: null,
+    ruleVersion: defaultRegistry.ruleVersion,
+    isPlaceholder: true,
+  }
+}
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const sessionId = searchParams.get('sessionId') ?? 's-local'
+  const cohort = searchParams.get('cohort') ?? 'PB-2'
+  const skipReason = await scanGate(cohort)
+  if (skipReason) return NextResponse.json(skipPayload(skipReason))
+
   const { nights } = await loadNights()
   const detected = detectLapseSignal({ nights, text: '' })
   const existing = await activeLapseTicket(sessionId)
@@ -106,6 +147,8 @@ export async function GET(req: Request) {
     signal: detected?.signal ?? null,
     detail: detected?.detail ?? null,
     suppressed: existing !== null,
+    skipped: false,
+    skipReason: null,
     care:
       detected && existing === null
         ? { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] }
@@ -122,6 +165,9 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json())
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues }, { status: 400 })
   const b = parsed.data
+
+  const skipReason = await scanGate(b.cohort)
+  if (skipReason) return NextResponse.json({ ...skipPayload(skipReason), created: false })
 
   const { nights, device } = await loadNights()
   const detected = detectLapseSignal({ nights, text: '' })

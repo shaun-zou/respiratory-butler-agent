@@ -10,6 +10,7 @@
 
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { AR_RULES } from '@/lib/guard/tier'
+import { AR24_CHAT_EXIT, AR24_HANDOFF_EXIT } from '@/lib/chat/pb3'
 
 export type TemplateVars = Record<string, string | number | null | undefined>
 
@@ -237,7 +238,8 @@ export const AR_TEMPLATES: readonly ArTemplate[] = [
     tier: 'LB-4',
     template: '可以走风险自评问卷，结果只是就医提示的分层，不是诊断。',
     disclaimers: ['SA-1'],
-    exits: ['进入自评', '就医路径'],
+    // 出口落成真实动作：先聊 → PB-3 对话；预约咨询 → 模拟坐席台（完整自评在 M2）
+    exits: [AR24_CHAT_EXIT, AR24_HANDOFF_EXIT],
   },
 ]
 

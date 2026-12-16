@@ -16,6 +16,22 @@ import { finalizeScenario, type ScenarioContext, type ScenarioResult } from '@/l
 
 export type LapseSignal = 'no_use_3n' | 'adherence_drop_50' | 'user_declines'
 
+/** 无设备用户不参与流失扫描：没戴过设备不等于流失（PB-3 / EX-01） */
+export type LapseScanSkipReason = 'no_bound_device' | 'pb3_no_device'
+
+/**
+ * 流失扫描前置门：无绑定设备或 PB-3 无设备关注者直接跳过。
+ * 只影响是否发起扫描，不改 detectLapseSignal 的判定语义。
+ */
+export function lapseScanSkipReason(input: {
+  cohort?: string | null
+  deviceBound?: boolean
+}): LapseScanSkipReason | null {
+  if (input.cohort === 'PB-3') return 'pb3_no_device'
+  if (input.deviceBound === false) return 'no_bound_device'
+  return null
+}
+
 export const LAPSE_TICKET_TOPIC = 'lapse_followup'
 
 /** 连续未使用晚数阈值（FR-CHR-08） */

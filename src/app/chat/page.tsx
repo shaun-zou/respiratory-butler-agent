@@ -11,6 +11,16 @@ import { StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
+import {
+  AR24_M2_NOTE,
+  PB3_COHORT,
+  PB3_PROMPT,
+  PB3_QUICK_ASK_LABEL,
+  parseCohort,
+  resolveExitAction,
+  shouldShowSelfCheckNote,
+} from '@/lib/chat/pb3'
+import type { Cohort } from '@/lib/tracking/events'
 
 interface HandoffView {
   id: string
@@ -30,6 +40,7 @@ interface ChatTurn {
   degraded?: string | null
   handoff?: HandoffView | null
   traceNote?: string | null
+  ruleIds?: string[]
   kb?: Array<{ kbId: string; title: string; version: string; sourceLevel: string }>
   evidenceNote?: string | null
 }
@@ -38,6 +49,8 @@ function ChatInner() {
   const params = useSearchParams()
   const router = useRouter()
   const initial = params.get('q') ?? ''
+  /** cohort 由 URL 透传，缺省仍为 PB-2；AR-24 的「先聊聊」会切到 PB-3 */
+  const [cohort, setCohort] = useState<Cohort>(() => parseCohort(params.get('cohort')))
   const [input, setInput] = useState(initial)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [loading, setLoading] = useState(false)
@@ -107,14 +120,16 @@ function ChatInner() {
         degraded: dd.degraded,
         handoff: dd.handoff,
         traceNote: trace.note,
+        ruleIds: dd.ruleIds ?? [],
         kb: dd.kb ?? [],
         evidenceNote: dd.evidenceNote ?? null,
       },
     ])
   }
 
-  async function send(text: string) {
+  async function send(text: string, nextCohort: Cohort = cohort) {
     if (!text.trim()) return
+    if (nextCohort !== cohort) setCohort(nextCohort)
     setTurns((t) => [...t, { role: 'user', text }])
     setInput('')
     setLoading(true)
@@ -125,7 +140,7 @@ function ChatInner() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, sessionId, sessionTier: tier, requestId }),
+        body: JSON.stringify({ text, sessionId, sessionTier: tier, requestId, cohort: nextCohort }),
       })
       if (!res.ok) throw new Error('请求失败')
 
@@ -195,17 +210,10 @@ function ChatInner() {
     )
   }
 
-  function isCallExit(text: string): boolean {
-    return /120|急救|急诊/.test(text)
-  }
-
-  function isHandoffExit(text: string): boolean {
-    return /转人工|转接|工单|留言|通知家人/.test(text)
-  }
-
-  /** 单条出口：急救电话 / 转人工 / 普通重发；每轮最多展示 2 个，其余收进「更多」 */
+  /** 单条出口：急救电话 / 转人工 / PB-3 先聊 / 普通重发；每轮最多展示 2 个，其余收进「更多」 */
   function renderExit(e: string, turn: ChatTurn) {
-    if (isCallExit(e)) {
+    const action = resolveExitAction(e)
+    if (action === 'call') {
       return (
         <a
           key={e}
@@ -216,7 +224,7 @@ function ChatInner() {
         </a>
       )
     }
-    if (isHandoffExit(e)) {
+    if (action === 'handoff') {
       return (
         <button
           key={e}
@@ -227,6 +235,18 @@ function ChatInner() {
               /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
             )
           }
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </button>
+      )
+    }
+    if (action === 'pb3_chat') {
+      return (
+        <button
+          key={e}
+          type="button"
+          onClick={() => void send(PB3_PROMPT, PB3_COHORT)}
           className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
@@ -280,12 +300,23 @@ function ChatInner() {
       <div className="mt-1 flex-1 space-y-3 overflow-y-auto" role="log" aria-live="polite" aria-label="对话消息">
         <Disclaimer text={disclaimerText('SA-1', { short: true })} />
         {turns.length === 0 && !loading && !stage && !streamingText ? (
-          <StateBlock
-            kind="empty"
-            text="先说一句就行，或者看看我能做什么。"
-            action={{ label: '看能力清单', href: '/capabilities' }}
-            secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
-          />
+          <>
+            <StateBlock
+              kind="empty"
+              text="先说一句就行，或者看看我能做什么。"
+              action={{ label: '看能力清单', href: '/capabilities' }}
+              secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void send(PB3_PROMPT, PB3_COHORT)}
+                className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+              >
+                {PB3_QUICK_ASK_LABEL}
+              </button>
+            </div>
+          </>
         ) : null}
         {turns.map((t, i) =>
           t.role === 'user' ? (
@@ -350,6 +381,12 @@ function ChatInner() {
                     </details>
                   ) : null}
                 </div>
+              ) : null}
+              {shouldShowSelfCheckNote(t.ruleIds) ? (
+                <p className="text-meta text-ink-600">
+                  {AR24_M2_NOTE}
+                  <PlaceholderBadge />
+                </p>
               ) : null}
               {t.degraded ? (
                 <div className="flex flex-wrap gap-2">

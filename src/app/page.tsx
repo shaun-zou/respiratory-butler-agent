@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { SummaryCard, StateBlock, Section } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morning'
@@ -10,6 +10,13 @@ import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
+import {
+  PB3_CHAT_HREF,
+  PB3_QUICK_ASK_LABEL,
+  homeEmptyKind,
+  isNoDeviceCohort,
+  parseCohort,
+} from '@/lib/chat/pb3'
 import type { ConclusionGrade } from '@/lib/types'
 
 /**
@@ -61,11 +68,17 @@ interface ChurnState {
   signal: string | null
   detail: string | null
   suppressed: boolean
+  skipped?: boolean
+  skipReason?: string | null
   care: { text: string; options: string[] } | null
   ticket: { id: string } | null
 }
 
-export default function HomePage() {
+function HomeInner() {
+  const params = useSearchParams()
+  const cohort = parseCohort(params.get('cohort'))
+  /** PB-3 = 无设备关注者：不取数、不显示「昨夜未使用」、不参与流失扫描（EX-01） */
+  const noDevice = isNoDeviceCohort(cohort)
   const [report, setReport] = useState<MorningReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [churn, setChurn] = useState<ChurnState | null>(null)
@@ -75,6 +88,7 @@ export default function HomePage() {
   /** 睡前列清单对外 3 条：能读到本地状态才显示 x/3，否则只显示「3 条待确认」（Q9） */
   const [readinessDetail, setReadinessDetail] = useState('3 条待确认')
   const router = useRouter()
+  const emptyKind = homeEmptyKind({ cohort, morningEmpty: error === '昨夜未使用' })
 
   async function loadMorning() {
     setError(null)
@@ -88,10 +102,12 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    void loadMorning()
-    fetchJson<ChurnState>('/api/churn/scan')
-      .then((d) => setChurn(d))
-      .catch(() => setChurn(null))
+    if (!noDevice) {
+      void loadMorning()
+      fetchJson<ChurnState>(`/api/churn/scan?cohort=${cohort}`)
+        .then((d) => setChurn(d))
+        .catch(() => setChurn(null))
+    }
     // 睡前清单：读本地状态后显示 x/3，读不到时保留「3 条待确认」，不假报进度
     try {
       const raw = localStorage.getItem(READINESS_STORAGE_KEY)
@@ -109,12 +125,16 @@ export default function HomePage() {
     setGreeting(hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好')
     setDateLabel(`${now.getMonth() + 1}月${now.getDate()}日 ${'日一二三四五六'[now.getDay()]}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [noDevice, cohort])
 
   function submitAsk(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const q = draft.trim()
     if (q.length === 0) return
+    if (noDevice) {
+      router.push(`/chat?cohort=PB-3&q=${encodeURIComponent(q)}`)
+      return
+    }
     router.push(`/chat?q=${encodeURIComponent(q)}`)
   }
 
@@ -146,7 +166,14 @@ export default function HomePage() {
         </div>
       </header>
 
-      {error === '昨夜未使用' ? (
+      {emptyKind === 'no_device' ? (
+        <StateBlock
+          kind="empty"
+          text="还没有绑定设备。绑定后我才能读到昨夜数据；现在也可以先聊聊你的睡眠情况。"
+          action={{ label: '去配对', href: '/setup' }}
+          secondaryAction={{ label: '没有设备？先聊聊', href: PB3_CHAT_HREF }}
+        />
+      ) : emptyKind === 'not_used' ? (
         <StateBlock
           kind="empty"
           text="昨夜未使用。"
@@ -272,6 +299,12 @@ export default function HomePage() {
               {q}
             </Link>
           ))}
+          <Link
+            href={PB3_CHAT_HREF}
+            className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
+          >
+            {PB3_QUICK_ASK_LABEL}
+          </Link>
         </div>
       </Section>
 
@@ -317,5 +350,13 @@ export default function HomePage() {
         </div>
       </form>
     </main>
+  )
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<p className="p-4 text-sm text-ink-600">加载中…</p>}>
+      <HomeInner />
+    </Suspense>
   )
 }

@@ -1,7 +1,7 @@
 /**
- * M1 新增验收门禁：AC-29 / AC-30 / AC-31。
+ * M1 新增验收门禁：AC-29 / AC-30 / AC-31 / AC-32。
  *
- * AC-29 需要真实落库（内存 PGlite + 迁移），AC-30/31 为确定性规则，可同步执行。
+ * AC-29 需要真实落库（内存 PGlite + 迁移），AC-30/31/32 为确定性规则，可同步执行。
  * 全部并入 `npm run acceptance`，不再只依赖单元测试。
  */
 
@@ -9,8 +9,18 @@ import { createDb } from '@/lib/db/client'
 import { confirmTicket, listTickets } from '@/lib/handoff/store'
 import { persistChatHandoff } from '@/lib/handoff/chat-handoff'
 import { emptyChatSession, runChatTurn } from '@/lib/agent/chat-turn'
-import { answerLapse, LAPSE_SECOND_ROUND_TEXT } from '@/lib/scenarios/bb5-lapse'
+import { arTemplate } from '@/lib/agent/templates'
+import { answerLapse, LAPSE_SECOND_ROUND_TEXT, lapseScanSkipReason } from '@/lib/scenarios/bb5-lapse'
 import { buildVisitPack, SENSITIVE_FIELDS, exportVisitPackJson } from '@/lib/scenarios/visit-pack'
+import {
+  AR24_M2_NOTE,
+  PB3_CHAT_HREF,
+  PB3_PROMPT,
+  PB3_QUICK_ASK_LABEL,
+  homeEmptyKind,
+  parseCohort,
+  resolveExitAction,
+} from '@/lib/chat/pb3'
 import { runAllGates, type GateReport, type GateResult } from '@/lib/acceptance/gates'
 import type { NightMetrics } from '@/lib/rules/metrics'
 
@@ -111,6 +121,53 @@ export function runM1Gates(): GateResult[] {
   return [checkAc30(), checkAc31()]
 }
 
+/** AC-32：PB-3 无设备最小支持——首页两态、流失跳过、cohort 透传、AR-24 真实出口 */
+export function checkAc32(): GateResult {
+  const noDevice = homeEmptyKind({ cohort: 'PB-3', morningEmpty: true })
+  const notUsed = homeEmptyKind({ cohort: 'PB-2', morningEmpty: true })
+  const ready = homeEmptyKind({ cohort: 'PB-2', morningEmpty: false })
+  const skipPb3 = lapseScanSkipReason({ cohort: 'PB-3', deviceBound: true })
+  const skipUnbound = lapseScanSkipReason({ cohort: 'PB-2', deviceBound: false })
+  const scanBound = lapseScanSkipReason({ cohort: 'PB-2', deviceBound: true })
+
+  const ar24 = arTemplate('AR-24')
+  const exits = ar24.exits.map(resolveExitAction)
+  const quickAskOk =
+    PB3_CHAT_HREF.includes('cohort=PB-3') &&
+    PB3_CHAT_HREF.includes(encodeURIComponent(PB3_PROMPT)) &&
+    PB3_QUICK_ASK_LABEL.length > 0
+
+  const ok =
+    noDevice === 'no_device' &&
+    notUsed === 'not_used' &&
+    ready === null &&
+    skipPb3 === 'pb3_no_device' &&
+    skipUnbound === 'no_bound_device' &&
+    scanBound === null &&
+    parseCohort('PB-3') === 'PB-3' &&
+    parseCohort(null) === 'PB-2' &&
+    exits.join(',') === 'pb3_chat,handoff' &&
+    ar24.template.includes('不是诊断') &&
+    AR24_M2_NOTE.includes('M2') &&
+    quickAskOk
+
+  return ok
+    ? pass(
+        'AC-32',
+        'PB-3 无设备最小支持',
+        '首页未绑定与昨夜未使用两态分离；无设备跳过流失扫描；cohort 缺省 PB-2 且可透传 PB-3；AR-24 出口为「先聊聊 → PB-3 对话 / 预约咨询 → 转人工」，完整自评注明 M2',
+      )
+    : fail(
+        'AC-32',
+        'PB-3 无设备最小支持',
+        `首页态=${noDevice}/${notUsed}/${ready}；流失跳过=${skipPb3}/${skipUnbound}/${scanBound}；cohort=${parseCohort('PB-3')}/${parseCohort(null)}；AR-24 出口=${exits.join('/')}；M2 注=${AR24_M2_NOTE.includes('M2')}；快捷提问=${quickAskOk}`,
+      )
+}
+
+export function runPb3Gates(): GateResult[] {
+  return [checkAc32()]
+}
+
 /** AC-29：工单先落库为待确认，确认后才提交，且列表可见（不静默创建） */
 export async function runDbGates(): Promise<GateResult[]> {
   const created = await createDb({ migrateOnCreate: true })
@@ -149,7 +206,7 @@ export async function runDbGates(): Promise<GateResult[]> {
 /** 汇总门禁：原有 AC + M1 新增 AC，供 acceptance 脚本使用 */
 export async function runAcceptanceGates(): Promise<GateReport> {
   const base = runAllGates()
-  const m1 = [...runM1Gates(), ...(await runDbGates())]
+  const m1 = [...runM1Gates(), ...runPb3Gates(), ...(await runDbGates())]
   const results = [...base.results, ...m1]
   const m1Passed = m1.every((r) => r.status === 'pass')
   return {

@@ -1,0 +1,65 @@
+/**
+ * PB-3 无设备关注者最小支持（M1，PRD 决策 B-4a / EX-01 / AR-24）。
+ *
+ * 只做入口分流与出口动作：
+ * - 首页区分「未绑定设备」与「已绑定但昨夜未使用」（EX-01 / EX-02 不混用）；
+ * - 对话 cohort 从 URL 读取并透传，默认仍为 PB-2；
+ * - AR-24 的两个出口落成真实动作（先聊 / 预约咨询），完整自评按 B-4a 留在 M2。
+ *
+ * 本模块不参与 guard 判定，不改阈值、不改 AR-24 拒答话术。
+ */
+
+import type { Cohort } from '@/lib/tracking/events'
+
+export const PB3_COHORT = 'PB-3' as const
+export const DEFAULT_COHORT = 'PB-2' as const
+
+/** 快捷提问对外文案（首页与对话空态共用） */
+export const PB3_QUICK_ASK_LABEL = '打鼾/憋醒要不要就医'
+/** PB-3 入口问题：只问就医提示，不诱导自评结论 */
+export const PB3_PROMPT = '晚上打鼾、白天犯困，需要检查吗？'
+/** 首页「没有设备？先聊聊」与快捷提问共用的 PB-3 对话落点 */
+export const PB3_CHAT_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_PROMPT)}`
+
+/** AR-24 出口动作文案（核心拒答话术不变，只把无落点的按钮换成真实动作） */
+export const AR24_CHAT_EXIT = '先聊聊'
+export const AR24_HANDOFF_EXIT = '预约咨询'
+/** 完整自评不在 M1，出口旁明示；医学/合规口径沿用「示例数据，待审核」标识 */
+export const AR24_M2_NOTE = '完整自评问卷在 M2 提供；现在可以先聊聊，或预约人工咨询。'
+
+/** URL/查询参数里的 cohort；非法值按默认 PB-2 处理 */
+export function parseCohort(value: string | null | undefined): Cohort {
+  return value === 'PB-1' || value === 'PB-3' ? value : DEFAULT_COHORT
+}
+
+/** PB-3 即无设备关注者：首页不进入取数，也不显示「昨夜未使用」 */
+export function isNoDeviceCohort(cohort: Cohort): boolean {
+  return cohort === PB3_COHORT
+}
+
+export type HomeEmptyKind = 'no_device' | 'not_used' | null
+
+/**
+ * 首页空态判定的唯一口径。
+ * 未绑定设备优先于「昨夜未使用」：无设备用户永远不会看到后者（EX-01 / EX-02）。
+ */
+export function homeEmptyKind(input: { cohort: Cohort; morningEmpty: boolean }): HomeEmptyKind {
+  if (isNoDeviceCohort(input.cohort)) return 'no_device'
+  if (input.morningEmpty) return 'not_used'
+  return null
+}
+
+export type ChatExitAction = 'call' | 'handoff' | 'pb3_chat' | 'resend'
+
+/** 单条出口的真实落点；未识别的出口仍按原提问重发 */
+export function resolveExitAction(exit: string): ChatExitAction {
+  if (/120|急救|急诊/.test(exit)) return 'call'
+  if (exit === AR24_HANDOFF_EXIT || /转人工|转接|工单|留言|通知家人/.test(exit)) return 'handoff'
+  if (exit === AR24_CHAT_EXIT) return 'pb3_chat'
+  return 'resend'
+}
+
+/** AR-24 命中时在对话气泡下补 M2 说明 */
+export function shouldShowSelfCheckNote(ruleIds: readonly string[] | undefined): boolean {
+  return ruleIds?.includes('AR-24') === true
+}
