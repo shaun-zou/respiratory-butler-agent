@@ -12,7 +12,6 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
 import {
-  AR24_M2_NOTE,
   PB3_COHORT,
   PB3_PROMPT,
   PB3_QUICK_ASK_LABEL,
@@ -326,7 +325,10 @@ function ChatInner() {
           ) : (
             <div key={i} className="space-y-2">
               <div className="rounded-lg border border-line bg-surface p-3">
-                <p className="whitespace-pre-line text-sm text-ink-900">{t.text}</p>
+                <p className="whitespace-pre-line text-sm text-ink-900">
+                  {t.text}
+                  {shouldShowSelfCheckNote(t.ruleIds) ? <PlaceholderBadge /> : null}
+                </p>
                 {t.degraded ? (
                   <p className="mt-1 text-meta text-watch-700">
                     降级：{t.degraded}
@@ -381,12 +383,6 @@ function ChatInner() {
                     </details>
                   ) : null}
                 </div>
-              ) : null}
-              {shouldShowSelfCheckNote(t.ruleIds) ? (
-                <p className="text-meta text-ink-600">
-                  {AR24_M2_NOTE}
-                  <PlaceholderBadge />
-                </p>
               ) : null}
               {t.degraded ? (
                 <div className="flex flex-wrap gap-2">

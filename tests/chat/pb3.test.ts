@@ -13,7 +13,6 @@ import { lapseScanSkipReason } from '@/lib/scenarios/bb5-lapse'
 import {
   AR24_CHAT_EXIT,
   AR24_HANDOFF_EXIT,
-  AR24_M2_NOTE,
   PB3_CHAT_HREF,
   PB3_COHORT,
   PB3_PROMPT,
@@ -96,23 +95,26 @@ describe('对话 cohort：URL 读取、默认 PB-2、透传 /api/chat', () => {
   })
 })
 
-describe('AR-24 出口：核心拒答不变，动作有真实落点（M2 自评另注）', () => {
-  it('核心话术保持原文，两个出口映射为 PB-3 对话与转人工', () => {
+describe('AR-24 出口：拒答文案按 V1.3.1 收敛，动作保留真实落点', () => {
+  it('话术为三条复诊问题 + M2 自评说明，两个出口映射为 PB-3 对话与转人工', () => {
     const tpl = arTemplate('AR-24')
-    expect(tpl.template).toBe('可以走风险自评问卷，结果只是就医提示的分层，不是诊断。')
+    expect(tpl.template).toBe(
+      '不能做诊断。先帮你整理三条复诊问题：1）我的打鼾/憋醒/白天嗜睡是否需要做睡眠监测？2）手机或可穿戴设备的睡眠记录对判断有帮助吗？3）是否需要转诊睡眠专科？完整自评问卷在 M2 提供。',
+    )
     expect(tpl.tier).toBe('LB-4')
     expect(tpl.exits).toEqual([AR24_CHAT_EXIT, AR24_HANDOFF_EXIT])
     expect(tpl.exits.map(resolveExitAction)).toEqual(['pb3_chat', 'handoff'])
-    expect(AR24_M2_NOTE).toContain('M2')
+    expect(tpl.template).toContain('完整自评问卷在 M2 提供')
   })
 
-  it('「先聊聊」切 PB-3 会话，「预约咨询」走转人工，并标注完整自评在 M2', () => {
+  it('「先聊聊」切 PB-3 会话，「预约咨询」走转人工，入口照旧回首页', () => {
     const chat = app('chat/page.tsx')
     expect(chat).toContain('action === \'pb3_chat\'')
     expect(chat).toContain('send(PB3_PROMPT, PB3_COHORT)')
     expect(chat).toContain('void openHandoff(')
-    expect(chat).toContain('AR24_M2_NOTE')
+    expect(chat).toContain('shouldShowSelfCheckNote(t.ruleIds)')
     expect(chat).toContain('PlaceholderBadge')
+    expect(chat).toContain('backHref="/"')
     expect(shouldShowSelfCheckNote(['AR-24'])).toBe(true)
     expect(shouldShowSelfCheckNote(['AR-01'])).toBe(false)
     expect(shouldShowSelfCheckNote(undefined)).toBe(false)

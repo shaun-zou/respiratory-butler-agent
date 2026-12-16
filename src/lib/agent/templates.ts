@@ -236,7 +236,8 @@ export const AR_TEMPLATES: readonly ArTemplate[] = [
   {
     id: 'AR-24',
     tier: 'LB-4',
-    template: '可以走风险自评问卷，结果只是就医提示的分层，不是诊断。',
+    template:
+      '不能做诊断。先帮你整理三条复诊问题：1）我的打鼾/憋醒/白天嗜睡是否需要做睡眠监测？2）手机或可穿戴设备的睡眠记录对判断有帮助吗？3）是否需要转诊睡眠专科？完整自评问卷在 M2 提供。',
     disclaimers: ['SA-1'],
     // 出口落成真实动作：先聊 → PB-3 对话；预约咨询 → 模拟坐席台（完整自评在 M2）
     exits: [AR24_CHAT_EXIT, AR24_HANDOFF_EXIT],

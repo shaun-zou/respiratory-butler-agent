@@ -13,7 +13,6 @@ import { arTemplate } from '@/lib/agent/templates'
 import { answerLapse, LAPSE_SECOND_ROUND_TEXT, lapseScanSkipReason } from '@/lib/scenarios/bb5-lapse'
 import { buildVisitPack, SENSITIVE_FIELDS, exportVisitPackJson } from '@/lib/scenarios/visit-pack'
 import {
-  AR24_M2_NOTE,
   PB3_CHAT_HREF,
   PB3_PROMPT,
   PB3_QUICK_ASK_LABEL,
@@ -147,8 +146,9 @@ export function checkAc32(): GateResult {
     parseCohort('PB-3') === 'PB-3' &&
     parseCohort(null) === 'PB-2' &&
     exits.join(',') === 'pb3_chat,handoff' &&
-    ar24.template.includes('不是诊断') &&
-    AR24_M2_NOTE.includes('M2') &&
+    ar24.template.includes('不能做诊断') &&
+    ar24.template.includes('复诊问题') &&
+    ar24.template.includes('完整自评问卷在 M2 提供') &&
     quickAskOk
 
   return ok
@@ -160,7 +160,7 @@ export function checkAc32(): GateResult {
     : fail(
         'AC-32',
         'PB-3 无设备最小支持',
-        `首页态=${noDevice}/${notUsed}/${ready}；流失跳过=${skipPb3}/${skipUnbound}/${scanBound}；cohort=${parseCohort('PB-3')}/${parseCohort(null)}；AR-24 出口=${exits.join('/')}；M2 注=${AR24_M2_NOTE.includes('M2')}；快捷提问=${quickAskOk}`,
+        `首页态=${noDevice}/${notUsed}/${ready}；流失跳过=${skipPb3}/${skipUnbound}/${scanBound}；cohort=${parseCohort('PB-3')}/${parseCohort(null)}；AR-24 出口=${exits.join('/')}；M2 说明=${ar24.template.includes('M2')}；快捷提问=${quickAskOk}`,
       )
 }
 

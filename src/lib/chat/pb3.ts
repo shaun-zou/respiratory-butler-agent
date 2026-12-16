@@ -24,8 +24,6 @@ export const PB3_CHAT_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_PROMP
 /** AR-24 出口动作文案（核心拒答话术不变，只把无落点的按钮换成真实动作） */
 export const AR24_CHAT_EXIT = '先聊聊'
 export const AR24_HANDOFF_EXIT = '预约咨询'
-/** 完整自评不在 M1，出口旁明示；医学/合规口径沿用「示例数据，待审核」标识 */
-export const AR24_M2_NOTE = '完整自评问卷在 M2 提供；现在可以先聊聊，或预约人工咨询。'
 
 /** URL/查询参数里的 cohort；非法值按默认 PB-2 处理 */
 export function parseCohort(value: string | null | undefined): Cohort {
