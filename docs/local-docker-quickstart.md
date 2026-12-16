@@ -68,9 +68,14 @@ Copy-Item .env.example .env
 ```ini
 APP_PORT=3000            # 宿主机端口；被占用时改成 3001
 POSTGRES_PORT=5432       # 宿主机数据库端口；被占用时改成 5433
+TZ=Asia/Shanghai         # 必填：夜间守卫按东八区 23:00–06:00 判定
 DB_AUTO_SEED=1           # 空库写入 30 夜示例种子（示例数据，待审核）
-APP_NOW=2026-03-11T12:00:00   # 可选：固定「现在」，演示可复现
+# APP_NOW=2026-03-11T12:00:00   # 仅测试/演示固定「现在」，日常运行保持注释
 ```
+
+> 种子的行为：`DB_AUTO_SEED=1` 只在 `telemetry_segments` 为空时写入，已有数据不会重复插入也不会被清空；
+> 想让容器重新建表并回到空库才需要 `docker compose down -v`（**会删除数据卷里的全部数据**）。
+> 正常开种子只需改 `.env` 后 `docker compose up -d`（compose 检测到环境变化会自动重建 app 容器）。
 
 > `.env` 已被 `.gitignore` 忽略，不会被提交。容器内应用端口固定为 3000，改端口请改 `APP_PORT`（映射左侧）。
 
@@ -159,13 +164,34 @@ docker image prune -f          # 可选：清理悬空镜像
 docker compose up -d --build --force-recreate
 ```
 
-## 7. 可选：导入真实格式遥测（推荐在宿主机执行）
+## 7. 可选：导入真实格式遥测
 
-运行镜像**不含** TS 源码与 `tsx`（运行层只有 standalone 产物），因此导入在**宿主机**用同一份仓库执行，
-通过 `127.0.0.1:5432` 连进容器数据库：
+### 方式 A（推荐，无需宿主机 Node/npm）：容器内一次性导入
+
+`telemetry-import` 服务用构建阶段的 `builder` 镜像（含 TS 源码与 `tsx`）跑完即退出，
+`./samples` 以只读卷挂入，不污染运行镜像：
 
 ```powershell
-# 宿主机需要 Node 22（只装依赖，不启服务）
+docker compose --profile tools run --rm telemetry-import
+```
+
+预期输出与下面宿主机方式一致（首次「新增 30 夜 / 写入 87 段」）。换文件或加参数时覆盖 command：
+
+```powershell
+docker compose --profile tools run --rm telemetry-import `
+  ./node_modules/.bin/tsx scripts/import-telemetry.ts samples/telemetry/30-nights.csv
+docker compose --profile tools run --rm telemetry-import `
+  ./node_modules/.bin/tsx scripts/import-telemetry.ts samples/telemetry/30-nights.json --dry-run
+```
+
+导入后 `curl.exe -s http://localhost:3000/api/health` 应显示 `segments: 87`。
+
+### 方式 B：宿主机执行（需要 Node 22 + `npm ci`）
+
+`package-lock.json` 已补齐各平台可选依赖（含 `darwin-arm64`/`darwin-x64`/`win32-x64`），
+`npm ci` 在 Windows 与 Linux 均可通过：
+
+```powershell
 npm ci
 $env:DATABASE_URL = "postgresql://breath:breath_staging_pw@127.0.0.1:5432/breath"
 
@@ -184,8 +210,8 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
 
 导入后刷新 <http://localhost:3000/reports/morning>，数据来自导入而非种子。
 
-若不装 Node，只能用示例种子（第 3 节 `DB_AUTO_SEED=1`）；**不支持**在 app 容器内直接跑导入：
-`docker compose exec app node scripts/import-telemetry.ts` 会因缺少 `tsx` 与 TS 源码失败，这是运行层裁剪的预期行为。
+> 运行镜像本身不含 TS 源码与 `tsx`，所以 `docker compose exec app node scripts/import-telemetry.ts` 仍会失败；
+> 导入请走上面的 A（builder 工具容器）或 B（宿主机）。
 
 ## 8. 常见错误
 
@@ -200,7 +226,9 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
 | **构建在 `[builder 3/3]` 报 `npm error enoent spawn C:\Windows\System32\cmd.exe`** | 早期修复只在 deps 阶段重写 `.npmrc`，builder 的 `COPY . .` 又把仓库根 Windows 版覆盖回来（层与上下文语义） | 已修复（`fix/docker-local` 最新提交）：`.dockerignore` 排除 `.npmrc`，两个阶段各自 `printf` 生成；`git pull --ff-only origin fix/docker-local` 后 `docker compose build app` 重试 |
 | `curl /api/health` 返回 HTML 404，源码里出现 `"b":"development"` | 3000 端口被本机旧的 `npm run dev` 进程占用，返回的不是容器 | 释放端口：`Get-NetTCPConnection -LocalPort 3000 -State Listen \| ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`；或在 `.env` 设 `APP_PORT=3001` 用 <http://localhost:3001> |
 | 构建极慢/卡在 npm | 网络或镜像源 | 配置 Docker Desktop 代理；`docker compose build --progress plain` 观察阶段 |
-| 页面能开但无数据 | 未种子也未导入（`segments: 0`） | 设 `DB_AUTO_SEED=1` 重建，或按第 7 节导入样例 |
+| 页面能开但无数据 | 未种子也未导入（`segments: 0`） | 设 `DB_AUTO_SEED=1` 后 `docker compose up -d`（空库自动写 30 夜），或按第 7 节导入样例 |
+| **白天访问 `/`、`/reports/morning`、`/reports/visit-pack` 全部 307 到 `/chat?night=1`** | 容器时区是 UTC（如 04:58），被夜间守卫 23:00–06:00 误判为夜间 | `release/v0.2.2` 镜像已设 `ENV TZ=Asia/Shanghai`；旧镜像在 `.env` 加 `TZ=Asia/Shanghai` 后 `docker compose up -d` 重建。自查：`docker compose exec app node -e "console.log(new Date().toString())"` 应显示 `CST`/`+0800` |
+| 白天/夜间判断仍不对 | 设置了 `APP_NOW` 锚点 | `.env` 中注释掉 `APP_NOW`，再 `docker compose up -d` |
 | `docker compose` 报 `unknown command` | 用了 v1 或未启用 Compose v2 | 升级 Docker Desktop；确认 `docker compose version` 可用 |
 | ARM64 Windows（骁龙等）构建提示平台不符 | 基础镜像默认跟随宿主架构 | 一般无需处理（两个基础镜像均多架构）；异常时 `docker compose build --platform linux/amd64` |
 
@@ -215,7 +243,7 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
   已实测容器等价层报 `ERR_MODULE_NOT_FOUND`，并在 Dockerfile 中显式补拷 `node_modules/drizzle-orm`（无运行时依赖，单目录即可）。
 - `drizzle/`、`scripts/*.mjs`、`.next/static` 均显式拷贝；仓库无 `public/` 目录，无需拷贝。
 - `DB_AUTO_MIGRATE` 默认 1、`DB_AUTO_SEED` 默认 0；`/api/health` 200/503 语义、端口映射、`pgdata` 数据卷与 `pg_isready` 顺序均已核对。
-- compose 暴露 `127.0.0.1:5432` 供宿主机导入；容器内无 `tsx`，导入改为宿主机执行（第 7 节）。
+- compose 暴露 `127.0.0.1:5432` 供宿主机导入；运行镜像无 `tsx`，导入走 `--profile tools` 的 builder 工具容器（第 7 节方式 A）。
 - 容器等价层实测（standalone + drizzle-orm + scripts，真实 PostgreSQL 18.7）：`scripts/migrate.mjs` 迁移 15 张表 exit=0；
   经 `scripts/start.sh` 启动后 `/api/health` 返回 200（`db.driver=postgres`），`/`、`/reports/morning`、`/night` 均 200。
 

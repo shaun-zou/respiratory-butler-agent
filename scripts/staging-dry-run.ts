@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     password: 'breath',
     port: PG_PORT,
     persistent: true,
-    autoRehydrateSymlinks: true,
+    // 注：autoRehydrateSymlinks 仅 embedded-postgres 18.7 提供，本项目固定 18.4.0-beta.17，故不传。
     onLog: () => {},
     onError: (e) => console.error(`  [pg:err] ${e instanceof Error ? e.message : String(e)}`),
   })

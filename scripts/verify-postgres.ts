@@ -63,7 +63,8 @@ async function main(): Promise<void> {
     password: 'breath',
     port: PORT,
     persistent: true,
-    autoRehydrateSymlinks: true,
+    // 注：autoRehydrateSymlinks 是 embedded-postgres 18.7 才有的参数；
+    // 这里固定在 18.4.0-beta.17（该版本各平台包装备齐全，Windows 上 npm ci 不报缺 darwin 包），故不传。
     onLog: VERBOSE ? (m) => console.log(`  [pg] ${m}`) : () => {},
     onError: (e) => console.error(`  [pg:err] ${e instanceof Error ? e.message : String(e)}`),
   })

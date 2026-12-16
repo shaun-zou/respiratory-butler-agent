@@ -45,6 +45,8 @@ services:
       DB_AUTO_SEED: ${DB_AUTO_SEED:-0}
       # 确定性干跑用，留空则用真实时间
       APP_NOW: ${APP_NOW:-}
+      # 时区口径：与 Dockerfile 一致；容器默认 UTC 会把白天误判为夜间并 307 到 /chat?night=1
+      TZ: ${TZ:-Asia/Shanghai}
     ports:
       - '${APP_PORT:-3000}:3000'
     healthcheck:
@@ -60,6 +62,32 @@ services:
       retries: 12
       start_period: 25s
     restart: unless-stopped
+
+  # 一次性工具容器：在容器内导入遥测，宿主机不需要 Node/npm（samples 以只读卷挂入）
+  # 用法：docker compose --profile tools run --rm telemetry-import
+  #       docker compose --profile tools run --rm telemetry-import ./node_modules/.bin/tsx scripts/import-telemetry.ts samples/telemetry/30-nights.csv
+  telemetry-import:
+    profiles: ['tools']
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-breath}:${POSTGRES_PASSWORD:-breath_staging_pw}@postgres:5432/${POSTGRES_DB:-breath}
+      DB_AUTO_MIGRATE: '1'
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./samples:/app/samples:ro
+    command:
+      [
+        './node_modules/.bin/tsx',
+        'scripts/import-telemetry.ts',
+        'samples/telemetry/30-nights.json',
+      ]
+    restart: 'no'
 
 volumes:
   pgdata:

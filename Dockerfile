@@ -11,6 +11,13 @@
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# 时区口径：夜间守卫（23:00–06:00）与所有 getHours() 判定都按 Asia/Shanghai。
+# Node 22 自带 ICU 时区库，TZ 即可生效；再装 tzdata 兜底系统工具，安装失败不阻断构建。
+ENV TZ=Asia/Shanghai
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends tzdata \
+  && rm -rf /var/lib/apt/lists/* \
+  || echo 'tzdata 安装失败，回退到 Node 内置 ICU 时区数据（TZ 仍然生效）'
 
 FROM base AS deps
 # .npmrc 不在构建上下文内（见 .dockerignore），容器内自行生成 POSIX 版
