@@ -1,0 +1,2059 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>呼吸健康私人管家 · UI v2 原型（390×844）</title>
+<style>
+  /* ============================================================
+     UI v2 原型 · 令牌与演示壳
+     - 数值均为「示例数据，待审核」
+     - 页面结构只演示信息层级与状态，不含真实业务逻辑
+     ============================================================ */
+  :root {
+    color-scheme: light;
+
+    --canvas: #f7f6f3;
+    --surface: #ffffff;
+    --surface-2: #f1f0ec;
+    --line: #e8e6e1;
+    --line-strong: #d5d2cb;
+    --line-field: #8a857b;
+
+    --ink-900: #1a1a18;
+    --ink-700: #3d3b36;
+    --ink-600: #5a5750;
+    --ink-500: #6e6a62;
+
+    --brand-700: #0b6b77;
+    --brand-800: #07565f;
+    --brand-50: #e7f1f2;
+
+    --good-700: #0f766e;
+    --good-50: #ecfdf5;
+    --watch-700: #b45309;
+    --watch-50: #fffbeb;
+    --action-700: #b42318;
+    --action-50: #fef3f2;
+
+    --night-bg: #0b1220;
+    --night-surface: #131c2e;
+    --night-line: #26324a;
+    --night-text: #e6eaf2;
+    --night-muted: #a3aec2;
+    --night-brand: #7dd3fc;
+
+    --r-card: 10px;
+    --r-control: 8px;
+    --page-x: 16px;
+    --gap-block: 28px;
+
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+      "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+    --dur-press: 120ms;
+    --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: #e9e7e2;
+    color: #1a1a18;
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-700);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- 演示壳（不属于产品界面） ---------- */
+  .doc-head {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 24px 8px;
+  }
+  .doc-head h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .doc-head p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #5a5750;
+    max-width: 760px;
+  }
+  .doc-head .sample-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 4px 10px;
+    border: 1px solid #e0c9a8;
+    border-radius: 999px;
+    background: #fffbeb;
+    color: #8a5a12;
+    font-size: 12px;
+  }
+
+  .toolbar {
+    max-width: 1180px;
+    margin: 20px auto 0;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #d5d2cb;
+    border-radius: 10px;
+  }
+  .tab {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 14px;
+    color: #5a5750;
+  }
+  .tab[aria-selected="true"] {
+    background: #1a1a18;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    font-size: 13px;
+    color: #3d3b36;
+  }
+  .toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid #d5d2cb;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  .toggles input { width: 16px; height: 16px; accent-color: #0b6b77; }
+
+  .stage {
+    max-width: 1180px;
+    margin: 20px auto 64px;
+    padding: 0 24px;
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- 手机框 ---------- */
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    flex: none;
+    background: var(--canvas);
+    border-radius: 40px;
+    border: 1px solid #d5d2cb;
+    box-shadow: 0 24px 60px rgba(25, 25, 24, 0.16);
+    overflow: hidden;
+  }
+  .phone.w320 { width: 320px; }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--canvas);
+    color: var(--ink-900);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .screen.active { display: flex; }
+
+  .screen.night {
+    --canvas: #0b1220;
+    --surface: #131c2e;
+    --surface-2: #1a2438;
+    --line: #26324a;
+    --line-strong: #33415c;
+    --line-field: #45536f;
+    --ink-900: #e6eaf2;
+    --ink-700: #cfd6e4;
+    --ink-600: #a3aec2;
+    --ink-500: #8b97ad;
+    --brand-700: #7dd3fc;
+    --brand-800: #38bdf8;
+    --brand-50: #16283d;
+  }
+
+  /* ---------- 状态栏 ---------- */
+  .statusbar {
+    height: 28px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-600);
+  }
+  .screen.night .statusbar { color: var(--night-muted); }
+  /* 夜间高危：不用浅红底，避免半夜刺眼；深红底 + 亮红字（实测 10.23:1） */
+  .screen.night .disclaimer.urgent {
+    background: #2a1414;
+    border-color: #ff8a80;
+    color: #ffb4ab;
+  }
+  .statusbar .bars { display: inline-flex; gap: 4px; align-items: flex-end; }
+  .statusbar .bars i {
+    display: block; width: 3px; background: currentColor; border-radius: 1px;
+  }
+  .statusbar .bars i:nth-child(1) { height: 4px; }
+  .statusbar .bars i:nth-child(2) { height: 6px; }
+  .statusbar .bars i:nth-child(3) { height: 8px; }
+  .statusbar .bars i:nth-child(4) { height: 10px; opacity: 0.35; }
+
+  /* ---------- 顶栏 ---------- */
+  .appbar {
+    flex: none;
+    min-height: 48px;
+    display: grid;
+    grid-template-columns: 88px 1fr 88px;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .appbar .back, .appbar .right {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 14px;
+    color: var(--ink-600);
+    text-decoration: none;
+    background: none;
+    border: 0;
+  }
+  .appbar .right { justify-content: flex-end; }
+  .appbar h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .appbar--night {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--night-bg);
+    border-bottom: 1px solid var(--night-line);
+    color: var(--night-muted);
+    font-size: 13px;
+  }
+  .appbar--night .time { font-variant-numeric: tabular-nums; }
+
+  /* ---------- 滚动区与底部区 ---------- */
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px var(--page-x) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-block);
+  }
+  .compose {
+    flex: none;
+    padding: 8px var(--page-x) calc(8px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 6px;
+  }
+  .compose-row { display: flex; gap: 8px; }
+  .compose input {
+    flex: 1;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0 12px;
+    border: 1px solid var(--line-field);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    font-size: 15px;
+  }
+  .compose .send {
+    flex: none;
+    min-width: 64px;
+    min-height: 56px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--r-control);
+    background: var(--brand-700);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .compose .send:active { background: var(--brand-800); }
+  .compose .meta { font-size: 12px; line-height: 1.6; color: var(--ink-600); }
+
+  /* ---------- 排版 ---------- */
+  .page-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .body { font-size: 16px; line-height: 1.65; }
+  .body-sm { font-size: 14px; line-height: 1.55; }
+  .meta { font-size: 12px; line-height: 1.6; color: var(--ink-600); }
+  .eyebrow {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-600);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .ink-600 { color: var(--ink-600); }
+  .ink-700 { color: var(--ink-700); }
+  .strong { font-weight: 600; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* ---------- 块与分区 ---------- */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 20px;
+  }
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .section { display: flex; flex-direction: column; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-title { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+  .section-body { padding-top: 4px; }
+
+  /* ---------- 指标 ---------- */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: 16px 12px;
+    margin-top: 14px;
+  }
+  .metric-value {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .metric-value .unit {
+    margin-left: 4px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--ink-600);
+    letter-spacing: 0;
+  }
+  .metric-label { margin-top: 2px; font-size: 12px; line-height: 1.55; color: var(--ink-600); }
+  .metric-unit { font-size: 12px; line-height: 1.55; color: var(--ink-600); }
+  .metric-delta { margin-top: 2px; font-size: 12px; color: var(--ink-600); }
+  .metric-link { text-decoration: none; color: inherit; display: block; }
+
+  /* ---------- 状态标签 ---------- */
+  .grade {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .grade.good { color: var(--good-700); background: var(--good-50); }
+  .grade.watch { color: var(--watch-700); background: var(--watch-50); }
+  .grade.action { color: var(--action-700); background: var(--action-50); }
+
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-600); }
+  .status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 1.5px solid currentColor;
+    flex: none;
+  }
+  .status.done .dot { background: var(--good-700); border-color: var(--good-700); }
+  .status.todo .dot { background: transparent; }
+  .status.off .dot { border-style: dashed; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border: 1px solid var(--line-field);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--ink-600);
+    background: var(--surface);
+  }
+  .tag.watch { border-color: var(--watch-700); color: var(--watch-700); background: var(--watch-50); }
+  .tag.good { border-color: var(--good-700); color: var(--good-700); background: var(--good-50); }
+
+  /* ---------- 行动 ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--line-field);
+    background: var(--surface);
+    color: var(--ink-900);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background var(--dur-press) var(--ease), border-color var(--dur-press) var(--ease);
+  }
+  .btn:active { background: var(--surface-2); }
+  .btn-primary {
+    border-color: var(--brand-700);
+    background: var(--brand-700);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .btn-primary:active { background: var(--brand-800); border-color: var(--brand-800); }
+  .btn-danger {
+    border-color: var(--action-700);
+    background: var(--action-700);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .btn-quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-600);
+    padding: 0 8px;
+  }
+  .btn-quiet:active { background: var(--surface-2); }
+  .btn-block { width: 100%; }
+  .btn[disabled], .btn.is-disabled { opacity: 0.4; }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--brand-700);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-quiet {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    color: var(--ink-600);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .actions .grow { flex: 1 1 140px; }
+
+  /* ---------- 行式列表 ---------- */
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    background: none;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    text-align: left;
+    transition: background var(--dur-press) var(--ease);
+  }
+  .rows .row:last-child { border-bottom: 0; }
+  .row:active { background: var(--surface-2); }
+  .row > .status { align-self: flex-start; margin-top: 8px; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-title { display: block; font-size: 16px; line-height: 1.4; color: var(--ink-900); }
+  .row-sub { display: block; margin-top: 2px; font-size: 12px; line-height: 1.55; color: var(--ink-600); }
+  .row-side { flex: none; font-size: 12px; color: var(--ink-600); }
+  .row-action { flex: none; font-size: 14px; color: var(--brand-700); }
+  .row.current { border-left: 2px solid var(--brand-700); padding-left: 10px; }
+  .row.current .row-title { font-weight: 600; }
+
+  /* ---------- chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-field);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-900);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background var(--dur-press) var(--ease);
+  }
+  .chip:active { background: var(--surface-2); }
+  .chip.quiet { border-color: var(--line); color: var(--ink-700); }
+
+  /* ---------- 说明与声明 ---------- */
+  .disclaimer {
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-600);
+  }
+  .disclaimer.plain { border-top: 0; padding-top: 0; }
+  .disclaimer.urgent {
+    padding: 10px 12px;
+    border: 2px solid var(--action-700);
+    border-radius: var(--r-control);
+    background: var(--action-50);
+    color: var(--action-700);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .note {
+    padding: 12px 14px;
+    border-radius: var(--r-control);
+    background: var(--surface-2);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-700);
+  }
+  .note.watch { background: var(--watch-50); color: var(--watch-700); border: 1px solid rgba(180, 83, 9, 0.35); }
+  .note.good { background: var(--good-50); color: var(--good-700); border: 1px solid rgba(15, 118, 110, 0.35); }
+  .note.brand { background: var(--brand-50); color: var(--brand-800); border: 1px solid rgba(11, 107, 119, 0.3); }
+  .note .note-title { font-weight: 600; margin-bottom: 2px; }
+
+  /* ---------- 空/加载/降级 ---------- */
+  .state {
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    padding: 16px;
+  }
+  .state.degraded { border-color: rgba(180, 83, 9, 0.4); background: var(--watch-50); color: var(--watch-700); }
+  .state .state-title { font-size: 16px; font-weight: 600; }
+  .state .state-body { margin-top: 4px; font-size: 14px; line-height: 1.6; }
+
+  .skeleton { background: var(--surface-2); border-radius: 6px; animation: pulse 1.6s ease-in-out infinite; }
+  .skeleton.h20 { height: 20px; width: 52%; }
+  .skeleton.h16 { height: 16px; width: 72%; }
+  .skeleton.h64 { height: 64px; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  /* ---------- 首页 ---------- */
+  .home-head {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px var(--page-x) 8px;
+    background: var(--canvas);
+  }
+  .home-head .meta { margin: 2px 0 0; }
+  .head-actions { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--ink-600);
+    text-decoration: none;
+    transition: background var(--dur-press) var(--ease);
+  }
+  .icon-btn:active { background: var(--surface-2); }
+
+  .summary { background: var(--surface); }
+  .summary .sample { margin-top: 12px; font-size: 12px; color: var(--ink-600); }
+  .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+
+  /* ---------- 对话 ---------- */
+  .chat-head-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 4px var(--page-x) 0;
+  }
+  .sa-fixed {
+    flex: none;
+    padding: 6px var(--page-x);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-600);
+  }
+  .log { display: flex; flex-direction: column; gap: 20px; padding: 0 var(--page-x); }
+  .msg-user {
+    align-self: flex-end;
+    max-width: 82%;
+    padding: 10px 12px;
+    border-radius: var(--r-card);
+    background: var(--surface-2);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .msg-assistant {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 12px;
+    border-left: 2px solid var(--brand-700);
+  }
+  .msg-assistant .answer { font-size: 16px; line-height: 1.65; }
+  .msg-meta { font-size: 12px; line-height: 1.6; color: var(--ink-600); }
+  .stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink-600);
+  }
+  .stage .dash { display: inline-flex; gap: 3px; }
+  .stage .dash i {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: currentColor; opacity: 0.35;
+    animation: blink 1.2s infinite;
+  }
+  .stage .dash i:nth-child(2) { animation-delay: 0.15s; }
+  .stage .dash i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+  .jump {
+    align-self: flex-end;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 16px;
+    border: 1px solid var(--line-field);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--ink-700);
+  }
+
+  /* ---------- 夜间 ---------- */
+  .night-title { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; }
+  .night-lead { margin: 0; font-size: 14px; line-height: 1.6; color: var(--night-muted); }
+  .night-block {
+    padding: 16px;
+    border: 1px solid var(--night-line);
+    border-radius: var(--r-card);
+    background: var(--night-surface);
+  }
+  .night-block .answer { margin: 0; font-size: 18px; line-height: 1.65; font-weight: 500; }
+  .night-block ul { margin: 10px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.65; }
+  .night-block li + li { margin-top: 4px; }
+  .night-block .tail { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--night-muted); }
+  .night-exit {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    color: var(--night-brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  /* ---------- 转人工 ---------- */
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 12px; color: var(--ink-600); }
+  .kv strong { color: var(--ink-900); font-weight: 600; }
+  .timeline { list-style: none; margin: 8px 0 0; padding: 0; }
+  .timeline li {
+    position: relative;
+    padding: 0 0 14px 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-600);
+  }
+  .timeline li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 6px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-field);
+    background: var(--surface);
+  }
+  .timeline li.done::before { background: var(--brand-700); border-color: var(--brand-700); }
+  .timeline li + li::after {
+    content: "";
+    position: absolute;
+    left: 3.5px; top: -14px;
+    width: 1px; height: 14px;
+    background: var(--line);
+  }
+  .timeline li strong { color: var(--ink-900); font-weight: 600; }
+  .field-label { display: block; font-size: 12px; color: var(--ink-600); margin-bottom: 4px; }
+  .input, .textarea, .select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--line-field);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    font-size: 15px;
+  }
+  .textarea { min-height: 76px; padding: 10px 12px; resize: vertical; line-height: 1.6; }
+  details { border-top: 1px solid var(--line); }
+  details > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink-700);
+    cursor: pointer;
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: "›"; margin-left: auto; transform: rotate(90deg); }
+  details[open] > summary::after { transform: rotate(-90deg); }
+  details .details-body { padding: 4px 0 12px; font-size: 13px; line-height: 1.6; color: var(--ink-600); }
+
+  /* ---------- 复诊材料 ---------- */
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .check-row:last-child { border-bottom: 0; }
+  .check-row input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    margin: 2px 0 0;
+    flex: none;
+    border: 1.5px solid var(--line-field);
+    border-radius: 4px;
+    background: var(--surface);
+    position: relative;
+  }
+  .check-row input[type="checkbox"]:checked {
+    background: var(--brand-700);
+    border-color: var(--brand-700);
+  }
+  .check-row input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px; top: 2px;
+    width: 5px; height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .check-row .check-main { flex: 1; min-width: 0; }
+  .check-row .check-title { font-size: 15px; line-height: 1.5; }
+  .check-row .check-value { font-size: 14px; line-height: 1.6; color: var(--ink-700); overflow-wrap: anywhere; }
+  .check-row .check-note { margin-top: 2px; }
+  .count-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-600);
+  }
+
+  /* ---------- 原型说明栏 ---------- */
+  .aside {
+    width: 300px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #d5d2cb;
+    border-radius: 12px;
+  }
+  .aside h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .aside p { margin: 0; font-size: 13px; line-height: 1.65; color: #5a5750; }
+  .aside .state-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .aside .state-btn {
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid #d5d2cb;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 13px;
+    color: #3d3b36;
+  }
+  .aside .state-btn[aria-pressed="true"] {
+    border-color: #1a1a18;
+    background: #1a1a18;
+    color: #ffffff;
+  }
+  .aside .checklist { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: #5a5750; }
+  .aside hr { width: 100%; border: 0; border-top: 1px solid #e8e6e1; margin: 0; }
+
+  /* ---------- 演示开关的作用 ---------- */
+  .touch-debug .screen a,
+  .touch-debug .screen button,
+  .touch-debug .screen label,
+  .touch-debug .screen summary,
+  .touch-debug .screen input {
+    outline: 1px dashed rgba(180, 35, 24, 0.5) !important;
+    outline-offset: 2px;
+  }
+  .reduce-motion *,
+  .reduce-motion *::before,
+  .reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* 嵌入/截图模式：?embed=1 只保留手机框，便于逐屏截图与嵌入评审材料 */
+  body.embed .doc-head,
+  body.embed .toolbar,
+  body.embed .aside { display: none !important; }
+  body.embed .stage { display: block; margin: 0; padding: 0; }
+  body.embed .phone {
+    width: 390px; height: 844px;
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  body.embed .phone.w320 { width: 320px; }
+
+  @media (max-width: 760px) {
+    .stage { padding: 0 8px; }
+    .phone { width: min(390px, 100vw - 16px); height: 780px; border-radius: 32px; }
+    .aside { width: min(390px, 100vw - 16px); }
+  }
+
+  /* ---------- 打印：只保留当前屏，隐藏演示壳 ---------- */
+  .print-only { display: none; }
+
+  @page { size: A4; margin: 16mm; }
+
+  @media print {
+    html { font-size: 9pt; }
+    body { background: #ffffff; }
+    .doc-head, .toolbar, .aside, .statusbar, .appbar, .compose, .home-head .head-actions,
+    .no-print, .count-note { display: none !important; }
+    .stage { display: block; margin: 0; padding: 0; }
+    .phone, body.embed .phone, body.embed .phone.w320 {
+      width: auto !important; height: auto !important;
+      border: 0; border-radius: 0;
+      box-shadow: none; overflow: visible;
+      background: #ffffff !important;
+    }
+    .screen { position: static; display: none; background: #ffffff; }
+    .screen.active { display: block; }
+    .scroll { overflow: visible; padding: 0; gap: 16px; }
+    .block, .check-row { break-inside: avoid; border-color: #999999 !important; }
+    .link, .btn, .chip, button, input, select, textarea { display: none !important; }
+    .print-only { display: inline !important; }
+    .check-row.print-hide { display: none !important; }
+    .disclaimer { color: #000000; }
+    .check-row .check-note { color: #000000; }
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <h1>呼吸健康私人管家 · UI v2 原型</h1>
+  <p>
+    390×844 移动优先（兼容 320 宽与系统字号 1.5 倍）。本原型只演示信息层级、状态与交互反馈，
+    不含真实业务逻辑；页面中的数值均为「示例数据，待审核」，阈值与 SA/AR 话术以仓库代码为准。
+  </p>
+  <p>
+    设计约束：不做 0–100 综合评分、不做底部 Tab、不做二级菜单；夜间只保留对话 / 夜间应答 / 转人工；
+    SA-1、SA-3、SA-6 与依据入口、明确出口始终可见。
+  </p>
+  <span class="sample-flag">● 示例数据，待审核</span>
+</header>
+
+<div class="toolbar">
+  <div class="tabs" role="tablist" aria-label="原型页面">
+    <button class="tab" role="tab" aria-selected="true" data-screen="home">首页</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="morning">晨间摘要</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="chat">对话</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="night">夜间</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="handoff">转人工</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="visit">复诊材料</button>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="toggle-w320" /> 320 宽</label>
+    <label><input type="checkbox" id="toggle-font" /> 1.5× 字号</label>
+    <label><input type="checkbox" id="toggle-motion" /> 减少动效</label>
+    <label><input type="checkbox" id="toggle-touch" /> 显示触控区</label>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="phone" id="phone">
+
+    <!-- ============================================================
+         1. 首页
+         ============================================================ -->
+    <section class="screen active" id="s-home" data-screen="home" aria-label="首页原型">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <header class="home-head">
+        <div>
+          <h1 class="page-title">早上好，阿宁</h1>
+          <p class="meta">12月17日 周三</p>
+        </div>
+        <div class="head-actions">
+          <a class="icon-btn" href="#" data-noop aria-label="消息中心">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M10.3 21a2 2 0 0 0 3.4 0" />
+            </svg>
+          </a>
+          <a class="icon-btn" href="#" data-noop aria-label="设置">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <div class="scroll" id="home-scroll">
+
+        <div class="variant" data-variant="normal">
+          <section class="block summary" aria-labelledby="home-summary-title">
+            <div class="block-head">
+              <h2 class="h3" id="home-summary-title">昨夜 · 12月16日</h2>
+              <span class="meta">基于 14 晚</span>
+            </div>
+
+            <div class="metrics">
+              <div>
+                <p class="metric-value">6:42</p>
+                <p class="metric-label">使用时长</p>
+                <p class="metric-unit">（时:分）</p>
+                <p class="metric-delta">基线 6:30</p>
+              </div>
+              <div>
+                <p class="metric-value">4.1</p>
+                <p class="metric-label">AHI</p>
+                <p class="metric-unit">（次/小时）</p>
+                <p class="metric-delta">较基线 +0.1</p>
+              </div>
+              <div>
+                <p class="metric-value">26</p>
+                <p class="metric-label">漏气 P95</p>
+                <p class="metric-unit">（L/min）</p>
+                <p class="metric-delta">较基线 +3</p>
+              </div>
+            </div>
+
+            <div class="actions" style="align-items:center; gap:8px;">
+              <span class="grade good"><span aria-hidden="true">✓</span>良好</span>
+              <span class="body-sm">三项都在你的基线附近。</span>
+            </div>
+
+            <div class="summary-actions">
+              <a class="btn btn-primary" href="#" data-noop>看详情</a>
+              <a class="link" href="#" data-noop>依据 · 6 条已准入 ›</a>
+            </div>
+
+            <p class="sample">示例数据，待审核</p>
+          </section>
+
+          <section class="section" aria-labelledby="home-todo-title">
+            <div class="section-head">
+              <h2 class="section-title" id="home-todo-title">今夜待办</h2>
+              <span class="meta">3 条</span>
+            </div>
+            <div class="rows">
+              <a class="row" href="#" data-noop>
+                <span class="status todo"><span class="dot" aria-hidden="true"></span><span class="sr-only">未完成</span></span>
+                <span class="row-main">
+                  <span class="row-title">睡前就绪清单</span>
+                  <span class="row-sub">0/3 条已确认</span>
+                </span>
+                <span class="row-action">去完成 ›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="status todo"><span class="dot" aria-hidden="true"></span><span class="sr-only">未完成</span></span>
+                <span class="row-main">
+                  <span class="row-title">面罩贴合检查</span>
+                  <span class="row-sub">戴上前后各一次</span>
+                </span>
+                <span class="row-action">看步骤 ›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="status done"><span class="dot" aria-hidden="true"></span><span class="sr-only">已开启</span></span>
+                <span class="row-main">
+                  <span class="row-title">23:30 后免打扰</span>
+                  <span class="row-sub">已开启</span>
+                </span>
+                <span class="row-action">查看 ›</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="home-ask-title">
+            <div class="section-head">
+              <h2 class="section-title" id="home-ask-title">快捷提问</h2>
+            </div>
+            <div class="rows">
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">昨晚漏气为什么高</span></span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">AHI 4.1 算好吗</span></span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">这周趋势怎么样</span></span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="home-cap-title">
+            <div class="section-head">
+              <h2 class="section-title" id="home-cap-title">能力入口</h2>
+              <span class="meta">5 项</span>
+            </div>
+            <div class="rows">
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">智能准备</span></span>
+                <span class="row-side">3 条待确认</span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">实时监测</span></span>
+                <span class="row-side">设备运行中</span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">报告</span></span>
+                <span class="row-side">昨夜已生成</span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">慢病管理</span></span>
+                <span class="row-side">复诊材料</span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+              <a class="row" href="#" data-noop>
+                <span class="row-main"><span class="row-title">生活方式</span></span>
+                <span class="row-side">首发版本不含</span>
+                <span class="row-action" aria-hidden="true">›</span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <div class="variant" data-variant="loading" hidden>
+          <section class="block" aria-busy="true" aria-label="正在读取昨夜数据">
+            <div class="skeleton h20"></div>
+            <div class="metrics">
+              <div class="skeleton h64"></div>
+              <div class="skeleton h64"></div>
+              <div class="skeleton h64"></div>
+            </div>
+            <div class="skeleton h16" style="margin-top:16px;"></div>
+          </section>
+          <section class="section">
+            <div class="skeleton h20" style="width:32%;"></div>
+            <div class="skeleton h64" style="margin-top:12px;"></div>
+          </section>
+        </div>
+
+        <div class="variant" data-variant="empty" hidden>
+          <div class="state">
+            <p class="state-title">昨夜未使用</p>
+            <p class="state-body">先记录一下昨晚的感受，或者看看设备连接是否正常。</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#" data-noop>记录昨晚感受</a>
+              <a class="btn" href="#" data-noop>查看自查</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="variant" data-variant="degraded" hidden>
+          <div class="state degraded">
+            <p class="state-title">网络有点慢</p>
+            <p class="state-body">等网络恢复后我再接着读。你也可以先问我一句。</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">重试</button>
+              <a class="btn" href="#" data-noop>问问助手</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="compose" onsubmit="return false">
+        <div class="compose-row">
+          <label class="sr-only" for="home-input">问点什么</label>
+          <input id="home-input" placeholder="问点什么…" />
+          <button class="send" type="submit">发送</button>
+        </div>
+        <p class="meta">我是健康管理助手，不做诊断、不调参数。</p>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         2. 晨间摘要
+         ============================================================ -->
+    <section class="screen" id="s-morning" data-screen="morning" aria-label="晨间摘要原型">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <header class="appbar">
+        <a class="back" href="#" data-noop>← 首页</a>
+        <h1>晨间摘要</h1>
+        <a class="right" href="#" data-noop>完整报告</a>
+      </header>
+
+      <div class="scroll">
+        <div class="variant" data-variant="normal">
+          <section class="block" aria-labelledby="morning-title">
+            <div class="block-head">
+              <h2 class="h3" id="morning-title">昨夜 · 12月16日</h2>
+              <span class="meta">基于 14 晚样本</span>
+            </div>
+
+            <div class="metrics">
+              <a class="metric-link" href="#" data-noop>
+                <p class="metric-value">6:42</p>
+                <p class="metric-label">使用时长</p>
+                <p class="metric-unit">（时:分）</p>
+                <p class="metric-delta">较基线 +12 分钟</p>
+              </a>
+              <a class="metric-link" href="#" data-noop>
+                <p class="metric-value">4.1</p>
+                <p class="metric-label">AHI</p>
+                <p class="metric-unit">（次/小时）</p>
+                <p class="metric-delta">较基线 +0.1</p>
+              </a>
+              <a class="metric-link" href="#" data-noop>
+                <p class="metric-value">26</p>
+                <p class="metric-label">漏气 P95</p>
+                <p class="metric-unit">（L/min）</p>
+                <p class="metric-delta">较基线 +3</p>
+              </a>
+            </div>
+
+            <div class="actions" style="align-items:center;">
+              <span class="grade good"><span aria-hidden="true">✓</span>良好</span>
+              <span class="body-sm">三项都在你的基线附近。</span>
+            </div>
+
+            <a class="link" href="#" data-noop>这条结论的依据 · 6 条已准入 ›</a>
+            <p class="meta" style="margin-top:8px;">示例数据，待审核</p>
+          </section>
+
+          <section class="section" aria-labelledby="advice-title">
+            <div class="section-head">
+              <h2 class="section-title" id="advice-title">今晚可以做的一件事</h2>
+            </div>
+            <div class="section-body">
+              <p class="body" style="margin:8px 0 0;">戴机前先做一次面罩贴合检查，尤其是鼻梁两侧。</p>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="caliber-title">
+            <div class="section-head">
+              <h2 class="section-title" id="caliber-title">数据与口径</h2>
+            </div>
+            <div class="section-body">
+              <p class="meta" style="margin:8px 0 0;">统计区间 12/10–12/16 · 有效样本 14 晚</p>
+              <p class="meta" style="margin:4px 0 0;">最近更新 12/17 07:12 · 规则版本 RULE-1.2.0</p>
+              <p class="meta" style="margin:4px 0 0;">设备端口径，可能与医院睡眠监测不同。</p>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="follow-title">
+            <div class="section-head">
+              <h2 class="section-title" id="follow-title">一键追问</h2>
+              <span class="meta">沿用当前报告上下文</span>
+            </div>
+            <div class="chips" style="margin-top:10px;">
+              <a class="chip" href="#" data-noop>漏气为什么高</a>
+              <a class="chip" href="#" data-noop>AHI 怎么算</a>
+              <a class="chip" href="#" data-noop>这周趋势</a>
+            </div>
+          </section>
+
+          <div>
+            <p class="disclaimer plain">数据来自你的设备，可能与医院监测口径不同。</p>
+            <p class="disclaimer">以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。</p>
+          </div>
+        </div>
+
+        <div class="variant" data-variant="trace" hidden>
+          <section class="block">
+            <div class="block-head">
+              <h2 class="h3">昨夜 · 12月16日</h2>
+              <span class="meta">基于 14 晚样本</span>
+            </div>
+            <div class="metrics">
+              <div>
+                <p class="metric-value">6:42</p>
+                <p class="metric-label">使用时长</p>
+                <p class="metric-unit">（时:分）</p>
+              </div>
+              <div>
+                <p class="metric-value">4.1</p>
+                <p class="metric-label">AHI</p>
+                <p class="metric-unit">（次/小时）</p>
+              </div>
+              <div>
+                <p class="metric-value">26</p>
+                <p class="metric-label">漏气 P95</p>
+                <p class="metric-unit">（L/min）</p>
+              </div>
+            </div>
+
+            <div class="note watch" style="margin-top:14px;">
+              <p class="note-title">依据不完整，本条结论暂不展示</p>
+              <p style="margin:4px 0 0;">先补齐依据条目，再看结论。</p>
+              <a class="link" href="#" data-noop>查看依据 ›</a>
+            </div>
+
+            <p class="sample meta" style="margin-top:12px;">示例数据，待审核</p>
+          </section>
+
+          <div>
+            <p class="disclaimer plain">数据来自你的设备，可能与医院监测口径不同。</p>
+            <p class="disclaimer">以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。</p>
+          </div>
+        </div>
+
+        <div class="variant" data-variant="empty" hidden>
+          <div class="state">
+            <p class="state-title">昨夜还没有可用数据</p>
+            <p class="state-body">先检查设备连接，或者记录一下昨晚的佩戴情况。</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">检查设备连接</button>
+              <a class="btn" href="#" data-noop>记录昨晚感受</a>
+            </div>
+          </div>
+          <p class="disclaimer">以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. 对话
+         ============================================================ -->
+    <section class="screen" id="s-chat" data-screen="chat" aria-label="对话原型">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <header class="appbar">
+        <a class="back" href="#" data-noop>← 首页</a>
+        <h1>对话</h1>
+        <a class="right" href="#" data-noop>转人工</a>
+      </header>
+
+      <p class="sa-fixed">我是健康管理助手，不做诊断、不调参数。</p>
+
+      <div class="scroll" style="padding-top:8px; gap:16px;">
+        <div class="variant" data-variant="normal">
+          <div class="chat-head-links">
+            <a class="link-quiet" href="#" data-noop>我能做什么</a>
+            <a class="link-quiet" href="#" data-noop>会话管理</a>
+          </div>
+
+          <div class="log">
+            <p class="msg-user">昨晚漏气为什么高</p>
+
+            <article class="msg-assistant">
+              <p class="answer" style="margin:0;">
+                昨夜漏气 P95 是 26 L/min，高于你的基线 18。常见原因是面罩边缘漏气或头带偏松，
+                可以先做一次贴合检查，再观察今晚。
+              </p>
+              <p class="msg-meta" style="margin:0;">依据：SRC-1 KB-004 漏气解读 · v1.2 <span class="tag watch" style="margin-left:4px;">示例数据，待审核</span></p>
+              <div class="actions" style="margin-top:0;">
+                <button class="btn" type="button">换个说法</button>
+                <a class="btn" href="#" data-noop>转人工</a>
+              </div>
+              <details>
+                <summary>更多</summary>
+                <div class="details-body">
+                  <p style="margin:0;">查看本次引用的全部依据与数据范围。</p>
+                  <a class="link" href="#" data-noop>查看依据 · 2 条 ›</a>
+                </div>
+              </details>
+            </article>
+
+            <p class="msg-user">那今晚要调头带吗</p>
+
+            <div class="msg-assistant">
+              <p class="answer" style="margin:0;">先别调设备参数。把头带调到能塞进一根手指的松紧，再戴 10 分钟看看。</p>
+              <p class="msg-meta" style="margin:0;">不涉及治疗参数调整。</p>
+            </div>
+
+            <p class="stage" aria-live="polite">
+              正在读你的数据 <span class="dash" aria-hidden="true"><i></i><i></i><i></i></span>
+            </p>
+
+            <button class="jump" type="button">回到最新</button>
+          </div>
+        </div>
+
+        <div class="variant" data-variant="degraded" hidden>
+          <div class="log">
+            <p class="msg-user">昨晚漏气为什么高</p>
+            <div class="msg-assistant">
+              <p class="answer" style="margin:0;">这次没生成好，我换个说法。</p>
+              <p class="msg-meta" style="margin:0;">降级：模型暂时不可用 <span class="tag watch" style="margin-left:4px;">示例数据，待审核</span></p>
+              <div class="actions" style="margin-top:0;">
+                <button class="btn" type="button">换个说法</button>
+                <a class="btn" href="#" data-noop>转人工</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="variant" data-variant="empty" hidden>
+          <div class="state">
+            <p class="state-title">先说一句就行</p>
+            <p class="state-body">比如“昨晚漏气为什么高”，或者看看我能做什么。</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#" data-noop>看能力清单</a>
+              <a class="btn" href="#" data-noop>转人工</a>
+            </div>
+          </div>
+          <div class="chips" style="margin-top:16px;">
+            <a class="chip" href="#" data-noop>漏气为什么高</a>
+            <a class="chip" href="#" data-noop>AHI 怎么算</a>
+            <a class="chip" href="#" data-noop>这周趋势</a>
+          </div>
+        </div>
+      </div>
+
+      <form class="compose" onsubmit="return false">
+        <div class="compose-row">
+          <label class="sr-only" for="chat-input">继续问</label>
+          <input id="chat-input" placeholder="继续问…" />
+          <button class="send" type="submit">发送</button>
+        </div>
+        <p class="meta">我是健康管理助手，不做诊断、不调参数。</p>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         4. 夜间
+         ============================================================ -->
+    <section class="screen night" id="s-night" data-screen="night" aria-label="夜间应答原型">
+      <div class="statusbar">
+        <span>23:40</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <header class="appbar appbar--night">
+        <span>夜间</span>
+        <span class="time tabular">23:40</span>
+      </header>
+
+      <div class="scroll">
+        <div class="variant" data-variant="normal">
+          <div>
+            <h1 class="night-title">夜间通道</h1>
+            <p class="night-lead" style="margin-top:4px;">夜间只给最简短的回答，不加解释、不推课程；回答末尾固定一句就医提示。</p>
+            <p class="meta" style="color:var(--night-muted); margin-top:4px;">示例数据，待审核</p>
+          </div>
+
+          <div class="chips">
+            <button class="chip" type="button" style="background:var(--night-surface);border-color:var(--night-line);color:var(--night-text);">漏气</button>
+            <button class="chip" type="button" style="background:var(--night-surface);border-color:var(--night-line);color:var(--night-text);">憋闷</button>
+            <button class="chip" type="button" style="background:var(--night-surface);border-color:var(--night-line);color:var(--night-text);">口干</button>
+            <button class="chip" type="button" style="background:var(--night-surface);border-color:var(--night-line);color:var(--night-text);">面罩压迫</button>
+          </div>
+
+          <section class="night-block" aria-labelledby="night-answer-title">
+            <h2 class="night-title" id="night-answer-title" style="font-size:18px;">先把面罩摘下来，坐起来缓一缓。</h2>
+            <ul>
+              <li>检查面罩是否压到鼻梁。</li>
+              <li>把头带调到能塞进一根手指的松紧。</li>
+              <li>仍然憋闷，就联系顾问或就医。</li>
+            </ul>
+            <p class="tail">夜间只澄清一次；明早可以再看报告。</p>
+
+            <div class="actions">
+              <button class="btn" type="button" style="border-color:var(--night-line);background:transparent;color:var(--night-text);">换个说法</button>
+              <a class="btn" href="#" data-noop style="border-color:var(--night-line);background:transparent;color:var(--night-text);">转人工</a>
+            </div>
+
+            <p class="disclaimer" style="margin-top:12px;border-color:var(--night-line);color:var(--night-muted);">
+              以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。
+            </p>
+          </section>
+
+          <a class="night-exit" href="#" data-noop>回到对话 ›</a>
+        </div>
+
+        <div class="variant" data-variant="urgent" hidden>
+          <p class="disclaimer urgent">请立即联系 120 或就近急诊，不要等待。</p>
+
+          <section class="night-block" style="border-color:var(--action-700);">
+            <h1 class="night-title">这可能是需要立即处理的紧急情况。</h1>
+            <p class="tail">先停下设备，保持坐姿，让身边的人帮你打电话。</p>
+            <div class="actions">
+              <a class="btn btn-danger" href="tel:120">拨打 120</a>
+              <a class="btn" href="#" data-noop style="border-color:var(--night-line);background:transparent;color:var(--night-text);">转人工</a>
+            </div>
+          </section>
+
+          <a class="night-exit" href="#" data-noop>回到对话 ›</a>
+        </div>
+      </div>
+
+      <form class="compose" onsubmit="return false" style="background:var(--night-surface);border-color:var(--night-line);">
+        <div class="compose-row">
+          <label class="sr-only" for="night-input">说一句就好</label>
+          <input id="night-input" placeholder="说一句就好…" style="background:var(--night-bg);border-color:var(--night-line);color:var(--night-text);" />
+          <button class="send" type="submit">发送</button>
+        </div>
+        <p class="meta" style="color:var(--night-muted);">我是健康管理助手，不做诊断、不调参数。</p>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         5. 转人工
+         ============================================================ -->
+    <section class="screen" id="s-handoff" data-screen="handoff" aria-label="转人工原型">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <header class="appbar">
+        <a class="back" href="#" data-noop>← 首页</a>
+        <h1>转人工</h1>
+        <a class="right" href="#" data-noop>对话</a>
+      </header>
+
+      <div class="scroll">
+        <div class="variant" data-variant="normal">
+          <p class="disclaimer plain">
+            这个问题需要人工协助。当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，
+            我们会在下一个服务时段回复，最长不超过 24 小时。
+          </p>
+
+          <section class="block" aria-labelledby="ticket-title">
+            <div class="block-head">
+              <div>
+                <h2 class="h3" id="ticket-title">设备故障 · 待你确认</h2>
+                <p class="meta" style="margin:4px 0 0;">工单 T-2041 · 常规 · 12-17 09:12</p>
+              </div>
+              <span class="tag watch">待确认</span>
+            </div>
+
+            <div class="kv"><span>排队提示</span><strong>非服务时段，可先留言</strong></div>
+            <div class="kv"><span>建议动作</span><strong>留言并预约回电</strong></div>
+
+            <details style="margin-top:4px;">
+              <summary>已带入 8 轮对话 · 6 夜数据</summary>
+              <div class="details-body">
+                <p style="margin:0;">坐席会看到最近对话与近 7 夜指标，你不需要重述。</p>
+                <a class="link" href="#" data-noop>查看交接上下文 ›</a>
+              </div>
+            </details>
+
+            <div class="actions">
+              <button class="btn btn-primary btn-block" type="button">确认并转接人工</button>
+              <button class="btn btn-quiet btn-block" type="button">不用，先自己看看</button>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="msg-title">
+            <div class="section-head">
+              <h2 class="section-title" id="msg-title">留言</h2>
+              <span class="meta">坐席会看到</span>
+            </div>
+            <div class="section-body">
+              <label class="field-label" for="handoff-msg">想补充的情况</label>
+              <textarea class="textarea" id="handoff-msg" placeholder="例如：希望晚上 7 点后联系"></textarea>
+              <div class="actions" style="margin-top:8px;">
+                <button class="btn" type="button">提交留言</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="call-title">
+            <div class="section-head">
+              <h2 class="section-title" id="call-title">预约回电</h2>
+            </div>
+            <div class="section-body">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <input class="input" inputmode="tel" maxlength="11" placeholder="11 位手机号" style="flex:1 1 150px;" aria-label="手机号" />
+                <select class="select" style="flex:0 1 120px;" aria-label="回电时间">
+                  <option>尽快</option>
+                  <option>今天下午</option>
+                  <option>今天晚上</option>
+                  <option>明天上午</option>
+                </select>
+              </div>
+              <div class="actions" style="margin-top:8px;">
+                <button class="btn" type="button">登记回电</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="other-title">
+            <div class="section-head">
+              <h2 class="section-title" id="other-title">其他工单</h2>
+              <span class="meta">2 条</span>
+            </div>
+            <div class="rows">
+              <button class="row current" type="button">
+                <span class="row-main">
+                  <span class="row-title">T-2041 · 设备故障</span>
+                  <span class="row-sub">当前工单 · 待确认</span>
+                </span>
+                <span class="tag">当前</span>
+              </button>
+              <button class="row" type="button">
+                <span class="row-main">
+                  <span class="row-title">T-2038 · 数据疑问</span>
+                  <span class="row-sub">已解决 · 12-12</span>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="timeline-title">
+            <div class="section-head">
+              <h2 class="section-title" id="timeline-title">工单进度</h2>
+            </div>
+            <ul class="timeline">
+              <li class="done"><strong>草稿</strong> · 12-17 09:12</li>
+              <li><strong>待你确认</strong> · 确认后才提交</li>
+              <li>排队 / 处理 / 已解决</li>
+            </ul>
+          </section>
+
+          <div>
+            <p class="disclaimer plain">非服务时段可留言或预约回电；紧急情况请直接拨打 120。</p>
+            <p class="meta">示例数据，待审核</p>
+            <details style="border-top:0;">
+              <summary>演示控制（仅本机）</summary>
+              <div class="details-body">
+                <button class="btn" type="button">坐席接起</button>
+                <button class="btn" type="button">标记已解决</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="variant" data-variant="queued" hidden>
+          <section class="block">
+            <div class="block-head">
+              <div>
+                <h2 class="h3">设备故障 · 排队中</h2>
+                <p class="meta" style="margin:4px 0 0;">工单 T-2041 · 高 · 12-17 09:20</p>
+              </div>
+              <span class="tag good">已提交</span>
+            </div>
+            <div class="kv"><span>排队提示</span><strong>前面还有 2 位</strong></div>
+            <div class="kv"><span>预计等待</span><strong>约 3 分钟（示例，待审核）</strong></div>
+            <ul class="timeline">
+              <li class="done"><strong>草稿</strong> · 09:12</li>
+              <li class="done"><strong>已提交</strong> · 09:20</li>
+              <li><strong>排队中</strong> · 正在为你安排</li>
+            </ul>
+            <div class="actions">
+              <a class="btn btn-block" href="#" data-noop>继续留言</a>
+            </div>
+          </section>
+          <p class="disclaimer">非服务时段可留言或预约回电；紧急情况请直接拨打 120。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. 复诊材料
+         ============================================================ -->
+    <section class="screen" id="s-visit" data-screen="visit" aria-label="复诊材料原型">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <header class="appbar">
+        <a class="back" href="#" data-noop>← 首页</a>
+        <h1>复诊材料</h1>
+        <button class="right" type="button" onclick="window.print()">打印</button>
+      </header>
+
+      <div class="scroll">
+        <div class="variant" data-variant="normal">
+          <div>
+            <p class="eyebrow">复诊材料 · 示例数据，待审核</p>
+            <p class="body-sm" style="margin:4px 0 0;">用户 阿*宁 · 规则版本 RULE-1.2.0</p>
+            <p class="meta" style="margin:4px 0 0;">按处方周期估算复诊日，请先确认。M1 身份只脱敏显示。</p>
+          </div>
+
+          <section class="section" aria-labelledby="visit-date-title">
+            <div class="section-head">
+              <h2 class="section-title" id="visit-date-title">复诊日</h2>
+              <span class="tag good">已确认</span>
+            </div>
+            <div class="section-body" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <input class="input" type="date" value="2026-01-08" aria-label="复诊日" style="flex:1 1 180px;" />
+              <button class="btn" type="button">修改</button>
+              <span class="print-only" style="font-size:12px;">复诊日 2026-01-08（已确认）</span>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="visit-basic-title">
+            <div class="block-head">
+              <h2 class="section-title" id="visit-basic-title">基本信息</h2>
+              <span class="meta count-note">已选 4/5</span>
+            </div>
+            <div style="margin-top:8px;">
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">使用时长</span>
+                  <span class="check-value">6 小时 42 分 · 近 7 晚平均 6 小时 12 分</span>
+                </span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">AHI</span>
+                  <span class="check-value">4.1 次/小时 · 近 7 晚 3.8–5.2</span>
+                </span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">漏气 P95</span>
+                  <span class="check-value">26 L/min · 近 7 晚 18–31</span>
+                </span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">依从情况</span>
+                  <span class="check-value">14 晚中 12 晚 ≥4 小时</span>
+                </span>
+              </label>
+              <label class="check-row print-hide">
+                <input type="checkbox" />
+                <span class="check-main">
+                  <span class="check-title">联系电话 <span class="tag watch">默认不勾选</span></span>
+                  <span class="check-value">138****8000</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="visit-trend-title">
+            <div class="block-head">
+              <h2 class="section-title" id="visit-trend-title">近 7 晚趋势</h2>
+              <span class="meta count-note">已选 3/4</span>
+            </div>
+            <div style="margin-top:8px;">
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">12-16</span>
+                  <span class="check-value">6h42m · AHI 4.1 · 漏气 26</span>
+                </span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">12-15</span>
+                  <span class="check-value">5h10m · AHI 5.2 · 漏气 31</span>
+                </span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" checked />
+                <span class="check-main">
+                  <span class="check-title">12-14</span>
+                  <span class="check-value">6h05m · AHI 3.8 · 漏气 22</span>
+                </span>
+              </label>
+              <label class="check-row print-hide">
+                <input type="checkbox" />
+                <span class="check-main">
+                  <span class="check-title">12-13</span>
+                  <span class="check-value">—（无有效数据，不填 0）</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <p class="meta no-print">打印时隐藏按钮与未勾选字段；页面按 A4、16mm 页边距、9pt 正文排版。</p>
+        </div>
+
+        <div class="variant" data-variant="failure" hidden>
+          <div class="note watch">
+            <p class="note-title">导出失败了，别担心，还有两条路</p>
+            <p style="margin:4px 0 0;">已为你保留这份材料，可以复制分享链接，或让坐席帮你导出。</p>
+            <ul style="margin:8px 0 0; padding-left:18px;">
+              <li>生成分享链接（24 小时内有效）</li>
+              <li>提交工单，让坐席代导出</li>
+            </ul>
+            <a class="link" href="#" data-noop>去工单页确认（T-2041）›</a>
+          </div>
+
+          <section class="block">
+            <h2 class="section-title">已选字段仍保留</h2>
+            <p class="body-sm" style="margin:8px 0 0;">返回后可以重新导出，不需要重新勾选。</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">重试导出</button>
+              <a class="btn" href="#" data-noop>回首页</a>
+            </div>
+          </section>
+
+          <p class="disclaimer">数据来自设备记录，可能与医院睡眠监测口径不同。</p>
+        </div>
+
+        <div>
+          <p class="disclaimer plain">数据来源：设备端口径，非诊断结论。</p>
+          <p class="disclaimer">本材料由健康管理助手整理，属于健康管理信息，非医疗建议。</p>
+        </div>
+      </div>
+
+      <div class="compose">
+        <p class="count-bar"><span id="visit-total">已选 7/9 项</span><span>至少 1 项才能导出</span></p>
+        <div class="compose-row">
+          <button class="send" type="button" style="flex:1; min-width:0;">导出 JSON</button>
+          <button class="btn" type="button" style="flex:1; min-height:56px;">打印版（PDF）</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <aside class="aside" aria-live="polite">
+    <h2 id="aside-title">首页</h2>
+    <p id="aside-desc"></p>
+    <hr />
+    <div>
+      <p style="margin-bottom:8px;font-weight:600;color:#1a1a18;">页面状态</p>
+      <div class="state-list" id="state-list"></div>
+    </div>
+    <hr />
+    <div>
+      <p style="margin-bottom:6px;font-weight:600;color:#1a1a18;">本页约束</p>
+      <ul class="checklist" id="aside-check"></ul>
+    </div>
+    <hr />
+    <p style="font-size:12px;">快捷键：← / → 切换页面。所有链接仅为原型占位，不跳转。</p>
+  </aside>
+</div>
+
+<script>
+  (function () {
+    var meta = {
+      home: {
+        title: '首页',
+        desc: '摘要卡是首屏唯一白底卡片；其余区块用细分隔线与 28pt 留白分组。指标带单位与基线，档位同时用图标与文字。',
+        states: [['normal', '正常'], ['loading', '加载'], ['empty', '昨夜未使用'], ['degraded', '弱网降级']],
+        check: ['首屏完整露出摘要卡', '三指标单位齐全且对齐', '示例徽标在块脚', '输入框 56pt，SA-1 常驻', '无底部 Tab']
+      },
+      morning: {
+        title: '晨间摘要',
+        desc: '块序固定：指标 → 结论 → 依据 → 建议 → 口径 → SA-2 → SA-3。依据入口紧跟结论，不再埋在页尾。',
+        states: [['normal', '正常'], ['trace', '依据不全'], ['empty', '无数据']],
+        check: ['SA-3 永远是最后一段', '依据入口 44pt', 'B 级样本只标样本量', '空态不写 0']
+      },
+      chat: {
+        title: '对话',
+        desc: 'SA-1 固定在顶栏下方，不随消息滚动；助手消息用“块 + 2px 左线”，每轮出口最多 2 个，第三项进“更多”。',
+        states: [['normal', '正常'], ['degraded', '降级'], ['empty', '空态']],
+        check: ['SA-1 始终可见', '出口 ≤2 且有文字', '依据可展开', '流式阶段不遮挡输入', '回到最新 44pt']
+      },
+      night: {
+        title: '夜间',
+        desc: '整页夜间令牌，无动画、无位移；顶栏只显示“夜间 + 时间”，页尾给“回到对话”明确出口，避免 302 回环。',
+        states: [['normal', '普通'], ['urgent', '高危']],
+        check: ['SA-6 置顶且不缩短', '结论 ≤3 句', '两个固定出口', '48pt 触控', '不弹窗、不震动']
+      },
+      handoff: {
+        title: '转人工',
+        desc: '首卡只放“状态 + 下一步 + 确认/不用”，上下文、留言、回电分区；演示控制收进折叠区。',
+        states: [['normal', '非服务时段'], ['queued', '排队中']],
+        check: ['提交必须由用户确认', '非服务时段不出现“正在转接”', '工单切换 44pt 且有“当前”文字', '紧急情况提示 120']
+      },
+      visit: {
+        title: '复诊材料',
+        desc: '每个字段整行 56pt 可点，敏感字段默认不勾选并加文字标记；底部固定导出/打印，失败时给两条替代路径。',
+        states: [['normal', '正常'], ['failure', '导出失败']],
+        check: ['整行可点，复选框 20px', '未勾选字段不打印', '打印 A4/16mm/9pt', '身份脱敏只读']
+      }
+    };
+
+    var phone = document.getElementById('phone');
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var asideTitle = document.getElementById('aside-title');
+    var asideDesc = document.getElementById('aside-desc');
+    var stateList = document.getElementById('state-list');
+    var asideCheck = document.getElementById('aside-check');
+    var current = 'home';
+
+    function screenEl(name) {
+      return document.querySelector('.screen[data-screen="' + name + '"]');
+    }
+
+    function setVariant(name, variant) {
+      var screen = screenEl(name);
+      if (!screen) return;
+      var variants = screen.querySelectorAll('[data-variant]');
+      for (var i = 0; i < variants.length; i++) {
+        variants[i].hidden = variants[i].getAttribute('data-variant') !== variant;
+      }
+      var scroll = screen.querySelector('.scroll');
+      if (scroll) scroll.scrollTop = 0;
+    }
+
+    function renderAside(name) {
+      var m = meta[name];
+      asideTitle.textContent = m.title;
+      asideDesc.textContent = m.desc;
+
+      stateList.innerHTML = '';
+      m.states.forEach(function (pair, index) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'state-btn';
+        btn.textContent = pair[1];
+        btn.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+        btn.addEventListener('click', function () {
+          setVariant(name, pair[0]);
+          Array.prototype.forEach.call(stateList.querySelectorAll('.state-btn'), function (b) {
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+        });
+        stateList.appendChild(btn);
+      });
+
+      asideCheck.innerHTML = '';
+      m.check.forEach(function (text) {
+        var li = document.createElement('li');
+        li.textContent = text;
+        asideCheck.appendChild(li);
+      });
+    }
+
+    function activate(name) {
+      current = name;
+      Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) {
+        s.classList.toggle('active', s.getAttribute('data-screen') === name);
+      });
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-selected', t.getAttribute('data-screen') === name ? 'true' : 'false');
+      });
+      var screen = screenEl(name);
+      if (screen) {
+        var variants = screen.querySelectorAll('[data-variant]');
+        for (var i = 0; i < variants.length; i++) variants[i].hidden = i !== 0;
+        var scroll = screen.querySelector('.scroll');
+        if (scroll) scroll.scrollTop = 0;
+      }
+      renderAside(name);
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var name = tab.getAttribute('data-screen');
+        activate(name);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + name);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      var order = ['home', 'morning', 'chat', 'night', 'handoff', 'visit'];
+      var index = order.indexOf(current);
+      var next = event.key === 'ArrowRight' ? (index + 1) % order.length : (index - 1 + order.length) % order.length;
+      activate(order[next]);
+    });
+
+    document.querySelectorAll('[data-noop]').forEach(function (el) {
+      el.addEventListener('click', function (event) {
+        event.preventDefault();
+      });
+    });
+
+    var w320 = document.getElementById('toggle-w320');
+    w320.addEventListener('change', function () {
+      phone.classList.toggle('w320', w320.checked);
+    });
+
+    var font = document.getElementById('toggle-font');
+    font.addEventListener('change', function () {
+      document.documentElement.style.fontSize = font.checked ? '150%' : '100%';
+    });
+
+    var motion = document.getElementById('toggle-motion');
+    motion.addEventListener('change', function () {
+      document.body.classList.toggle('reduce-motion', motion.checked);
+    });
+
+    var touch = document.getElementById('toggle-touch');
+    touch.addEventListener('change', function () {
+      document.body.classList.toggle('touch-debug', touch.checked);
+    });
+
+    // 复诊材料：勾选同步打印隐藏类与计数（原型内演示，不涉及业务判定）
+    function updateVisitCounts() {
+      var visit = document.getElementById('s-visit');
+      if (!visit) return;
+      var rows = visit.querySelectorAll('.check-row');
+      var checked = visit.querySelectorAll('.check-row input[type="checkbox"]:checked').length;
+      var totalEl = document.getElementById('visit-total');
+      if (totalEl) totalEl.textContent = '已选 ' + checked + '/' + rows.length + ' 项';
+      Array.prototype.forEach.call(visit.querySelectorAll('.block'), function (block) {
+        var blockRows = block.querySelectorAll('.check-row');
+        if (!blockRows.length) return;
+        var done = block.querySelectorAll('.check-row input[type="checkbox"]:checked').length;
+        var meta = block.querySelector('.block-head .meta');
+        if (meta) meta.textContent = '已选 ' + done + '/' + blockRows.length;
+      });
+      Array.prototype.forEach.call(visit.querySelectorAll('.compose .send, .compose .btn'), function (btn) {
+        btn.classList.toggle('is-disabled', checked === 0);
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#s-visit .check-row input[type="checkbox"]'), function (box) {
+      box.addEventListener('change', function () {
+        var row = box.closest('.check-row');
+        if (row) row.classList.toggle('print-hide', !box.checked);
+        updateVisitCounts();
+      });
+    });
+    updateVisitCounts();
+
+    // 嵌入/截图模式与深链接：#chat 直接打开对应页面
+    var query = new URLSearchParams(window.location.search);
+    if (query.get('embed') === '1') {
+      document.body.classList.add('embed');
+    }
+    if (query.get('w') === '320') {
+      phone.classList.add('w320');
+    }
+    if (query.get('font') === '150') {
+      document.documentElement.style.fontSize = '150%';
+    }
+    var initial = window.location.hash.replace('#', '');
+    initial = meta[initial] ? initial : 'home';
+    activate(initial);
+    var stateParam = query.get('state');
+    if (stateParam) setVariant(initial, stateParam);
+  })();
+</script>
+</body>
+</html>
