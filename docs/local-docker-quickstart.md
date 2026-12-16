@@ -46,6 +46,10 @@ git checkout fix/docker-local   # 与 v0.2.1 同一份代码 + Dockerfile/gitatt
 > 容器会在启动阶段报 `ERR_MODULE_NOT_FOUND` 并退出（已实测复现，修复见 `fix/docker-local`）。
 > 本地跑请用 `fix/docker-local`；正式镜像等 `v0.2.2`（同一修复打 tag）。
 > 两者应用代码与对外口径完全一致（`APP_VERSION` 仍是 0.2.0）。
+>
+> 另：若 `docker compose build` 在 `[builder 3/3]` 报 `npm error enoent spawn C:\Windows\System32\cmd.exe`，
+> 说明你检出的 `fix/docker-local` 早于 2026-12-16 的二次修复（`.npmrc` 被 `COPY . .` 覆盖回 Windows 版）。
+> 先 `git pull --ff-only origin fix/docker-local` 再构建。
 
 ## 3. 配置 .env
 
@@ -76,6 +80,13 @@ APP_NOW=2026-03-11T12:00:00   # 可选：固定「现在」，演示可复现
 docker compose up -d --build
 docker compose ps
 ```
+
+> 建议首次先单独构建，构建通过再起服务，避免把构建错误和启动错误混在一起看：
+>
+> ```powershell
+> docker compose build app        # 期望最后出现 naming to ...-app 且无 ERROR
+> docker compose up -d
+> ```
 
 预期输出（`docker compose ps`）：
 
@@ -185,7 +196,9 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
 | app 一直 `health: starting` / 日志 `等待数据库：ECONNREFUSED` | Postgres 未就绪或口令不一致 | `docker compose logs postgres`；核对 `.env` 的 `POSTGRES_PASSWORD` 与 `DATABASE_URL` |
 | `/api/health` 503 + `relation "telemetry_segments" does not exist` | 迁移未执行 | 确认 `DB_AUTO_MIGRATE=1`；或 `docker compose exec app node scripts/migrate.mjs`（镜像已含该脚本） |
 | 启动报 `bad interpreter: /bin/bash^M` | Windows 检出把脚本写成 CRLF | 用 v0.2.1 及以上（Dockerfile 已去 CR）；或在仓库 `git config core.autocrlf input` 后重新 clone/checkout |
-| 构建报 `npm error enoent`（找不到 cmd.exe） | 仓库 `.npmrc` 的 `script-shell` 指向 Windows | v0.2.1 已传 `--script-shell=/bin/sh`；`fix/docker-local` 起在镜像内重写 `.npmrc`，彻底消除 |
+| 构建报 `npm error enoent`（找不到 cmd.exe） | 仓库 `.npmrc` 的 `script-shell` 指向 Windows | v0.2.1 已传 `--script-shell=/bin/sh`；`fix/docker-local` 更彻底：`.npmrc` 不进构建上下文，deps 与 builder 各自生成 POSIX 版 |
+| **构建在 `[builder 3/3]` 报 `npm error enoent spawn C:\Windows\System32\cmd.exe`** | 早期修复只在 deps 阶段重写 `.npmrc`，builder 的 `COPY . .` 又把仓库根 Windows 版覆盖回来（层与上下文语义） | 已修复（`fix/docker-local` 最新提交）：`.dockerignore` 排除 `.npmrc`，两个阶段各自 `printf` 生成；`git pull --ff-only origin fix/docker-local` 后 `docker compose build app` 重试 |
+| `curl /api/health` 返回 HTML 404，源码里出现 `"b":"development"` | 3000 端口被本机旧的 `npm run dev` 进程占用，返回的不是容器 | 释放端口：`Get-NetTCPConnection -LocalPort 3000 -State Listen \| ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`；或在 `.env` 设 `APP_PORT=3001` 用 <http://localhost:3001> |
 | 构建极慢/卡在 npm | 网络或镜像源 | 配置 Docker Desktop 代理；`docker compose build --progress plain` 观察阶段 |
 | 页面能开但无数据 | 未种子也未导入（`segments: 0`） | 设 `DB_AUTO_SEED=1` 重建，或按第 7 节导入样例 |
 | `docker compose` 报 `unknown command` | 用了 v1 或未启用 Compose v2 | 升级 Docker Desktop；确认 `docker compose version` 可用 |
@@ -196,7 +209,8 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
 已静态检查（本环境无 Docker，无法实际构建镜像）：
 
 - `.npmrc` 的 Windows `script-shell` 在 Linux 下**确实会**让 `npm run` 以 `enoent` 失败（已用最小工程复现）；
-  `--script-shell=/bin/sh` 可覆盖，`fix/docker-local` 进一步在镜像内重写 `.npmrc`。
+  `--script-shell=/bin/sh` 可覆盖，`fix/docker-local` 进一步把 `.npmrc` 排除出构建上下文，并在 deps 与 builder 两阶段各自生成 POSIX 版
+  （只改 deps 阶段会被 builder 的 `COPY . .` 覆盖，已由实机构建日志 `#13 [builder 3/3] npm error enoent spawn C:\Windows\System32\cmd.exe` 证实并修复）。
 - standalone 产物依赖齐全：`.next/standalone/node_modules` 含 `pg`（及 `pg-pool`/`pg-protocol` 等传递依赖）与 `@electric-sql/pglite`；但 **`drizzle-orm` 不会**被 standalone 自动拷贝（它被打进 server bundle，而 `scripts/migrate.mjs` 在运行时直接 import），
   已实测容器等价层报 `ERR_MODULE_NOT_FOUND`，并在 Dockerfile 中显式补拷 `node_modules/drizzle-orm`（无运行时依赖，单目录即可）。
 - `drizzle/`、`scripts/*.mjs`、`.next/static` 均显式拷贝；仓库无 `public/` 目录，无需拷贝。
@@ -217,7 +231,7 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
 
 | 修复 | 文件 | 原因 |
 | --- | --- | --- |
-| 镜像内重写 `.npmrc` 为 `script-shell=/bin/sh` | `Dockerfile`（deps 阶段） | 消除 Windows `script-shell` 导致的 `npm error enoent`（发布阻塞） |
+| 从构建上下文排除 `.npmrc`，deps/builder 两阶段各自生成 `script-shell=/bin/sh` | `Dockerfile` + `.dockerignore` | 消除 Windows `script-shell` 导致的 `npm error enoent`；只改 deps 阶段会被 `COPY . .` 覆盖（已由实机构建日志证实） |
 | 显式补拷 `node_modules/drizzle-orm` | `Dockerfile`（runner 阶段） | standalone 只打 bundle 不拷该包，`scripts/migrate.mjs` 运行时会 `ERR_MODULE_NOT_FOUND`（发布阻塞，已实测复现） |
 | 构建/运行前去 CRLF 并补执行位 | `Dockerfile`（builder / runner） | Windows 检出 CRLF 会让 `./scripts/start.sh` 报 `bad interpreter` |
 | 预建并授权 `.next/cache` | `Dockerfile`（runner） | 非 root 用户运行时 Next 需要可写缓存目录 |
