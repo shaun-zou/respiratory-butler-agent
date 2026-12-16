@@ -1,0 +1,235 @@
+PS D:\trae_projects\respiratory-butler-agent> Get-NetTCPConnection -LocalPort 3000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+PS D:\trae_projects\respiratory-butler-agent>
+PS D:\trae_projects\respiratory-butler-agent> docker compose build app
+#1 [internal] load local bake definitions
+#1 reading from stdin 561B 0.1s done
+#1 DONE 0.2s
+
+#2 [internal] booting buildkit
+#2 pulling image moby/buildkit:buildx-stable-1
+#2 pulling image moby/buildkit:buildx-stable-1 36.2s done
+#2 creating container buildx_buildkit_default
+#2 creating container buildx_buildkit_default 4.1s done
+#2 DONE 41.0s
+
+#3 [internal] load build definition from Dockerfile
+#3 transferring dockerfile: 3.11kB 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/library/node/manifests/22-bookworm-slim": dial tcp 128.242.240.253:443: connect: connection refused
+------
+ > [internal] load metadata for docker.io/library/node:22-bookworm-slim:
+------
+[+] build 0/1
+ - Image respiratory-butler-agent-app Building                                                                     82.0s
+Dockerfile:11
+
+--------------------
+
+   9 |     # - 运行产物只保留 .next/standalone + static + drizzle 迁移目录 + 启动脚本。
+
+  10 |
+
+  11 | >>> FROM node:22-bookworm-slim AS base
+
+  12 |     WORKDIR /app
+
+  13 |     ENV NEXT_TELEMETRY_DISABLED=1
+
+--------------------
+
+failed to solve: node:22-bookworm-slim: failed to resolve source metadata for docker.io/library/node:22-bookworm-slim: failed to do request: Head "https://registry-1.docker.io/v2/library/node/manifests/22-bookworm-slim": dial tcp 128.242.240.253:443: connect: connection refused
+
+PS D:\trae_projects\respiratory-butler-agent> docker compose up -d
+#1 [internal] load local bake definitions
+#1 reading from stdin 561B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B 0.1s
+#2 transferring dockerfile: 3.11kB 0.2s done
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 1.7s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 418B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [base 1/2] FROM docker.io/library/node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+#6 resolve docker.io/library/node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 0.1s done
+#6 DONE 0.1s
+
+#7 [runner 1/9] RUN groupadd --system --gid 1001 nodejs   && useradd --system --uid 1001 --gid nodejs nextjs
+#7 CACHED
+
+#8 [base 2/2] WORKDIR /app
+#8 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 69.61kB 0.3s done
+#5 DONE 0.4s
+
+#9 [deps 1/2] COPY package.json package-lock.json ./
+#9 DONE 0.1s
+
+#10 [deps 2/2] RUN printf 'script-shell=/bin/sh\n' > .npmrc   && npm ci --no-audit --no-fund
+#10 36.04 npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.hirok.io
+#10 36.13 npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.hirok.io
+#10 123.0
+#10 123.0 added 151 packages in 2m
+#10 123.0 npm notice
+#10 123.0 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#10 123.0 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#10 123.0 npm notice To update run: npm install -g npm@12.2.3
+#10 123.0 npm notice
+#10 DONE 123.6s
+
+#11 [builder 1/3] COPY --from=deps /app/node_modules ./node_modules
+#11 CACHED
+
+#12 [builder 2/3] COPY . .
+#12 DONE 0.4s
+
+#13 [builder 3/3] RUN printf 'script-shell=/bin/sh\n' > .npmrc   && sed -i 's/\r$//' scripts/start.sh scripts/wait-for-db.mjs scripts/migrate.mjs   && npm run build
+#13 1.647
+#13 1.647 > breath-health-agent@0.2.0 build
+#13 1.647 > next build
+#13 1.647
+#13 5.593    ▲ Next.js 15.5.29
+#13 5.613
+#13 5.798    Creating an optimized production build ...
+#13 68.76  ✓ Compiled successfully in 52s
+#13 68.78    Linting and checking validity of types ...
+#13 103.8    Collecting page data ...
+#13 114.1    Generating static pages (0/46) ...
+#13 117.1    Generating static pages (11/46)
+#13 117.1    Generating static pages (22/46)
+#13 117.8    Generating static pages (34/46)
+#13 117.8  ✓ Generating static pages (46/46)
+#13 122.3    Finalizing page optimization ...
+#13 122.3    Collecting build traces ...
+#13 199.5
+#13 199.5 Route (app)                                 Size  First Load JS
+#13 199.5 ┌ ○ /                                    5.69 kB         116 kB
+#13 199.5 ├ ○ /_not-found                            996 B         104 kB
+#13 199.5 ├ ƒ /api/capabilities                      196 B         103 kB
+#13 199.5 ├ ƒ /api/chat                              196 B         103 kB
+#13 199.5 ├ ƒ /api/churn/scan                        196 B         103 kB
+#13 199.5 ├ ƒ /api/handoff                           196 B         103 kB
+#13 199.5 ├ ƒ /api/handoff/[id]                      196 B         103 kB
+#13 199.5 ├ ƒ /api/health                            196 B         103 kB
+#13 199.5 ├ ƒ /api/live/using                        196 B         103 kB
+#13 199.5 ├ ƒ /api/messages                          196 B         103 kB
+#13 199.5 ├ ƒ /api/night/answer                      196 B         103 kB
+#13 199.5 ├ ƒ /api/night/disconnect                  196 B         103 kB
+#13 199.5 ├ ƒ /api/prewear                           196 B         103 kB
+#13 199.5 ├ ƒ /api/privacy                           196 B         103 kB
+#13 199.5 ├ ƒ /api/privacy/consents                  196 B         103 kB
+#13 199.5 ├ ƒ /api/privacy/delete                    196 B         103 kB
+#13 199.5 ├ ƒ /api/privacy/export                    196 B         103 kB
+#13 199.5 ├ ƒ /api/profile                           196 B         103 kB
+#13 199.5 ├ ƒ /api/readiness                         196 B         103 kB
+#13 199.5 ├ ƒ /api/reports/metric                    196 B         103 kB
+#13 199.5 ├ ƒ /api/reports/morning                   196 B         103 kB
+#13 199.5 ├ ƒ /api/reports/trace                     196 B         103 kB
+#13 199.5 ├ ƒ /api/reports/visit-pack                196 B         103 kB
+#13 199.5 ├ ƒ /api/reports/weekly                    196 B         103 kB
+#13 199.5 ├ ƒ /api/sessions                          196 B         103 kB
+#13 199.5 ├ ƒ /api/setup/pairing                     196 B         103 kB
+#13 199.5 ├ ƒ /api/sim/night                         196 B         103 kB
+#13 199.5 ├ ○ /capabilities                        2.92 kB         109 kB
+#13 199.5 ├ ○ /chat                                6.39 kB         116 kB
+#13 199.5 ├ ○ /disclaimer                          1.94 kB         113 kB
+#13 199.5 ├ ○ /disconnect                           2.6 kB         129 kB
+#13 199.5 ├ ○ /handoff                             5.69 kB         115 kB
+#13 199.5 ├ ○ /messages                            3.01 kB         109 kB
+#13 199.5 ├ ○ /night                               5.38 kB         132 kB
+#13 199.5 ├ ○ /prewear                             3.23 kB         113 kB
+#13 199.5 ├ ○ /readiness                            4.1 kB         114 kB
+#13 199.5 ├ ○ /reports                             3.87 kB         110 kB
+#13 199.5 ├ ○ /reports/metric                      4.51 kB         114 kB
+#13 199.5 ├ ○ /reports/morning                     3.71 kB         114 kB
+#13 199.5 ├ ○ /reports/trace                       3.77 kB         110 kB
+#13 199.5 ├ ○ /reports/visit-pack                  2.77 kB         109 kB
+#13 199.5 ├ ○ /sessions                            3.08 kB         109 kB
+#13 199.5 ├ ○ /settings/privacy                    3.57 kB         110 kB
+#13 199.5 ├ ○ /settings/profile                    3.83 kB         113 kB
+#13 199.5 ├ ○ /setup                               3.96 kB         113 kB
+#13 199.5 └ ○ /using                               4.53 kB         114 kB
+#13 199.5 + First Load JS shared by all             103 kB
+#13 199.5   ├ chunks/1255-b84741b894bb9354.js      46.6 kB
+#13 199.5   ├ chunks/4bd1b696-f785427dddbba9fb.js  54.2 kB
+#13 199.5   └ other shared chunks (total)          1.93 kB
+#13 199.5
+#13 199.5
+#13 199.5 ƒ Middleware                             33.6 kB
+#13 199.5
+#13 199.5 ○  (Static)   prerendered as static content
+#13 199.5 ƒ  (Dynamic)  server-rendered on demand
+#13 199.5
+#13 199.6 npm notice
+#13 199.6 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#13 199.6 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#13 199.6 npm notice To update run: npm install -g npm@12.2.3
+#13 199.6 npm notice
+#13 DONE 199.9s
+
+#14 [runner 2/9] COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+#14 DONE 2.8s
+
+#15 [runner 3/9] COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+#15 DONE 0.3s
+
+#16 [runner 4/9] COPY --from=builder --chown=nextjs:nodejs /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
+#16 DONE 3.0s
+
+#17 [runner 5/9] COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
+#17 DONE 0.7s
+
+#18 [runner 6/9] COPY --from=builder --chown=nextjs:nodejs /app/scripts/start.sh ./scripts/start.sh
+#18 DONE 0.2s
+
+#19 [runner 7/9] COPY --from=builder --chown=nextjs:nodejs /app/scripts/wait-for-db.mjs ./scripts/wait-for-db.mjs
+#19 DONE 0.2s
+
+#20 [runner 8/9] COPY --from=builder --chown=nextjs:nodejs /app/scripts/migrate.mjs ./scripts/migrate.mjs
+#20 DONE 0.2s
+
+#21 [runner 9/9] RUN sed -i 's/\r$//' scripts/start.sh scripts/wait-for-db.mjs scripts/migrate.mjs   && chmod +x scripts/start.sh   && mkdir -p .next/cache   && chown -R nextjs:nodejs .next
+#21 DONE 3.2s
+
+#22 exporting to image
+#22 exporting layers
+#22 exporting layers 13.7s done
+#22 exporting manifest sha256:60bf32ff2e937039fd26843f3edf2c62f4a344c3515b06bd7910dad0b003c425 0.0s done
+#22 exporting config sha256:5faeb607c1b62b2974ba1962b8a2a62a2240b40e8f877f590f18b4264b29bc79 0.0s done
+#22 exporting attestation manifest sha256:b552107f15eacfd1c0566e2517ed421df2453d8d196ea36a5b1fb3445e4ef063
+#22 exporting attestation manifest sha256:b552107f15eacfd1c0566e2517ed421df2453d8d196ea36a5b1fb3445e4ef063 0.1s done
+#22 exporting manifest list sha256:7ab753bfacbd7ccacc719831bfde8e647faaf3545ca2c5dd5249bdbf175adc87
+#22 exporting manifest list sha256:7ab753bfacbd7ccacc719831bfde8e647faaf3545ca2c5dd5249bdbf175adc87 0.1s done
+#22 naming to docker.io/library/respiratory-butler-agent-app:latest 0.0s done
+#22 unpacking to docker.io/library/respiratory-butler-agent-app:latest
+#22 unpacking to docker.io/library/respiratory-butler-agent-app:latest 6.5s done
+#22 DONE 20.8s
+
+#23 resolving provenance for metadata file
+#23 DONE 0.2s
+[+] up 5/5
+ ✔ Image respiratory-butler-agent-app            Built                                                            377.0s
+ ✔ Network respiratory-butler-agent_default      Created                                                            0.4s
+ ✔ Volume respiratory-butler-agent_pgdata        Created                                                            0.0s
+ ✔ Container respiratory-butler-agent-postgres-1 Healthy                                                           19.8s
+ ✔ Container respiratory-butler-agent-app-1      Started                                                           18.9s
+PS D:\trae_projects\respiratory-butler-agent> docker compose ps
+NAME                                  IMAGE                          COMMAND                  SERVICE    CREATED          STATUS                            PORTS
+respiratory-butler-agent-app-1        respiratory-butler-agent-app   "docker-entrypoint.s…"   app        16 seconds ago   Up 2 seconds (health: starting)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+respiratory-butler-agent-postgres-1   postgres:16-alpine             "docker-entrypoint.s…"   postgres   22 seconds ago   Up 14 seconds (healthy)           127.0.0.1:5432->5432/tcp
+PS D:\trae_projects\respiratory-butler-agent> curl.exe -s http://localhost:3000/api/health
+{"status":"ok","version":"0.2.0","ruleVersion":"v2","time":"2026-12-16T04:26:44.780Z","uptimeSeconds":588,"db":{"driver":"postgres","ok":true,"latencyMs":3,"segments":0}}
+PS D:\trae_projects\respiratory-butler-agent>
