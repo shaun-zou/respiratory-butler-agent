@@ -22,7 +22,7 @@ describe('PG-13 · 夜间应答页（FR-MON-12，AA-3，AC-27）', () => {
     const v = buildNightView({ text: '漏气', at: DAY })
     expect(v.minimal).toBe(false)
     expect(v.preview).toBe(false)
-    expect(v.windowLabel).toBe('当前不在夜间极简时段')
+    expect(v.windowLabel).toBe('当前不在夜间简短时段')
     expect(v.exits).toHaveLength(2)
   })
 

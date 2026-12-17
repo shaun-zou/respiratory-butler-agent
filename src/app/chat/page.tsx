@@ -243,7 +243,9 @@ function ChatInner() {
    */
   function rephrase(lastText: string) {
     if (lastText) setInput(lastText)
-    setRephraseHint('换个说法再发一次，我按新的描述重新回答。')
+    setRephraseHint(
+      '没关系，换个说法就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
+    )
     requestAnimationFrame(() => inputRef.current?.focus())
   }
 
@@ -440,7 +442,7 @@ function ChatInner() {
               text="先说一句就行，或者看看我能做什么。"
               action={
                 nightMode
-                  ? { label: '看看你能做什么', onClick: () => setNightPanelOpen(true) }
+                  ? { label: '夜间可以做什么', onClick: () => setNightPanelOpen(true) }
                   : { label: '看看你能做什么', href: '/capabilities' }
               }
               secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
@@ -449,7 +451,7 @@ function ChatInner() {
               <NightEntries
                 open={nightPanelOpen}
                 panelId="night-entries-empty"
-                triggerLabel="看看你能做什么"
+                triggerLabel="夜间可以做什么"
                 hideTrigger
                 onToggle={() => setNightPanelOpen((v) => !v)}
                 onSelect={(id) => {

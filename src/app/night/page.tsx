@@ -2,10 +2,12 @@
 
 import { useId, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Disclaimer } from '@/components/Disclaimer'
 import { StateBlock } from '@/components/cards'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
+import { NightEntries } from '@/components/NightEntries'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { isMedicalExit } from '@/lib/chat/medical-advice'
 import { NIGHT_MISS_LIMIT, type NightView } from '@/lib/scenarios/night-view'
@@ -28,11 +30,16 @@ export default function NightPage() {
   const [lastQuestion, setLastQuestion] = useState('')
   /** 「就医」出口：展开固定 SA-6 提示 + 120/转人工，不当文本发送 */
   const [medicalOpen, setMedicalOpen] = useState(false)
+  /** 「夜间可以做什么」页内面板与「换个说法」五类提示 */
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [rephraseHint, setRephraseHint] = useState<string | null>(null)
+  const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
 
   async function send(text: string, previewNight = preview) {
     if (!text.trim()) return
     setLastQuestion(text)
+    setRephraseHint(null)
     setLoading(true)
     setError(null)
     try {
@@ -78,6 +85,10 @@ export default function NightPage() {
    */
   function rephrase() {
     if (lastQuestion) setInput(lastQuestion)
+    // 定稿五类现象词提示，不重复原问题、不直接重发
+    setRephraseHint(
+      '没关系，换个说法就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
+    )
     requestAnimationFrame(() => inputRef.current?.focus())
   }
 
@@ -100,8 +111,24 @@ export default function NightPage() {
       />
 
       <p className="text-meta text-ink-600">
-        夜间只给最简短的回答，不加解释、不推课程；回答末尾固定一句就医提示。
+        夜间只做简短回答，不展开解释、不推课程；回答末尾固定一句就医提示。
       </p>
+
+      <div className="flex justify-end">
+        <NightEntries
+          open={panelOpen}
+          panelId="night-entries-page"
+          onToggle={() => setPanelOpen((v) => !v)}
+          onSelect={(id) => {
+            setPanelOpen(false)
+            if (id === 'handoff') {
+              router.push(`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=night`)
+              return
+            }
+            requestAnimationFrame(() => inputRef.current?.focus())
+          }}
+        />
+      </div>
 
       {view ? (
         <p
@@ -257,6 +284,13 @@ export default function NightPage() {
           </button>
         ))}
       </div>
+
+      {rephraseHint ? (
+        <p className="text-meta text-ink-600">
+          {rephraseHint}
+          <PlaceholderBadge />
+        </p>
+      ) : null}
 
       <form
         className="mt-auto flex gap-2"

@@ -7,7 +7,7 @@
  */
 
 export const NIGHT_GREETING_TEXT =
-  '你好，夜间我尽量简短：直接说哪里不舒服（漏气、憋闷、口干、面罩压迫），或转人工。'
+  '你好，我在。夜间只做简短回答：你是漏气、憋闷、口干，还是面罩不舒服？如果胸痛、明显气促或晕厥，请立即拨打 120。'
 
 /** 问候只留一个可执行出口，避免出现死链 */
 export const NIGHT_GREETING_EXITS: readonly string[] = ['转人工']

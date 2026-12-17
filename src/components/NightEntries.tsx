@@ -1,24 +1,45 @@
 /**
- * 夜间模式的「我能做什么」入口（PG-13 / AC-27）。
+ * 夜间模式的「夜间可以做什么」入口（PG-13 / FR-MON-12 / AC-27）。
  *
  * 夜间不可跳转 `/capabilities`、`/sessions` 等白天页面（会被夜间守卫拦回）。
- * 这里改为打开页内底部面板，只列夜间可用项：不适应答、转人工、明早看报告；
- * 入口与每项都保持 44pt 触控目标，native button 支持键盘与 aria-expanded。
+ * 这里改为页内面板，只保留三件最急的事：说说哪里不舒服、转人工、明早看报告；
+ * 「明早看报告」是不可点的信息行（不是禁用按钮），避免看起来像坏掉的功能。
+ * 入口与可点项保持 44pt 触控目标，native button 支持键盘与 aria-expanded。
  */
 
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 
+export const NIGHT_PANEL_TITLE = '夜间可以做什么'
+export const NIGHT_PANEL_NOTE = '现在只保留三件最急的事；其他功能明早可用。'
+export const NIGHT_EMERGENCY_NOTE = '胸痛、明显气促、晕厥或意识不清，请立即拨打 120。'
+
 export interface NightEntryItem {
   id: 'symptom' | 'handoff' | 'report'
-  label: string
+  title: string
   note: string
-  disabled?: boolean
+  /** null 表示不可点的信息行 */
+  action: string | null
 }
 
 export const NIGHT_ENTRY_ITEMS: readonly NightEntryItem[] = [
-  { id: 'symptom', label: '不适应答', note: '直接说哪里不舒服' },
-  { id: 'handoff', label: '转人工', note: '交给人工同事' },
-  { id: 'report', label: '明早看报告', note: '明早 6 点后在首页看晨间摘要', disabled: true },
+  {
+    id: 'symptom',
+    title: '说说哪里不舒服',
+    note: '漏气、憋闷、口干、面罩压迫，说一句就行。',
+    action: '开始说',
+  },
+  {
+    id: 'handoff',
+    title: '转人工',
+    note: '持续不舒服、说不清，或需要人帮你处理。',
+    action: '转人工',
+  },
+  {
+    id: 'report',
+    title: '明早看报告',
+    note: '夜间不展开报告和趋势，明早 7 点后可在首页查看。',
+    action: null,
+  },
 ]
 
 export interface NightEntriesProps {
@@ -36,7 +57,7 @@ export function NightEntries({
   open,
   onToggle,
   onSelect,
-  triggerLabel = '我能做什么',
+  triggerLabel = NIGHT_PANEL_TITLE,
   panelId,
   hideTrigger = false,
 }: NightEntriesProps) {
@@ -58,38 +79,37 @@ export function NightEntries({
           id={panelId}
           className="mt-2 rounded-card border border-night-line bg-night-bg p-3"
           role="group"
-          aria-label="夜间可用"
+          aria-label={NIGHT_PANEL_TITLE}
         >
-          <p className="text-meta text-night-text">
-            夜间可用
+          <p className="text-sm font-medium text-night-text">
+            {NIGHT_PANEL_TITLE}
             <PlaceholderBadge />
           </p>
+          <p className="mt-0.5 text-meta text-night-text">{NIGHT_PANEL_NOTE}</p>
           <div className="mt-2 flex flex-col gap-2">
             {NIGHT_ENTRY_ITEMS.map((item) =>
-              item.disabled ? (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="min-h-touch rounded border border-night-line px-3 py-2 text-left text-sm text-night-text opacity-60"
-                >
-                  {item.label}
-                  <span className="ml-2 text-meta">{item.note}</span>
-                </button>
+              item.action === null ? (
+                // 不可点的信息行：只读，不渲染 button/链接
+                <div key={item.id} className="rounded border border-night-line px-3 py-2 text-sm text-night-text">
+                  <p className="font-medium">{item.title}</p>
+                  <p className="mt-0.5 text-meta">{item.note}</p>
+                </div>
               ) : (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelect(item.id as 'symptom' | 'handoff')}
-                  className="min-h-touch rounded border border-night-line px-3 py-2 text-left text-sm text-night-text"
-                >
-                  {item.label}
-                  <span className="ml-2 text-meta">{item.note}</span>
-                </button>
+                <div key={item.id} className="rounded border border-night-line px-3 py-2 text-sm text-night-text">
+                  <p className="font-medium">{item.title}</p>
+                  <p className="mt-0.5 text-meta">{item.note}</p>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(item.id as 'symptom' | 'handoff')}
+                    className="mt-1 min-h-touch min-w-touch rounded border border-night-line px-3 text-sm text-night-text"
+                  >
+                    {item.action}
+                  </button>
+                </div>
               ),
             )}
           </div>
+          <p className="mt-2 text-meta text-action-700">{NIGHT_EMERGENCY_NOTE}</p>
         </div>
       ) : null}
     </div>
