@@ -14,6 +14,7 @@ import { useCohortBootstrap } from '@/components/CohortBootstrap'
 import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
 import {
   PB3_CHAT_HREF,
+  PB3_QUICK_ASK_HREF,
   PB3_QUICK_ASK_LABEL,
   homeEmptyKind,
   isNoDeviceCohort,
@@ -55,15 +56,14 @@ const CAPABILITIES = [
   { href: '/capabilities', label: '生活方式', status: '首发版本不含' },
 ] as const
 
-/** 今夜待办 ≤3 条，按「安全 > 时间紧 > 依从」排序（§5.1.2） */
+/**
+ * 今夜待办 ≤3 条，按「安全 > 时间紧 > 依从」排序（§5.1.2）
+ */
 const TODOS = [
   { label: '睡前就绪清单', detail: '3 条待确认', action: '去完成', href: '/readiness' },
   { label: '面罩贴合检查', detail: '戴上前后各一次', action: '看步骤', href: '/prewear' },
   { label: '23:30 后免打扰', detail: '已开启', action: '查看', href: '/messages' },
 ] as const
-
-/** 快捷提问：2–4 条完整问句，点击直接进对话并带上问题（§5.1.2） */
-const QUICK_ASKS = ['昨晚漏气为什么高', 'AHI 4.1 算好吗', '这周趋势怎么样'] as const
 
 interface ChurnState {
   signal: string | null
@@ -74,6 +74,16 @@ interface ChurnState {
   care: { text: string; options: string[] } | null
   ticket: { id: string } | null
 }
+
+/**
+ * 快捷提问：2–4 条完整问句，点击直接进对话并带上问题（§5.1.2）。
+ * 原「AHI 4.1 算好吗」需要单夜结论，超出 M1；改为近 7 天趋势并标注范围。
+ */
+const QUICK_ASKS = [
+  { label: '昨晚漏气为什么高', question: '昨晚漏气为什么高' },
+  { label: '这周 AHI 趋势怎么样', question: '这周 AHI 趋势怎么样', note: '近 7 天' },
+  { label: '这周趋势怎么样', question: '这周趋势怎么样' },
+] as const
 
 function HomeInner() {
   const params = useSearchParams()
@@ -363,15 +373,18 @@ function HomeInner() {
             ? null
             : QUICK_ASKS.map((q) => (
                 <Link
-                  key={q}
-                  href={`/chat?q=${encodeURIComponent(q)}`}
+                  key={q.label}
+                  href={`/chat?q=${encodeURIComponent(q.question)}`}
                   className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
                 >
-                  {q}
+                  {q.label}
+                  {'note' in q ? (
+                    <span className="ml-1 text-meta text-ink-600">（{q.note}）</span>
+                  ) : null}
                 </Link>
               ))}
           <Link
-            href={PB3_CHAT_HREF}
+            href={PB3_QUICK_ASK_HREF}
             className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
           >
             {PB3_QUICK_ASK_LABEL}

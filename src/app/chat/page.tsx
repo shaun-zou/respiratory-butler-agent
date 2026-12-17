@@ -16,6 +16,7 @@ import {
   PB3_COHORT,
   PB3_PROMPT,
   PB3_QUICK_ASK_LABEL,
+  PB3_QUICK_ASK_PROMPT,
   parseCohort,
   resolveExitAction,
   shouldShowSelfCheckNote,
@@ -316,7 +317,7 @@ function ChatInner() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => void send(PB3_PROMPT, PB3_COHORT)}
+                onClick={() => void send(PB3_QUICK_ASK_PROMPT, PB3_COHORT)}
                 className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
               >
                 {PB3_QUICK_ASK_LABEL}

@@ -16,6 +16,7 @@ import { computeNightMetrics } from '@/lib/rules/metrics'
 import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 import { encodeEvent, splitFirstChunk, STAGE_TEXT, STREAM_TIMEOUT_MS, type StreamEvent } from '@/lib/chat/stream'
 import { buildChatTurnEvents, type EntrySource } from '@/lib/tracking/chat-events'
+import { shouldLoadDeviceData } from '@/lib/chat/pb3'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import type { CommonProps } from '@/lib/tracking/events'
 import { APP_VERSION } from '@/lib/version'
@@ -215,16 +216,25 @@ export async function POST(req: Request) {
     }
   }
 
-  let timer: ReturnType<typeof setTimeout> | null = null
-  const raced = await Promise.race([
-    loadChatData(),
-    new Promise<'timeout'>((resolve) => {
-      timer = setTimeout(() => resolve('timeout'), STREAM_TIMEOUT_MS)
-    }),
-  ])
-  if (timer) clearTimeout(timer)
-  const timedOut = raced === 'timeout'
-  const data = timedOut ? null : raced
+  // PB-3 无设备：不加载设备指标/事件，避免回答引用不存在的设备数据
+  const needsDeviceData = shouldLoadDeviceData(b.cohort)
+  let timedOut = false
+  let data: ChatData | null = null
+  if (needsDeviceData) {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const raced = await Promise.race([
+      loadChatData(),
+      new Promise<'timeout'>((resolve) => {
+        timer = setTimeout(() => resolve('timeout'), STREAM_TIMEOUT_MS)
+      }),
+    ])
+    if (timer) clearTimeout(timer)
+    if (raced === 'timeout') {
+      timedOut = true
+    } else {
+      data = raced
+    }
+  }
   const session = getSession(b.sessionId)
   // 客户端回传的档位只能作为下限参考，服务端仍按「只升不降」合并
   const sessionWithTier: ChatSessionState = b.sessionTier

@@ -16,7 +16,9 @@ import {
   PB3_CHAT_HREF,
   PB3_COHORT,
   PB3_PROMPT,
+  PB3_QUICK_ASK_HREF,
   PB3_QUICK_ASK_LABEL,
+  PB3_QUICK_ASK_PROMPT,
   homeEmptyKind,
   parseCohort,
   resolveExitAction,
@@ -87,10 +89,14 @@ describe('对话 cohort：URL 读取、默认 PB-2、透传 /api/chat', () => {
   it('PB-3 入口与首页/对话快捷提问都携带 cohort', () => {
     expect(PB3_CHAT_HREF).toContain('cohort=PB-3')
     expect(decodeURIComponent(PB3_CHAT_HREF)).toContain(PB3_PROMPT)
+    expect(PB3_QUICK_ASK_HREF).toContain('cohort=PB-3')
+    expect(decodeURIComponent(PB3_QUICK_ASK_HREF)).toContain(PB3_QUICK_ASK_PROMPT)
     expect(app('page.tsx')).toContain('PB3_QUICK_ASK_LABEL')
-    expect(app('page.tsx')).toContain('href={PB3_CHAT_HREF}')
+    expect(app('page.tsx')).toContain('href: PB3_CHAT_HREF')
+    expect(app('page.tsx')).toContain('href={PB3_QUICK_ASK_HREF}')
     expect(app('chat/page.tsx')).toContain('PB3_QUICK_ASK_LABEL')
     expect(app('chat/page.tsx')).toContain('send(PB3_PROMPT, PB3_COHORT)')
+    expect(app('chat/page.tsx')).toContain('send(PB3_QUICK_ASK_PROMPT, PB3_COHORT)')
     expect(PB3_QUICK_ASK_LABEL).toBe('打鼾/憋醒要不要就医')
   })
 })

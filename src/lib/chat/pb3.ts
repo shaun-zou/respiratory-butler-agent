@@ -18,8 +18,15 @@ export const DEFAULT_COHORT = 'PB-2' as const
 export const PB3_QUICK_ASK_LABEL = '打鼾/憋醒要不要就医'
 /** PB-3 入口问题：只问就医提示，不诱导自评结论 */
 export const PB3_PROMPT = '晚上打鼾、白天犯困，需要检查吗？'
-/** 首页「没有设备？先聊聊」与快捷提问共用的 PB-3 对话落点 */
+/**
+ * 快捷卡片问法：命中边界场景（AA-6），回答「不能诊断 + 整理就医材料」，
+ * 比「要不要就医」更贴近 M1 已支持的确定性能力。
+ */
+export const PB3_QUICK_ASK_PROMPT = '打鼾、憋醒是不是睡眠呼吸暂停？'
+/** 首页「没有设备？先聊聊」用的 PB-3 对话落点 */
 export const PB3_CHAT_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_PROMPT)}`
+/** 快捷卡片专用的 PB-3 对话落点 */
+export const PB3_QUICK_ASK_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_QUICK_ASK_PROMPT)}`
 
 /** AR-24 出口动作文案（核心拒答话术不变，只把无落点的按钮换成真实动作） */
 export const AR24_CHAT_EXIT = '先聊聊'
@@ -33,6 +40,11 @@ export function parseCohort(value: string | null | undefined): Cohort {
 /** PB-3 即无设备关注者：首页不进入取数，也不显示「昨夜未使用」 */
 export function isNoDeviceCohort(cohort: Cohort): boolean {
   return cohort === PB3_COHORT
+}
+
+/** PB-3 无设备态不加载设备指标/事件，避免回答引用不存在的设备数据 */
+export function shouldLoadDeviceData(cohort: Cohort): boolean {
+  return cohort !== PB3_COHORT
 }
 
 export type HomeEmptyKind = 'no_device' | 'not_used' | null

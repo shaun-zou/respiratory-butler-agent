@@ -1,12 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { createDb, type Db } from '@/lib/db/client'
-import { SEED_DEVICE_SN, SEED_PLAN, seedDatabase } from '@/lib/db/seed'
+import { SEED_DEVICE_SN, SEED_NAP_NIGHT_DATE, SEED_PLAN, seedDatabase } from '@/lib/db/seed'
 import { telemetrySegments } from '@/lib/db/schema'
 
 let db: Db
 let close: () => Promise<void>
 let result: Awaited<ReturnType<typeof seedDatabase>>
+
+function localDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 beforeAll(async () => {
   const created = await createDb({ migrateOnCreate: true })
@@ -81,15 +85,17 @@ describe('数据库迁移与种子（T0-2 / T0-7）', () => {
   })
 
   it('断连夜只有 2 段', async () => {
+    const date = SEED_PLAN.find((p) => p.kind === 'disconnect')!.nightDate
     const rows = await db.execute(
-      sql`select count(*)::int as n from telemetry_segments where night_date = '2026-03-08'`,
+      sql`select count(*)::int as n from telemetry_segments where night_date = ${date}`,
     )
     expect((rows.rows[0] as { n: number }).n).toBe(2)
   })
 
   it('脏夜质量为 D 且带原因', async () => {
+    const date = SEED_PLAN.find((p) => p.kind === 'dirty')!.nightDate
     const rows = await db.execute(
-      sql`select quality, quality_reasons from telemetry_segments where night_date = '2026-03-21' limit 1`,
+      sql`select quality, quality_reasons from telemetry_segments where night_date = ${date} limit 1`,
     )
     const row = rows.rows[0] as { quality: string; quality_reasons: Array<{ code: string }> }
     expect(row.quality).toBe('D')
@@ -107,7 +113,7 @@ describe('数据库迁移与种子（T0-2 / T0-7）', () => {
   it('补觉段与当晚治疗夜的同段序号共存（靠 is_nap 区分）', async () => {
     const rows = await db.execute(
       sql`select is_nap, count(*)::int as n from telemetry_segments
-          where night_date = '2026-03-11' and segment_no = 1 group by is_nap order by is_nap`,
+          where night_date = ${SEED_NAP_NIGHT_DATE} and segment_no = 1 group by is_nap order by is_nap`,
     )
     const byFlag = rows.rows as Array<{ is_nap: boolean; n: number }>
     expect(byFlag).toHaveLength(2)
@@ -154,7 +160,7 @@ describe('数据库迁移与种子（T0-2 / T0-7）', () => {
 
   it('补觉段入库但按 is_nap 单独记账', async () => {
     const rows = await db.execute(
-      sql`select count(*)::int as n from telemetry_segments where night_date = '2026-03-11' and is_nap = true`,
+      sql`select count(*)::int as n from telemetry_segments where night_date = ${SEED_NAP_NIGHT_DATE} and is_nap = true`,
     )
     // 补觉发生在 2026-03-11 14:00，resolveNight 归到当天
     expect((rows.rows[0] as { n: number }).n).toBe(1)
@@ -185,6 +191,75 @@ describe('数据库迁移与种子（T0-2 / T0-7）', () => {
       // 断连夜故意缺第 2 段（hi=3, n=2），跳号是预期行为
       expect(r.hi).toBeGreaterThanOrEqual(r.n)
     }
+  })
+
+  it('种子平移到最近 30 天，最后一夜是昨晚且为 normal', () => {
+    const dates = SEED_PLAN.map((p) => p.nightDate).sort()
+    expect(new Set(dates).size).toBe(30)
+    expect(SEED_PLAN.at(-1)!.kind).toBe('normal')
+
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    expect(SEED_PLAN.at(-1)!.nightDate).toBe(localDate(yesterday))
+
+    for (let i = 1; i < dates.length; i += 1) {
+      const prev = new Date(`${dates[i - 1]}T12:00:00`)
+      prev.setDate(prev.getDate() + 1)
+      expect(dates[i], `第 ${i} 夜不连续`).toBe(localDate(prev))
+    }
+  })
+
+  it('最新一夜指标自洽：使用时长 > 0、AHI > 0、漏气 P95 > 中位数、A 级', async () => {
+    const latest = SEED_PLAN.at(-1)!.nightDate
+    const rows = await db.execute(
+      sql`select usage_minutes, event_index, leak_median, leak_p95, quality
+          from telemetry_segments where night_date = ${latest} and is_nap = false`,
+    )
+    const segments = rows.rows as Array<{
+      usage_minutes: number
+      event_index: number
+      leak_median: number
+      leak_p95: number
+      quality: string
+    }>
+    expect(segments.length).toBeGreaterThan(0)
+    for (const s of segments) {
+      expect(s.usage_minutes).toBeGreaterThan(0)
+      expect(s.event_index).toBeGreaterThan(0)
+      expect(s.leak_p95).toBeGreaterThan(s.leak_median)
+      expect(s.quality).toBe('A')
+    }
+  })
+
+  it('30 夜 A 级夜 AHI 与使用时长平滑，不随机跳变', async () => {
+    const rows = await db.execute(
+      sql`select night_date, avg((event_index)::numeric) as ahi, sum((usage_minutes)::numeric) as usage
+          from telemetry_segments
+          where is_nap = false and quality = 'A'
+          group by night_date`,
+    )
+    const nights = rows.rows as Array<{ night_date: string; ahi: number; usage: number }>
+    // 断连/短夜会自然缩短使用时长，平滑性只看完整 normal/leak 夜
+    const stableDates = new Set(
+      SEED_PLAN.filter((p) => p.kind === 'normal' || p.kind === 'leak').map((p) => p.nightDate),
+    )
+    const stable = nights.filter((n) => stableDates.has(n.night_date))
+    expect(stable.length).toBeGreaterThan(15)
+    const ahis = stable.map((n) => Number(n.ahi))
+    const usages = stable.map((n) => Number(n.usage))
+    expect(Math.max(...ahis) - Math.min(...ahis)).toBeLessThanOrEqual(2)
+    expect(Math.min(...usages)).toBeGreaterThanOrEqual(360)
+    expect(Math.max(...usages)).toBeLessThanOrEqual(540)
+  })
+
+  it('补觉不进入治疗夜口径，且时长明显短于整夜', async () => {
+    const rows = await db.execute(
+      sql`select night_date, usage_minutes from telemetry_segments where is_nap = true`,
+    )
+    const naps = rows.rows as Array<{ night_date: string; usage_minutes: number }>
+    expect(naps).toHaveLength(1)
+    expect(naps[0]!.night_date).toBe(SEED_NAP_NIGHT_DATE)
+    expect(Number(naps[0]!.usage_minutes)).toBeLessThan(120)
   })
 
   it('schema 导出与表名一致', () => {

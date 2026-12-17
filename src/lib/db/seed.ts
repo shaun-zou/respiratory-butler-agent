@@ -17,21 +17,46 @@ export const SEED_USER_ID = 'u-seed-1'
 export const SEED_DEVICE_SN = 'SIM-001'
 export const SEED_MODEL = 'SIM-100'
 
-/** 30 晚的配方分布 */
+/** 本地日期（YYYY-MM-DD），避免 UTC 偏移把「昨夜」挪到前一天 */
+function localDate(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+/** 最近 30 个治疗夜：以今天为锚，昨晚为最后一夜（与 APP_NOW / 演示日期一致） */
+export function recentSeedDates(now = new Date()): string[] {
+  const dates: string[] = []
+  for (let i = 29; i >= 0; i -= 1) {
+    const d = new Date(now)
+    d.setHours(12, 0, 0, 0)
+    d.setDate(d.getDate() - 1 - i)
+    dates.push(localDate(d))
+  }
+  return dates
+}
+
+/** 30 晚的配方分布：最后一夜保持 normal，避免「昨夜」落在脏夜 */
 export const SEED_PLAN: Array<{ nightDate: string; kind: NightKind }> = (() => {
   const kinds: NightKind[] = [
     'normal', 'normal', 'normal', 'leak', 'normal',
     'normal', 'disconnect', 'normal', 'normal', 'normal',
     'backfill', 'normal', 'normal', 'leak', 'normal',
-    'normal', 'short', 'normal', 'normal', 'dirty',
-    'normal', 'normal', 'leak', 'normal', 'disconnect',
-    'normal', 'normal', 'backfill', 'normal', 'dirty',
+    'normal', 'short', 'normal', 'normal', 'normal',
+    'dirty', 'normal', 'leak', 'dirty', 'disconnect',
+    'normal', 'normal', 'backfill', 'normal', 'normal',
   ]
-  return kinds.map((kind, i) => {
-    const day = 2 + i
-    const nightDate = `2026-03-${String(day).padStart(2, '0')}`
-    return { nightDate, kind }
-  })
+  const dates = recentSeedDates()
+  return kinds.map((kind, i) => ({ nightDate: dates[i]!, kind }))
+})()
+
+/** 补觉基准日：取第 10 个治疗夜，resolveNight 归到次日 14:00 */
+export const SEED_NAP_BASE_DATE = SEED_PLAN[9]!.nightDate
+export const SEED_NAP_NIGHT_DATE = (() => {
+  const d = new Date(`${SEED_NAP_BASE_DATE}T12:00:00`)
+  d.setDate(d.getDate() + 1)
+  return localDate(d)
 })()
 
 export interface SeedResult {
@@ -102,7 +127,7 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
       nightDate: plan.nightDate,
       deviceSn: SEED_DEVICE_SN,
       model: SEED_MODEL,
-      seed: 1000 + plan.nightDate.charCodeAt(9),
+      seed: 1000 + Number(plan.nightDate.replaceAll('-', '')) % 1_000_000,
     })
     const { inserted } = ingestSegments([], segs)
     const sorted = sortSegments(inserted)
@@ -118,7 +143,7 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
   }
 
   // 一段白天补觉：单独记账，不并入当夜达标判定
-  const nap = simulateNap('2026-03-10', SEED_DEVICE_SN, 99)
+  const nap = simulateNap(SEED_NAP_BASE_DATE, SEED_DEVICE_SN, 99)
   const napQuality = assessQuality([nap])
   await db.insert(telemetrySegments).values(
     toRow(nap, napQuality.quality, napQuality.reasons.map((r) => ({ code: r.code, detail: r.detail }))),
