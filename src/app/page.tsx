@@ -94,6 +94,7 @@ function HomeInner() {
     cookie: choice,
     deviceBound: bootstrap.deviceBound,
     deviceAgeDays: bootstrap.deviceAgeDays,
+    demoLapse,
     forceFirstRun,
   })
   const cohort = entry.cohort

@@ -118,11 +118,21 @@ describe('转人工 · 对话原文', () => {
     expect(html({ recentMessages: [{ role: 'agent', content: '坐席备注' }] })).toContain('无对话记录')
   })
 
-  it('转人工页接线：默认展开原文，并保留原摘要入口', () => {
-    expect(HANDOFF_SRC).toContain('<HandoffTranscript contextSummary={selected.contextSummary} />')
-    expect(HANDOFF_SRC).toContain('查看已带过去的信息')
-    // 原文区块本身默认展开（无 details），折叠的仍是原摘要
+  it('转人工页接线：原文收进「查看已带过去的信息」，默认折叠且顶部不重复', () => {
+    const details = HANDOFF_SRC.slice(HANDOFF_SRC.indexOf('查看已带过去的信息') - 80, HANDOFF_SRC.indexOf('</details>') + 10)
+    expect(details).toContain('<details')
+    expect(details).not.toContain('open')
+    expect(details).toContain('<HandoffTranscript contextSummary={selected.contextSummary} />')
+    // 顶部横幅只说数据夜晚数，不再重复「最近 N 轮对话」
+    expect(HANDOFF_SRC).not.toContain('轮对话和')
+    expect(HANDOFF_SRC).not.toContain('这次没有可展示的对话记录')
     expect(TRANSCRIPT_COMPONENT_SRC).not.toContain('<details')
     expect(TRANSCRIPT_COMPONENT_SRC).toContain('无对话记录')
+  })
+
+  it('折叠区压缩展示：角色与时间同行、原文可换行', () => {
+    expect(TRANSCRIPT_COMPONENT_SRC).toContain('divide-y')
+    expect(TRANSCRIPT_COMPONENT_SRC).toContain('break-words')
+    expect(TRANSCRIPT_COMPONENT_SRC).not.toContain('<Section')
   })
 })

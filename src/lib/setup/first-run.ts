@@ -55,16 +55,19 @@ export function cohortFromDeviceAge(ageDays: number | null): Cohort {
  * 首页唯一分流口径。
  *
  * - 显式 cohort 参数优先（保留 ?cohort=PB-3 演示开关）；
+ * - 演示流失 `?demo=lapse` 与显式 cohort 一样绕过三态门（仅非生产由调用方判定）；
  * - cookie 选「没有」→ PB-3；选「有」且未绑定 → 只引导 /setup，不显示 PB-3；
  * - 已绑定 → 按绑定日期分 PB-1/PB-2，拿不到日期默认 PB-2；
- * - 以上都没有 → 首次三态门，不取数。
+ * - 只有以上都没有（无明确 cohort/demo、无 cookie、无绑定）→ 首次三态门，不取数。
  */
 export function resolveHomeEntry(input: {
   param: string | null
   cookie: string | null
   deviceBound: boolean
   deviceAgeDays: number | null
-  /** 演示强制首次开通：忽略 cookie 与种子设备绑定 */
+  /** 演示流失：?demo=lapse 直接进首页，避开首次三态门 */
+  demoLapse?: boolean
+  /** 演示强制首次开通：忽略 cookie、demo 与种子设备绑定 */
   forceFirstRun?: boolean
 }): HomeEntry {
   if (input.forceFirstRun) {
@@ -78,6 +81,10 @@ export function resolveHomeEntry(input: {
       showTodos: input.param !== PB3_COHORT,
       source: 'param',
     }
+  }
+
+  if (input.demoLapse) {
+    return { cohort: DEFAULT_COHORT, gate: null, showTodos: true, source: 'default' }
   }
 
   const choice = parseChoiceCookie(input.cookie)

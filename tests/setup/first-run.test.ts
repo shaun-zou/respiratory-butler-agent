@@ -159,3 +159,33 @@ describe('首页三态门接入', () => {
     expect(HOME).toContain('{PB3_QUICK_ASK_LABEL}')
   })
 })
+
+describe('三态门优先级：显式 cohort / demo 绕过，firstRun 强制', () => {
+  it('?cohort=PB-3 绕过三态门，即使无 cookie、无绑定', () => {
+    const entry = resolveHomeEntry({ ...firstOpen, param: 'PB-3' })
+    expect(entry).toMatchObject({ cohort: 'PB-3', gate: null, showTodos: false, source: 'param' })
+  })
+
+  it('?demo=lapse 绕过三态门，默认 PB-2 并显示首页内容', () => {
+    const entry = resolveHomeEntry({ ...firstOpen, demoLapse: true })
+    expect(entry).toMatchObject({ cohort: 'PB-2', gate: null, showTodos: true })
+  })
+
+  it('?firstRun=1 优先于 cohort 与 demo，强制显示三态门', () => {
+    const entry = resolveHomeEntry({ ...firstOpen, param: 'PB-3', demoLapse: true, forceFirstRun: true })
+    expect(entry).toMatchObject({ gate: 'gate', showTodos: false })
+    expect(entry.cohort).toBe('PB-2')
+  })
+
+  it('production 忽略 demo：demoLapse 关闭时仍按首次三态门处理', () => {
+    // 生产下 bootstrap.demoLapse=false，页面不会把 demoLapse 传成 true
+    const entry = resolveHomeEntry({ ...firstOpen, demoLapse: false })
+    expect(entry.gate).toBe('gate')
+  })
+
+  it('首页接线：demoLapse 传给分流，layout 用非生产开关', () => {
+    expect(HOME).toContain('demoLapse,')
+    expect(HOME).toContain("params.get('demo') === 'lapse' && bootstrap.demoLapse")
+    expect(LAYOUT).toContain('demoLapseEnabled(process.env)')
+  })
+})
