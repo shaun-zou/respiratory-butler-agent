@@ -286,6 +286,8 @@ describe('澄清策略', () => {
   it('意图澄清最多给 3 个候选', () => {
     const t = clarifyIntent(['INT-01', 'INT-02', 'INT-03', 'INT-04'])
     expect(t.options).toHaveLength(3)
-    expect(t.options).toContain('设备使用')
+    // QC-5：设备候选用自然表述，不再显示「设备使用」
+    expect(t.options).toContain('机器/面罩')
+    expect(t.options).not.toContain('设备使用')
   })
 })

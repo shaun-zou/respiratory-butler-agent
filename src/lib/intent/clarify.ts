@@ -5,6 +5,7 @@
  */
 
 import type { IntentId } from '@/lib/intent/taxonomy'
+import { DEVICE_CLARIFY_OPTION } from '@/lib/chat/device-clarify'
 
 export const MAX_CLARIFY_ROUNDS = 2
 export const MAX_CLARIFY_ROUNDS_NIGHT = 1
@@ -56,7 +57,8 @@ export function averageRounds(states: ClarifyState[]): number {
 /** 意图不明时的澄清：给 2–3 个具体候选 */
 export function clarifyIntent(candidates: IntentId[]): ClarifyTurn {
   const names: Record<string, string> = {
-    'INT-01': '设备使用',
+    // QC-5：设备候选用自然表述，避免「设备使用」被当成使用时长/数据
+    'INT-01': DEVICE_CLARIFY_OPTION,
     'INT-02': '数据解读',
     'INT-03': '身体不适',
     'INT-04': '耗材购买',

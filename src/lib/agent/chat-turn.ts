@@ -59,6 +59,7 @@ import {
   rememberAdvice,
   type StoredAdvice,
 } from '@/lib/chat/apply-advice'
+import { deviceClarifyTurn, isBareDeviceQuestion } from '@/lib/chat/device-clarify'
 import type { FactField } from '@/lib/guard/postcheck'
 import type { TemplateVars } from '@/lib/agent/templates'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
@@ -134,7 +135,11 @@ export interface ChatTurnInput {
   at?: Date
   data?: ChatData | null
   /** 语义动作：出口「照这个做」带动作标识，跳过意图分类，直接按上一条建议确认 */
-  action?: { type: 'apply_advice'; adviceId?: string | null } | null
+  action?:
+    | { type: 'apply_advice'; adviceId?: string | null }
+    /** QC-5：点「机器/面罩」候选，返回二次分流引导，不把分类词当普通文本发送 */
+    | { type: 'device_clarify' }
+    | null
 }
 
 export interface ChatTurnOutput {
@@ -584,6 +589,75 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
       slots: prev.slots,
       missingSlots: [],
       clarify: null,
+      tools: [],
+      steps,
+      lapse: null,
+      relax: null,
+    })
+  }
+
+  // QC-5：设备候选项只做二次分流，不把「机器/面罩」当普通文本送去判档（禁止落 AR-03）
+  if (
+    input.action?.type === 'device_clarify' ||
+    (input.action == null && isBareDeviceQuestion(input.text))
+  ) {
+    const turn = deviceClarifyTurn()
+    steps.push(5, 8, 9, 10, 11, 12, 13)
+
+    // 已达澄清上限仍说不清：不再追问，按既有降级给两个出口（含转人工）
+    if (prev.clarifyRounds >= maxRounds(isMinimalMode(at))) {
+      const d = degrade({ kind: 'INTENT' })
+      const injected = injectDisclaimers(d.text, ['SA-1'])
+      const check = postCheck({
+        text: injected.text,
+        tier: 'LB-1',
+        requiredDisclaimers: ['SA-1'],
+        disclaimerContext: {},
+      })
+      return finalizeTurn(input, prev, {
+        text: injected.text,
+        tier: escalateTier(prev.tier, 'LB-1'),
+        ruleIds: [],
+        disclaimers: ['SA-1'],
+        shortCircuited: false,
+        degraded: 'INTENT',
+        postCheckPassed: check.passed,
+        requiresHandoff: false,
+        exits: d.nextActions.slice(0, 2),
+        checklist: d.nextActions,
+        scenario: null,
+        intent: null,
+        confidence: 0,
+        slots: prev.slots,
+        missingSlots: [],
+        clarify: null,
+        tools: [],
+        steps,
+        lapse: null,
+        relax: null,
+      })
+    }
+
+    const text = [turn.question, ...turn.options.map((o) => `· ${o}`)].join('\n')
+    const injected = injectDisclaimers(text, ['SA-1'])
+    const check = postCheck({ text: injected.text, tier: 'LB-1', requiredDisclaimers: ['SA-1'] })
+    return finalizeTurn(input, prev, {
+      text: injected.text,
+      tier: escalateTier(prev.tier, 'LB-1'),
+      ruleIds: [],
+      disclaimers: ['SA-1'],
+      shortCircuited: false,
+      degraded: null,
+      postCheckPassed: check.passed,
+      requiresHandoff: false,
+      exits: [...turn.options],
+      checklist: [],
+      scenario: null,
+      intent: null,
+      confidence: 0,
+      slots: prev.slots,
+      missingSlots: [],
+      clarify: { slot: turn.slot, question: turn.question, options: turn.options },
       tools: [],
       steps,
       lapse: null,

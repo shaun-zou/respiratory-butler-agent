@@ -28,7 +28,7 @@ const CHAT_PAGE = readFileSync(join(process.cwd(), 'src/app/chat/page.tsx'), 'ut
 const CHAT_ROUTE = readFileSync(join(process.cwd(), 'src/app/api/chat/route.ts'), 'utf8')
 
 const AT = new Date('2026-03-11T08:00:00Z')
-const CLARIFY_OPTIONS = ['设备使用', '数据解读', '身体不适']
+const CLARIFY_OPTIONS = ['设备使用', '机器/面罩', '数据解读', '身体不适']
 
 /** 第一轮：AA-2 漏气 */
 function askLeak() {

@@ -41,10 +41,14 @@ const Body = z.object({
   entrySource: z.enum(['home', 'push', 'voice', 'report_page', 'handoff']).default('home'),
   /** 语义动作：出口「照这个做」不走意图分类，按上一条建议直接确认 */
   action: z
-    .object({
-      type: z.literal('apply_advice'),
-      adviceId: z.string().min(1).max(120).nullable().optional(),
-    })
+    .discriminatedUnion('type', [
+      z.object({
+        type: z.literal('apply_advice'),
+        adviceId: z.string().min(1).max(120).nullable().optional(),
+      }),
+      // QC-5：点「机器/面罩」候选，返回二次分流引导，不把分类词当普通文本
+      z.object({ type: z.literal('device_clarify') }),
+    ])
     .optional(),
 })
 
@@ -353,8 +357,8 @@ export async function POST(req: Request) {
     advice: out.adviceInfo
       ? { id: out.adviceInfo.id, scenario: out.adviceInfo.scenario }
       : null,
-    /** 动作确认话术为新增文案，按「示例数据，待审核」标注 */
-    placeholder: b.action?.type === 'apply_advice',
+    /** 动作确认/二次分流话术为新增文案，按「示例数据，待审核」标注 */
+    placeholder: b.action?.type === 'apply_advice' || b.action?.type === 'device_clarify',
     ruleVersion: defaultRegistry.ruleVersion,
     firstTokenMs,
     validTurnIndex: persistence.turnIndex,

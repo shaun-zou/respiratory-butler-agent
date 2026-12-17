@@ -152,7 +152,9 @@ function ChatInner() {
   async function send(
     text: string,
     nextCohort: Cohort = cohort,
-    action?: { type: 'apply_advice'; adviceId: string; scenario?: string | null },
+    action?:
+      | { type: 'apply_advice'; adviceId: string; scenario?: string | null }
+      | { type: 'device_clarify' },
   ) {
     if (!text.trim()) return
     if (nextCohort !== cohort) setCohort(nextCohort)
@@ -304,6 +306,19 @@ function ChatInner() {
           key={e}
           type="button"
           onClick={() => applyAdvice(turn)}
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </button>
+      )
+    }
+    if (action === 'device_clarify') {
+      return (
+        <button
+          key={e}
+          type="button"
+          // QC-5：候选不原样发送，改为服务端二次分流引导
+          onClick={() => void send(e, cohort, { type: 'device_clarify' })}
           className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}

@@ -22,7 +22,7 @@ export const TOPIC_LABEL: Record<PrewearingTopic, string> = {
 }
 
 const TOPIC_TERMS: Record<PrewearingTopic, readonly string[]> = {
-  leak: ['漏气', '漏风', '跑气', '面罩漏', '气漏', '嘶嘶响', '漏得厉害'],
+  leak: ['漏气', '漏风', '跑气', '面罩漏', '气漏', '嘶嘶响', '漏得厉害', '戴不牢', '头带松'],
   breathless: ['憋闷', '憋气', '闷得慌', '透不过气', '气不够', '闷', '憋得难受'],
   dry_mouth: ['口干', '嘴干', '嗓子干', '喉咙干', '嘴巴干', '口渴', '嘴里干', '口干舌燥'],
   mask_pressure: ['压红', '压痕', '勒得慌', '勒', '磨破', '压痛', '鼻梁疼', '脸疼', '破皮', '压得疼', '压迫'],
