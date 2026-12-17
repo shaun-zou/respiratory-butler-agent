@@ -3,7 +3,7 @@
  *
  * 锁定：夜间「夜间可以做什么」打开页内面板、会话管理不出死链；
  * 夜间问候用定稿短答不落 AR-03；「就医」出口给 SA-6 + 120/转人工 而不进澄清；
- * 「换个说法」给五类现象词提示、不再重发同一句；夜间 3 句 / 两出口保持不变。
+ * 「重新描述」给五类现象词提示、不再重发同一句；夜间 3 句 / 两出口保持不变。
  */
 
 import { createElement } from 'react'
@@ -133,9 +133,9 @@ describe('「就医」出口走语义动作', () => {
   })
 })
 
-describe('「换个说法」不再产生重复回答', () => {
+describe('「重新描述」不再产生重复回答', () => {
   const HINT =
-    '没关系，换个说法就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。'
+    '没关系，重新描述就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。'
 
   it('对话页改成聚焦/回填输入，提示定稿五类现象词', () => {
     expect(CHAT_SRC).not.toContain('void send(turns.slice(0, i)')
@@ -143,6 +143,7 @@ describe('「换个说法」不再产生重复回答', () => {
     expect(CHAT_SRC).toContain('setRephraseHint')
     expect(CHAT_SRC).toContain('inputRef.current?.focus()')
     expect(CHAT_SRC).toContain(HINT)
+    expect(CHAT_SRC).toContain('重新描述')
     expect(HINT).toContain('机器响/连不上')
     expect(CHAT_SRC).not.toContain('换个说法再发一次')
   })
@@ -156,7 +157,7 @@ describe('「换个说法」不再产生重复回答', () => {
 
 describe('夜间约束不变', () => {
   it('仍是最多 3 句 + 两个出口', () => {
-    expect(NIGHT_EXITS).toEqual(['换个说法', '转人工'])
+    expect(NIGHT_EXITS).toEqual(['重新描述', '转人工'])
     const view = buildNightView({ text: '漏气', at: NIGHT_AT })
     expect(view.exits).toHaveLength(2)
     const answer = answerAtNight({ text: '漏气', at: NIGHT_AT })

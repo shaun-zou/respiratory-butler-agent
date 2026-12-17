@@ -24,8 +24,8 @@ import { isNightGreeting, NIGHT_GREETING_EXITS, NIGHT_GREETING_TEXT } from '@/li
 /** 回答末尾固定一句（FR-MON-12） */
 export const NIGHT_FIXED_TAIL = '如持续不适请及时就医。'
 
-/** 夜间极简正常回答的固定两个出口（Q2 裁决 / WF-02 / PG-13） */
-export const NIGHT_EXITS: readonly string[] = ['换个说法', '转人工']
+/** 夜间极简正常回答的固定两个出口（Q2 裁决 / WF-02 / PG-13；v1.1 文案改为「重新描述」） */
+export const NIGHT_EXITS: readonly string[] = ['重新描述', '转人工']
 
 /** 连续未命中断路时的两个出口（FR-MON-12） */
 export const NIGHT_CIRCUIT_EXITS: readonly string[] = ['明早联系顾问', '就医']

@@ -208,8 +208,8 @@ async function main(): Promise<void> {
       const view = (await minimal.json()).view
       assert(minimal.status === 200, `状态码 ${minimal.status}`)
       assert((view.exits ?? []).length === 2, `出口数量 ${view.exits?.length}`)
-      // Q2：夜间正常回答固定「换个说法 / 转人工」，不只校验数量
-      assert((view.exits ?? []).join('|') === '换个说法|转人工', `夜间出口文案 ${view.exits?.join('、')}`)
+      // Q2：夜间正常回答固定「重新描述 / 转人工」，不只校验数量
+      assert((view.exits ?? []).join('|') === '重新描述|转人工', `夜间出口文案 ${view.exits?.join('、')}`)
       // 正文句数只算结论 + 动作 + 尾句，SA-1/SA-3 属声明区不计入极简上限
       const bodyParts = [view.conclusion, ...(view.actions ?? []), view.tail].filter(
         (s: string | null | undefined) => typeof s === 'string' && s.trim().length > 0,

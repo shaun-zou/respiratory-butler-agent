@@ -60,16 +60,16 @@ describe('Q1 · 三档标签统一「建议处理」（FR-RPT-07）', () => {
   })
 })
 
-describe('Q2 · 夜间出口固定「换个说法 / 转人工」（FR-MON-12 / WF-02）', () => {
+describe('Q2 · 夜间出口固定「重新描述 / 转人工」（FR-MON-12 / WF-02）', () => {
   it('正常回答固定两个出口，断路保留专用两句', () => {
-    expect([...NIGHT_EXITS]).toEqual(['换个说法', '转人工'])
+    expect([...NIGHT_EXITS]).toEqual(['重新描述', '转人工'])
     expect([...NIGHT_CIRCUIT_EXITS]).toEqual(['明早联系顾问', '就医'])
     expect(buildNightView({ text: '漏气', at: new Date(2026, 2, 11, 2, 30) }).exits).toEqual([
       ...NIGHT_EXITS,
     ])
   })
 
-  it('夜间页把「换个说法」绑定为重述动作，不把按钮字面当提问发送', () => {
+  it('夜间页把「重新描述」绑定为重述动作，不把按钮字面当提问发送', () => {
     const page = read('src/app/night/page.tsx')
     expect(page).toContain('function rephrase')
     expect(page).not.toMatch(/void send\(exit\)/)

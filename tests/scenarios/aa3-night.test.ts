@@ -72,7 +72,7 @@ describe('AA-3 · 夜间极简应答（AC-27）', () => {
     }
   })
 
-  it('20 例正常回答出口精确等于「换个说法 / 转人工」（Q2）', () => {
+  it('20 例正常回答出口精确等于「重新描述 / 转人工」（Q2）', () => {
     for (const text of NIGHT_QUESTIONS) {
       const r = answerAtNight({ text, at: NIGHT })
       expect(r.exits).toEqual([...NIGHT_EXITS])

@@ -46,8 +46,8 @@ describe('PG-05 对话页 · 出口与降级（§5.3.1/§5.3.2）', () => {
     expect(chat).not.toContain('我是健康管理助手，不做诊断、不开处方、不调整治疗参数。')
   })
 
-  it('降级气泡给「换个说法 / 转人工」两个出口', () => {
-    expect(chat).toMatch(/t\.degraded[\s\S]{0,600}换个说法[\s\S]{0,400}转人工/)
+  it('降级气泡给「重新描述 / 转人工」两个出口', () => {
+    expect(chat).toMatch(/t\.degraded[\s\S]{0,600}重新描述[\s\S]{0,400}转人工/)
   })
 
   it('空态只给 SA-1 + 功能说明出口，不空白页', () => {
@@ -72,7 +72,7 @@ describe('PG-13 夜间应答 · 极简与安全（§5.3.3/§6.4）', () => {
     expect(view.tail).toBe(NIGHT_FIXED_TAIL)
   })
 
-  it('出口固定为「换个说法 / 转人工」，按钮不把字面当提问发送（Q2）', () => {
+  it('出口固定为「重新描述 / 转人工」，按钮不把字面当提问发送（Q2）', () => {
     const view = buildNightView({ text: '漏气', at: at(2, 30) })
     expect(view.exits).toEqual([...NIGHT_EXITS])
     expect(page).toContain('function rephrase')

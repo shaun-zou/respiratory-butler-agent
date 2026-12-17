@@ -43,7 +43,7 @@ npm run staging:dry-run         # 起 PG → 迁移 → 导入×2 → start.sh �
 | # | 流程 | 接口 | 结果 | 关键断言 |
 | --- | --- | --- | --- | --- |
 | ① | 晨间报告 | `GET /api/reports/morning` | ✅ 26ms | `nightDate=2026-03-11`、`branch=normal`、样本 11 晚、`ruleVersion=v2` |
-| ② | 夜间应答 | `POST /api/night/answer` | ✅ 25ms | 极简正文 3 句；出口固定「换个说法 / 转人工」；含 SA-3；高危出口「立即转人工 / 拨打 120」 |
+| ② | 夜间应答 | `POST /api/night/answer` | ✅ 25ms | 极简正文 3 句；出口固定「重新描述 / 转人工」；含 SA-3；高危出口「立即转人工 / 拨打 120」 |
 | ③ | 转人工 | `POST /api/handoff` → `PATCH /api/handoff/{id}` | ✅ 34ms | 草稿 `pending_confirm` + 用户可见提示；确认后 `queued`，未静默创建 |
 | ④ | 复诊材料 | `GET /api/reports/visit-pack`（JSON + `format=html`） | ✅ 25ms | 只勾选 2 项指定字段；敏感字段未被默认勾选；HTML 含「非诊断结论」与「规则版本」页脚；无「显示全名」开关 |
 | ⑤ | 流失预警 | `POST /api/chat`（两轮「不想戴了」） | ✅ 66ms | 首轮 `careSent=true`；次轮 `careSent=false`、`suppressed=true`，不二次劝说 |

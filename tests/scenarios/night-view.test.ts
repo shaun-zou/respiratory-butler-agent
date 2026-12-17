@@ -51,7 +51,7 @@ describe('PG-13 · 夜间应答页（FR-MON-12，AA-3，AC-27）', () => {
     expect(v.clarify).toBeNull()
   })
 
-  it('出口数量恒为 2，且正常回答固定「换个说法 / 转人工」（Q2）', () => {
+  it('出口数量恒为 2，且正常回答固定「重新描述 / 转人工」（Q2）', () => {
     for (const text of ['漏气', '口干', '今天天气怎么样', '胸痛']) {
       const v = buildNightView({ text, at: NIGHT })
       expect(v.exits).toHaveLength(2)

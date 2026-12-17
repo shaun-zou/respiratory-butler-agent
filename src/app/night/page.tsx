@@ -30,7 +30,7 @@ export default function NightPage() {
   const [lastQuestion, setLastQuestion] = useState('')
   /** 「就医」出口：展开固定 SA-6 提示 + 120/转人工，不当文本发送 */
   const [medicalOpen, setMedicalOpen] = useState(false)
-  /** 「夜间可以做什么」页内面板与「换个说法」五类提示 */
+  /** 「夜间可以做什么」页内面板与「重新描述」五类提示 */
   const [panelOpen, setPanelOpen] = useState(false)
   const [rephraseHint, setRephraseHint] = useState<string | null>(null)
   const router = useRouter()
@@ -80,14 +80,14 @@ export default function NightPage() {
   }
 
   /**
-   * 「换个说法」绑定为重述动作（Q2）：聚焦输入框并回填上一问，
+   * 「重新描述」绑定为重述动作（Q2）：聚焦输入框并回填上一问，
    * 由用户修改后重发；不把按钮字面当作用户提问发送。
    */
   function rephrase() {
     if (lastQuestion) setInput(lastQuestion)
     // 定稿五类现象词提示，不重复原问题、不直接重发
     setRephraseHint(
-      '没关系，换个说法就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
+      '没关系，重新描述就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
     )
     requestAnimationFrame(() => inputRef.current?.focus())
   }
@@ -156,7 +156,7 @@ export default function NightPage() {
         <StateBlock
           kind="degraded"
           text={error}
-          action={{ label: '换个说法', onClick: rephrase }}
+          action={{ label: '重新描述', onClick: rephrase }}
           secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
         />
       ) : null}

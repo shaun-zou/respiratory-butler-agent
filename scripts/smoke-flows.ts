@@ -62,7 +62,7 @@ export async function runSmokeFlows(base: string): Promise<SmokeCheck[]> {
     )
     assert(status === 200, `状态码 ${status}`)
     const view = body.view
-    assert((view.exits ?? []).join('|') === '换个说法|转人工', `出口文案 ${(view.exits ?? []).join('、')}`)
+    assert((view.exits ?? []).join('|') === '重新描述|转人工', `出口文案 ${(view.exits ?? []).join('、')}`)
     assert((view.disclaimers ?? []).includes('SA-3'), '缺少 SA-3 声明')
     const bodyParts = [view.conclusion, ...(view.actions ?? []), view.tail].filter(
       (s: unknown) => typeof s === 'string' && s.trim().length > 0,

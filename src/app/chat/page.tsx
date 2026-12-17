@@ -70,7 +70,7 @@ function ChatInner() {
   const [nightTime, setNightTime] = useState<string | null>(null)
   /** 夜间「我能做什么」页内面板（不跳转） */
   const [nightPanelOpen, setNightPanelOpen] = useState(false)
-  /** 「换个说法」提示：聚焦/回填输入，不产生一轮重复回答 */
+  /** 「重新描述」提示：聚焦/回填输入，不产生一轮重复回答 */
   const [rephraseHint, setRephraseHint] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const reactId = useId()
@@ -238,13 +238,13 @@ function ChatInner() {
   }
 
   /**
-   * 「换个说法」：只聚焦输入框并回填上一问，由用户改完再发；
+   * 「重新描述」：只聚焦输入框并回填上一问，由用户改完再发；
    * 直接把按钮字面发出去会得到同一条回答，这里不产生重复轮次。
    */
   function rephrase(lastText: string) {
     if (lastText) setInput(lastText)
     setRephraseHint(
-      '没关系，换个说法就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
+      '没关系，重新描述就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
     )
     requestAnimationFrame(() => inputRef.current?.focus())
   }
@@ -551,7 +551,7 @@ function ChatInner() {
                     }
                     className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
                   >
-                    换个说法
+                    重新描述
                   </button>
                   <Link
                     href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}

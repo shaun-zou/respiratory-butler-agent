@@ -49,11 +49,11 @@ export function degrade(input: DegradeInput): DegradeOutput {
 function nextActionsFor(kind: DegradeKind): string[] {
   switch (kind) {
     case 'LLM':
-      return ['换个说法', '转人工']
+      return ['重新描述', '转人工']
     case 'RAG':
       return ['换个问法', '转人工']
     case 'INTENT':
-      return ['换个说法', '查看功能说明']
+      return ['重新描述', '查看功能说明']
     case 'DATA':
       return ['查电源与管路', '查蓝牙或网络', '联系服务商']
   }
