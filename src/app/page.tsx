@@ -130,13 +130,17 @@ function HomeInner() {
         void loadMorning()
         fetchJson<ChurnState>(`/api/churn/scan?cohort=${cohort}${demoLapse ? '&demo=lapse' : ''}`)
           .then(async (d) => {
-            // 演示流失：同一 BB-5 流程生成人工随访单草稿，T5 可直接点通
+            // 演示流失：可重复预览，已有 demo 随访草稿就复用，不重复建单
             if (demoLapse && d.care) {
+              if (d.ticket) {
+                setChurn(d)
+                return
+              }
               try {
                 const res = await fetch('/api/churn/scan?demo=lapse', {
                   method: 'POST',
                   headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ sessionId: 's-local', cohort, demo: true }),
+                  body: JSON.stringify({ sessionId: DEMO_LAPSE_SESSION_ID, cohort, demo: true }),
                 })
                 const created = (await res.json()) as ChurnState
                 setChurn({ ...d, ticket: created.ticket ?? d.ticket })
@@ -341,7 +345,11 @@ function HomeInner() {
               </Link>
             ))}
             <Link
-              href={churn.ticket ? '/handoff?sessionId=s-local' : '/handoff'}
+              href={
+                churn.ticket
+                  ? `/handoff?sessionId=${demoLapse ? DEMO_LAPSE_SESSION_ID : 's-local'}`
+                  : '/handoff'
+              }
               className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-600"
             >
               找人工同事
