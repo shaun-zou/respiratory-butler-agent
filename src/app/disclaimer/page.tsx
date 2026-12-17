@@ -28,7 +28,7 @@ export default function DisclaimerPage() {
 
   const items = [
     { id: 'SA-1', title: '我是谁、不做什么', text: disclaimerText('SA-1') },
-    { id: 'SA-2', title: '数据口径', text: CALIBER_NOTE },
+    { id: 'SA-2', title: '数据说明', text: CALIBER_NOTE },
     { id: 'SA-3', title: '建议的性质', text: disclaimerText('SA-3') },
     { id: 'SA-4', title: '医疗判断边界', text: disclaimerText('SA-4') },
     {
@@ -50,17 +50,17 @@ export default function DisclaimerPage() {
           <PlaceholderBadge />
         </h1>
         <Link href="/capabilities" className="text-sm text-ink-500">
-          能力清单
+         功能说明
         </Link>
       </header>
 
       <Disclaimer text={disclaimerText('SA-1')} />
 
       <section className="rounded-card border border-line bg-surface p-4">
-        <h2 className="text-sm font-medium text-ink-500">一次性浮层频次</h2>
+        <h2 className="text-heading text-ink-900">浮层展示次数</h2>
         <p className="mt-1 text-meta text-ink-600">
           {counts
-            ? `今日已展示 ${counts.today}/${OVERLAY_DAILY_MAX} 次 · 近 7 天 ${counts.week}/${OVERLAY_WEEKLY_MAX} 次`
+            ? `今天已展示 ${counts.today}/${OVERLAY_DAILY_MAX} 次 · 近 7 天 ${counts.week}/${OVERLAY_WEEKLY_MAX} 次（每天最多 ${OVERLAY_DAILY_MAX} 次，每 7 天最多 ${OVERLAY_WEEKLY_MAX} 次）`
             : '读取中…'}
         </p>
         <p className="mt-1 text-meta text-ink-600">

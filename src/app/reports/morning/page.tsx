@@ -114,7 +114,7 @@ export default function MorningPage() {
             ) : null}
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
               <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
-                依据不完整，本条结论暂不展示。
+                依据不完整，这条结论先不展示。
                 <Link href="/reports/trace?scope=morning" className="ml-1 underline">
                   查看依据
                 </Link>
@@ -149,7 +149,7 @@ export default function MorningPage() {
           </section>
 
           {view.followUps.length > 0 && view.kind !== 'empty' ? (
-            <Section title="一键追问">
+            <Section title="继续问">
               <div className="flex flex-wrap gap-2">
                 {view.followUps.map((item) => (
                   <Link
@@ -167,17 +167,17 @@ export default function MorningPage() {
             </Section>
           ) : null}
 
-          <Section title="数据与口径">
+          <Section title="数据说明" desc="数据范围、更新时间和计算方式">
             <p className="text-meta text-ink-600">
-              统计区间 {payload?.window} · 有效样本 {payload?.sampleNights ?? 0} 晚
+              数据范围 {payload?.window} · 有 {payload?.sampleNights ?? 0} 个夜晚可用
             </p>
             <p className="text-meta text-ink-600">
-              最近更新 {payload?.lastUpdate ?? '未上报'} · 规则版本 {view.ruleVersion}
+              最近更新 {payload?.lastUpdate ?? '未上报'} · 计算方式 {view.ruleVersion}
             </p>
             <p className="text-meta text-ink-600">{payload?.trace.caliberNote}</p>
             <Link href="/reports/trace?scope=morning" className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700">
-              查看依据（PG-25）
-              {trace ? ` · ${trace.refs.length > 0 ? `${trace.refs.length} 条已准入条目` : '暂无已准入依据'}` : ''}
+              查看依据
+              {trace ? ` · ${trace.refs.length > 0 ? `${trace.refs.length} 条可引用依据` : '暂无可引用依据'}` : ''}
             </Link>
           </Section>
 

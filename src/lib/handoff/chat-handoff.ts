@@ -98,8 +98,8 @@ export async function persistChatHandoff(
     ticket,
     merged,
     notice: merged
-      ? `同一议题已合并到工单 ${ticket.id}，确认后才会提交。`
-      : `工单草稿 ${ticket.id} 已生成，确认后才会提交；未确认 24 小时自动失效。`,
+      ? `同一议题已合并到人工服务单 ${ticket.id}，确认后才会提交。`
+      : `人工服务单草稿 ${ticket.id} 已生成，提交前需要你确认；24 小时未确认自动失效。`,
   }
 }
 

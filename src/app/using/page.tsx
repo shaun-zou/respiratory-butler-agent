@@ -136,12 +136,12 @@ export default function UsingPage() {
                     <span>
                       <span className="tabular-nums text-ink-600">{event.at}</span> {event.label}
                     </span>
-                    <span className="text-meta text-ink-600">{event.confirmed ? '已确认' : '待复核'}</span>
+                    <span className="text-meta text-ink-600">{event.confirmed ? '已确认' : '待核实'}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-meta text-ink-600">示例数据，待审核；Phase 1 不接实时波形。</p>
+            <p className="mt-2 text-meta text-ink-600">示例数据，待审核；当前演示版本暂不显示实时波形。</p>
           </section>
 
           {correction ? (

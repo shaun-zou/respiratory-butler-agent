@@ -18,6 +18,7 @@ import { renderTemplate, type TemplateVars } from '@/lib/agent/templates'
 import { degrade, type DegradeKind } from '@/lib/agent/degrade'
 import { isMinimalMode } from '@/lib/rules/night-window'
 import { serviceWindowState } from '@/lib/handoff/service-window'
+import type { CopyCohort } from '@/lib/copy/visit-copy'
 
 export interface PipelineInput {
   text: string
@@ -31,6 +32,8 @@ export interface PipelineInput {
   sessionTier?: DispositionTier | null
   /** 模型是否可用；不可用时走降级 */
   modelAvailable?: boolean
+  /** 文案分支：PB-3 / 未知用「就诊」，PB-1/2 用「复诊」 */
+  cohort?: CopyCohort
   at?: Date
 }
 
@@ -124,7 +127,7 @@ export function runPipeline(input: PipelineInput): PipelineOutput {
 
   // 第 9 步：话术渲染（数值由规则引擎传入，模型只能引用）
   const primaryRule = judged.ruleIds[0]!
-  const tpl = arTemplate(primaryRule)
+  const tpl = arTemplate(primaryRule, input.cohort)
   const disclaimers = [...new Set([...judged.disclaimers, ...tpl.disclaimers])]
   let body: string
   try {

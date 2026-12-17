@@ -41,7 +41,7 @@ export const LAPSE_UNUSED_NIGHTS = 3
 export const LAPSE_ADHERENCE_DROP = 0.5
 
 /** 一条低打扰关切（只有这一条，不做二次劝说） */
-export const LAPSE_CARE_TEXT = '最近戴机少了些，是哪里不太舒服？'
+export const LAPSE_CARE_TEXT = '最近戴得少了些，是哪里不太舒服？'
 
 /** 三个具体卡点选项（FR-CHR-08 / AC-30） */
 export const LAPSE_CARE_OPTIONS = ['漏气', '憋闷', '入睡难'] as const

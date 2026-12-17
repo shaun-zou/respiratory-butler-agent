@@ -46,23 +46,30 @@ const EVENTS: NightEvent[] = [
 ]
 
 function pack(over: Parameters<typeof buildVisitPack>[0] = { userId: 'u-123456', nights: NIGHTS }) {
-  return buildVisitPack({ generatedAt: GENERATED_AT, events: EVENTS, questions: ['需要复查压力设置吗'], ...over })
+  // 本节验证 PB-1/2 复诊分支；PB-3 就诊分支见文末单独用例
+  return buildVisitPack({
+    cohort: 'PB-2',
+    generatedAt: GENERATED_AT,
+    events: EVENTS,
+    questions: ['需要复查压力设置吗'],
+    ...over,
+  })
 }
 
 describe('复诊材料 · 板块齐全（FR-CHR-04 / FR-RPT-09）', () => {
   it('四个板块齐全', () => {
     const p = pack()
     expect(p.sections.map((s) => s.key)).toEqual(['overview', 'trend', 'events', 'questions'])
-    expect(p.sections.map((s) => s.title)).toEqual(['使用概况', '指标趋势', '异常事件清单', '待咨询问题清单'])
+    expect(p.sections.map((s) => s.title)).toEqual(['使用概况', '指标趋势', '异常事件', '待咨询问题'])
   })
 
   it('使用概况含统计区间、样本晚数、平均时长与依从性', () => {
     const p = pack()
     const labels = p.sections[0]!.rows.map((r) => r.label)
     expect(labels).toContain('统计区间')
-    expect(labels).toContain('有效样本晚数')
+    expect(labels).toContain('有数据的夜晚数')
     expect(labels).toContain('平均使用时长')
-    expect(labels).toContain('依从性')
+    expect(labels).toContain('使用达标情况')
   })
 
   it('使用概况含最近上报，页脚四件套齐全（Q6）', () => {
@@ -78,7 +85,7 @@ describe('复诊材料 · 板块齐全（FR-CHR-04 / FR-RPT-09）', () => {
     const trend = p.sections[1]!
     expect(trend.rows).toHaveLength(3)
     expect(trend.rows[2]!.value).toContain('无有效数据')
-    expect(trend.rows[2]!.value).toContain('数据质量 C')
+    expect(trend.rows[2]!.value).toContain('数据完整度 C')
   })
 
   it('异常事件清单含起止时间与状态', () => {
@@ -114,6 +121,7 @@ describe('复诊材料 · 硬约束', () => {
       userId: 'u-123456',
       nights: NIGHTS,
       generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
       selectedFields: ['统计区间'],
     })
     const overview = p.sections[0]!
@@ -201,7 +209,7 @@ describe('AC-31 · 复诊材料字段可见可勾选', () => {
   })
 
   it('无明确复诊日时按处方周期估算，确认前不可出站', () => {
-    const p = buildVisitPack({ userId: 'u-123456', nights: NIGHTS, generatedAt: GENERATED_AT })
+    const p = buildVisitPack({ userId: 'u-123456', nights: NIGHTS, generatedAt: GENERATED_AT, cohort: 'PB-2' })
     expect(p.revisit.estimated).toBe(true)
     expect(p.revisit.confirmed).toBe(false)
     expect(p.revisit.canPush).toBe(false)
@@ -212,6 +220,7 @@ describe('AC-31 · 复诊材料字段可见可勾选', () => {
       userId: 'u-123456',
       nights: NIGHTS,
       generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
       revisitConfirmed: true,
     })
     expect(confirmed.revisit.confirmed).toBe(true)
@@ -223,6 +232,7 @@ describe('AC-31 · 复诊材料字段可见可勾选', () => {
       userId: 'u-123456',
       nights: NIGHTS,
       generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
       revisitDate: '2026-03-20',
     })
     expect(p.revisit).toMatchObject({ date: '2026-03-20', estimated: false, confirmed: true, canPush: true })
@@ -247,7 +257,7 @@ describe('复诊材料 · 导出', () => {
   })
 
   it('无数据时不出 0 值', () => {
-    const p = buildVisitPack({ userId: 'u-123456', nights: [], generatedAt: GENERATED_AT })
+    const p = buildVisitPack({ userId: 'u-123456', nights: [], generatedAt: GENERATED_AT, cohort: 'PB-2' })
     const overview = p.sections[0]!
     expect(overview.rows.find((r) => r.label === '统计区间')!.value).toBe('暂无数据')
     expect(overview.rows.find((r) => r.label === '平均使用时长')!.value).toBe('暂无数据')
@@ -263,5 +273,52 @@ describe('复诊材料 · 导出', () => {
     })
     expect(p.html).not.toContain('<script>')
     expect(p.html).toContain('&lt;script&gt;')
+  })
+})
+
+describe('就诊材料 · PB-3 分支（PB-3-未就诊文案 §4）', () => {
+  it('标题、板块与字段用「就诊」口径，全文不出现「复诊」', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-3',
+      events: EVENTS,
+      questions: ['需要做睡眠监测吗'],
+    })
+    expect(p.title).toBe('就诊材料')
+    expect(p.copy.pageTitle).toBe('就诊材料')
+    expect(p.copy.dateLabel).toBe('计划就诊日期（可选）')
+    expect(p.copy.timeRangeLabel).toBe('记录范围')
+    expect(p.copy.lastUploadLabel).toBe('最近上传')
+    expect(p.sections.map((s) => s.title)).toEqual(['使用概况', '指标趋势', '异常事件', '想问医生的问题'])
+    expect(p.html).toContain('就诊材料')
+    expect(p.html).not.toContain('复诊')
+    expect(p.html).toContain('示例数据，待审核')
+  })
+
+  it('不强制复诊日：未确认也允许导出，日期行可留空', () => {
+    const p = buildVisitPack({ userId: 'u-123456', nights: NIGHTS, generatedAt: GENERATED_AT, cohort: 'PB-3' })
+    expect(p.revisit.estimated).toBe(true)
+    expect(p.revisit.confirmed).toBe(false)
+    expect(p.revisit.canPush).toBe(true)
+    expect(p.revisit.note).toContain('日期可稍后确认')
+
+    const empty = buildVisitPack({ userId: 'u-123456', nights: [], generatedAt: GENERATED_AT, cohort: 'PB-3' })
+    expect(empty.revisit.date).toBeNull()
+    expect(empty.revisit.canPush).toBe(true)
+    expect(empty.html).not.toContain('计划就诊日期')
+  })
+
+  it('明确计划就诊日期直接可用', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-3',
+      revisitDate: '2026-03-20',
+    })
+    expect(p.revisit).toMatchObject({ date: '2026-03-20', estimated: false, confirmed: true, canPush: true })
+    expect(p.revisit.note).toContain('计划就诊日期')
   })
 })

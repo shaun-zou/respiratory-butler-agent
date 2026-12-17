@@ -152,9 +152,9 @@ describe('首页三态门接入', () => {
     expect(pairingBlock).not.toContain('没有设备？先聊聊')
   })
 
-  it('PB-3 隐藏今夜待办、通用快捷提问与能力入口', () => {
-    expect(HOME).toMatch(/\{entry\.showTodos \? \(\s*<Section title="今夜待办">/)
-    expect(HOME).toMatch(/\{entry\.showTodos \? \(\s*<Section title="能力入口">/)
+  it('PB-3 隐藏今晚要做的、通用快捷提问与功能入口', () => {
+    expect(HOME).toMatch(/\{entry\.showTodos \? \(\s*<Section title="今晚要做的"/)
+    expect(HOME).toMatch(/\{entry\.showTodos \? \(\s*<Section title="你可以做什么"/)
     expect(HOME).toMatch(/\{noDevice\s*\?\s*null\s*:\s*QUICK_ASKS\.map/)
     expect(HOME).toContain('{PB3_QUICK_ASK_LABEL}')
   })

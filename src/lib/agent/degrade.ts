@@ -20,7 +20,7 @@ export interface DegradeInput {
 const FALLBACKS: Record<DegradeKind, string> = {
   LLM: '这次没生成好，我换个说法。你可以直接问我昨晚的数据，或转接人工。',
   RAG: '当前没有可靠依据，我先说确定的部分。需要的话我可以转接人工。',
-  INTENT: '我没听清你的意思。换个说法试试，或从下面的能力清单选一个。',
+  INTENT: '我没听清你的意思。换个说法试试，或从下面的功能里选一个。',
   DATA: '昨夜数据还没传上来，多半是设备或网络的问题。查一下电源与管路，或联系服务商。',
 }
 
@@ -49,11 +49,11 @@ export function degrade(input: DegradeInput): DegradeOutput {
 function nextActionsFor(kind: DegradeKind): string[] {
   switch (kind) {
     case 'LLM':
-      return ['换个说法', '转接人工']
+      return ['换个说法', '转人工']
     case 'RAG':
-      return ['换个问法', '转接人工']
+      return ['换个问法', '转人工']
     case 'INTENT':
-      return ['换个说法', '查看能力清单']
+      return ['换个说法', '查看功能说明']
     case 'DATA':
       return ['查电源与管路', '查蓝牙或网络', '联系服务商']
   }

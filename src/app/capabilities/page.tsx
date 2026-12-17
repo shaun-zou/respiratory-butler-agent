@@ -6,13 +6,15 @@ import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { UNAVAILABLE_STATUS, type CapabilityItem } from '@/lib/agent/capabilities'
 
-/** PG-06 能力入口清单（FR-CHAT-03）：6 项一行一能力，每项一句边界说明与当前状态。 */
+/** PG-06 功能说明（FR-CHAT-03）：每项一句边界说明与当前状态。 */
 export default function CapabilitiesPage() {
   const [items, setItems] = useState<CapabilityItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch('/api/capabilities')
+    const param = new URLSearchParams(window.location.search).get('cohort')
+    const cohort = param === 'PB-1' || param === 'PB-2' || param === 'PB-3' ? param : 'unknown'
+    fetch(`/api/capabilities?cohort=${cohort}`)
       .then(async (res) => {
         const data = await res.json()
         if (!res.ok) throw new Error('加载失败')
@@ -45,7 +47,7 @@ export default function CapabilitiesPage() {
       ) : null}
 
       {items && items.length === 0 ? (
-        <StateBlock kind="empty" text="暂时没有可用的能力入口，可以直接在对话里说一句。" />
+        <StateBlock kind="empty" text="这里暂时没有可用的功能，直接去对话问一句也行。" />
       ) : null}
 
       {items && items.length > 0 ? (
@@ -98,11 +100,10 @@ export default function CapabilitiesPage() {
             ))}
           </ul>
           <p className="text-meta text-ink-600">
-            6 项为同一套六大能力：智能准备 / 实时监测 / 报告与洞察 / 慢病管理 / 生活方式 / 智能交互；
-            第 6 项即输入框与快捷提问，转人工是常驻出口，不计入能力入口。
+            这些功能都可以在对话里直接用；除了直接在输入框提问，快捷提问也会进入同一套对话。
           </p>
           <p className="text-meta text-ink-600">
-            入口默认进入统一对话流，不另起独立模块；未开通项已标注「首发版本不含」。
+            点开后会直接进入对话，不跳转到单独页面；暂未开放的功能会标注「暂未开放」。
           </p>
         </>
       ) : null}

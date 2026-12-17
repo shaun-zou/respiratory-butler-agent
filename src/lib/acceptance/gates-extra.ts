@@ -132,7 +132,8 @@ export function checkAc32(): GateResult {
   const skipUnbound = lapseScanSkipReason({ cohort: 'PB-2', deviceBound: false })
   const scanBound = lapseScanSkipReason({ cohort: 'PB-2', deviceBound: true })
 
-  const ar24 = arTemplate('AR-24')
+  const ar24 = arTemplate('AR-24', 'PB-3')
+  const ar24Treated = arTemplate('AR-24', 'PB-2')
   const exits = ar24.exits.map(resolveExitAction)
   const quickAskOk =
     PB3_CHAT_HREF.includes('cohort=PB-3') &&
@@ -149,21 +150,23 @@ export function checkAc32(): GateResult {
     parseCohort('PB-3') === 'PB-3' &&
     parseCohort(null) === 'PB-2' &&
     exits.join(',') === 'pb3_chat,handoff' &&
-    ar24.template.includes('不能做诊断') &&
-    ar24.template.includes('复诊问题') &&
-    ar24.template.includes('完整自评问卷在 M2 提供') &&
+    ar24.template.includes('我不能做诊断') &&
+    ar24.template.includes('三条就诊时想问医生的问题') &&
+    !ar24.template.includes('复诊') &&
+    ar24.template.includes('完整自评问卷会在后续版本提供') &&
+    ar24Treated.template.includes('三条复诊时想问医生的问题') &&
     quickAskOk
 
   return ok
     ? pass(
         'AC-32',
         'PB-3 无设备最小支持',
-        '首页未绑定与昨夜未使用两态分离；无设备跳过流失扫描；cohort 缺省 PB-2 且可透传 PB-3；AR-24 出口为「先聊聊 → PB-3 对话 / 预约咨询 → 转人工」，完整自评注明 M2',
+        '首页未绑定与昨夜未使用两态分离；无设备跳过流失扫描；cohort 缺省 PB-2 且可透传 PB-3；AR-24 按 cohort 分「三条就诊问题（PB-3/未知）/ 三条复诊问题（PB-1/2）」，出口为「先聊聊 → PB-3 对话 / 预约咨询 → 转人工」，完整自评注明后续版本',
       )
     : fail(
         'AC-32',
         'PB-3 无设备最小支持',
-        `首页态=${noDevice}/${notUsed}/${ready}；流失跳过=${skipPb3}/${skipUnbound}/${scanBound}；cohort=${parseCohort('PB-3')}/${parseCohort(null)}；AR-24 出口=${exits.join('/')}；M2 说明=${ar24.template.includes('M2')}；快捷提问=${quickAskOk}`,
+        `首页态=${noDevice}/${notUsed}/${ready}；流失跳过=${skipPb3}/${skipUnbound}/${scanBound}；cohort=${parseCohort('PB-3')}/${parseCohort(null)}；AR-24 出口=${exits.join('/')}；就诊版=${ar24.template.includes('就诊')}；复诊版=${ar24Treated.template.includes('复诊')}；后续版本=${ar24.template.includes('后续版本')}；快捷提问=${quickAskOk}`,
       )
 }
 

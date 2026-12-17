@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import type { VisitPack } from '@/lib/scenarios/visit-pack'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import type { CopyCohort } from '@/lib/copy/visit-copy'
 
 type VisitPackPreview = Omit<VisitPack, 'html'>
 
@@ -19,8 +20,20 @@ interface ExportFailure {
   ticket: { id: string; status: string; topic: string; priority: string }
 }
 
+/** 页面文案分支：显式 cohort > 演示 cookie（none=未就诊 / has=已治疗）> 未知中性 */
+function resolveCohort(): CopyCohort {
+  if (typeof window === 'undefined') return 'unknown'
+  const param = new URLSearchParams(window.location.search).get('cohort')
+  if (param === 'PB-1' || param === 'PB-2' || param === 'PB-3') return param
+  const cookie = document.cookie
+  if (/(?:^|;\s*)rb_cohort=none(?:;|$)/.test(cookie)) return 'PB-3'
+  if (/(?:^|;\s*)rb_cohort=has(?:;|$)/.test(cookie)) return 'PB-2'
+  return 'unknown'
+}
+
 export default function VisitPackPage() {
   const [state, setState] = useState<LoadState | null>(null)
+  const [cohort, setCohort] = useState<CopyCohort>('unknown')
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [revisitDate, setRevisitDate] = useState('')
@@ -29,7 +42,9 @@ export default function VisitPackPage() {
   const [failure, setFailure] = useState<ExportFailure | null>(null)
 
   useEffect(() => {
-    fetch('/api/reports/visit-pack?subjective=1')
+    const c = resolveCohort()
+    setCohort(c)
+    fetch(`/api/reports/visit-pack?subjective=1&cohort=${c}`)
       .then((r) => r.json())
       .then((d: LoadState) => {
         setState(d)
@@ -37,7 +52,7 @@ export default function VisitPackPage() {
         setRevisitDate(d.pack.revisit.date ?? '')
         setConfirmed(d.pack.revisit.confirmed && !d.pack.revisit.estimated)
       })
-      .catch(() => setError('无法加载复诊材料'))
+      .catch(() => setError('无法加载材料'))
   }, [])
 
   const allRows = useMemo(() => state?.pack.sections.flatMap((s) => s.rows) ?? [], [state])
@@ -70,6 +85,7 @@ export default function VisitPackPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           sessionId: 's-visit-pack',
+          cohort,
           format,
           fields: [...selected],
           revisitDate: revisitDate || null,
@@ -80,16 +96,21 @@ export default function VisitPackPage() {
       })
       data = await res.json()
     } catch {
-      // 网络或渲染异常也走兜底：生成客服工单并给替代路径
+      // 网络或渲染异常也走兜底：生成人工服务单并给替代路径
       if (!simulateFailure) {
         await exportPack(format, true)
         return
       }
-      setMessage('导出失败，请稍后重试。')
+      setMessage('导出没成功，请稍后重试。')
       return
     }
     if (data.needConfirm) {
-      setMessage(`按处方周期估算为 ${data.estimatedDate ?? '—'}，请先确认复诊日。`)
+      setMessage(
+        data.notice ??
+          (cohort === 'PB-1' || cohort === 'PB-2'
+            ? `按常见复诊间隔估算为 ${data.estimatedDate ?? '—'}，请先确认复诊日。`
+            : `按常见就诊间隔估算为 ${data.estimatedDate ?? '—'}，日期可稍后确认。`),
+      )
       return
     }
     if (data.error) {
@@ -118,12 +139,13 @@ export default function VisitPackPage() {
   if (!state) return <main className="p-6 text-sm text-ink-500">加载中…</main>
 
   const { pack } = state
+  const copy = pack.copy
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-ink-900">
-          复诊材料
+          {copy.pageTitle}
           <PlaceholderBadge />
         </h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -132,7 +154,7 @@ export default function VisitPackPage() {
             onClick={() => window.print()}
             className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
           >
-            打印这一页
+            {copy.printButton}
           </button>
           <Link href="/" className="text-sm text-ink-500">
             回首页
@@ -140,25 +162,22 @@ export default function VisitPackPage() {
         </div>
       </header>
 
-      <p className="print-only text-meta text-ink-600">
-        复诊材料打印版 · 示例数据，待审核 · 数据来源：设备端口径，非诊断结论。
-      </p>
+      <p className="text-sm text-ink-600">{copy.subtitle}</p>
+
+      <p className="print-only text-meta text-ink-600">{copy.printHeader}</p>
 
       <section className="rounded-card border border-line bg-surface p-4 text-sm text-ink-700">
         <p>
-          用户 {pack.identity.masked}｜规则版本 {pack.ruleVersion}
+          用户 {pack.identity.masked}｜计算方式版本 {pack.ruleVersion}
         </p>
-        <p className="mt-1 text-meta text-ink-600">
-          {pack.revisit.note}
-          {pack.revisit.estimated ? '（按处方周期估算）' : ''}
-        </p>
-        {/* Q6：M1 身份只读脱敏 */}
+        <p className="mt-1 text-meta text-ink-600">{pack.revisit.note}</p>
+        {/* 身份字段只读脱敏：不暴露内部里程碑编号 */}
         <p className="mt-2 text-meta text-ink-600">
-          身份信息（已脱敏）｜M1 仅支持脱敏显示；全名展示待合规确认后开放。当前值 {pack.identity.masked}
+          身份信息（已脱敏）｜当前版本仅支持脱敏显示；全名将在隐私审核完成后开放。当前值 {pack.identity.masked}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
-            aria-label="复诊日"
+            aria-label={copy.dateLabel}
             type="date"
             value={revisitDate}
             onChange={(e) => setRevisitDate(e.target.value)}
@@ -169,7 +188,7 @@ export default function VisitPackPage() {
             onClick={() => setConfirmed(true)}
             className="min-h-touch rounded border border-line-strong px-3 text-sm"
           >
-            {confirmed ? '复诊日已确认' : '确认复诊日'}
+            {confirmed ? copy.dateConfirmed : copy.dateConfirm}
           </button>
         </div>
       </section>
@@ -179,7 +198,7 @@ export default function VisitPackPage() {
           key={section.key}
           className={`rounded-card border border-line bg-surface p-4${section.key === 'trend' ? ' print-trend' : ''}`}
         >
-          <h2 className="text-sm font-medium text-ink-500">{section.title}</h2>
+          <h2 className="text-heading text-ink-900">{section.title}</h2>
           <ul className="mt-2 space-y-2">
             {section.rows.map((row) => {
               const sensitive = pack.sensitiveFields.includes(row.label)
@@ -216,7 +235,7 @@ export default function VisitPackPage() {
           onClick={() => exportPack('json')}
           className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white disabled:opacity-40"
         >
-          导出 JSON
+          {copy.exportJson}
         </button>
         <button
           type="button"
@@ -231,10 +250,10 @@ export default function VisitPackPage() {
           onClick={() => exportPack('json', true)}
           className="min-h-touch rounded border border-watch-700/50 px-4 text-sm text-watch-700"
         >
-          模拟导出失败
+          {copy.exportFailure}
         </button>
       </div>
-      <p className="no-print text-meta text-ink-600">至少勾选 1 项才能导出；导出失败会给分享链接与工单两条替代路径。</p>
+      <p className="no-print text-meta text-ink-600">{copy.exportHint}</p>
 
       {message ? <p className="no-print text-sm text-ink-700">{message}</p> : null}
 
@@ -248,7 +267,7 @@ export default function VisitPackPage() {
             ))}
           </ul>
           <Link href="/handoff" className="mt-2 inline-block underline">
-            去工单页确认（{failure.ticket.id}）
+            去人工服务单确认（{failure.ticket.id}）
           </Link>
         </section>
       ) : null}

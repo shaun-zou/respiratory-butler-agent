@@ -53,7 +53,7 @@ export async function GET() {
     budgetLimit: DEFAULT_THRESHOLDS.dailyAlertBudget,
     silent: {
       active: isMinimalMode(now),
-      label: '静默时段 23:30–07:00：非安全类提醒只落库，不推送',
+      label: '免打扰时段 23:30–07:00：非安全类提醒只记录，不推送',
     },
   })
 

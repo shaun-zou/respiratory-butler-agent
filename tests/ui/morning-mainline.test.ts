@@ -56,12 +56,12 @@ function payload(over: Partial<MorningReportPayload> = {}): MorningReportPayload
 describe('PG-01 首页 · 分区顺序与入口落点（§4.4/§4.6）', () => {
   const home = source('page.tsx')
 
-  it('分区顺序固定：摘要 → 今夜待办 → 快捷提问 → 能力入口 → 输入框', () => {
+  it('分区顺序固定：摘要 → 今晚要做的 → 你可以这样问 → 你可以做什么 → 输入框', () => {
     const markers = [
       '<SummaryCard',
-      '<Section title="今夜待办">',
-      '<Section title="快捷提问">',
-      '<Section title="能力入口">',
+      '<Section title="今晚要做的"',
+      '<Section title="你可以这样问">',
+      '<Section title="你可以做什么"',
       'placeholder="问点什么…"',
     ]
     const order = markers.map((k) => home.indexOf(k))
@@ -71,29 +71,29 @@ describe('PG-01 首页 · 分区顺序与入口落点（§4.4/§4.6）', () => {
     }
   })
 
-  it('5 个能力入口按 §4.4 落点，第 6 项是输入框', () => {
+  it('5 个功能入口按 §4.4 落点，第 6 项是输入框', () => {
     expect(home).toContain("href: '/readiness'")
     expect(home).toContain("href: '/using'")
     expect(home).toContain("href: '/reports/morning'")
     expect(home).toContain("href: '/reports/visit-pack'")
     expect(home).toContain("href: '/capabilities'")
-    expect(home).toContain('第 6 项入口即下方输入框')
+    expect(home).toContain('也可以直接在下方输入框提问。')
   })
 
-  it('未开通的生活方式不灰置，只标「首发版本不含」', () => {
-    expect(home).toMatch(/生活方式[^\n]*首发版本不含/)
+  it('未开通的生活方式不灰置，只标「暂未开放」', () => {
+    expect(home).toMatch(/生活方式[^\n]*暂未开放/)
     expect(home).not.toMatch(/opacity-\d|pointer-events-none|cursor-not-allowed/)
   })
 
-  it('今夜待办 ≤3 条，每条一句动作 + 一个按钮', () => {
+  it('今晚要做的 ≤3 条，每条一句动作 + 一个按钮', () => {
     const block = home.slice(home.indexOf('const TODOS'), home.indexOf('interface ChurnState'))
     expect((block.match(/label:/g) ?? []).length).toBeLessThanOrEqual(3)
     expect((block.match(/action:/g) ?? []).length).toBeLessThanOrEqual(3)
   })
 
-  it('睡前清单不显示 3/5，读不到本地状态时只说「3 条待确认」（Q9）', () => {
+  it('睡前清单不显示 3/5，读不到本地状态时只说「3 项待完成」（Q9）', () => {
     expect(home).not.toContain('3/5')
-    expect(home).toContain('3 条待确认')
+    expect(home).toContain('3 项待完成')
     expect(home).toContain('readinessDetail')
     expect(home).toContain('rowDoneCount')
   })
@@ -122,9 +122,9 @@ describe('PG-01 首页 · 分区顺序与入口落点（§4.4/§4.6）', () => {
 describe('PG-02 晨间摘要 · 报告页硬规则（§5.0/§5.2.2）', () => {
   const page = source('reports/morning/page.tsx')
 
-  it('页脚三件套：统计区间与样本晚数、最近更新、规则版本', () => {
-    expect(page).toMatch(/统计区间[\s\S]{0,80}有效样本/)
-    expect(page).toMatch(/最近更新[\s\S]{0,60}规则版本/)
+  it('页脚三件套：数据范围与夜晚数、最近更新、计算方式', () => {
+    expect(page).toMatch(/数据范围[\s\S]{0,80}夜晚可用/)
+    expect(page).toMatch(/最近更新[\s\S]{0,60}计算方式/)
   })
 
   it('声明固定 SA-2 + SA-3，且 SA-3 在末尾', () => {
@@ -161,7 +161,7 @@ describe('PG-03 指标详情 · 基线与术语卡（§5.2.3）', () => {
 
   it('缺失值不填 0，逐晚列表用文字说明', () => {
     expect(page).toContain('无有效数据')
-    expect(page).toContain('不填 0')
+    expect(page).toContain('不按 0 计算')
   })
 
   it('报告页声明为 SA-2 + SA-3', () => {
@@ -173,15 +173,15 @@ describe('PG-03 指标详情 · 基线与术语卡（§5.2.3）', () => {
 describe('PG-25 结论溯源 · 三件套齐全才出结论（§5.2.4）', () => {
   const page = source('reports/trace/page.tsx')
 
-  it('依据条目、数据范围、规则版本三段齐全', () => {
+  it('依据条目、数据范围、计算方式三段齐全', () => {
     expect(page).toContain('依据条目')
-    expect(page).toContain('数据范围与版本')
-    expect(page).toContain('规则版本')
-    expect(page).toContain('有效样本')
+    expect(page).toContain('数据范围与计算方式')
+    expect(page).toContain('计算方式版本')
+    expect(page).toContain('有数据的夜晚')
   })
 
   it('缺项时明确不展示结论，并给追问出口', () => {
-    expect(page).toMatch(/本条结论暂不展示/)
+    expect(page).toMatch(/这条结论先不展示/)
     expect(page).toContain('去对话追问')
   })
 })

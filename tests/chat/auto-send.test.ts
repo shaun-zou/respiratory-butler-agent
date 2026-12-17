@@ -46,8 +46,8 @@ describe('对话页 ?q= 自动发送只执行一次', () => {
 describe('首页快捷卡片只做导航，不叠加 onClick 提交', () => {
   it('快捷提问区块只绑定 href，不绑定 onClick', () => {
     const block = HOME.slice(
-      HOME.indexOf('<Section title="快捷提问">'),
-      HOME.indexOf('<Section title="能力入口">'),
+      HOME.indexOf('<Section title="你可以这样问">'),
+      HOME.indexOf('<Section title="你可以做什么">'),
     )
     expect(block).toContain('href={PB3_QUICK_ASK_HREF}')
     expect(block).not.toContain('onClick')

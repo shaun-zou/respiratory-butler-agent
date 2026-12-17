@@ -66,7 +66,7 @@ describe('StateBlock · 五态 + 夜间', () => {
 
   it('部分数据态只加样本标签，不用警示色', () => {
     const out = html(createElement(StateBlock, { kind: 'partial', sampleNights: 5 }))
-    expect(out).toContain('基于 5 晚样本')
+    expect(out).toContain('参考了 5 个夜晚')
     expect(out).not.toContain('watch')
   })
 
@@ -97,9 +97,9 @@ describe('StateBlock · 五态 + 夜间', () => {
     expect(out).toContain('<button')
   })
 
-  it('未开通态说明「首发版本不含」，不灰置入口', () => {
+  it('未开通态说明「暂未开放」，不灰置入口', () => {
     const out = html(createElement(StateBlock, { kind: 'unavailable' }))
-    expect(out).toContain('首发版本不含')
+    expect(out).toContain('暂未开放')
   })
 
   it('夜间态用夜间底与 18px 正文，不出现动效类', () => {
@@ -145,11 +145,11 @@ describe('示例数据与页脚', () => {
     expect(out).toContain('示例数据，待审核')
   })
 
-  it('样本量标注为「基于 N 晚样本」', () => {
-    expect(html(createElement(SampleNote, { nights: 7 }))).toContain('基于 7 晚样本')
+  it('数据量标注为「参考了 N 个夜晚」', () => {
+    expect(html(createElement(SampleNote, { nights: 7 }))).toContain('参考了 7 个夜晚')
   })
 
-  it('页脚三件套：区间与样本晚数、最近上报、规则版本', () => {
+  it('页脚三件套：数据范围与夜晚数、最近更新、计算方式', () => {
     const out = html(
       createElement(ReportFooter, {
         window: '12/08–12/14',
@@ -158,7 +158,7 @@ describe('示例数据与页脚', () => {
         ruleVersion: 'RULE-1.2.0',
       }),
     )
-    expect(out).toContain('统计区间 12/08–12/14 · 7 晚')
+    expect(out).toContain('数据范围 12/08–12/14 · 共 7 个夜晚')
     expect(out).toContain('最近更新 12/14 08:00')
     expect(out).toContain('RULE-1.2.0')
   })

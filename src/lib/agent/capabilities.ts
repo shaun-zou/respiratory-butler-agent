@@ -4,8 +4,10 @@
  * 6 行 = 六大能力同一套命名与顺序：智能准备 / 实时监测 / 报告与洞察 /
  * 慢病管理 / 生活方式 / 智能交互；第 6 项是「输入框 + 快捷提问」，
  * 是前五项能力的公共出口。转人工是常驻出口，不计入能力入口数量。
- * 未开通项标注「首发版本不含」，不灰置、可点开说明并给替代路径。
+ * 未开通项标注「暂未开放」，不灰置、可点开说明并给替代路径。
  */
+
+import { copyCohort, isUntreated, type CopyCohort } from '@/lib/copy/visit-copy'
 
 export type CapabilityId = 'prepare' | 'monitor' | 'reports' | 'chronic' | 'lifestyle' | 'chat'
 
@@ -17,6 +19,8 @@ export interface CapabilityStatusInput {
   sampleNights: number
   /** 当前是否夜间极简时段 */
   nightMinimal: boolean
+  /** 文案分支：PB-3 / 未知不出现「复诊」 */
+  cohort?: CopyCohort
 }
 
 export interface CapabilityItem {
@@ -36,18 +40,20 @@ export interface CapabilityItem {
 
 export const CAPABILITY_COUNT = 6
 
-export const UNAVAILABLE_STATUS = '首发版本不含'
+export const UNAVAILABLE_STATUS = '暂未开放'
 
 /** 第 6 项「智能交互」聚焦输入框，不新增独立页（WF-01） */
 export const CHAT_ENTRY_HREF = '/chat?focus=input'
 
 export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
+  const untreated = isUntreated(copyCohort(input.cohort))
+  const material = untreated ? '就诊材料' : '复诊材料'
   return [
     {
       id: 'prepare',
       label: '智能准备',
       boundary: '只做睡前与佩戴前的准备核对，不修改任何设备设置与治疗参数。',
-      status: '今夜待办 · 可开始',
+      status: '今晚要做的 · 可开始',
       available: true,
       href: '/chat?q=睡前要准备什么',
       pageHref: '/readiness',
@@ -56,7 +62,7 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
       id: 'monitor',
       label: '实时监测',
       boundary: '只给操作动作，不含治疗参数数值；夜间回答不超过 3 句。',
-      status: input.nightMinimal ? '夜间极简中（≤3 句）' : '设备运行中',
+      status: input.nightMinimal ? '夜间简短模式（≤3 句）' : '设备运行中',
       available: true,
       href: '/chat?q=漏气怎么办',
       pageHref: '/using',
@@ -64,10 +70,10 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
     {
       id: 'reports',
       label: '报告与洞察',
-      boundary: '设备端口径，只解释数据与趋势，不做诊断、不判断严重程度。',
+      boundary: '数据来自设备，只解释数据与趋势，不做诊断、不判断严重程度。',
       status: input.latestNight
         ? input.sampleNights > 0
-          ? `昨夜 ${input.latestNight} 摘要已生成 · 样本 ${input.sampleNights} 晚`
+          ? `昨夜 ${input.latestNight} 摘要已生成 · 有 ${input.sampleNights} 个夜晚可用`
           : `昨夜 ${input.latestNight} 摘要已生成`
         : '昨夜数据未上报',
       available: true,
@@ -77,10 +83,10 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
     {
       id: 'chronic',
       label: '慢病管理',
-      boundary: '复诊材料字段逐项可勾选，不代替医生判断；随访计划首发版本不含。',
-      status: '复诊材料可用；随访计划首发版本不含',
+      boundary: `${material}字段逐项可勾选，不代替医生判断；随访计划暂未开放。`,
+      status: `${material}可用；随访计划暂未开放`,
       available: true,
-      href: '/chat?q=生成复诊材料',
+      href: untreated ? '/chat?q=生成沟通材料' : '/chat?q=生成复诊材料',
       pageHref: '/reports/visit-pack',
     },
     {

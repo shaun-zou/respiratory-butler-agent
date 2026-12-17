@@ -81,7 +81,7 @@ export function SummaryCard({
   )
 }
 
-/** 页脚三件套：统计区间 + 样本晚数、最近上报时间、规则版本（缺一不发布） */
+/** 页脚三件套：数据范围 + 有数据的夜晚数、最近上报时间、计算方式版本（缺一不发布） */
 export function ReportFooter({
   window,
   nights,
@@ -96,18 +96,19 @@ export function ReportFooter({
   return (
     <footer className="mt-4 border-t border-line pt-2 text-meta text-ink-600">
       <p>
-        统计区间 {window} · {nights} 晚
+        数据范围 {window} · 共 {nights} 个夜晚
       </p>
       <p>
-        最近更新 {lastUpdate} · 口径 {ruleVersion}
+        最近更新 {lastUpdate} · 计算方式 {ruleVersion}
       </p>
     </footer>
   )
 }
 
 /**
- * 分区（首页「今夜待办」「快捷提问」等）：标题统一走 heading 令牌（字号 + 字重 + 行高），
- * 可选一行说明用 meta 令牌；纵向排布，320 宽与 1.5 倍字号下自动换行不溢出（§7.1/§8.2）。
+ * 分区标题（首页「今晚要做的」「你可以这样问」等）。
+ * 规格：16px / 600 / ink-900（text-heading），上间距 24px（mt-6），标题与内容 8px（mt-2），
+ * 可选一行说明 12px（text-meta）/ ink-600，与标题间距 4px；纵向排布，320 宽与 1.5 倍字号不溢出（§11.1）。
  */
 export function Section({
   title,
@@ -120,9 +121,9 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <section className="mt-5 first:mt-0">
+    <section className="mt-6 first:mt-0">
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="text-heading text-ink-900">{title}</h3>
+        <h2 className="text-heading text-ink-900">{title}</h2>
         {desc ? <p className="text-meta text-ink-600">{desc}</p> : null}
       </div>
       <div className="mt-2 min-w-0 text-body-sm text-ink-900">{children}</div>

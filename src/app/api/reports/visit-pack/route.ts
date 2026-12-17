@@ -18,6 +18,7 @@ import { defaultRegistry } from '@/lib/rules/thresholds'
 import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 import { buildVisitPack, exportVisitPackJson } from '@/lib/scenarios/visit-pack'
 import { recordExportFailure } from '@/lib/reports/visit-export'
+import { type CopyCohort } from '@/lib/copy/visit-copy'
 
 let dbPromise: ReturnType<typeof createDb> | null = null
 
@@ -85,9 +86,22 @@ async function loadNights(): Promise<{
   }
 }
 
+/**
+ * cohort 来源：显式参数 > 演示 cookie（none = 未就诊 / has = 已治疗）> 未知中性。
+ * 未知按「就诊」处理，避免对未就诊用户误用「复诊」。
+ */
+function requestCohort(req: Request, explicit?: string | null): CopyCohort {
+  if (explicit === 'PB-1' || explicit === 'PB-2' || explicit === 'PB-3') return explicit
+  const cookie = req.headers.get('cookie') ?? ''
+  if (/(?:^|;\s*)rb_cohort=none(?:;|$)/.test(cookie)) return 'PB-3'
+  if (/(?:^|;\s*)rb_cohort=has(?:;|$)/.test(cookie)) return 'PB-2'
+  return 'unknown'
+}
+
 const PostBody = z.object({
   sessionId: z.string().default('s-local'),
   userId: z.string().default('u-local'),
+  cohort: z.enum(['PB-1', 'PB-2', 'PB-3']).optional(),
   format: z.enum(['json', 'html']).default('json'),
   fields: z.array(z.string()).default([]),
   revisitDate: z.string().nullable().optional(),
@@ -107,6 +121,7 @@ const PostBody = z.object({
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const { nights, device, lastUpdate } = await loadNights()
+  const cohort = requestCohort(req, searchParams.get('cohort'))
   const fieldsParam = searchParams.get('fields')
   const selectedFields = fieldsParam === null ? undefined : fieldsParam.split(',').filter((s) => s.length > 0)
   const questionsParam = searchParams.get('questions')
@@ -115,6 +130,7 @@ export async function GET(req: Request) {
     userId: searchParams.get('userId') ?? 'u-local',
     nights,
     device,
+    cohort,
     generatedAt: new Date(),
     ruleVersion: defaultRegistry.ruleVersion,
     lastUpdate,
@@ -134,7 +150,10 @@ export async function GET(req: Request) {
 
   if (searchParams.get('format') === 'html') {
     if (!pack.revisit.canPush) {
-      return NextResponse.json({ error: '请先确认复诊日', revisit: pack.revisit }, { status: 409 })
+      return NextResponse.json(
+        { error: pack.title === '就诊材料' ? '请先确认就诊日期' : '请先确认复诊日', revisit: pack.revisit },
+        { status: 409 },
+      )
     }
     if (selectedCount === 0) {
       return NextResponse.json({ error: '请至少勾选 1 个字段' }, { status: 400 })
@@ -159,10 +178,12 @@ export async function POST(req: Request) {
   const b = parsed.data
 
   const { nights, device, lastUpdate } = await loadNights()
+  const cohort = requestCohort(req, b.cohort ?? null)
   const pack = buildVisitPack({
     userId: b.userId,
     nights,
     device,
+    cohort,
     generatedAt: new Date(),
     ruleVersion: defaultRegistry.ruleVersion,
     lastUpdate,
@@ -187,7 +208,7 @@ export async function POST(req: Request) {
 
   if (b.simulateFailure === true) {
     const { db } = await getDb()
-    const failure = await recordExportFailure(db, { sessionId: b.sessionId, reason: b.reason })
+    const failure = await recordExportFailure(db, { sessionId: b.sessionId, reason: b.reason, cohort })
     return NextResponse.json({
       ok: false,
       fallback: failure.fallback,

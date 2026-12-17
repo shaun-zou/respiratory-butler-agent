@@ -2,8 +2,9 @@
  * 流失预警扫描（BB-5 / FR-CHR-08 / AC-30）。
  *
  * GET 只读：按数据判定流失信号，返回那 1 条低打扰关切与三个卡点选项；
- * POST 生成/复用人工随访工单草稿（pending_confirm，用户确认后才提交，AC-29）。
- * 同一议题已有未关闭工单时不再重复触达，只做工单内部流转。
+ * POST 生成/复用人工随访服务单草稿（pending_confirm，用户确认后才提交，AC-29）。
+ * 同一议题已有未关闭服务单时不再重复触达，只做服务单内部流转。
+ * `?demo=lapse` 仅演示/非生产环境注入「连续 3 晚未使用」，走同一 BB-5 识别与关切。
  */
 
 import { NextResponse } from 'next/server'
@@ -29,11 +30,14 @@ import { buildHandoffContext } from '@/lib/handoff/context'
 import { chatHandoffView } from '@/lib/handoff/chat-handoff'
 import { createDraft, listTickets, type StoredHandoff } from '@/lib/handoff/store'
 import { isTerminal, type TicketStatus } from '@/lib/handoff/ticket'
+import { applyDemoLapse, demoLapseEnabled } from '@/lib/setup/demo-lapse'
 
 const Body = z.object({
   sessionId: z.string().default('s-local'),
   userId: z.string().default('u-local'),
   cohort: z.enum(['PB-1', 'PB-2', 'PB-3']).default('PB-2'),
+  /** 演示开关：仅非生产生效 */
+  demo: z.boolean().optional(),
 })
 
 let dbPromise: ReturnType<typeof createDb> | null = null
@@ -117,7 +121,13 @@ async function scanGate(cohort: string): Promise<LapseScanSkipReason | null> {
   return lapseScanSkipReason({ cohort, deviceBound: await hasBoundDevice() })
 }
 
-/** 跳过时的统一返回：不生成关切、不创建工单，便于调用方区分「无设备」与「无信号」 */
+/** 演示开关：显式参数或 POST body；生产环境一律忽略 */
+function demoRequested(req: Request, bodyFlag?: boolean): boolean {
+  if (!demoLapseEnabled(process.env)) return false
+  return bodyFlag === true || new URL(req.url).searchParams.get('demo') === 'lapse'
+}
+
+/** 跳过时的统一返回：不生成关切、不创建服务单，便于调用方区分「无设备」与「无信号」 */
 function skipPayload(reason: LapseScanSkipReason) {
   return {
     signal: null,
@@ -140,7 +150,8 @@ export async function GET(req: Request) {
   if (skipReason) return NextResponse.json(skipPayload(skipReason))
 
   const { nights } = await loadNights()
-  const detected = detectLapseSignal({ nights, text: '' })
+  const demo = demoRequested(req)
+  const detected = detectLapseSignal({ nights: demo ? applyDemoLapse(nights) : nights, text: '' })
   const existing = await activeLapseTicket(sessionId)
 
   return NextResponse.json({
@@ -170,7 +181,9 @@ export async function POST(req: Request) {
   if (skipReason) return NextResponse.json({ ...skipPayload(skipReason), created: false })
 
   const { nights, device } = await loadNights()
-  const detected = detectLapseSignal({ nights, text: '' })
+  const demo = demoRequested(req, b.demo)
+  const effectiveNights = demo ? applyDemoLapse(nights) : nights
+  const detected = detectLapseSignal({ nights: effectiveNights, text: '' })
   if (!detected) {
     return NextResponse.json({ signal: null, created: false, suppressed: false, care: null, ticket: null })
   }
@@ -192,7 +205,7 @@ export async function POST(req: Request) {
     trigger: meta.trigger,
     topic: meta.topic,
     messages: [],
-    nights: nights.map((n) => ({
+    nights: effectiveNights.map((n) => ({
       nightDate: n.nightDate,
       usageMinutes: n.usageMinutes,
       ahi: n.ahi,
@@ -210,7 +223,7 @@ export async function POST(req: Request) {
     lapse: {
       signal: detected.signal,
       blockerGuess: null,
-      adherenceCurve: nights.map((n) => ({
+      adherenceCurve: effectiveNights.map((n) => ({
         nightDate: n.nightDate,
         usageMinutes: n.usageMinutes,
         adherenceOk: n.adherenceOk,

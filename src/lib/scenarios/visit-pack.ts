@@ -1,18 +1,19 @@
 /**
- * 复诊材料生成（FR-CHR-04 + FR-RPT-09，附加 1）。
+ * 就诊 / 复诊材料生成（FR-CHR-04 + FR-RPT-09，附加 1）。
  *
- * 使用概况 + 指标趋势 + 异常事件清单 + 待咨询问题清单。
- * 硬约束：字段逐项可见可勾选；含「数据来源：设备端口径，非诊断结论」；身份字段默认脱敏；
+ * 使用概况 + 指标趋势 + 异常事件 + 想问医生的问题（PB-3）/ 待咨询问题（PB-1/2）。
+ * 硬约束：字段逐项可见可勾选；含「数据来源：设备数据，非诊断结论」；身份字段默认脱敏；
  * 带 AI 属性标识与非医疗建议字样（AC-06）。
- * Phase 1 导出：打印版 HTML（浏览器打印为 PDF）+ 结构化 JSON（DP-02）。
+ * 文案按 cohort 分支（PB-3 / 未知 = 就诊；PB-1/2 = 复诊），见 PB-3-未就诊文案 §4。
  */
 
 import { computeCompliance, formatUsage, type NightMetrics } from '@/lib/rules/metrics'
 import type { NightEvent } from '@/lib/rules/events'
 import { placeholder, renderValue } from '@/lib/placeholder'
 import { defaultRegistry } from '@/lib/rules/thresholds'
+import { copyCohort, dateNotice, isUntreated, visitCopy, type CopyCohort } from '@/lib/copy/visit-copy'
 
-export const DATA_SOURCE_STATEMENT = '数据来源：设备端口径，非诊断结论。'
+export const DATA_SOURCE_STATEMENT = '数据来源：设备数据，非诊断结论。'
 export const AI_DISCLOSURE = '本材料由健康管理助手整理，属于健康管理信息，非医疗建议。'
 
 /** 版式仍是占位（修订稿 #18：门诊可用性验证前先出 1–2 页模板） */
@@ -44,9 +45,9 @@ export interface RevisitPlan {
   date: string | null
   /** 是否由处方周期估算 */
   estimated: boolean
-  /** 用户是否已确认复诊日 */
+  /** 用户是否已确认复诊日 / 就诊日期 */
   confirmed: boolean
-  /** 确认前不推送、不导出（FR-CHR-04） */
+  /** 确认前不推送、不导出（FR-CHR-04）；PB-3 允许日期留空直接导出 */
   canPush: boolean
   note: string
 }
@@ -57,20 +58,23 @@ function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-/** 复诊日：有明确日期即用；没有则按处方周期估算，确认后才允许出站 */
+/** 复诊日 / 计划就诊日期：有明确日期即用；没有则按常见间隔估算 */
 export function planRevisit(input: {
   explicitDate?: string | null
   latestNightDate?: string | null
   prescriptionDays?: number
   confirmed?: boolean
+  cohort?: CopyCohort
 }): RevisitPlan {
+  const cohort = copyCohort(input.cohort)
+  const untreated = isUntreated(cohort)
   if (input.explicitDate) {
     return {
       date: input.explicitDate,
       estimated: false,
       confirmed: true,
       canPush: true,
-      note: '已按明确的复诊日准备材料。',
+      note: untreated ? '已按明确的计划就诊日期准备材料。' : '已按明确的复诊日准备材料。',
     }
   }
   const latest = input.latestNightDate ?? null
@@ -79,8 +83,9 @@ export function planRevisit(input: {
       date: null,
       estimated: true,
       confirmed: false,
-      canPush: false,
-      note: '还没有可用数据，无法估算复诊日。',
+      // PB-3 日期可选：没有数据也能先导出，日期行留空
+      canPush: untreated,
+      note: untreated ? '还没有可用的夜间数据，按常见就诊间隔估算后再确认，或直接留空导出。' : '还没有可用数据，无法估算复诊日。',
     }
   }
   const date = addDays(latest, input.prescriptionDays ?? DEFAULT_PRESCRIPTION_DAYS)
@@ -89,10 +94,12 @@ export function planRevisit(input: {
     date,
     estimated: true,
     confirmed,
-    canPush: confirmed,
+    canPush: untreated ? true : confirmed,
     note: confirmed
-      ? '复诊日已确认，可以导出材料。'
-      : `按处方周期估算为 ${date}，请先确认复诊日，确认前不推送。`,
+      ? untreated
+        ? '就诊日期已确认，可以导出材料。'
+        : '复诊日已确认，可以导出材料。'
+      : dateNotice(cohort, date),
   }
 }
 
@@ -121,10 +128,14 @@ export interface VisitPackInput {
   revisitDate?: string | null
   revisitConfirmed?: boolean
   prescriptionDays?: number
+  /** 文案分支：PB-3 / 未知 = 就诊；PB-1/2 = 复诊 */
+  cohort?: CopyCohort
 }
 
 export interface VisitPack {
   title: string
+  /** 页面副标题、打印按钮、日期字段等分支文案 */
+  copy: ReturnType<typeof visitCopy>
   generatedAt: string
   /** 身份字段默认脱敏 */
   identity: { masked: string }
@@ -162,6 +173,8 @@ function eventLabel(type: string): string {
 }
 
 export function buildVisitPack(input: VisitPackInput): VisitPack {
+  const cohort = copyCohort(input.cohort)
+  const copy = visitCopy(cohort)
   const generatedAt = input.generatedAt ?? new Date()
   const selected = new Set(input.selectedFields ?? [])
   const isDefaultSelected = (label: string) => !DEFAULT_UNSELECTED.includes(label)
@@ -184,24 +197,24 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
     title: '使用概况',
     rows: [
       {
-        label: '统计区间',
+        label: copy.timeRangeLabel,
         value: from === '' ? '暂无数据' : from === to ? from : `${from} 至 ${to}`,
-        selected: isSelected('统计区间'),
+        selected: isSelected(copy.timeRangeLabel),
       },
-      { label: '有效样本晚数', value: `${usable.length} 晚`, selected: isSelected('有效样本晚数') },
-      { label: '最近上报', value: input.lastUpdate ?? '未提供', selected: isSelected('最近上报') },
+      { label: copy.usableNightsLabel, value: `${usable.length} 晚`, selected: isSelected(copy.usableNightsLabel) },
+      { label: copy.lastUploadLabel, value: input.lastUpdate ?? '未提供', selected: isSelected(copy.lastUploadLabel) },
       {
         label: '平均使用时长',
         value: avgUsage === null ? '暂无数据' : formatUsage(avgUsage),
         selected: isSelected('平均使用时长'),
       },
       {
-        label: '依从性',
+        label: copy.adherenceLabel,
         value:
           compliance.countedNights === 0
             ? '暂无数据'
             : `${compliance.adherentNights}/${compliance.countedNights} 晚达标（${Math.round(compliance.ratio * 100)}%）`,
-        selected: isSelected('依从性'),
+        selected: isSelected(copy.adherenceLabel),
       },
       {
         label: '设备',
@@ -223,7 +236,7 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
       label: n.nightDate,
       value: `使用 ${formatUsage(n.usageMinutes)}｜AHI ${n.ahi === null ? '无有效数据' : n.ahi}｜漏气 P95 ${
         n.leakP95 === null ? '无有效数据' : `${n.leakP95} L/min`
-      }｜数据质量 ${n.quality}`,
+      }｜数据完整度 ${n.quality}`,
       selected: isSelected(n.nightDate),
     })),
   }
@@ -231,11 +244,11 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
   const events = input.events ?? []
   const eventRows: VisitPackRow[] =
     events.length === 0
-      ? [{ label: '异常事件', value: '本区间未识别到异常事件', selected: isSelected('异常事件') }]
+      ? [{ label: copy.eventsTitle, value: '本区间未识别到异常事件', selected: isSelected(copy.eventsTitle) }]
       : events.map((e) => ({
           label: `${e.nightDate} ${eventLabel(e.type)}`,
           value: `${e.startTs.toISOString().slice(11, 16)}–${e.endTs.toISOString().slice(11, 16)}｜状态 ${
-            e.status === 'confirmed' ? '已确认' : '待复核'
+            e.status === 'confirmed' ? '已确认' : '待核实'
           }`,
           selected: isSelected(`${e.nightDate} ${eventLabel(e.type)}`),
         }))
@@ -243,14 +256,14 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
   const questions = input.questions ?? []
   const questionRows: VisitPackRow[] =
     questions.length === 0
-      ? [{ label: '待咨询问题', value: '暂无', selected: isSelected('待咨询问题') }]
+      ? [{ label: copy.questionsTitle, value: '暂无', selected: isSelected(copy.questionsTitle) }]
       : questions.map((q, i) => ({ label: `问题 ${i + 1}`, value: q, selected: isSelected(`问题 ${i + 1}`) }))
 
   const sections: VisitPackSection[] = [
     overview,
     trend,
-    { key: 'events', title: '异常事件清单', rows: eventRows },
-    { key: 'questions', title: '待咨询问题清单', rows: questionRows },
+    { key: 'events', title: copy.eventsTitle, rows: eventRows },
+    { key: 'questions', title: copy.questionsTitle, rows: questionRows },
   ]
 
   // 敏感字段默认不勾选，用户逐项开启后才出站（FR-CHR-04 / AC-31）
@@ -273,10 +286,12 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
     latestNightDate: to === '' ? null : to,
     prescriptionDays: input.prescriptionDays,
     confirmed: input.revisitConfirmed,
+    cohort,
   })
 
   const pack: Omit<VisitPack, 'html'> = {
-    title: '复诊材料',
+    title: copy.pageTitle,
+    copy,
     generatedAt: generatedAt.toISOString(),
     identity,
     sections,
@@ -329,11 +344,15 @@ export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
     '.note { margin-top: 12px; font-size: 12px; }',
     '</style></head><body>',
     `<h1>${esc(pack.title)}</h1>`,
-    `<p class="meta">用户 ${esc(pack.identity.masked)}｜生成时间 ${esc(pack.generatedAt)}｜规则版本 ${esc(pack.ruleVersion)}｜版式 ${esc(pack.layout.text)}${
+    `<p class="meta">用户 ${esc(pack.identity.masked)}｜生成时间 ${esc(pack.generatedAt)}｜计算方式版本 ${esc(pack.ruleVersion)}｜示例数据，待审核｜版式 ${esc(pack.layout.text)}${
       pack.layout.badge ? ` <span class="badge">${esc(pack.layout.badge)}</span>` : ''
     }</p>`,
     pack.revisit.date
-      ? `<p class="meta">复诊日 ${esc(pack.revisit.date)}${pack.revisit.estimated ? '（按处方周期估算，已确认）' : ''}</p>`
+      ? `<p class="meta">${esc(pack.copy.headerDateLabel)} ${esc(pack.revisit.date)}${
+          pack.revisit.estimated
+            ? `（${esc(pack.copy.estimateNote)}，${pack.revisit.confirmed ? '已确认' : '待确认'}）`
+            : ''
+        }</p>`
       : '',
     sections,
     `<p class="note">${esc(pack.sourceStatement)}</p>`,

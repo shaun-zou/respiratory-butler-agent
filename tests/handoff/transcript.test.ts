@@ -120,7 +120,7 @@ describe('转人工 · 对话原文', () => {
 
   it('转人工页接线：默认展开原文，并保留原摘要入口', () => {
     expect(HANDOFF_SRC).toContain('<HandoffTranscript contextSummary={selected.contextSummary} />')
-    expect(HANDOFF_SRC).toContain('查看交接上下文（近 10 条 / 近 7 夜）')
+    expect(HANDOFF_SRC).toContain('查看已带过去的信息')
     // 原文区块本身默认展开（无 details），折叠的仍是原摘要
     expect(TRANSCRIPT_COMPONENT_SRC).not.toContain('<details')
     expect(TRANSCRIPT_COMPONENT_SRC).toContain('无对话记录')

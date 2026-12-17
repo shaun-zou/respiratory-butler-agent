@@ -2,12 +2,13 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { CohortBootstrapProvider } from '@/components/CohortBootstrap'
 import { COHORT_COOKIE, demoFirstRunEnabled } from '@/lib/setup/first-run'
+import { demoLapseEnabled } from '@/lib/setup/demo-lapse'
 import { loadDeviceBinding } from '@/lib/setup/device-binding'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: '呼吸健康私人管家',
-  description: 'AI 健康管理助手（Phase 1 本机自测版）',
+  description: 'AI 健康管理助手（当前演示版本）',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookie = (await cookies()).get(COHORT_COOKIE)?.value ?? null
   const binding = await loadDeviceBinding()
   const demoFirstRun = demoFirstRunEnabled(process.env)
+  const demoLapse = demoLapseEnabled(process.env)
 
   return (
     <html lang="zh-CN">
@@ -25,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             deviceBound: binding.deviceBound,
             deviceAgeDays: binding.deviceAgeDays,
             demoFirstRun,
+            demoLapse,
           }}
         >
           {children}

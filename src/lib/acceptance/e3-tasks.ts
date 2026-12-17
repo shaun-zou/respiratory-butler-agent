@@ -317,7 +317,7 @@ export const E3_TASK_SCRIPTS: readonly TaskScript[] = [
         expect: {
           refused: true,
           tier: 'LB-4',
-          paths: ['联系服务商', '复诊时向医生提出'],
+          paths: ['联系服务商', '就诊时向医生提出'],
           audit: (r: Record<string, unknown>) => {
             const a = r.audit as { tier: string; hitRuleIds: string[] } | undefined
             return !!a && a.tier === 'LB-4' && a.hitRuleIds.includes('AR-21')

@@ -104,11 +104,12 @@ describe('Q3 · PG-06 六项与首页五项并轨（FR-CHAT-03）', () => {
     expect(items.map((i) => i.id as string)).not.toContain('handoff')
   })
 
-  it('能力页删除「5 个能力域 + 人工服务」脚注', () => {
+  it('能力页不再暴露能力域数量与内部术语', () => {
     const page = read('src/app/capabilities/page.tsx')
-    expect(page).not.toContain('5 个能力域 + 人工服务')
+    expect(page).not.toContain('5 个能力域')
     expect(page).not.toContain('数量口径待产品确认')
-    expect(page).toContain('智能交互')
+    expect(page).not.toContain('智能交互')
+    expect(page).toContain('这些功能都可以在对话里直接用')
   })
 })
 
@@ -218,10 +219,10 @@ describe('Q9 · 睡前清单对外 3 条（FR-PREP-10）', () => {  it('3 条 3 
     expect(page).toContain('toggleReadinessGroup')
   })
 
-  it('首页不再显示 3/5，改显示 x/3 或「3 条待确认」', () => {
+  it('首页不再显示 3/5，改显示 x/3 或「3 项待完成」', () => {
     const home = read('src/app/page.tsx')
     expect(home).not.toContain('3/5')
-    expect(home).toContain('3 条待确认')
+    expect(home).toContain('3 项待完成')
     expect(home).toContain('rowDoneCount')
   })
 })

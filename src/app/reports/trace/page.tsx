@@ -83,7 +83,7 @@ function TraceInner() {
             <section className="rounded-card border border-watch-700/40 bg-watch-50 p-4">
               <p className="text-sm font-medium text-watch-700">{data.note}</p>
               <p className="mt-1 text-meta text-watch-700">
-                当前没有通过审核并处于有效期内的知识条目可用于解释这条结论，因此不展示结论，也不借用旧文案。
+                当前没有可引用的依据，这条结论先不展示；也不借用旧文案。
               </p>
               <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm text-watch-700">
                 去对话追问
@@ -115,7 +115,7 @@ function TraceInner() {
             </Section>
           )}
 
-          <Section title="数据范围与版本">
+          <Section title="数据范围与计算方式">
             <dl className="space-y-1 text-meta text-ink-600">
               <div className="flex justify-between gap-2">
                 <dt>数据来源</dt>
@@ -128,7 +128,7 @@ function TraceInner() {
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt>有效样本</dt>
+                <dt>有数据的夜晚</dt>
                 <dd>{data.data.sampleNights} 晚</dd>
               </div>
               <div className="flex justify-between gap-2">
@@ -140,7 +140,7 @@ function TraceInner() {
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt>规则版本</dt>
+                <dt>计算方式版本</dt>
                 <dd>{data.data.ruleVersion}</dd>
               </div>
               <div className="flex justify-between gap-2">
@@ -153,16 +153,16 @@ function TraceInner() {
 
           {!data.complete && !data.reason ? (
             <section className="rounded-card border border-action-700/40 bg-action-50 p-4 text-sm text-action-700">
-              以下溯源项缺失，本条结论暂不展示：{data.missing.join('、')}。
+              以下信息缺失，这条结论先不展示：{data.missing.join('、')}。
             </section>
           ) : data.complete ? (
             <p className="rounded border border-good-700/40 bg-good-50 p-3 text-meta text-good-700">
-              溯源三件套齐全：依据条目、数据范围与样本晚数、规则版本。
+              依据、数据范围与计算方式都已齐全。
             </p>
           ) : null}
 
           <p className="text-meta text-ink-600">
-            口径版本变更后，历史报告保留其生成时的规则版本，不追溯改写，也不跨版本连线。
+            计算方式更新后，历史报告保留生成时的计算方式，不追溯改写，也不跨版本连线。
           </p>
         </>
       ) : null}

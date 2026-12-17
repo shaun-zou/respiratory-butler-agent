@@ -248,6 +248,7 @@ export async function POST(req: Request) {
     session: sessionWithTier,
     // 超时按模型不可用走确定性降级模板（FR-CHAT-04 异常分支）
     modelAvailable: timedOut ? false : b.modelAvailable,
+    cohort: b.cohort,
     data,
   })
   setChatSession(b.sessionId, out.session)

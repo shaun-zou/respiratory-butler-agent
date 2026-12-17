@@ -146,7 +146,7 @@ export async function GET(req: Request) {
     // C/D 级夜按口径不出结论，此时没有需要溯源的结论，页面需说明原因而不是只报缺失
     reason:
       scope === 'morning' && latest && latest.quality !== 'A' && latest.quality !== 'B'
-        ? `昨夜数据为 ${latest.quality} 级，按口径不出结论，因此没有需要溯源的结论。`
+        ? `昨夜数据不完整（${latest.quality} 级），先不出结论，因此没有需要溯源的结论。`
         : null,
     ...bundle,
   })

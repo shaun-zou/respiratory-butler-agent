@@ -217,7 +217,7 @@ export default function DisconnectPage() {
       ) : null}
 
       <p className="text-meta text-ink-600">
-        只看现象、不评价；连续 3 晚戴得不久会生成人工随访草稿，须你确认后才提交。
+        只看现象、不评价；连续 3 晚戴得不久会生成人工随访单草稿，提交前需要你确认。
       </p>
       <Disclaimer text={disclaimerText('SA-1')} />
     </main>

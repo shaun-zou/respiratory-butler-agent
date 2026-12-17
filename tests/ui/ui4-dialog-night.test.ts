@@ -50,14 +50,14 @@ describe('PG-05 对话页 · 出口与降级（§5.3.1/§5.3.2）', () => {
     expect(chat).toMatch(/t\.degraded[\s\S]{0,600}换个说法[\s\S]{0,400}转人工/)
   })
 
-  it('空态只给 SA-1 + 能力清单出口，不空白页', () => {
+  it('空态只给 SA-1 + 功能说明出口，不空白页', () => {
     expect(chat).toContain('turns.length === 0')
-    expect(chat).toContain("label: '看能力清单', href: '/capabilities'")
+    expect(chat).toContain("label: '看看你能做什么', href: '/capabilities'")
   })
 
   it('转人工草稿必须先确认，页面不给静默提交入口', () => {
-    expect(chat).toContain('待你确认')
-    expect(chat).toContain('确认后才会提交')
+    expect(chat).toContain('提交前需要你确认')
+    expect(chat).not.toContain('静默提交')
   })
 })
 
@@ -157,18 +157,18 @@ describe('PG-18 转人工承接（§5.3.5/§10.4，AC-15/AC-29）', () => {
   })
 
   it('上下文自动携带，不让用户重述', () => {
-    expect(page).toContain('你不需要重述')
+    expect(page).toContain('你不需要再讲一遍')
   })
 
-  it('工单先「待你确认」再提交，并有确认按钮', () => {
+  it('服务单先「待确认」再提交，并有确认按钮', () => {
     expect(page).toContain("pending_confirm: '待你确认'")
-    expect(page).toContain('确认并转接人工')
-    expect(page).toContain('提交必须由你确认')
+    expect(page).toContain('确认并转人工')
+    expect(page).toContain('提交前需要你确认')
   })
 
   it('排队超时有兜底：留言与预约回电', () => {
     expect(page).toContain('当前排队较长')
-    expect(page).toContain('24 小时内回复')
+    expect(page).toContain('回复时间以服务时段为准')
     expect(page).toContain('预约回电')
     expect(page).toContain('提交留言')
   })

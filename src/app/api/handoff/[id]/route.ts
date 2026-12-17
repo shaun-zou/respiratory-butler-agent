@@ -64,7 +64,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { db } = await getDb()
   const before = await getTicket(db, id)
   if (!before) {
-    return NextResponse.json({ error: '工单不存在' }, { status: 404 })
+    return NextResponse.json({ error: '服务单不存在' }, { status: 404 })
   }
 
   try {

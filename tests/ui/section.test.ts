@@ -19,9 +19,9 @@ function html(props: Parameters<typeof Section>[0]): string {
 }
 
 describe('Section · 分区标题', () => {
-  it('标题用 heading 令牌（1rem/600/1.4）+ ink-900，不是小号加粗', () => {
+  it('标题用 heading 令牌（16px/600/ink-900），不是小号加粗', () => {
     const out = html({ title: '今夜待办', children: '内容' })
-    expect(out).toContain('<h3')
+    expect(out).toContain('<h2')
     expect(out).toContain('text-heading')
     expect(out).toContain('text-ink-900')
     expect(out).not.toContain('text-body-sm font-medium text-ink-600')
@@ -45,7 +45,7 @@ describe('Section · 分区标题', () => {
   })
 
   it('首页既有分区标题全部走同一组件', () => {
-    for (const title of ['今夜待办', '快捷提问', '能力入口', '最近戴机少了些']) {
+    for (const title of ['今晚要做的', '你可以这样问', '你可以做什么', '最近戴得少了些']) {
       expect(HOME).toContain(`<Section title="${title}"`)
     }
   })

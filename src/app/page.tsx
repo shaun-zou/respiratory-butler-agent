@@ -24,7 +24,7 @@ import type { ConclusionGrade } from '@/lib/types'
 
 /**
  * PG-01 首页（WF-01，设计规范 §4.4/§4.6/§5.1，PRD WF-01/AC-13）。
- * 分区顺序固定：摘要 → 今夜待办 → 快捷提问 → 能力入口 → 输入框 + SA-1。
+ * 分区顺序固定：摘要 → 今晚要做的 → 你可以这样问 → 你可以做什么 → 输入框 + SA-1。
  * 页面只消费规则引擎结论，不在前端重算分档与数值（PRD「判定不交给模型」）。
  */
 
@@ -48,20 +48,23 @@ interface MorningReport {
   isPlaceholder: boolean
 }
 
-/** 5 个能力入口 + 状态文案；落点按 §4.4，未开通项不灰置、可点开说明 */
-const CAPABILITIES = [
-  { href: '/readiness', label: '智能准备', status: '3 条待确认' },
-  { href: '/using', label: '实时监测', status: '设备运行中' },
-  { href: '/reports/morning', label: '报告', status: '与首页同源' },
-  { href: '/reports/visit-pack', label: '慢病管理', status: '复诊材料' },
-  { href: '/capabilities', label: '生活方式', status: '首发版本不含' },
-] as const
+/** 5 个常用功能 + 状态文案；落点按 §4.4，未开通项不灰置、可点开说明 */
+function capabilities(noDevice: boolean) {
+  return [
+    { href: '/readiness', label: '睡前准备', status: '3 项待完成' },
+    { href: '/using', label: '实时监测', status: '设备运行中' },
+    { href: '/reports/morning', label: '昨夜报告', status: '看昨夜摘要' },
+    // PB-3 未就诊用户不出现「复诊」字样
+    { href: '/reports/visit-pack', label: '长期管理', status: noDevice ? '就诊材料' : '复诊材料' },
+    { href: '/capabilities', label: '生活方式', status: '暂未开放' },
+  ] as const
+}
 
 /**
- * 今夜待办 ≤3 条，按「安全 > 时间紧 > 依从」排序（§5.1.2）
+ * 今晚要做的 ≤3 条，按「安全 > 时间紧 > 依从」排序（§5.1.2）
  */
 const TODOS = [
-  { label: '睡前就绪清单', detail: '3 条待确认', action: '去完成', href: '/readiness' },
+  { label: '睡前就绪清单', detail: '3 项待完成', action: '去完成', href: '/readiness' },
   { label: '面罩贴合检查', detail: '戴上前后各一次', action: '看步骤', href: '/prewear' },
   { label: '23:30 后免打扰', detail: '已开启', action: '查看', href: '/messages' },
 ] as const
@@ -83,6 +86,8 @@ function HomeInner() {
   const [choice, setChoice] = useState<string | null>(bootstrap.cookie)
   /** 演示强制首次开通：?firstRun=1 且服务端允许 DEMO_FIRST_RUN 时忽略 cookie/设备绑定 */
   const forceFirstRun = params.get('firstRun') === '1' && bootstrap.demoFirstRun
+  /** 演示流失预警：?demo=lapse 仅非生产生效，生产忽略 */
+  const demoLapse = params.get('demo') === 'lapse' && bootstrap.demoLapse
   /** 优先级：显式参数 > cookie > 设备绑定 > 默认 PB-2；演示强制入口最优先 */
   const entry = resolveHomeEntry({
     param: params.get('cohort'),
@@ -100,8 +105,8 @@ function HomeInner() {
   const [greeting, setGreeting] = useState('你好')
   const [dateLabel, setDateLabel] = useState('')
   const [draft, setDraft] = useState('')
-  /** 睡前列清单对外 3 条：能读到本地状态才显示 x/3，否则只显示「3 条待确认」（Q9） */
-  const [readinessDetail, setReadinessDetail] = useState('3 条待确认')
+  /** 睡前列清单对外 3 条：能读到本地状态才显示 x/3，否则只显示「3 项待完成」（Q9） */
+  const [readinessDetail, setReadinessDetail] = useState('3 项待完成')
   const router = useRouter()
   const emptyKind = homeEmptyKind({ cohort, morningEmpty: error === '昨夜未使用' })
 
@@ -121,12 +126,29 @@ function HomeInner() {
       // 首次门与配对引导阶段不取数，避免无设备时误发请求
       if (entry.gate === null) {
         void loadMorning()
-        fetchJson<ChurnState>(`/api/churn/scan?cohort=${cohort}`)
-          .then((d) => setChurn(d))
+        fetchJson<ChurnState>(`/api/churn/scan?cohort=${cohort}${demoLapse ? '&demo=lapse' : ''}`)
+          .then(async (d) => {
+            // 演示流失：同一 BB-5 流程生成人工随访单草稿，T5 可直接点通
+            if (demoLapse && d.care) {
+              try {
+                const res = await fetch('/api/churn/scan?demo=lapse', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ sessionId: 's-local', cohort, demo: true }),
+                })
+                const created = (await res.json()) as ChurnState
+                setChurn({ ...d, ticket: created.ticket ?? d.ticket })
+                return
+              } catch {
+                // 草稿创建失败仍展示关切，不影响首页
+              }
+            }
+            setChurn(d)
+          })
           .catch(() => setChurn(null))
       }
     }
-    // 睡前清单：读本地状态后显示 x/3，读不到时保留「3 条待确认」，不假报进度
+    // 睡前清单：读本地状态后显示 x/3，读不到时保留「3 项待完成」，不假报进度
     try {
       const raw = localStorage.getItem(READINESS_STORAGE_KEY)
       const saved = parseReadiness(raw)
@@ -135,7 +157,7 @@ function HomeInner() {
         setReadinessDetail(`${v.rowDoneCount}/${v.rowTotal}`)
       }
     } catch {
-      // 本地存储不可用时维持「3 条待确认」
+      // 本地存储不可用时维持「3 项待完成」
     }
     // 问候按当地时段切换；首帧统一「你好」，避免服务端与客户端时间不一致导致水合差异
     const now = new Date()
@@ -143,7 +165,7 @@ function HomeInner() {
     setGreeting(hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好')
     setDateLabel(`${now.getMonth() + 1}月${now.getDate()}日 ${'日一二三四五六'[now.getDay()]}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [noDevice, cohort, entry.gate])
+  }, [noDevice, cohort, entry.gate, demoLapse])
 
   // 客户端导航会复用旧 layout，返回首页时以浏览器 cookie 兜底，避免再次出现三态门
   useEffect(() => {
@@ -304,7 +326,7 @@ function HomeInner() {
       )}
 
       {churn?.signal && churn.care ? (
-        <Section title="最近戴机少了些">
+        <Section title="最近戴得少了些" desc="只问这一次，你可以直接说哪里不舒服">
           <p>{churn.care.text}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {churn.care.options.map((option) => (
@@ -317,20 +339,22 @@ function HomeInner() {
               </Link>
             ))}
             <Link
-              href="/handoff"
+              href={churn.ticket ? '/handoff?sessionId=s-local' : '/handoff'}
               className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-600"
             >
               找人工同事
             </Link>
           </div>
           <p className="mt-1 text-meta text-ink-600">
-            只问这一次；{churn.ticket ? `随访工单 ${churn.ticket.id} 待确认。` : '人工随访工单将随关切生成。'}
+            {churn.ticket
+              ? `人工随访单 ${churn.ticket.id} 等你确认。`
+              : '会同时生成一张人工随访单，提交前需要你确认。'}
           </p>
         </Section>
       ) : null}
 
       {entry.showTodos ? (
-        <Section title="今夜待办">
+        <Section title="今晚要做的" desc="按安全和时间排序，最多 3 件">
           <ul className="space-y-2">
             {TODOS.map((todo) => (
               <li
@@ -363,7 +387,7 @@ function HomeInner() {
         </Section>
       ) : null}
 
-      <Section title="快捷提问">
+      <Section title="你可以这样问">
         <div className="flex flex-wrap gap-2">
           {noDevice
             ? null
@@ -389,9 +413,9 @@ function HomeInner() {
       </Section>
 
       {entry.showTodos ? (
-        <Section title="能力入口">
+        <Section title="你可以做什么" desc="点开后会直接进入对话">
           <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
-            {CAPABILITIES.map((c) => (
+            {capabilities(noDevice).map((c) => (
               <li key={c.label}>
                 <Link
                   href={c.href}
@@ -403,7 +427,7 @@ function HomeInner() {
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-meta text-ink-600">第 6 项入口即下方输入框。</p>
+          <p className="mt-1 text-meta text-ink-600">也可以直接在下方输入框提问。</p>
         </Section>
       ) : null}
 

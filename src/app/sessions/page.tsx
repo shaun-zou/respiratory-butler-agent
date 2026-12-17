@@ -92,10 +92,10 @@ export default function SessionsPage() {
                       {s.lastUserText ?? '（未命名会话）'}
                     </p>
                     <p className="mt-1 text-meta text-ink-600">
-                      {new Date(s.lastAt).toLocaleString('zh-CN', { hour12: false })} · {s.turns} 条消息 ·{' '}
-                      {s.maxTier ?? '未定档'}
+                      {new Date(s.lastAt).toLocaleString('zh-CN', { hour12: false })} · {s.turns} 条消息
+                      {s.maxTier ? ` · 提示级别：${s.maxTier}` : ''}
                     </p>
-                    <p className="mt-1 text-meta text-ink-600">会话 {s.sessionId.slice(0, 12)}</p>
+                    <p className="mt-1 text-meta text-ink-600">会话编号 {s.sessionId.slice(0, 12)}</p>
                   </div>
                   <button
                     type="button"
@@ -119,7 +119,7 @@ export default function SessionsPage() {
       ) : null}
 
       <p className="text-meta text-ink-600">
-        删除立即生效且不可恢复；转人工工单不会随会话删除，仍可在转人工页查看。
+        删除立即生效且不可恢复；人工服务单不会随会话删除，仍可在转人工页查看。
       </p>
       <Link href="/chat" className="inline-flex min-h-touch items-center justify-center rounded bg-brand-700 px-4 text-center text-sm text-white">
         继续对话

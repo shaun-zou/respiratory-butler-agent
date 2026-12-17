@@ -16,6 +16,8 @@ export interface CohortBootstrap {
   deviceAgeDays: number | null
   /** 演示环境是否允许 ?firstRun=1 强制三态门 */
   demoFirstRun: boolean
+  /** 演示环境是否允许 ?demo=lapse 注入流失信号（生产忽略） */
+  demoLapse: boolean
 }
 
 const CohortBootstrapContext = createContext<CohortBootstrap>({
@@ -23,6 +25,7 @@ const CohortBootstrapContext = createContext<CohortBootstrap>({
   deviceBound: false,
   deviceAgeDays: null,
   demoFirstRun: false,
+  demoLapse: false,
 })
 
 export function CohortBootstrapProvider({

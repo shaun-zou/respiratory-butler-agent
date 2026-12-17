@@ -206,7 +206,7 @@ function HandoffInner() {
       {service ? <Disclaimer text={disclaimerText('SA-5', { serviceOpen: service.open })} /> : null}
 
       <p className="text-sm text-ink-600">
-        工单草稿由助手预填，<strong>提交必须由你确认</strong>。草稿 24 小时未确认自动失效。
+        人工服务单草稿已由助手填好，<strong>提交前需要你确认</strong>；24 小时未确认会自动失效。
       </p>
 
       {service ? (
@@ -224,14 +224,14 @@ function HandoffInner() {
       {fromChat ? (
         <p className="rounded border border-brand-700/40 bg-brand-50 p-3 text-sm text-brand-800">
           {transcript.length > 0
-            ? `已从对话带入最近 ${transcriptRounds(transcript)} 轮原文与近 ${ctxNumber(
+            ? `已带上最近 ${transcriptRounds(transcript)} 轮对话和 ${ctxNumber(
                 selected?.contextSummary ?? {},
                 'recentNights',
-              )} 夜数据，你不需要重述。`
-            : `已从对话带入近 ${ctxNumber(
+              )} 个夜晚的数据，你不需要再讲一遍。`
+            : `已带上近 ${ctxNumber(
                 selected?.contextSummary ?? {},
                 'recentNights',
-              )} 夜数据；这次没有可展示的对话记录。`}
+              )} 个夜晚的数据；这次没有可展示的对话记录。`}
         </p>
       ) : null}
 
@@ -248,14 +248,14 @@ function HandoffInner() {
           onClick={() => void createDraft('device_fault')}
           className="min-h-touch rounded border border-line-strong px-3 text-sm"
         >
-          新建：设备故障
+          新建设备问题服务单
         </button>
         <button
           type="button"
           onClick={() => void createDraft('data_question')}
           className="min-h-touch rounded border border-line-strong px-3 text-sm"
         >
-          新建：数据疑问
+          新建数据问题服务单
         </button>
         <button
           type="button"
@@ -271,7 +271,7 @@ function HandoffInner() {
       {tickets.length === 0 && !loading ? (
         <StateBlock
           kind="empty"
-          text="暂无工单草稿。可以先在对话里说「转人工」，或从上方新建。"
+          text="还没有人工服务单。可以先在对话里说「转人工」，或从上方新建。"
           action={{ label: '去对话说转人工', href: `/chat?sessionId=${encodeURIComponent(sessionId)}` }}
           secondaryAction={{ label: '新建设备故障草稿', onClick: () => void createDraft('device_fault') }}
         />
@@ -301,11 +301,11 @@ function HandoffInner() {
               <p className="text-sm font-medium">
                 {selected.topicLabel}
                 {selected.mergedCount > 0 ? (
-                  <span className="ml-1 text-meta text-ink-600">已合并 {selected.mergedCount} 次</span>
+                  <span className="ml-1 text-meta text-ink-600">已合并 {selected.mergedCount} 次跟进</span>
                 ) : null}
               </p>
               <p className="text-meta text-ink-600">
-                工单 {selected.id} · {PRIORITY_TEXT[selected.priority] ?? selected.priority} ·{' '}
+                服务单 {selected.id} · {PRIORITY_TEXT[selected.priority] ?? selected.priority} ·{' '}
                 {time(selected.createdAt)}
               </p>
             </div>
@@ -321,11 +321,11 @@ function HandoffInner() {
             </div>
             {selected.sla.fallback ? (
               <div className="text-watch-700">
-                当前排队较长，已为你保留工单，可先留言，我们 24 小时内回复。
+                当前排队较长，已为你保留服务单，可先留言；回复时间以服务时段为准。
               </div>
             ) : null}
             {selected.sla.urgentAlarm ? (
-              <div className="text-action-700">紧急工单已触发安全告警，服务时段将优先处理。</div>
+              <div className="text-action-700">紧急服务单已触发安全提醒，服务时段会优先处理。</div>
             ) : null}
             {selected.recommendedAction ? (
               <div className="flex justify-between gap-2">
@@ -338,7 +338,7 @@ function HandoffInner() {
           <HandoffTranscript contextSummary={selected.contextSummary} />
 
           <details className="mt-2 text-meta text-ink-600">
-            <summary className="cursor-pointer">查看交接上下文（近 10 条 / 近 7 夜）</summary>
+            <summary className="cursor-pointer">查看已带过去的信息</summary>
             <pre className="mt-1 whitespace-pre-wrap rounded bg-canvas p-2">
               {String(selected.contextSummary.readable ?? '暂无摘要')}
             </pre>
@@ -356,7 +356,7 @@ function HandoffInner() {
                   onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
                   className="min-h-touch w-full rounded bg-brand-700 px-3 text-sm text-white"
                 >
-                  确认并转接人工
+                  确认并转人工
                 </button>
               )}
               <button
@@ -452,7 +452,7 @@ function HandoffInner() {
 
           {active && selected.status !== 'pending_confirm' ? (
             <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
-              <span className="w-full text-meta text-ink-600">本机演示（模拟坐席动作）：</span>
+              <span className="w-full text-meta text-ink-600">当前演示环境（模拟坐席动作）：</span>
               {selected.status === 'queued' ? (
                 <button
                   type="button"
@@ -465,7 +465,7 @@ function HandoffInner() {
               {selected.status === 'processing' ? (
                 <button
                   type="button"
-                  onClick={() => void patch(selected.id, { action: 'advance', status: 'resolved' }, '工单已解决。')}
+                  onClick={() => void patch(selected.id, { action: 'advance', status: 'resolved' }, '服务单已解决。')}
                   className="min-h-touch rounded border border-line-strong px-3 text-sm"
                 >
                   标记已解决
@@ -477,7 +477,7 @@ function HandoffInner() {
       ) : null}
 
       <p className="text-meta text-ink-600">
-        非服务时段可留言或预约回电；紧急情况请直接拨打 120。本页为 Phase 1 本机演示，工单状态与坐席动作为占位。
+        非服务时段可留言或预约回电；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。
       </p>
     </main>
   )

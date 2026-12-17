@@ -53,6 +53,7 @@ import { answerRelax, classifyRelax, type RelaxAnswer } from '@/lib/scenarios/pr
 import { chatEvidence, type KbEvidenceRef } from '@/lib/kb/evidence'
 import type { FactField } from '@/lib/guard/postcheck'
 import type { TemplateVars } from '@/lib/agent/templates'
+import type { CopyCohort } from '@/lib/copy/visit-copy'
 
 /** 取数结果：由 API 层从只读数据源装配，纯函数测试可直接注入 */
 export interface ChatData {
@@ -111,6 +112,8 @@ export interface ChatRelaxMeta {
 export interface ChatTurnInput {
   text: string
   sessionId?: string
+  /** 文案分支：PB-3 / 未知用「就诊」，PB-1/2 用「复诊」 */
+  cohort?: CopyCohort
   messageId?: number
   profile?: GuardProfile
   vars?: TemplateVars
@@ -547,6 +550,7 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
       messageId: input.messageId,
       ruleVersion: ctx.ruleVersion ?? ruleVersion(),
       dataAsOf: input.data?.nightDate ? new Date(`${input.data.nightDate}T00:00:00`) : null,
+      cohort: input.cohort,
     })
     if (boundary) {
       const boundarySlots: SlotValues = { ...prev.slots }
@@ -741,6 +745,7 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
     factFields: derived.factFields,
     sessionTier: prev.tier,
     modelAvailable: input.modelAvailable,
+    cohort: input.cohort,
     at,
   })
 

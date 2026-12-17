@@ -55,9 +55,9 @@ export default function ReportsPage() {
         <>
           <section className="rounded-card border border-line bg-surface p-4 text-sm text-ink-700">
             <p>
-              统计区间 {report.window.from || '—'}
-              {report.window.to && report.window.to !== report.window.from ? ` 至 ${report.window.to}` : ''}｜有效样本{' '}
-              {report.sampleNights} 晚
+              数据范围 {report.window.from || '—'}
+              {report.window.to && report.window.to !== report.window.from ? ` 至 ${report.window.to}` : ''}｜有{' '}
+              {report.sampleNights} 个夜晚可用
             </p>
             <ul className="mt-2 space-y-1">
               {report.lines.map((line) => (
@@ -74,7 +74,7 @@ export default function ReportsPage() {
           ))}
 
           <footer className="border-t border-line pt-2 text-meta text-ink-600">
-            <p>口径 {report.ruleVersion} · 有效样本 {report.sampleNights} 晚</p>
+            <p>计算方式 {report.ruleVersion} · 有 {report.sampleNights} 个夜晚可用</p>
             <p>图表标题即结论；颜色之外同时用 ✓ / ! 与文字标注，不依赖颜色区分。</p>
           </footer>
         </>

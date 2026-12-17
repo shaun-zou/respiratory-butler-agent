@@ -74,7 +74,7 @@ describe('AC-29 · 转人工不静默创建', () => {
 
     const view = chatHandoffView(created!)
     expect(view.id).toBe(created!.ticket.id)
-    expect(view.notice).toContain('确认后才会提交')
+    expect(view.notice).toContain('提交前需要你确认')
 
     const persisted = await getTicket(db, created!.ticket.id)
     expect(persisted?.status).toBe('pending_confirm')

@@ -142,8 +142,7 @@ export default function PrewearPage() {
             </p>
           </div>
           <p className="mt-2 text-meta text-ink-600">
-            档位 {answer.tier}
-            {answer.requiresHandoff ? ' · 建议人工协助' : ''}
+            {answer.requiresHandoff ? '建议人工协助' : '按上面的动作先试一晚'}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button

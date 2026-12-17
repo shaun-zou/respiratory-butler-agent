@@ -59,7 +59,10 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const cohortParam = new URL(req.url).searchParams.get('cohort')
+  const cohort =
+    cohortParam === 'PB-1' || cohortParam === 'PB-2' || cohortParam === 'PB-3' ? cohortParam : 'unknown'
   const { db } = await getDb()
   const deviceRows = await db.select().from(devices).where(eq(devices.deviceSn, SEED_DEVICE_SN)).limit(1)
   const device = deviceRows[0] ?? null
@@ -82,6 +85,7 @@ export async function GET() {
       latestNight,
       sampleNights,
       nightMinimal: isMinimalMode(now),
+      cohort,
     }),
     ruleVersion: defaultRegistry.ruleVersion,
   })

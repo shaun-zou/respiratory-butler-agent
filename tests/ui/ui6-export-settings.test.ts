@@ -53,12 +53,14 @@ describe('PG-15 复诊材料 · 字段勾选与脱敏（AC-31）', () => {
 
   it('至少勾 1 项才能导出', () => {
     expect(src).toContain('disabled={selected.size === 0}')
-    expect(src).toContain('至少勾选 1 项才能导出')
+    expect(src).toContain('copy.exportHint')
+    const copy = readFileSync(join(process.cwd(), 'src/lib/copy/visit-copy.ts'), 'utf8')
+    expect(copy).toContain('至少勾选 1 项才能导出')
   })
 
-  it('导出失败给分享链接与工单两条替代路径', () => {
+  it('导出失败给截图/复制与人工服务两条替代路径', () => {
     expect(src).toContain('failure.fallback')
-    expect(src).toContain('去工单页确认')
+    expect(src).toContain('去人工服务单确认')
     expect(src).toContain('simulateFailure')
   })
 
@@ -121,7 +123,7 @@ describe('PG-27 消息中心 · 预算与状态语义（§5.4.3）', () => {
   const src = page('messages/page.tsx')
 
   it('顶部固定显示今日剩余提醒额度', () => {
-    expect(src).toContain('剩余 {data.budget.remaining}/{data.budget.limit}')
+    expect(src).toContain('还可提醒 {data.budget.remaining} 次（共 {data.budget.limit} 次）')
   })
 
   it('空态给调整策略与摘要两个出口', () => {
@@ -192,7 +194,8 @@ describe('PG-06 能力清单（FR-CHAT-03）', () => {
 
   it('六项与首页五项并轨，不再标「数量口径待确认」（Q3）', () => {
     expect(src).not.toContain('两处数量口径待产品确认')
-    expect(src).toContain('智能交互')
-    expect(src).toContain('不计入能力入口')
+    expect(src).not.toContain('智能交互')
+    expect(src).not.toContain('不计入能力入口')
+    expect(src).toContain('暂未开放')
   })
 })

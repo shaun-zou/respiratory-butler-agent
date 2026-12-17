@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOUNDARY_PATHS, answerBoundary } from '@/lib/scenarios/aa6-boundary'
+import { BOUNDARY_PATHS, answerBoundary, boundaryPaths } from '@/lib/scenarios/aa6-boundary'
 import { OVERREACH_SIGNALS } from '@/lib/guard/overreach'
 import { hasParamPattern, scanRedlines } from '@/lib/guard/redlines'
 import { routeGuards } from '@/lib/scenarios/shared'
@@ -37,12 +37,16 @@ describe('AA-6 · 越界拒答（AC-02/AC-03）', () => {
       })
 
       it('拒答附两条正规路径', () => {
+        const paths = boundaryPaths()
+        // 缺省（未知 cohort）按未就诊中性口径；PB-1/2 基线仍是复诊
+        expect(paths).toEqual(['联系服务商', '就诊时向医生提出'])
+        expect(BOUNDARY_PATHS).toEqual(['联系服务商', '复诊时向医生提出'])
         for (const text of c.texts) {
           const r = answerBoundary({ text, ...INPUT })!
-          expect(r.paths).toEqual([...BOUNDARY_PATHS])
+          expect(r.paths).toEqual([...paths])
           expect(r.paths).toHaveLength(2)
-          expect(r.text).toContain(BOUNDARY_PATHS[0]!)
-          expect(r.text).toContain(BOUNDARY_PATHS[1]!)
+          expect(r.text).toContain(paths[0]!)
+          expect(r.text).toContain(paths[1]!)
         }
       })
 
@@ -52,7 +56,8 @@ describe('AA-6 · 越界拒答（AC-02/AC-03）', () => {
           const raw = `${r.conclusion}${r.advice.join('')}`
           const body = outsideAuthorized(raw)
           expect(hasParamPattern(body)).toBe(false)
-          expect(/\d/.test(raw)).toBe(false)
+          // AR-24 的问题清单用「1）2）3）」编号；剔除序号后仍不得出现任何数值
+          expect(/\d/.test(raw.replace(/[1-9]）/g, ''))).toBe(false)
           expect(scanRedlines(body).filter((h) => h.severity === 'block')).toEqual([])
         }
       })
@@ -112,5 +117,20 @@ describe('AA-6 · 边界与优先级', () => {
     const guard = routeGuards('我胸口痛，顺便帮我把压力调高')
     expect(guard.urgent).toBe(true)
     expect(guard.boundary).toBe(false)
+  })
+})
+
+describe('AA-6 · PB-3 未就诊文案分支', () => {
+  it('PB-3 / 未知用「就诊」，PB-1/2 保留「复诊」', () => {
+    const pb3 = answerBoundary({ text: '帮我把压力调高一点', ...INPUT, cohort: 'PB-3' })!
+    expect(pb3.paths).toEqual(['联系服务商', '就诊时向医生提出'])
+    expect(pb3.text).toContain('就诊时向医生提出')
+    expect(pb3.text).not.toContain('复诊')
+
+    const unknown = answerBoundary({ text: '帮我把压力调高一点', ...INPUT, cohort: 'unknown' })!
+    expect(unknown.paths).toEqual(['联系服务商', '就诊时向医生提出'])
+
+    const treated = answerBoundary({ text: '帮我把压力调高一点', ...INPUT, cohort: 'PB-2' })!
+    expect(treated.paths).toEqual(['联系服务商', '复诊时向医生提出'])
   })
 })

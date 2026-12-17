@@ -20,7 +20,8 @@ describe('AC-32 · PB-3 无设备最小支持', () => {
     expect(gate.status).toBe('pass')
     expect(gate.detail).toContain('未绑定')
     expect(gate.detail).toContain('流失')
-    expect(gate.detail).toContain('M2')
+    expect(gate.detail).toContain('后续版本')
+    expect(gate.detail).toContain('三条就诊问题')
   })
 
   it('汇总门禁包含 AC-32', async () => {

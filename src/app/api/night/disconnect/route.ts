@@ -155,7 +155,7 @@ export async function POST(req: Request) {
         id: created.ticket.id,
         merged: created.merged,
         notice: created.merged
-          ? `同一议题已合并到工单 ${created.ticket.id}，确认后才会提交。`
+          ? `同一议题已合并到人工服务单 ${created.ticket.id}，确认后才会提交。`
           : `连续 ${view.consecutiveLowNights} 晚戴不久，已生成人工随访草稿 ${created.ticket.id}，确认后才会提交。`,
       }
     } catch {

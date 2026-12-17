@@ -49,9 +49,9 @@ describe('PG-06 · 能力入口清单（FR-CHAT-03，Q3 裁决）', () => {
     expect(lifestyle.note).toBeTruthy()
   })
 
-  it('状态来自真实数据：最近一夜、样本、夜间极简', () => {
+  it('状态来自真实数据：最近一夜、夜晚数、夜间简短模式', () => {
     const reports = capabilityList(BASE).find((i) => i.id === 'reports')!
-    expect(reports.status).toContain('样本 12 晚')
+    expect(reports.status).toContain('有 12 个夜晚可用')
 
     const empty = capabilityList({ ...BASE, latestNight: null }).find((i) => i.id === 'reports')!
     expect(empty.status).toBe('昨夜数据未上报')
@@ -60,7 +60,7 @@ describe('PG-06 · 能力入口清单（FR-CHAT-03，Q3 裁决）', () => {
     expect(monitor.status).toBe('设备运行中')
 
     const night = capabilityList({ ...BASE, nightMinimal: true }).find((i) => i.id === 'monitor')!
-    expect(night.status).toContain('夜间极简')
+    expect(night.status).toContain('夜间简短模式')
   })
 
   it('所有入口都指向统一对话流或既有承接页', () => {

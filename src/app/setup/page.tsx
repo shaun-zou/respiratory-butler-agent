@@ -296,7 +296,7 @@ export default function SetupPage() {
                 ))}
                 {view.deviceNotReported.length > 0 ? (
                   <p className="text-watch-700">
-                    设备未上报：{view.deviceNotReported.join('、')}，请目视确认。
+                    这些设备数据还没上传：{view.deviceNotReported.join('、')}，请目视确认。
                   </p>
                 ) : null}
               </dl>
@@ -332,7 +332,7 @@ export default function SetupPage() {
       ) : null}
 
       <p className="text-meta text-ink-600">
-        配对失败达到 3 次会自动给自查清单并生成转人工草稿；草稿须你确认后才提交。
+        配对失败 3 次后会给自查清单，并生成人工服务单草稿；提交前需要你确认。
       </p>
       <Disclaimer text={disclaimerText('SA-1')} />
     </main>

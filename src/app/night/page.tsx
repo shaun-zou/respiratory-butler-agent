@@ -112,7 +112,7 @@ export default function NightPage() {
         <div className="rounded-lg border border-line bg-surface p-3 text-sm text-ink-600">
           <p>半夜不舒服时，说一句就行，比如「漏气」「憋闷」「口干」。</p>
           <p className="mt-1 text-meta text-ink-600">
-            连续 {NIGHT_MISS_LIMIT} 次答不上来会直接给「明早联系顾问 / 就医」两个出口。
+            连续 {NIGHT_MISS_LIMIT} 次答不上来会直接给「明早联系人工 / 就医」两个出口。
           </p>
         </div>
       ) : null}
@@ -201,7 +201,7 @@ export default function NightPage() {
           }}
           className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-600"
         >
-          按夜间极简口径再看一遍
+          按夜间简短模式再看一遍
         </button>
       ) : null}
 

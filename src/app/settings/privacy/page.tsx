@@ -107,7 +107,7 @@ export default function PrivacyPage() {
       {data ? (
         <>
           <section className="rounded-card border border-line bg-surface p-4">
-            <h2 className="text-sm font-medium text-ink-500">逐项授权</h2>
+            <h2 className="text-heading text-ink-900">逐项授权</h2>
             <ul className="mt-2 space-y-2">
               {data.consents.map((item) => (
                 <li key={item.key} className="rounded border border-line p-2">
@@ -143,10 +143,10 @@ export default function PrivacyPage() {
           </section>
 
           <section className="rounded-card border border-line bg-surface p-4">
-            <h2 className="text-sm font-medium text-ink-500">数据导出</h2>
+            <h2 className="text-heading text-ink-900">数据导出</h2>
             <p className="mt-1 text-meta text-ink-600">范围：{data.exportScope}</p>
             <p className="mt-1 text-meta text-ink-600">
-              当前含 {data.counts.messages} 条会话消息、{data.counts.handoffs} 张工单、{data.counts.segments} 段遥测。
+              当前含 {data.counts.messages} 条对话消息、{data.counts.handoffs} 张人工服务单、{data.counts.segments} 段设备记录。
             </p>
             <a
               href="/api/privacy/export"
@@ -157,7 +157,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="rounded-card border border-action-700/40 bg-action-50 p-4">
-            <h2 className="text-sm font-medium text-action-700">注销与删除</h2>
+            <h2 className="text-heading text-action-700">注销与删除</h2>
             <p className="mt-1 text-meta text-action-700">范围：{data.deleteScope}</p>
             <label className="mt-2 flex items-start gap-2 text-meta text-action-700">
               <input
@@ -177,7 +177,7 @@ export default function PrivacyPage() {
               {deleting ? '删除中…' : '注销并删除数据'}
             </button>
             <p className="mt-2 text-meta text-action-700">
-              删除立即生效，不做回收站；设备原始分段与设备绑定需服务侧同步注销，本机 MVP 暂留，已登记待拍板。
+              删除立即生效，不做回收站；设备原始数据与设备绑定需要在服务侧同步注销；当前演示版本暂留。
             </p>
           </section>
         </>

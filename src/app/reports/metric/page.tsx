@@ -109,7 +109,7 @@ function MetricInner() {
             </p>
             <p className="mt-2 text-sm text-ink-900">{detail.trend.text}</p>
             <p className="mt-1 text-meta text-ink-600">
-              基于近 {detail.points.length} 晚 · 有效样本 {detail.sampleNights} 晚
+              参考最近 {detail.points.length} 晚 · 有 {detail.sampleNights} 晚数据可用
             </p>
           </section>
 
@@ -128,7 +128,7 @@ function MetricInner() {
               </p>
             ) : (
               <p className="mt-2 text-meta text-ink-600">
-                基线窗口 {detail.baseline.windowNights} 晚，按分位数计算，医生设定值优先。
+                参考最近 {detail.baseline.windowNights} 晚；如果医生有设定值，以医生为准。
               </p>
             )}
           </section>
@@ -172,24 +172,24 @@ function MetricInner() {
             </Link>
           </Section>
 
-          <Section title="近 14 晚记录">
+          <Section title="最近两周记录" desc="数据完整为 ✓，数据偏少为 !">
             <ul className="space-y-1 text-sm">
               {detail.points.map((point) => (
                 <li key={point.nightDate} className="flex items-center justify-between gap-2">
                   <span className="text-ink-500">{point.nightDate}</span>
                   <span className={point.value === null ? 'text-ink-600' : 'text-ink-900'}>
-                    {point.value === null ? '—（无有效数据）' : point.display}
+                    {point.value === null ? '—（暂无数据）' : point.display}
                     {point.quality === 'A' ? ' ✓' : point.quality === 'B' ? ' !' : ''}
                   </span>
                 </li>
               ))}
             </ul>
             <p className="mt-1 text-meta text-ink-600">
-              ✓ A 级完整 · ! B 级样本 · — 无有效数据（不填 0）
+              ✓ 数据完整 · ! 数据偏少 · — 暂无数据（不按 0 计算）
             </p>
           </Section>
 
-          <p className="text-meta text-ink-600">规则版本 {detail.ruleVersion} · 设备端口径，可能与医院睡眠监测不同。</p>
+          <p className="text-meta text-ink-600">计算方式 {detail.ruleVersion} · 数据来自设备，可能与医院睡眠监测不同。</p>
         </>
       ) : null}
 

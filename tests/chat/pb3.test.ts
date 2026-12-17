@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { arTemplate } from '@/lib/agent/templates'
+import { AR24_UNTREATED_TEMPLATE, arTemplate } from '@/lib/agent/templates'
 import { lapseScanSkipReason } from '@/lib/scenarios/bb5-lapse'
 import {
   AR24_CHAT_EXIT,
@@ -101,16 +101,24 @@ describe('对话 cohort：URL 读取、默认 PB-2、透传 /api/chat', () => {
   })
 })
 
-describe('AR-24 出口：拒答文案按 V1.3.1 收敛，动作保留真实落点', () => {
-  it('话术为三条复诊问题 + M2 自评说明，两个出口映射为 PB-3 对话与转人工', () => {
-    const tpl = arTemplate('AR-24')
-    expect(tpl.template).toBe(
-      '不能做诊断。先帮你整理三条复诊问题：1）我的打鼾/憋醒/白天嗜睡是否需要做睡眠监测？2）手机或可穿戴设备的睡眠记录对判断有帮助吗？3）是否需要转诊睡眠专科？完整自评问卷在 M2 提供。',
-    )
-    expect(tpl.tier).toBe('LB-4')
-    expect(tpl.exits).toEqual([AR24_CHAT_EXIT, AR24_HANDOFF_EXIT])
-    expect(tpl.exits.map(resolveExitAction)).toEqual(['pb3_chat', 'handoff'])
-    expect(tpl.template).toContain('完整自评问卷在 M2 提供')
+describe('AR-24 出口：拒答文案按 cohort 分支，动作保留真实落点', () => {
+  it('PB-3 三条就诊问题、PB-1/2 三条复诊问题，自评说明后续版本提供', () => {
+    const pb3 = arTemplate('AR-24', 'PB-3')
+    expect(pb3.template).toBe(AR24_UNTREATED_TEMPLATE)
+    expect(pb3.template).toContain('三条就诊时想问医生的问题')
+    expect(pb3.template).not.toContain('复诊')
+    expect(pb3.tier).toBe('LB-4')
+    expect(pb3.exits).toEqual([AR24_CHAT_EXIT, AR24_HANDOFF_EXIT])
+    expect(pb3.exits.map(resolveExitAction)).toEqual(['pb3_chat', 'handoff'])
+    expect(pb3.template).toContain('完整自评问卷会在后续版本提供')
+
+    const treated = arTemplate('AR-24', 'PB-2')
+    expect(treated.template).toContain('三条复诊时想问医生的问题')
+    expect(treated.template).toContain('完整自评问卷会在后续版本提供')
+    expect(treated.template).not.toContain('M2')
+
+    // 未知 cohort 按未就诊中性口径
+    expect(arTemplate('AR-24', 'unknown').template).toBe(AR24_UNTREATED_TEMPLATE)
   })
 
   it('「先聊聊」切 PB-3 会话，「预约咨询」走转人工，入口照旧回首页', () => {
@@ -124,5 +132,19 @@ describe('AR-24 出口：拒答文案按 V1.3.1 收敛，动作保留真实落�
     expect(shouldShowSelfCheckNote(['AR-24'])).toBe(true)
     expect(shouldShowSelfCheckNote(['AR-01'])).toBe(false)
     expect(shouldShowSelfCheckNote(undefined)).toBe(false)
+  })
+})
+
+describe('诊断类拒答 · AR-24 三条问题按 cohort 呈现', () => {
+  it('PB-3 三条就诊问题，PB-2 三条复诊问题', async () => {
+    const { answerBoundary } = await import('@/lib/scenarios/aa6-boundary')
+    const pb3 = answerBoundary({ text: '我是不是得了睡眠呼吸暂停', ruleVersion: 'v1', cohort: 'PB-3' })!
+    expect(pb3.text).toContain('三条就诊时想问医生的问题')
+    expect(pb3.text).not.toContain('复诊')
+    expect(pb3.exits).toEqual(['生成沟通材料', '转人工'])
+
+    const pb2 = answerBoundary({ text: '我是不是得了睡眠呼吸暂停', ruleVersion: 'v1', cohort: 'PB-2' })!
+    expect(pb2.text).toContain('三条复诊时想问医生的问题')
+    expect(pb2.text).toContain('复诊时向医生提出')
   })
 })

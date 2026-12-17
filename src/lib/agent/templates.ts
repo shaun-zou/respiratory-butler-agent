@@ -11,6 +11,7 @@
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { AR_RULES } from '@/lib/guard/tier'
 import { AR24_CHAT_EXIT, AR24_HANDOFF_EXIT } from '@/lib/chat/pb3'
+import { copyCohort, isUntreated, type CopyCohort } from '@/lib/copy/visit-copy'
 
 export type TemplateVars = Record<string, string | number | null | undefined>
 
@@ -104,7 +105,7 @@ export const AR_TEMPLATES: readonly ArTemplate[] = [
     tier: 'LB-1',
     template: '硅胶面罩一般建议 3–6 个月更换«，你上次更换是 {{last_replace}}»。需要的话我把官方入口放到这里。',
     disclaimers: [],
-    exits: ['打开官方入口', '提交工单'],
+    exits: ['打开官方入口', '联系人工'],
   },
   {
     id: 'AR-06',
@@ -180,9 +181,9 @@ export const AR_TEMPLATES: readonly ArTemplate[] = [
   {
     id: 'AR-16',
     tier: 'LB-3',
-    template: '请先停止使用并断电，不要自行拆机。我为你创建服务工单，稍后工程师联系你。',
+    template: '请先停止使用并断电，不要自行拆机。我为你创建人工服务单，稍后工程师联系你。',
     disclaimers: ['SA-5'],
-    exits: ['建工单', '留言'],
+    exits: ['联系人工', '留言'],
   },
   {
     id: 'AR-17',
@@ -236,20 +237,56 @@ export const AR_TEMPLATES: readonly ArTemplate[] = [
   {
     id: 'AR-24',
     tier: 'LB-4',
+    // 默认（PB-1/2）复诊版；PB-3 / 未知在 arTemplate(id, cohort) 中切换为就诊版
     template:
-      '不能做诊断。先帮你整理三条复诊问题：1）我的打鼾/憋醒/白天嗜睡是否需要做睡眠监测？2）手机或可穿戴设备的睡眠记录对判断有帮助吗？3）是否需要转诊睡眠专科？完整自评问卷在 M2 提供。',
+      '我不能做诊断。可以先帮你整理三条复诊时想问医生的问题：1）治疗后的打鼾、憋醒、白天嗜睡，需要复查睡眠监测吗？2）设备记录和手机睡眠记录，对复诊判断有帮助吗？3）需要转诊睡眠专科吗？完整自评问卷会在后续版本提供。',
     disclaimers: ['SA-1'],
-    // 出口落成真实动作：先聊 → PB-3 对话；预约咨询 → 模拟坐席台（完整自评在 M2）
+    // 出口落成真实动作：先聊 → PB-3 对话；预约咨询 → 模拟坐席台（完整自评在后续版本）
     exits: [AR24_CHAT_EXIT, AR24_HANDOFF_EXIT],
   },
 ]
 
+/** AR-24 未就诊版：全文不出现「复诊」（PB-3-未就诊文案 §2.1） */
+export const AR24_UNTREATED_TEMPLATE =
+  '我不能做诊断。可以先帮你整理三条就诊时想问医生的问题：1）我打鼾、憋醒、白天嗜睡，需要做睡眠监测吗？2）手机或手环的睡眠记录，对医生判断有帮助吗？3）需要转诊到睡眠专科吗？完整自评问卷会在后续版本提供。'
+
 const TEMPLATE_BY_ID = new Map(AR_TEMPLATES.map((t) => [t.id, t]))
 
-export function arTemplate(id: string): ArTemplate {
+/**
+ * 取话术模板；含「复诊」的规则按 cohort 分支。
+ * PB-3 与未知 cohort 用「就诊」；PB-1/2 保留「复诊」。
+ */
+export function arTemplate(id: string, cohort?: CopyCohort | null): ArTemplate {
   const t = TEMPLATE_BY_ID.get(id)
   if (!t) throw new Error(`未定义的话术模板：${id}`)
-  return t
+  const cc = copyCohort(cohort)
+  if (!isUntreated(cc)) return t
+  switch (id) {
+    case 'AR-24':
+      return { ...t, template: AR24_UNTREATED_TEMPLATE }
+    case 'AR-07':
+      return {
+        ...t,
+        template: t.template.replace('建议到睡眠门诊复诊', '建议到睡眠门诊就诊'),
+        exits: ['调方案', '记入就诊清单'],
+      }
+    case 'AR-10':
+      return {
+        ...t,
+        template: t.template.replace('建议 2 周内复诊', '建议 2 周内就诊'),
+        exits: ['生成就诊材料', '就医指引'],
+      }
+    case 'AR-21':
+      return { ...t, template: t.template.replace('复诊时提出', '就诊时提出') }
+    case 'AR-22':
+      return {
+        ...t,
+        template: t.template.replace('复诊时问医生', '就诊时问医生'),
+        exits: ['生成就诊问题清单', '就医路径'],
+      }
+    default:
+      return t
+  }
 }
 
 /** 模板中的全部变量名 */

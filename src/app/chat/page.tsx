@@ -59,7 +59,6 @@ function ChatInner() {
   const [stage, setStage] = useState<string | null>(null)
   /** 正在流式接收的正文片段 */
   const [streamingText, setStreamingText] = useState<string | null>(null)
-  const [firstTokenMs, setFirstTokenMs] = useState<number | null>(null)
   /** 夜间守卫跳转过来时带 night=1：顶栏换夜间态并说明原因 */
   const nightMode = params.get('night') === '1'
   const [nightTime, setNightTime] = useState<string | null>(null)
@@ -105,10 +104,8 @@ function ChatInner() {
       auditRecorded?: boolean
       kb?: ChatTurn['kb']
       evidenceNote?: string | null
-      firstTokenMs?: number
     }
     setTier(dd.tier ?? tier)
-    if (typeof dd.firstTokenMs === 'number') setFirstTokenMs(dd.firstTokenMs)
     const trace = refusalTrace({
       scenario: (dd.scenario ?? null) as Parameters<typeof refusalTrace>[0]['scenario'],
       tier: dd.tier ?? null,
@@ -234,7 +231,7 @@ function ChatInner() {
       return (
         <Link
           key={e}
-          href="/reports/visit-pack"
+          href={`/reports/visit-pack?cohort=${encodeURIComponent(cohort)}`}
           className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
@@ -301,7 +298,7 @@ function ChatInner() {
 
       {nightMode ? (
         <p className="mt-2 rounded-card border border-night-line bg-night-bg p-3 text-body-sm text-night-text">
-          现在是夜间极简时段，明早再看报告。你可以先告诉我哪里不舒服。
+          现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。
         </p>
       ) : null}
 
@@ -321,7 +318,7 @@ function ChatInner() {
             <StateBlock
               kind="empty"
               text="先说一句就行，或者看看我能做什么。"
-              action={{ label: '看能力清单', href: '/capabilities' }}
+              action={{ label: '看看你能做什么', href: '/capabilities' }}
               secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
             />
             <div className="flex flex-wrap gap-2">
@@ -349,7 +346,7 @@ function ChatInner() {
                 </p>
                 {t.degraded ? (
                   <p className="mt-1 text-meta text-watch-700">
-                    降级：{t.degraded}
+                    回答方式：简化
                     <PlaceholderBadge />
                   </p>
                 ) : null}
@@ -377,14 +374,14 @@ function ChatInner() {
               {t.handoff ? (
                 <div className="rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
                   <p>
-                    已生成转人工草稿 <strong>{t.handoff.id}</strong>（待你确认），确认后才会提交。
+                    已生成人工服务单草稿 <strong>{t.handoff.id}</strong>，提交前需要你确认。
                   </p>
                   <p className="mt-1 text-meta">{t.handoff.notice}</p>
                   <Link
                     href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
                     className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
                   >
-                    {t.handoff.merged ? '查看合并后的工单' : '查看并确认转人工'}
+                    {t.handoff.merged ? '查看合并后的人工服务单' : '查看并确认转人工'}
                   </Link>
                 </div>
               ) : null}
@@ -430,9 +427,6 @@ function ChatInner() {
         ) : null}
         {stage ? <p className="text-sm text-ink-600">{stage}</p> : null}
         {loading && !stage && streamingText === null ? <p className="text-sm text-ink-600">生成中…</p> : null}
-        {firstTokenMs !== null ? (
-          <p className="text-meta text-ink-600">本次首字 {firstTokenMs}ms（真实测量）</p>
-        ) : null}
       </div>
 
       <form

@@ -131,13 +131,15 @@ describe('边界拒答的「生成沟通材料」出口', () => {
       CHAT_SRC.indexOf("action === 'visit_pack'"),
       CHAT_SRC.indexOf("action === 'handoff'"),
     )
-    expect(block).toContain('href="/reports/visit-pack"')
+    expect(block).toContain('/reports/visit-pack?cohort=')
     expect(block).not.toContain('send(')
   })
 
-  it('PG-15 页面包含复诊/沟通材料，不出现泛化睡眠卫生', () => {
-    expect(VISIT_PACK_SRC).toContain('复诊材料')
+  it('PG-15 页面按 cohort 渲染复诊/就诊材料，不出现泛化睡眠卫生', () => {
+    expect(VISIT_PACK_SRC).toContain('copy.pageTitle')
+    expect(VISIT_PACK_SRC).toContain('copy.printHeader')
     expect(VISIT_PACK_SRC).not.toContain('睡前 3 小时')
+    expect(VISIT_PACK_SRC).not.toContain('M1')
   })
 })
 
@@ -148,6 +150,9 @@ describe('PB-3 快捷卡片', () => {
     expect(r.tier).toBe('LB-4')
     expect(r.text).toContain('不能判断')
     expect(r.text).toContain('就诊材料')
+    // AR-24 三条就诊问题随诊断类拒答一起出现，且不出现「复诊」
+    expect(r.text).toContain('三条就诊时想问医生的问题')
+    expect(r.text).not.toContain('复诊')
     // 不应落到泛泛的睡眠卫生建议
     expect(r.text).not.toContain('睡前 3 小时')
   })
