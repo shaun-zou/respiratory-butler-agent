@@ -7,6 +7,15 @@
 
 import type { NightMetrics } from '@/lib/rules/metrics'
 
+/**
+ * 演示预览固定使用的会话 ID。
+ *
+ * `?demo=lapse` 的关切卡片是可重复查看的预览：每次带参数都出卡片，
+ * 随访草稿只落在这一条 demo 会话上（同一议题自动合并），
+ * 不写入真实会话，也不产生新的真实触达记录。
+ */
+export const DEMO_LAPSE_SESSION_ID = 's-demo-lapse'
+
 export function demoLapseEnabled(env: Record<string, string | undefined>): boolean {
   return env.APP_ENV !== 'production'
 }

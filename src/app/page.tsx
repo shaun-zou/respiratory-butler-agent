@@ -12,6 +12,7 @@ import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
 import { useCohortBootstrap } from '@/components/CohortBootstrap'
 import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
+import { DEMO_LAPSE_SESSION_ID } from '@/lib/setup/demo-lapse'
 import { QUICK_ASKS } from '@/lib/chat/quick-asks'
 import {
   PB3_CHAT_HREF,

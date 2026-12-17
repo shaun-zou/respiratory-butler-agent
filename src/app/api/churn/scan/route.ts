@@ -4,7 +4,9 @@
  * GET 只读：按数据判定流失信号，返回那 1 条低打扰关切与三个卡点选项；
  * POST 生成/复用人工随访服务单草稿（pending_confirm，用户确认后才提交，AC-29）。
  * 同一议题已有未关闭服务单时不再重复触达，只做服务单内部流转。
- * `?demo=lapse` 仅演示/非生产环境注入「连续 3 晚未使用」，走同一 BB-5 识别与关切。
+ * `?demo=lapse` 仅演示/非生产环境注入「连续 3 晚未使用」，走同一 BB-5 识别与关切；
+ * 演示是可重复预览：每次都返回关切卡片，随访草稿固定落在 `DEMO_LAPSE_SESSION_ID`
+ * 并复用同一张单，不写真实会话、不产生新的真实触达记录。
  */
 
 import { NextResponse } from 'next/server'
@@ -30,7 +32,7 @@ import { buildHandoffContext } from '@/lib/handoff/context'
 import { chatHandoffView } from '@/lib/handoff/chat-handoff'
 import { createDraft, listTickets, type StoredHandoff } from '@/lib/handoff/store'
 import { isTerminal, type TicketStatus } from '@/lib/handoff/ticket'
-import { applyDemoLapse, demoLapseEnabled } from '@/lib/setup/demo-lapse'
+import { applyDemoLapse, DEMO_LAPSE_SESSION_ID, demoLapseEnabled } from '@/lib/setup/demo-lapse'
 
 const Body = z.object({
   sessionId: z.string().default('s-local'),
@@ -144,24 +146,27 @@ function skipPayload(reason: LapseScanSkipReason) {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
-  const sessionId = searchParams.get('sessionId') ?? 's-local'
   const cohort = searchParams.get('cohort') ?? 'PB-2'
   const skipReason = await scanGate(cohort)
   if (skipReason) return NextResponse.json(skipPayload(skipReason))
 
-  const { nights } = await loadNights()
   const demo = demoRequested(req)
+  // 演示预览固定用独立 demo 会话：重复访问都复用同一张随访草稿，不碰真实会话
+  const sessionId = demo ? DEMO_LAPSE_SESSION_ID : (searchParams.get('sessionId') ?? 's-local')
+  const { nights } = await loadNights()
   const detected = detectLapseSignal({ nights: demo ? applyDemoLapse(nights) : nights, text: '' })
   const existing = await activeLapseTicket(sessionId)
 
   return NextResponse.json({
     signal: detected?.signal ?? null,
     detail: detected?.detail ?? null,
-    suppressed: existing !== null,
+    // 演示预览可重复看：已有草稿也照常出卡片；真实链路仍只在首轮发那 1 条关切
+    suppressed: demo ? false : existing !== null,
+    demo,
     skipped: false,
     skipReason: null,
     care:
-      detected && existing === null
+      detected && (demo || existing === null)
         ? { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] }
         : null,
     ticket: existing
@@ -182,26 +187,30 @@ export async function POST(req: Request) {
 
   const { nights, device } = await loadNights()
   const demo = demoRequested(req, b.demo)
+  // 演示草稿只落固定 demo 会话，不写真实会话、不产生真实触达记录
+  const sessionId = demo ? DEMO_LAPSE_SESSION_ID : b.sessionId
   const effectiveNights = demo ? applyDemoLapse(nights) : nights
   const detected = detectLapseSignal({ nights: effectiveNights, text: '' })
   if (!detected) {
-    return NextResponse.json({ signal: null, created: false, suppressed: false, care: null, ticket: null })
+    return NextResponse.json({ signal: null, created: false, suppressed: false, care: null, ticket: null, demo })
   }
 
-  const existing = await activeLapseTicket(b.sessionId)
+  const existing = await activeLapseTicket(sessionId)
   if (existing) {
+    // 已有 demo/真实随访单：复用，不重复建单
     return NextResponse.json({
       signal: detected.signal,
       created: false,
       suppressed: true,
-      care: null,
+      demo,
+      care: demo ? { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] } : null,
       ticket: { id: existing.id, status: existing.status, topic: existing.topic, priority: existing.priority },
     })
   }
 
   const meta = lapseTicketMeta({ careSent: true, outreachBlocked: false })
   const context = buildHandoffContext({
-    sessionId: b.sessionId,
+    sessionId,
     trigger: meta.trigger,
     topic: meta.topic,
     messages: [],
@@ -236,7 +245,7 @@ export async function POST(req: Request) {
 
   const { db } = await getDb()
   const { ticket, merged } = await createDraft(db, {
-    sessionId: b.sessionId,
+    sessionId,
     topic: meta.topic,
     trigger: meta.trigger,
     priority: meta.priority,
@@ -250,6 +259,7 @@ export async function POST(req: Request) {
     signal: detected.signal,
     created: !merged,
     suppressed: false,
+    demo,
     care: { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] },
     ticket: view,
   })
