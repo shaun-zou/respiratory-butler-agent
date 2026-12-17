@@ -105,11 +105,27 @@ export function ReportFooter({
   )
 }
 
-export function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
+/**
+ * 分区（首页「今夜待办」「快捷提问」等）：标题统一走 heading 令牌（字号 + 字重 + 行高），
+ * 可选一行说明用 meta 令牌；纵向排布，320 宽与 1.5 倍字号下自动换行不溢出（§7.1/§8.2）。
+ */
+export function Section({
+  title,
+  desc,
+  children,
+}: {
+  title: ReactNode
+  /** 可选一行说明，与标题同层级排布 */
+  desc?: ReactNode
+  children: ReactNode
+}) {
   return (
-    <section className="mt-4">
-      <h3 className="text-body-sm font-medium text-ink-600">{title}</h3>
-      <div className="mt-1 text-body-sm text-ink-900">{children}</div>
+    <section className="mt-5 first:mt-0">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h3 className="text-heading text-ink-900">{title}</h3>
+        {desc ? <p className="text-meta text-ink-600">{desc}</p> : null}
+      </div>
+      <div className="mt-2 min-w-0 text-body-sm text-ink-900">{children}</div>
     </section>
   )
 }

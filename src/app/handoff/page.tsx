@@ -7,7 +7,9 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
+import { HandoffTranscript } from '@/components/HandoffTranscript'
 import { StateBlock } from '@/components/cards'
+import { recentTranscript, transcriptRounds } from '@/lib/handoff/transcript'
 import type { ServiceWindowState } from '@/lib/handoff/service-window'
 
 interface SlaView {
@@ -183,6 +185,8 @@ function HandoffInner() {
   const selected = tickets.find((t) => t.id === selectedId) ?? tickets[0] ?? null
   const active = selected ? !TERMINAL.includes(selected.status) : false
   const fromChat = Boolean(initialTicketId)
+  /** 横幅与原文区块共用同一份已落库记录，条数不会各说各话 */
+  const transcript = recentTranscript(selected?.contextSummary ?? {})
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
@@ -219,8 +223,15 @@ function HandoffInner() {
 
       {fromChat ? (
         <p className="rounded border border-brand-700/40 bg-brand-50 p-3 text-sm text-brand-800">
-          已从对话带入近 {ctxNumber(selected?.contextSummary ?? {}, 'recentMessages')} 轮对话与近{' '}
-          {ctxNumber(selected?.contextSummary ?? {}, 'recentNights')} 夜数据，你不需要重述。
+          {transcript.length > 0
+            ? `已从对话带入最近 ${transcriptRounds(transcript)} 轮原文与近 ${ctxNumber(
+                selected?.contextSummary ?? {},
+                'recentNights',
+              )} 夜数据，你不需要重述。`
+            : `已从对话带入近 ${ctxNumber(
+                selected?.contextSummary ?? {},
+                'recentNights',
+              )} 夜数据；这次没有可展示的对话记录。`}
         </p>
       ) : null}
 
@@ -324,8 +335,10 @@ function HandoffInner() {
             ) : null}
           </dl>
 
+          <HandoffTranscript contextSummary={selected.contextSummary} />
+
           <details className="mt-2 text-meta text-ink-600">
-            <summary className="cursor-pointer">查看交接上下文（近 10 轮 / 近 7 夜）</summary>
+            <summary className="cursor-pointer">查看交接上下文（近 10 条 / 近 7 夜）</summary>
             <pre className="mt-1 whitespace-pre-wrap rounded bg-canvas p-2">
               {String(selected.contextSummary.readable ?? '暂无摘要')}
             </pre>
