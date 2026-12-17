@@ -1,0 +1,39 @@
+'use client'
+
+/**
+ * 分流引导上下文（根 layout 注入）。
+ *
+ * cookie 与设备绑定在服务端读取后下发，首页首屏即可确定分群，
+ * 避免先渲染默认态再被 localStorage 纠正造成的闪烁。
+ */
+
+import { createContext, useContext, type ReactNode } from 'react'
+
+export interface CohortBootstrap {
+  /** 首次选择 cookie 原值：has / none / 空 */
+  cookie: string | null
+  deviceBound: boolean
+  deviceAgeDays: number | null
+}
+
+const CohortBootstrapContext = createContext<CohortBootstrap>({
+  cookie: null,
+  deviceBound: false,
+  deviceAgeDays: null,
+})
+
+export function CohortBootstrapProvider({
+  value,
+  children,
+}: {
+  value: CohortBootstrap
+  children: ReactNode
+}) {
+  return (
+    <CohortBootstrapContext.Provider value={value}>{children}</CohortBootstrapContext.Provider>
+  )
+}
+
+export function useCohortBootstrap(): CohortBootstrap {
+  return useContext(CohortBootstrapContext)
+}

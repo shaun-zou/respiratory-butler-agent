@@ -10,12 +10,13 @@ import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
+import { useCohortBootstrap } from '@/components/CohortBootstrap'
+import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
 import {
   PB3_CHAT_HREF,
   PB3_QUICK_ASK_LABEL,
   homeEmptyKind,
   isNoDeviceCohort,
-  parseCohort,
 } from '@/lib/chat/pb3'
 import type { ConclusionGrade } from '@/lib/types'
 
@@ -76,7 +77,17 @@ interface ChurnState {
 
 function HomeInner() {
   const params = useSearchParams()
-  const cohort = parseCohort(params.get('cohort'))
+  const bootstrap = useCohortBootstrap()
+  /** 演示环境用 cookie 持久化首次选择；生产应落 users.cohort + 设备绑定 */
+  const [choice, setChoice] = useState<string | null>(bootstrap.cookie)
+  /** 优先级：显式参数 > cookie > 设备绑定 > 默认 PB-2 */
+  const entry = resolveHomeEntry({
+    param: params.get('cohort'),
+    cookie: choice,
+    deviceBound: bootstrap.deviceBound,
+    deviceAgeDays: bootstrap.deviceAgeDays,
+  })
+  const cohort = entry.cohort
   /** PB-3 = 无设备关注者：不取数、不显示「昨夜未使用」、不参与流失扫描（EX-01） */
   const noDevice = isNoDeviceCohort(cohort)
   const [report, setReport] = useState<MorningReport | null>(null)
@@ -103,10 +114,13 @@ function HomeInner() {
 
   useEffect(() => {
     if (!noDevice) {
-      void loadMorning()
-      fetchJson<ChurnState>(`/api/churn/scan?cohort=${cohort}`)
-        .then((d) => setChurn(d))
-        .catch(() => setChurn(null))
+      // 首次门与配对引导阶段不取数，避免无设备时误发请求
+      if (entry.gate === null) {
+        void loadMorning()
+        fetchJson<ChurnState>(`/api/churn/scan?cohort=${cohort}`)
+          .then((d) => setChurn(d))
+          .catch(() => setChurn(null))
+      }
     }
     // 睡前清单：读本地状态后显示 x/3，读不到时保留「3 条待确认」，不假报进度
     try {
@@ -125,7 +139,28 @@ function HomeInner() {
     setGreeting(hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好')
     setDateLabel(`${now.getMonth() + 1}月${now.getDate()}日 ${'日一二三四五六'[now.getDay()]}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [noDevice, cohort])
+  }, [noDevice, cohort, entry.gate])
+
+  // 客户端导航会复用旧 layout，返回首页时以浏览器 cookie 兜底，避免再次出现三态门
+  useEffect(() => {
+    const current = readChoiceCookie()
+    if (current && current !== choice) setChoice(current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** 选「有」：持久化后继续配对；未完成配对前不进入 PB-3 */
+  function chooseHasDevice() {
+    writeChoiceCookie('has')
+    setChoice('has')
+    router.push('/setup')
+  }
+
+  /** 选「没有」：持久化后进入 PB-3 首页，不显示设备待办 */
+  function chooseNoDevice() {
+    writeChoiceCookie('none')
+    setChoice('none')
+    router.refresh()
+  }
 
   function submitAsk(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -143,10 +178,14 @@ function HomeInner() {
       <header className="flex min-h-topbar items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-title text-ink-900">
-            {greeting}，阿宁
+            {entry.gate === 'gate' ? '你已经有呼吸机了吗？' : `${greeting}，阿宁`}
             <PlaceholderBadge />
           </h1>
-          {dateLabel ? <p className="text-meta text-ink-600">{dateLabel}</p> : null}
+          {entry.gate === 'gate' ? (
+            <p className="text-meta text-ink-600">先确认一下，我按你的情况调整首页。</p>
+          ) : dateLabel ? (
+            <p className="text-meta text-ink-600">{dateLabel}</p>
+          ) : null}
         </div>
         <div className="flex items-center gap-1">
           <Link
@@ -166,6 +205,34 @@ function HomeInner() {
         </div>
       </header>
 
+      {entry.gate === 'gate' ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-ink-700">
+            有呼吸机的话，我带你完成配对；还没有的话，先按无设备的情况陪你聊。
+          </p>
+          <button
+            type="button"
+            onClick={chooseHasDevice}
+            className="min-h-touch rounded-control bg-brand-700 px-4 py-3 text-body-sm font-medium text-white"
+          >
+            有，去配对
+          </button>
+          <button
+            type="button"
+            onClick={chooseNoDevice}
+            className="min-h-touch rounded-control border border-line-strong px-4 py-3 text-body-sm text-ink-700"
+          >
+            没有，先了解
+          </button>
+        </div>
+      ) : entry.gate === 'pairing' ? (
+        <StateBlock
+          kind="empty"
+          text="还没有完成配对。配好设备后，我才能读到昨夜数据。"
+          action={{ label: '去配对', href: '/setup' }}
+        />
+      ) : (
+        <>
       {emptyKind === 'no_device' ? (
         <StateBlock
           kind="empty"
@@ -256,49 +323,53 @@ function HomeInner() {
         </Section>
       ) : null}
 
-      <Section title="今夜待办">
-        <ul className="space-y-2">
-          {TODOS.map((todo) => (
-            <li
-              key={todo.label}
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0"
-            >
-              <span>
-                <span className="text-sm text-ink-900">{todo.label}</span>
-                <span className="ml-2 text-meta text-ink-600">
-                  {todo.label === '睡前就绪清单' ? readinessDetail : todo.detail}
-                </span>
-              </span>
-              <Link
-                href={todo.href}
-                className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-700"
+      {entry.showTodos ? (
+        <Section title="今夜待办">
+          <ul className="space-y-2">
+            {TODOS.map((todo) => (
+              <li
+                key={todo.label}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0"
               >
-                {todo.action}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
-            夜间不舒服
-          </Link>
-          <Link href="/setup" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
-            配对与自检
-          </Link>
-        </div>
-      </Section>
+                <span>
+                  <span className="text-sm text-ink-900">{todo.label}</span>
+                  <span className="ml-2 text-meta text-ink-600">
+                    {todo.label === '睡前就绪清单' ? readinessDetail : todo.detail}
+                  </span>
+                </span>
+                <Link
+                  href={todo.href}
+                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-700"
+                >
+                  {todo.action}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
+              夜间不舒服
+            </Link>
+            <Link href="/setup" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
+              配对与自检
+            </Link>
+          </div>
+        </Section>
+      ) : null}
 
       <Section title="快捷提问">
         <div className="flex flex-wrap gap-2">
-          {QUICK_ASKS.map((q) => (
-            <Link
-              key={q}
-              href={`/chat?q=${encodeURIComponent(q)}`}
-              className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
-            >
-              {q}
-            </Link>
-          ))}
+          {noDevice
+            ? null
+            : QUICK_ASKS.map((q) => (
+                <Link
+                  key={q}
+                  href={`/chat?q=${encodeURIComponent(q)}`}
+                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
+                >
+                  {q}
+                </Link>
+              ))}
           <Link
             href={PB3_CHAT_HREF}
             className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
@@ -308,22 +379,24 @@ function HomeInner() {
         </div>
       </Section>
 
-      <Section title="能力入口">
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
-          {CAPABILITIES.map((c) => (
-            <li key={c.label}>
-              <Link
-                href={c.href}
-                className="flex min-h-touch flex-col justify-center rounded border border-line-strong px-2 py-2 text-sm"
-              >
-                <span className="text-ink-900">{c.label}</span>
-                <span className="text-meta text-ink-600">{c.status}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-1 text-meta text-ink-600">第 6 项入口即下方输入框。</p>
-      </Section>
+      {entry.showTodos ? (
+        <Section title="能力入口">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
+            {CAPABILITIES.map((c) => (
+              <li key={c.label}>
+                <Link
+                  href={c.href}
+                  className="flex min-h-touch flex-col justify-center rounded border border-line-strong px-2 py-2 text-sm"
+                >
+                  <span className="text-ink-900">{c.label}</span>
+                  <span className="text-meta text-ink-600">{c.status}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-meta text-ink-600">第 6 项入口即下方输入框。</p>
+        </Section>
+      ) : null}
 
       <form
         onSubmit={submitAsk}
@@ -349,6 +422,8 @@ function HomeInner() {
           <Disclaimer text={disclaimerText('SA-1', { short: true })} />
         </div>
       </form>
+        </>
+      )}
     </main>
   )
 }
