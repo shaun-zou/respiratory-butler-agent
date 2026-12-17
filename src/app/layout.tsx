@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { CohortBootstrapProvider } from '@/components/CohortBootstrap'
-import { COHORT_COOKIE } from '@/lib/setup/first-run'
+import { COHORT_COOKIE, demoFirstRunEnabled } from '@/lib/setup/first-run'
 import { loadDeviceBinding } from '@/lib/setup/device-binding'
 import './globals.css'
 
@@ -14,6 +14,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // 服务端读取首次选择 cookie 与设备绑定，首屏即可确定分群，避免闪烁
   const cookie = (await cookies()).get(COHORT_COOKIE)?.value ?? null
   const binding = await loadDeviceBinding()
+  const demoFirstRun = demoFirstRunEnabled(process.env)
 
   return (
     <html lang="zh-CN">
@@ -23,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             cookie,
             deviceBound: binding.deviceBound,
             deviceAgeDays: binding.deviceAgeDays,
+            demoFirstRun,
           }}
         >
           {children}

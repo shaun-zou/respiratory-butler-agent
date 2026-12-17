@@ -16,7 +16,6 @@ import {
   PB3_COHORT,
   PB3_PROMPT,
   PB3_QUICK_ASK_LABEL,
-  PB3_QUICK_ASK_PROMPT,
   parseCohort,
   resolveExitAction,
   shouldShowSelfCheckNote,
@@ -217,7 +216,7 @@ function ChatInner() {
     )
   }
 
-  /** 单条出口：急救电话 / 转人工 / PB-3 先聊 / 普通重发；每轮最多展示 2 个，其余收进「更多」 */
+  /** 单条出口：急救 / 沟通材料导航 / 转人工 / PB-3 先聊 / 普通重发；每轮最多 2 个，其余收进「更多」 */
   function renderExit(e: string, turn: ChatTurn) {
     const action = resolveExitAction(e)
     if (action === 'call') {
@@ -229,6 +228,17 @@ function ChatInner() {
         >
           {e}
         </a>
+      )
+    }
+    if (action === 'visit_pack') {
+      return (
+        <Link
+          key={e}
+          href="/reports/visit-pack"
+          className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </Link>
       )
     }
     if (action === 'handoff') {
@@ -317,7 +327,7 @@ function ChatInner() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => void send(PB3_QUICK_ASK_PROMPT, PB3_COHORT)}
+                onClick={() => void send(PB3_QUICK_ASK_LABEL, PB3_COHORT)}
                 className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
               >
                 {PB3_QUICK_ASK_LABEL}

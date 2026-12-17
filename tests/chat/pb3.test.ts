@@ -96,8 +96,8 @@ describe('对话 cohort：URL 读取、默认 PB-2、透传 /api/chat', () => {
     expect(app('page.tsx')).toContain('href={PB3_QUICK_ASK_HREF}')
     expect(app('chat/page.tsx')).toContain('PB3_QUICK_ASK_LABEL')
     expect(app('chat/page.tsx')).toContain('send(PB3_PROMPT, PB3_COHORT)')
-    expect(app('chat/page.tsx')).toContain('send(PB3_QUICK_ASK_PROMPT, PB3_COHORT)')
-    expect(PB3_QUICK_ASK_LABEL).toBe('打鼾/憋醒要不要就医')
+    expect(app('chat/page.tsx')).toContain('send(PB3_QUICK_ASK_LABEL, PB3_COHORT)')
+    expect(PB3_QUICK_ASK_LABEL).toBe(PB3_QUICK_ASK_PROMPT)
   })
 })
 

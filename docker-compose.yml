@@ -43,6 +43,10 @@ services:
       # 启动时迁移；空库可选写入 30 夜示例种子（示例数据，待审核）
       DB_AUTO_MIGRATE: ${DB_AUTO_MIGRATE:-1}
       DB_AUTO_SEED: ${DB_AUTO_SEED:-0}
+      # 仅演示：DEMO_FIRST_RUN=1 时允许 /?firstRun=1 忽略种子绑定，强制显示三态门
+      DEMO_FIRST_RUN: ${DEMO_FIRST_RUN:-0}
+      # 生产部署设为 production 时，即使 DEMO_FIRST_RUN=1 也忽略强制入口
+      APP_ENV: ${APP_ENV:-}
       # 确定性干跑用，留空则用真实时间
       APP_NOW: ${APP_NOW:-}
       # 时区口径：与 Dockerfile 一致；容器默认 UTC 会把白天误判为夜间并 307 到 /chat?night=1

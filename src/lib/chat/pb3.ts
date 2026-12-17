@@ -14,15 +14,15 @@ import type { Cohort } from '@/lib/tracking/events'
 export const PB3_COHORT = 'PB-3' as const
 export const DEFAULT_COHORT = 'PB-2' as const
 
-/** 快捷提问对外文案（首页与对话空态共用） */
-export const PB3_QUICK_ASK_LABEL = '打鼾/憋醒要不要就医'
-/** PB-3 入口问题：只问就医提示，不诱导自评结论 */
-export const PB3_PROMPT = '晚上打鼾、白天犯困，需要检查吗？'
 /**
  * 快捷卡片问法：命中边界场景（AA-6），回答「不能诊断 + 整理就医材料」，
  * 比「要不要就医」更贴近 M1 已支持的确定性能力。
+ * 卡片标题与发送文本共用这一个字符串，避免标题/内容不一致。
  */
 export const PB3_QUICK_ASK_PROMPT = '打鼾、憋醒是不是睡眠呼吸暂停？'
+export const PB3_QUICK_ASK_LABEL = PB3_QUICK_ASK_PROMPT
+/** PB-3 入口问题：只问就医提示，不诱导自评结论 */
+export const PB3_PROMPT = '晚上打鼾、白天犯困，需要检查吗？'
 /** 首页「没有设备？先聊聊」用的 PB-3 对话落点 */
 export const PB3_CHAT_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_PROMPT)}`
 /** 快捷卡片专用的 PB-3 对话落点 */
@@ -59,13 +59,15 @@ export function homeEmptyKind(input: { cohort: Cohort; morningEmpty: boolean }):
   return null
 }
 
-export type ChatExitAction = 'call' | 'handoff' | 'pb3_chat' | 'resend'
+export type ChatExitAction = 'call' | 'handoff' | 'pb3_chat' | 'visit_pack' | 'resend'
 
 /** 单条出口的真实落点；未识别的出口仍按原提问重发 */
 export function resolveExitAction(exit: string): ChatExitAction {
   if (/120|急救|急诊/.test(exit)) return 'call'
   if (exit === AR24_HANDOFF_EXIT || /转人工|转接|工单|留言|通知家人/.test(exit)) return 'handoff'
   if (exit === AR24_CHAT_EXIT) return 'pb3_chat'
+  // 沟通/复诊材料直接导航 PG-15，不再当作聊天消息重发
+  if (/生成沟通材料|复诊材料|沟通材料/.test(exit)) return 'visit_pack'
   return 'resend'
 }
 

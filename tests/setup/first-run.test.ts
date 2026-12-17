@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 import {
   COHORT_COOKIE,
   cohortFromDeviceAge,
+  demoFirstRunEnabled,
   parseChoiceCookie,
   resolveHomeEntry,
 } from '@/lib/setup/first-run'
@@ -87,6 +88,33 @@ describe('首次打开三态门与自动分流', () => {
     expect(parseChoiceCookie(null)).toBeNull()
     expect(COHORT_COOKIE).toBe('rb_cohort')
   })
+
+  it('演示强制首次开通：忽略种子设备绑定与已有 cookie，直接显示门', () => {
+    const forced = resolveHomeEntry({
+      param: null,
+      cookie: 'none',
+      deviceBound: true,
+      deviceAgeDays: 120,
+      forceFirstRun: true,
+    })
+    expect(forced).toMatchObject({ gate: 'gate', showTodos: false })
+
+    const normal = resolveHomeEntry({
+      param: null,
+      cookie: 'none',
+      deviceBound: true,
+      deviceAgeDays: 120,
+    })
+    expect(normal.gate).toBeNull()
+    expect(normal.cohort).toBe('PB-3')
+  })
+
+  it('强制入口只在 DEMO_FIRST_RUN=1 且非 production 时生效', () => {
+    expect(demoFirstRunEnabled({ DEMO_FIRST_RUN: '1' })).toBe(true)
+    expect(demoFirstRunEnabled({ DEMO_FIRST_RUN: '1', APP_ENV: 'production' })).toBe(false)
+    expect(demoFirstRunEnabled({})).toBe(false)
+    expect(demoFirstRunEnabled({ APP_ENV: 'production' })).toBe(false)
+  })
 })
 
 describe('首页三态门接入', () => {
@@ -95,6 +123,14 @@ describe('首页三态门接入', () => {
     expect(LAYOUT).toContain('COHORT_COOKIE')
     expect(LAYOUT).toContain('CohortBootstrapProvider')
     expect(LAYOUT).toContain('loadDeviceBinding')
+    expect(LAYOUT).toContain('demoFirstRunEnabled(process.env)')
+  })
+
+  it('首页支持 ?firstRun=1 演示入口，且受服务端开关约束', () => {
+    expect(HOME).toContain("params.get('firstRun') === '1'")
+    expect(HOME).toContain('bootstrap.demoFirstRun')
+    expect(HOME).toContain('forceFirstRun')
+    expect(HOME).toContain("router.replace('/')")
   })
 
   it('两个选择持久化到 cookie：有 → /setup，没有 → PB-3', () => {

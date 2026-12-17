@@ -27,6 +27,17 @@ export interface HomeEntry {
   source: CohortSource
 }
 
+/**
+ * 演示「强制首次开通」开关：
+ * - 必须显式设置 `DEMO_FIRST_RUN=1`，且未声明 `APP_ENV=production`；
+ * - 生产部署声明 APP_ENV=production 后，即使带 ?firstRun=1 也忽略。
+ * Docker 演示可设置 DEMO_FIRST_RUN=1 后访问 /?firstRun=1。
+ */
+export function demoFirstRunEnabled(env: Record<string, string | undefined>): boolean {
+  if (env.APP_ENV === 'production') return false
+  return env.DEMO_FIRST_RUN === '1'
+}
+
 export function parseChoiceCookie(raw: string | null | undefined): DeviceChoice | null {
   return raw === 'has' || raw === 'none' ? raw : null
 }
@@ -53,7 +64,13 @@ export function resolveHomeEntry(input: {
   cookie: string | null
   deviceBound: boolean
   deviceAgeDays: number | null
+  /** 演示强制首次开通：忽略 cookie 与种子设备绑定 */
+  forceFirstRun?: boolean
 }): HomeEntry {
+  if (input.forceFirstRun) {
+    return { cohort: DEFAULT_COHORT, gate: 'gate', showTodos: false, source: 'default' }
+  }
+
   if (isCohortParam(input.param)) {
     return {
       cohort: input.param,

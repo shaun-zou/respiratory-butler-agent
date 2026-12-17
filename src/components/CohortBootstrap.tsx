@@ -14,12 +14,15 @@ export interface CohortBootstrap {
   cookie: string | null
   deviceBound: boolean
   deviceAgeDays: number | null
+  /** 演示环境是否允许 ?firstRun=1 强制三态门 */
+  demoFirstRun: boolean
 }
 
 const CohortBootstrapContext = createContext<CohortBootstrap>({
   cookie: null,
   deviceBound: false,
   deviceAgeDays: null,
+  demoFirstRun: false,
 })
 
 export function CohortBootstrapProvider({

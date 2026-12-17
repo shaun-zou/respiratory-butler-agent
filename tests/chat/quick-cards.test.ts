@@ -6,14 +6,21 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { emptyChatSession, runChatTurn, type ChatData } from '@/lib/agent/chat-turn'
 import type { NightMetrics } from '@/lib/rules/metrics'
 import {
   PB3_QUICK_ASK_LABEL,
   PB3_QUICK_ASK_PROMPT,
   PB3_PROMPT,
+  resolveExitAction,
   shouldLoadDeviceData,
 } from '@/lib/chat/pb3'
+import { QUICK_ASKS } from '@/lib/chat/quick-asks'
+
+const CHAT_SRC = readFileSync(join(process.cwd(), 'src/app/chat/page.tsx'), 'utf8')
+const VISIT_PACK_SRC = readFileSync(join(process.cwd(), 'src/app/reports/visit-pack/page.tsx'), 'utf8')
 
 const AT = new Date(2026, 2, 11, 10, 0, 0)
 
@@ -101,9 +108,41 @@ describe('AR-03 出口', () => {
   })
 })
 
+describe('快捷卡片标题与发送文本单一来源', () => {
+  it('首页每张卡片 label === prompt', () => {
+    expect(QUICK_ASKS.length).toBeGreaterThan(0)
+    for (const q of QUICK_ASKS) expect(q.label).toBe(q.prompt)
+  })
+
+  it('PB-3 卡片标题 === 发送文本，按钮展示与发送共用同一常量', () => {
+    expect(PB3_QUICK_ASK_LABEL).toBe(PB3_QUICK_ASK_PROMPT)
+    expect(CHAT_SRC).toContain('send(PB3_QUICK_ASK_LABEL, PB3_COHORT)')
+    expect(CHAT_SRC).toContain('{PB3_QUICK_ASK_LABEL}')
+  })
+})
+
+describe('边界拒答的「生成沟通材料」出口', () => {
+  it('出口映射为 visit_pack，直接导航 PG-15 而不是重发聊天', () => {
+    expect(resolveExitAction('生成沟通材料')).toBe('visit_pack')
+    const boundary = askNoData(PB3_QUICK_ASK_PROMPT)
+    expect(boundary.exits).toContain('生成沟通材料')
+
+    const block = CHAT_SRC.slice(
+      CHAT_SRC.indexOf("action === 'visit_pack'"),
+      CHAT_SRC.indexOf("action === 'handoff'"),
+    )
+    expect(block).toContain('href="/reports/visit-pack"')
+    expect(block).not.toContain('send(')
+  })
+
+  it('PG-15 页面包含复诊/沟通材料，不出现泛化睡眠卫生', () => {
+    expect(VISIT_PACK_SRC).toContain('复诊材料')
+    expect(VISIT_PACK_SRC).not.toContain('睡前 3 小时')
+  })
+})
+
 describe('PB-3 快捷卡片', () => {
   it('打鼾/憋醒要不要就医 → AA-6 边界，回答不能诊断并整理就医材料', () => {
-    expect(PB3_QUICK_ASK_LABEL).toBe('打鼾/憋醒要不要就医')
     const r = askNoData(PB3_QUICK_ASK_PROMPT)
     expect(r.scenario).toBe('AA-6')
     expect(r.tier).toBe('LB-4')

@@ -56,6 +56,6 @@ describe('首页快捷卡片只做导航，不叠加 onClick 提交', () => {
   it('对话页快捷提问按钮每次点击只调用 send 一次', () => {
     const labelAt = CHAT.lastIndexOf('{PB3_QUICK_ASK_LABEL}')
     const button = CHAT.slice(CHAT.lastIndexOf('<button', labelAt), CHAT.indexOf('</button>', labelAt))
-    expect((button.match(/send\(PB3_QUICK_ASK_PROMPT, PB3_COHORT\)/g) ?? []).length).toBe(1)
+    expect((button.match(/send\(PB3_QUICK_ASK_LABEL, PB3_COHORT\)/g) ?? []).length).toBe(1)
   })
 })

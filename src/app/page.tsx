@@ -12,6 +12,7 @@ import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
 import { useCohortBootstrap } from '@/components/CohortBootstrap'
 import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
+import { QUICK_ASKS } from '@/lib/chat/quick-asks'
 import {
   PB3_CHAT_HREF,
   PB3_QUICK_ASK_HREF,
@@ -75,27 +76,20 @@ interface ChurnState {
   ticket: { id: string } | null
 }
 
-/**
- * 快捷提问：2–4 条完整问句，点击直接进对话并带上问题（§5.1.2）。
- * 原「AHI 4.1 算好吗」需要单夜结论，超出 M1；改为近 7 天趋势并标注范围。
- */
-const QUICK_ASKS = [
-  { label: '昨晚漏气为什么高', question: '昨晚漏气为什么高' },
-  { label: '这周 AHI 趋势怎么样', question: '这周 AHI 趋势怎么样', note: '近 7 天' },
-  { label: '这周趋势怎么样', question: '这周趋势怎么样' },
-] as const
-
 function HomeInner() {
   const params = useSearchParams()
   const bootstrap = useCohortBootstrap()
   /** 演示环境用 cookie 持久化首次选择；生产应落 users.cohort + 设备绑定 */
   const [choice, setChoice] = useState<string | null>(bootstrap.cookie)
-  /** 优先级：显式参数 > cookie > 设备绑定 > 默认 PB-2 */
+  /** 演示强制首次开通：?firstRun=1 且服务端允许 DEMO_FIRST_RUN 时忽略 cookie/设备绑定 */
+  const forceFirstRun = params.get('firstRun') === '1' && bootstrap.demoFirstRun
+  /** 优先级：显式参数 > cookie > 设备绑定 > 默认 PB-2；演示强制入口最优先 */
   const entry = resolveHomeEntry({
     param: params.get('cohort'),
     cookie: choice,
     deviceBound: bootstrap.deviceBound,
     deviceAgeDays: bootstrap.deviceAgeDays,
+    forceFirstRun,
   })
   const cohort = entry.cohort
   /** PB-3 = 无设备关注者：不取数、不显示「昨夜未使用」、不参与流失扫描（EX-01） */
@@ -169,7 +163,9 @@ function HomeInner() {
   function chooseNoDevice() {
     writeChoiceCookie('none')
     setChoice('none')
-    router.refresh()
+    // 演示强制入口带 ?firstRun=1，选择后清掉参数以免再次弹门
+    if (forceFirstRun) router.replace('/')
+    else router.refresh()
   }
 
   function submitAsk(event: React.FormEvent<HTMLFormElement>) {
@@ -373,12 +369,12 @@ function HomeInner() {
             ? null
             : QUICK_ASKS.map((q) => (
                 <Link
-                  key={q.label}
-                  href={`/chat?q=${encodeURIComponent(q.question)}`}
+                  key={q.prompt}
+                  href={`/chat?q=${encodeURIComponent(q.prompt)}`}
                   className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
                 >
                   {q.label}
-                  {'note' in q ? (
+                  {q.note ? (
                     <span className="ml-1 text-meta text-ink-600">（{q.note}）</span>
                   ) : null}
                 </Link>
