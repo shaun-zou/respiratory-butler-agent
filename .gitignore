@@ -43,3 +43,6 @@ pnpm-debug.log*
 # IDE
 .vscode/
 .idea/
+
+# 用户上传的临时附件，不入库
+.attachments/
