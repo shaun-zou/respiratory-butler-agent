@@ -48,6 +48,8 @@ const Body = z.object({
       }),
       // QC-5：点「机器/面罩」候选，返回二次分流引导，不把分类词当普通文本
       z.object({ type: z.literal('device_clarify') }),
+      // 「就医」出口：固定 SA-6 + 120/转人工，不进澄清
+      z.object({ type: z.literal('medical_advice') }),
     ])
     .optional(),
 })
@@ -357,8 +359,11 @@ export async function POST(req: Request) {
     advice: out.adviceInfo
       ? { id: out.adviceInfo.id, scenario: out.adviceInfo.scenario }
       : null,
-    /** 动作确认/二次分流话术为新增文案，按「示例数据，待审核」标注 */
-    placeholder: b.action?.type === 'apply_advice' || b.action?.type === 'device_clarify',
+    /** 动作确认/二次分流/夜间问候为新增文案，按「示例数据，待审核」标注 */
+    placeholder:
+      b.action?.type === 'apply_advice' ||
+      b.action?.type === 'device_clarify' ||
+      out.placeholderCopy === true,
     ruleVersion: defaultRegistry.ruleVersion,
     firstTokenMs,
     validTurnIndex: persistence.turnIndex,

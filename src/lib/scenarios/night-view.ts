@@ -55,7 +55,8 @@ export interface NightView {
 function twoExits(exits: readonly string[]): string[] {
   const list = [...exits]
   if (list.length === 0) return [...NIGHT_EXITS]
-  if (list.length === 1) return [list[0]!, '转人工']
+  // 已有「转人工」时不重复凑第二个出口
+  if (list.length === 1) return list[0] === '转人工' ? ['转人工'] : [list[0]!, '转人工']
   return list.slice(0, 2)
 }
 

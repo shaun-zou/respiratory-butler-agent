@@ -13,6 +13,7 @@ import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
 import { createAutoSendGate, shouldAutoSend } from '@/lib/chat/auto-send'
 import { APPLY_ADVICE_EXIT } from '@/lib/chat/apply-advice'
+import { NightEntries } from '@/components/NightEntries'
 import {
   PB3_COHORT,
   PB3_PROMPT,
@@ -67,6 +68,11 @@ function ChatInner() {
   /** 夜间守卫跳转过来时带 night=1：顶栏换夜间态并说明原因 */
   const nightMode = params.get('night') === '1'
   const [nightTime, setNightTime] = useState<string | null>(null)
+  /** 夜间「我能做什么」页内面板（不跳转） */
+  const [nightPanelOpen, setNightPanelOpen] = useState(false)
+  /** 「换个说法」提示：聚焦/回填输入，不产生一轮重复回答 */
+  const [rephraseHint, setRephraseHint] = useState<string | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const reactId = useId()
   const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
   /** StrictMode 会重复执行 effect：同一个 ?q= 只自动发送一次 */
@@ -154,10 +160,12 @@ function ChatInner() {
     nextCohort: Cohort = cohort,
     action?:
       | { type: 'apply_advice'; adviceId: string; scenario?: string | null }
-      | { type: 'device_clarify' },
+      | { type: 'device_clarify' }
+      | { type: 'medical_advice' },
   ) {
     if (!text.trim()) return
     if (nextCohort !== cohort) setCohort(nextCohort)
+    setRephraseHint(null)
     setTurns((t) => [...t, { role: 'user', text }])
     setInput('')
     setLoading(true)
@@ -227,6 +235,16 @@ function ChatInner() {
       setStage(null)
       setStreamingText(null)
     }
+  }
+
+  /**
+   * 「换个说法」：只聚焦输入框并回填上一问，由用户改完再发；
+   * 直接把按钮字面发出去会得到同一条回答，这里不产生重复轮次。
+   */
+  function rephrase(lastText: string) {
+    if (lastText) setInput(lastText)
+    setRephraseHint('换个说法再发一次，我按新的描述重新回答。')
+    requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   /** 「照这个做」：带动作标识与上一条建议 id，服务端直接复述确认，不再走意图分类 */
@@ -312,6 +330,19 @@ function ChatInner() {
         </button>
       )
     }
+    if (action === 'medical_advice') {
+      return (
+        <button
+          key={e}
+          type="button"
+          // 「就医」给固定 SA-6 + 120/转人工，不把出口文案当普通提问重发
+          onClick={() => void send(e, cohort, { type: 'medical_advice' })}
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </button>
+      )
+    }
     if (action === 'device_clarify') {
       return (
         <button
@@ -373,12 +404,31 @@ function ChatInner() {
       ) : null}
 
       <div className="mt-2 flex justify-end gap-3">
-        <Link href="/capabilities" className="text-meta text-ink-600 underline">
-          我能做什么
-        </Link>
-        <Link href="/sessions" className="text-meta text-ink-600 underline">
-          会话管理
-        </Link>
+        {nightMode ? (
+          // 夜间不可跳白天页面：改为页内面板，只列夜间可用项
+          <NightEntries
+            open={nightPanelOpen}
+            panelId="night-entries-header"
+            onToggle={() => setNightPanelOpen((v) => !v)}
+            onSelect={(id) => {
+              setNightPanelOpen(false)
+              if (id === 'handoff') {
+                void openHandoff()
+                return
+              }
+              requestAnimationFrame(() => inputRef.current?.focus())
+            }}
+          />
+        ) : (
+          <>
+            <Link href="/capabilities" className="text-meta text-ink-600 underline">
+              我能做什么
+            </Link>
+            <Link href="/sessions" className="text-meta text-ink-600 underline">
+              会话管理
+            </Link>
+          </>
+        )}
       </div>
 
       <div className="mt-1 flex-1 space-y-3 overflow-y-auto" role="log" aria-live="polite" aria-label="对话消息">
@@ -388,9 +438,30 @@ function ChatInner() {
             <StateBlock
               kind="empty"
               text="先说一句就行，或者看看我能做什么。"
-              action={{ label: '看看你能做什么', href: '/capabilities' }}
+              action={
+                nightMode
+                  ? { label: '看看你能做什么', onClick: () => setNightPanelOpen(true) }
+                  : { label: '看看你能做什么', href: '/capabilities' }
+              }
               secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
             />
+            {nightMode && nightPanelOpen ? (
+              <NightEntries
+                open={nightPanelOpen}
+                panelId="night-entries-empty"
+                triggerLabel="看看你能做什么"
+                hideTrigger
+                onToggle={() => setNightPanelOpen((v) => !v)}
+                onSelect={(id) => {
+                  setNightPanelOpen(false)
+                  if (id === 'handoff') {
+                    void openHandoff()
+                    return
+                  }
+                  requestAnimationFrame(() => inputRef.current?.focus())
+                }}
+              />
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -473,7 +544,9 @@ function ChatInner() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => void send(turns.slice(0, i).reverse().find((x) => x.role === 'user')?.text ?? '')}
+                    onClick={() =>
+                      rephrase(turns.slice(0, i).reverse().find((x) => x.role === 'user')?.text ?? '')
+                    }
                     className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
                   >
                     换个说法
@@ -499,6 +572,13 @@ function ChatInner() {
         {loading && !stage && streamingText === null ? <p className="text-sm text-ink-600">生成中…</p> : null}
       </div>
 
+      {rephraseHint ? (
+        <p className="mt-2 text-meta text-ink-600">
+          {rephraseHint}
+          <PlaceholderBadge />
+        </p>
+      ) : null}
+
       <form
         className="mt-3 flex gap-2"
         onSubmit={(e) => {
@@ -507,6 +587,7 @@ function ChatInner() {
         }}
       >
         <input
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="继续问…"

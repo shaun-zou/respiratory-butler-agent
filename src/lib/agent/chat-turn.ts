@@ -15,6 +15,8 @@ import { runPipeline, type PipelineOutput } from '@/lib/agent/pipeline'
 import { checkSpecialPopulation, type GuardProfile } from '@/lib/guard/special'
 import { escalateTier, type JudgeFacts } from '@/lib/guard/tier'
 import { injectDisclaimers } from '@/lib/guard/disclaimers'
+import { disclaimerText } from '@/lib/guard/disclaimers'
+import { MEDICAL_CALL_EXIT, MEDICAL_HANDOFF_EXIT } from '@/lib/chat/medical-advice'
 import { postCheck } from '@/lib/guard/postcheck'
 import { buildAuditRecord, type AuditRecord } from '@/lib/guard/audit'
 import { PROMPT_VERSION } from '@/lib/agent/prompts'
@@ -60,6 +62,7 @@ import {
   type StoredAdvice,
 } from '@/lib/chat/apply-advice'
 import { deviceClarifyTurn, isBareDeviceQuestion } from '@/lib/chat/device-clarify'
+import { isNightGreeting } from '@/lib/chat/night-greeting'
 import type { FactField } from '@/lib/guard/postcheck'
 import type { TemplateVars } from '@/lib/agent/templates'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
@@ -139,6 +142,8 @@ export interface ChatTurnInput {
     | { type: 'apply_advice'; adviceId?: string | null }
     /** QC-5：点「机器/面罩」候选，返回二次分流引导，不把分类词当普通文本发送 */
     | { type: 'device_clarify' }
+    /** 夜间/安全出口「就医」：直接给固定 SA-6 提示 + 120/转人工，不进澄清 */
+    | { type: 'medical_advice' }
     | null
 }
 
@@ -174,6 +179,8 @@ export interface ChatTurnOutput {
   relax: ChatRelaxMeta | null
   /** 本轮可复用的建议（出口「照这个做」按 id 取回） */
   adviceInfo?: StoredAdvice
+  /** 本轮含新增用户可见文案，界面按「示例数据，待审核」标注 */
+  placeholderCopy?: boolean
   /** 已准入知识依据（WF-02 依据段，只含可召回条目） */
   kb?: KbEvidenceRef[]
   /** 无依据时的既有提示，不替换回答正文 */
@@ -665,6 +672,35 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
     })
   }
 
+  // 「就医」出口：固定 SA-6 提示 + 120/转人工，不进澄清、不重发文本
+  if (input.action?.type === 'medical_advice') {
+    const text = disclaimerText('SA-6')
+    const check = postCheck({ text, tier: 'LB-1', requiredDisclaimers: ['SA-6'] })
+    steps.push(8, 9, 10, 11, 12, 13)
+    return finalizeTurn(input, prev, {
+      text,
+      tier: escalateTier(prev.tier, 'LB-1'),
+      ruleIds: [],
+      disclaimers: ['SA-6'],
+      shortCircuited: false,
+      degraded: null,
+      postCheckPassed: check.passed,
+      requiresHandoff: true,
+      exits: [MEDICAL_CALL_EXIT, MEDICAL_HANDOFF_EXIT],
+      checklist: [],
+      scenario: null,
+      intent: null,
+      confidence: 1,
+      slots: prev.slots,
+      missingSlots: [],
+      clarify: null,
+      tools: [],
+      steps,
+      lapse: null,
+      relax: null,
+    })
+  }
+
   if (guard.urgent) {
     const urgent = handleUrgent({
       ...ctx,
@@ -888,6 +924,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
                 topic: (result as { topic?: string | null }).topic ?? null,
               }
             : undefined,
+        // 夜间问候为新增文案，界面按「示例数据，待审核」标注
+        placeholderCopy: scenario === 'AA-3' && isNightGreeting(input.text) ? true : undefined,
       })
     }
   }

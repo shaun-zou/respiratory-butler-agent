@@ -7,6 +7,7 @@ import { StateBlock } from '@/components/cards'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { disclaimerText } from '@/lib/guard/disclaimers'
+import { isMedicalExit } from '@/lib/chat/medical-advice'
 import { NIGHT_MISS_LIMIT, type NightView } from '@/lib/scenarios/night-view'
 
 const QUICK = ['漏气', '憋闷', '口干', '面罩压迫']
@@ -25,6 +26,8 @@ export default function NightPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [lastQuestion, setLastQuestion] = useState('')
+  /** 「就医」出口：展开固定 SA-6 提示 + 120/转人工，不当文本发送 */
+  const [medicalOpen, setMedicalOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   async function send(text: string, previewNight = preview) {
@@ -57,7 +60,12 @@ export default function NightPage() {
   }
 
   function isCall(text: string): boolean {
-    return /120|急救|急诊|就医/.test(text)
+    return /120|急救|急诊/.test(text)
+  }
+
+  /** 「就医」出口改为展示固定就医提示，不拨号也不当聊天文本 */
+  function isMedical(text: string): boolean {
+    return isMedicalExit(text)
   }
 
   function isHandoff(text: string): boolean {
@@ -155,7 +163,18 @@ export default function NightPage() {
 
           <div className="mt-3 flex flex-wrap gap-2">
             {view.exits.map((exit) =>
-              isCall(exit) ? (
+              isMedical(exit) ? (
+                <button
+                  key={exit}
+                  type="button"
+                  aria-expanded={medicalOpen}
+                  aria-controls="night-medical-panel"
+                  onClick={() => setMedicalOpen((v) => !v)}
+                  className="min-h-touch rounded border border-action-700 px-4 text-sm text-action-700"
+                >
+                  {exit}
+                </button>
+              ) : isCall(exit) ? (
                 <a
                   key={exit}
                   href="tel:120"
@@ -183,6 +202,26 @@ export default function NightPage() {
               ),
             )}
           </div>
+
+          {medicalOpen ? (
+            <div id="night-medical-panel" className="mt-2 rounded border border-action-700/50 bg-action-50 p-3">
+              <Disclaimer text={disclaimerText('SA-6')} urgent />
+              <div className="mt-2 flex flex-wrap gap-2">
+                <a
+                  href="tel:120"
+                  className="inline-flex min-h-touch items-center rounded bg-action-700 px-4 text-sm text-white"
+                >
+                  拨打 120
+                </a>
+                <Link
+                  href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
+                  className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
+                >
+                  转人工
+                </Link>
+              </div>
+            </div>
+          ) : null}
 
           {view.disclaimers.length > 0 && !view.shortCircuited ? (
             <p className="mt-3 whitespace-pre-line text-meta text-ink-600">

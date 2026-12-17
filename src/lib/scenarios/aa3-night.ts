@@ -19,6 +19,7 @@ import {
 import { answerBoundary } from '@/lib/scenarios/aa6-boundary'
 import { handleUrgent } from '@/lib/scenarios/aa7-urgent'
 import { answerForTopic, classifyPrewearing } from '@/lib/scenarios/aa2-prewearing'
+import { isNightGreeting, NIGHT_GREETING_EXITS, NIGHT_GREETING_TEXT } from '@/lib/chat/night-greeting'
 
 /** 回答末尾固定一句（FR-MON-12） */
 export const NIGHT_FIXED_TAIL = '如持续不适请及时就医。'
@@ -93,6 +94,19 @@ export function answerAtNight(input: NightInput): NightResult {
   const misses = input.consecutiveMisses ?? 0
   const rounds = input.clarifyRounds ?? 0
   const cls = classify(input.text)
+
+  // 纯问候：一句问候 + 引导说哪里不舒服或转人工，不落 AR-03 兜底
+  if (isNightGreeting(input.text)) {
+    const r = finalizeScenario({
+      scenario: 'AA-3',
+      conclusion: NIGHT_GREETING_TEXT,
+      advice: [],
+      exits: [...NIGHT_GREETING_EXITS],
+      ruleIds: [],
+      short: minimal,
+    })
+    return wrap(r, { minimal, body: NIGHT_GREETING_TEXT })
+  }
 
   const circuit = () => {
     const conclusion = '这个问题我今晚答不上来，明早再帮你看。'
