@@ -18,9 +18,11 @@ import {
   shouldLoadDeviceData,
 } from '@/lib/chat/pb3'
 import { QUICK_ASKS } from '@/lib/chat/quick-asks'
+import { capabilityList } from '@/lib/agent/capabilities'
 
 const CHAT_SRC = readFileSync(join(process.cwd(), 'src/app/chat/page.tsx'), 'utf8')
 const VISIT_PACK_SRC = readFileSync(join(process.cwd(), 'src/app/reports/visit-pack/page.tsx'), 'utf8')
+const PREWEAR_SRC = readFileSync(join(process.cwd(), 'src/app/prewear/page.tsx'), 'utf8')
 
 const AT = new Date(2026, 2, 11, 10, 0, 0)
 
@@ -169,5 +171,51 @@ describe('PB-3 快捷卡片', () => {
     expect(shouldLoadDeviceData('PB-3')).toBe(false)
     expect(shouldLoadDeviceData('PB-1')).toBe(true)
     expect(shouldLoadDeviceData('PB-2')).toBe(true)
+  })
+})
+
+describe('审计修复：能力页与佩戴前入口落到已支持承接', () => {
+  const BASE = {
+    deviceModel: 'SIM-100',
+    latestNight: '2026-03-10',
+    sampleNights: 12,
+    nightMinimal: false,
+  }
+  const promptOf = (id: 'prepare' | 'lifestyle' | 'chronic'): string => {
+    const item = capabilityList(BASE).find((i) => i.id === id)!
+    return decodeURIComponent(item.href.replace('/chat?q=', ''))
+  }
+
+  it('智能准备 → AA-1 自检引导，不再落三类澄清', () => {
+    const text = promptOf('prepare')
+    expect(text).toBe('配对和自检怎么开始')
+    const r = ask(text)
+    expect(r.scenario).toBe('AA-1')
+    expect(r.clarify).toBeNull()
+    expect(r.text).not.toContain('你想问的是下面哪一类')
+  })
+
+  it('生活方式 → 睡眠卫生建议，不再落三类澄清', () => {
+    const text = promptOf('lifestyle')
+    expect(text).toBe('睡前喝酒会影响呼吸吗')
+    const r = ask(text)
+    expect(r.clarify).toBeNull()
+    expect(r.text).toContain('睡前 3 小时')
+    expect(r.text).not.toContain('你想问的是下面哪一类')
+  })
+
+  it('慢病管理/材料入口不重发聊天：按 visit_pack 直接导航 PG-15', () => {
+    expect(resolveExitAction(promptOf('chronic'))).toBe('visit_pack')
+    expect(CHAT_SRC).toContain('const entryAction = resolveExitAction(initial)')
+    expect(CHAT_SRC).toContain('router.replace(`/reports/visit-pack?cohort=${encodeURIComponent(cohort)}`)')
+  })
+
+  it('佩戴前「再问问」命中 AA-2，不再泛化睡眠卫生', () => {
+    expect(PREWEAR_SRC).toContain('/chat?q=面罩戴久了有压痕怎么办')
+    expect(PREWEAR_SRC).not.toContain('/chat?q=还是不舒服')
+    const r = ask('面罩戴久了有压痕怎么办')
+    expect(r.scenario).toBe('AA-2')
+    expect(r.text).toContain('头带')
+    expect(r.text).not.toContain('睡前 3 小时')
   })
 })

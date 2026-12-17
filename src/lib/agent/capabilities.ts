@@ -55,7 +55,7 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
       boundary: '只做睡前与佩戴前的准备核对，不修改任何设备设置与治疗参数。',
       status: '今晚要做的 · 可开始',
       available: true,
-      href: '/chat?q=睡前要准备什么',
+      href: '/chat?q=配对和自检怎么开始',
       pageHref: '/readiness',
     },
     {
@@ -95,7 +95,7 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
       boundary: '无独立模块；生活方式问题在对话里回答，不做打卡与家人协同。',
       status: UNAVAILABLE_STATUS,
       available: false,
-      href: '/chat?q=生活方式要注意什么',
+      href: '/chat?q=睡前喝酒会影响呼吸吗',
       note: '替代路径：直接在对话里问作息、运动与饮食。',
     },
     {

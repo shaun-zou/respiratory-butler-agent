@@ -92,6 +92,16 @@ function ChatInner() {
     // StrictMode 双执行/重渲染下，同一个 q 只发送一次（requestId 幂等语义不变）
     const key = `${initial}|${params.get('cohort') ?? ''}`
     if (!shouldAutoSend(autoSendGate.current, key)) return
+    // 材料类/转人工入口不重发聊天，直接走与出口相同的导航映射（PG-15 / 转人工）
+    const entryAction = resolveExitAction(initial)
+    if (entryAction === 'visit_pack') {
+      router.replace(`/reports/visit-pack?cohort=${encodeURIComponent(cohort)}`)
+      return
+    }
+    if (entryAction === 'handoff') {
+      void openHandoff()
+      return
+    }
     void send(initial)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

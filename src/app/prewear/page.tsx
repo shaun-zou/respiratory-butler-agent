@@ -159,7 +159,7 @@ export default function PrewearPage() {
               还是不舒服，找人工
             </Link>
             <Link
-              href="/chat?q=还是不舒服"
+              href="/chat?q=面罩戴久了有压痕怎么办"
               className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
             >
               再问问
