@@ -38,7 +38,7 @@ const DEFAULT_TEXT: Record<StateBlockKind, string> = {
   loading: '正在读取数据…',
   empty: '还没有可用的数据。',
   partial: '基于现有数据，先给结论。',
-  degraded: '这次没生成好，我换个说法。',
+  degraded: '这次没生成好，请重新描述。',
   error: '这次没加载出来，可以稍后再试。',
   unavailable: '这个功能暂未开放。',
   night: '现在是夜间简短模式，明早再看报告。',

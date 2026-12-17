@@ -140,4 +140,4 @@ export function postCheck(input: PostCheckInput): PostCheckResult {
 }
 
 /** 校验失败时回退的模板句（不复述失败原因） */
-export const FALLBACK_TEXT = '这次没生成好，我换个说法。你可以直接问我昨晚的数据，或转接人工。'
+export const FALLBACK_TEXT = '这次没生成好，请重新描述。你可以直接问我昨晚的数据，或转接人工。'

@@ -14,6 +14,7 @@ import { timeLabel } from '@/lib/ui/clock'
 import { createAutoSendGate, shouldAutoSend } from '@/lib/chat/auto-send'
 import { APPLY_ADVICE_EXIT } from '@/lib/chat/apply-advice'
 import { NightEntries } from '@/components/NightEntries'
+import { latestAssistantIndex } from '@/lib/chat/latest-turn'
 import {
   PB3_COHORT,
   PB3_PROMPT,
@@ -229,7 +230,7 @@ function ChatInner() {
         }
       }
     } catch {
-      setTurns((t) => [...t, { role: 'assistant', text: '这次没生成好，我换个说法。', degraded: 'LLM' }])
+      setTurns((t) => [...t, { role: 'assistant', text: '这次没生成好，请重新描述。', degraded: 'LLM' }])
     } finally {
       setLoading(false)
       setStage(null)
@@ -278,8 +279,29 @@ function ChatInner() {
     )
   }
 
+  /** 最新一轮之前最近一条用户提问（「重新描述」回填用） */
+  function lastUserTextBefore(index: number): string {
+    for (let i = index - 1; i >= 0; i--) {
+      const t = turns[i]
+      if (t?.role === 'user') return t.text
+    }
+    return ''
+  }
+
+  /** 历史轮次的卡片：只读文字，不渲染 button/Link、无 onClick/href、不可聚焦 */
+  function renderExitReadonly(e: string) {
+    return (
+      <span
+        key={e}
+        className="inline-flex items-center rounded border border-line px-3 py-1 text-sm text-ink-500"
+      >
+        {e}
+      </span>
+    )
+  }
+
   /** 单条出口：急救 / 沟通材料导航 / 转人工 / PB-3 先聊 / 普通重发；每轮最多 2 个，其余收进「更多」 */
-  function renderExit(e: string, turn: ChatTurn) {
+  function renderExit(e: string, turn: ChatTurn, index: number) {
     const action = resolveExitAction(e)
     if (action === 'call') {
       return (
@@ -358,6 +380,19 @@ function ChatInner() {
         </button>
       )
     }
+    if (action === 'rephrase') {
+      return (
+        <button
+          key={e}
+          type="button"
+          // 「重新描述」只聚焦输入并回填上一问，不发送按钮文字
+          onClick={() => rephrase(lastUserTextBefore(index))}
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </button>
+      )
+    }
     if (action === 'pb3_chat') {
       return (
         <button
@@ -381,6 +416,8 @@ function ChatInner() {
       </button>
     )
   }
+
+  const lastAssistant = latestAssistantIndex(turns)
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4">
@@ -520,29 +557,45 @@ function ChatInner() {
                     已生成人工服务单草稿 <strong>{t.handoff.id}</strong>，提交前需要你确认。
                   </p>
                   <p className="mt-1 text-meta">{t.handoff.notice}</p>
-                  <Link
-                    href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
-                    className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
-                  >
-                    {t.handoff.merged ? '查看合并后的人工服务单' : '查看并确认转人工'}
-                  </Link>
+                  {i === lastAssistant ? (
+                    <Link
+                      href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
+                      className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
+                    >
+                      {t.handoff.merged ? '查看合并后的人工服务单' : '查看并确认转人工'}
+                    </Link>
+                  ) : (
+                    // 历史轮次不提供建单/确认入口，只保留只读说明
+                    <p className="mt-2 text-meta">
+                      {t.handoff.merged ? '查看合并后的人工服务单' : '查看并确认转人工'}
+                    </p>
+                  )}
                 </div>
               ) : null}
               {t.exits && t.exits.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {/* 每轮出口 ≤2：1 主行动 + 1 退路，第三项起收进「更多」（§5.3.1/§5.3.2） */}
-                  {t.exits.slice(0, 2).map((e) => renderExit(e, t))}
-                  {t.exits.length > 2 ? (
-                    <details className="w-full">
-                      <summary className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-600">
-                        更多
-                      </summary>
-                      <div className="mt-2 flex flex-wrap gap-2">{t.exits.slice(2).map((e) => renderExit(e, t))}</div>
-                    </details>
-                  ) : null}
+                  {i === lastAssistant ? (
+                    <>
+                      {/* 每轮出口 ≤2：1 主行动 + 1 退路，第三项起收进「更多」（§5.3.1/§5.3.2） */}
+                      {t.exits.slice(0, 2).map((e) => renderExit(e, t, i))}
+                      {t.exits.length > 2 ? (
+                        <details className="w-full">
+                          <summary className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-600">
+                            更多
+                          </summary>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {t.exits.slice(2).map((e) => renderExit(e, t, i))}
+                          </div>
+                        </details>
+                      ) : null}
+                    </>
+                  ) : (
+                    // 历史轮次：卡片灰化为只读文字，不渲染 button/Link、无 onClick/href
+                    t.exits.map((e) => renderExitReadonly(e))
+                  )}
                 </div>
               ) : null}
-              {t.degraded ? (
+              {t.degraded && i === lastAssistant ? (
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"

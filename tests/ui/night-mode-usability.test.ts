@@ -145,7 +145,7 @@ describe('「重新描述」不再产生重复回答', () => {
     expect(CHAT_SRC).toContain(HINT)
     expect(CHAT_SRC).toContain('重新描述')
     expect(HINT).toContain('机器响/连不上')
-    expect(CHAT_SRC).not.toContain('换个说法再发一次')
+    expect(CHAT_SRC).not.toContain('换个说法')
   })
 
   it('夜间页同样给五类提示，并保持聚焦 + 回填不发请求', () => {

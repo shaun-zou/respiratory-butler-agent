@@ -74,12 +74,12 @@ describe('StateBlock · 五态 + 夜间', () => {
     const out = html(
       createElement(StateBlock, {
         kind: 'degraded',
-        action: { label: '换个说法', href: '/chat' },
+        action: { label: '重新描述', href: '/chat' },
         secondaryAction: { label: '转人工', href: '/handoff' },
       }),
     )
     expect(out).toContain('这次没生成好')
-    expect(out).toContain('换个说法')
+    expect(out).toContain('重新描述')
     expect(out).toContain('转人工')
     expect(out).toContain('bg-watch-50')
     expect(out).not.toContain('action-')

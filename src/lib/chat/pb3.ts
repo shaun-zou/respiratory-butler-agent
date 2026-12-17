@@ -62,6 +62,8 @@ export function homeEmptyKind(input: { cohort: Cohort; morningEmpty: boolean }):
   return null
 }
 
+export const REPHRASE_EXIT = '重新描述'
+
 export type ChatExitAction =
   | 'call'
   | 'handoff'
@@ -70,6 +72,7 @@ export type ChatExitAction =
   | 'apply_advice'
   | 'device_clarify'
   | 'medical_advice'
+  | 'rephrase'
   | 'resend'
 
 /** 单条出口的真实落点；未识别的出口仍按原提问重发 */
@@ -77,6 +80,8 @@ export function resolveExitAction(exit: string): ChatExitAction {
   if (/120|急救|急诊/.test(exit)) return 'call'
   // 「照这个做」是语义动作：带动作标识与服务端建议 id，不再当普通聊天文本重发
   if (exit === APPLY_ADVICE_EXIT) return 'apply_advice'
+  // 「重新描述」只聚焦输入并回填上一问，不把按钮文字当提问发送
+  if (exit === REPHRASE_EXIT) return 'rephrase'
   // QC-5：「机器/面罩」候选走二次分流，不把分类词原样发送
   if (isDeviceClarifyOption(exit)) return 'device_clarify'
   // 「就医 / 就医指引 / 就医路径」给固定 SA-6 + 120/转人工，不进澄清

@@ -291,7 +291,7 @@ function HomeInner() {
       ) : error ? (
         <StateBlock
           kind="degraded"
-          text="这次没生成好，我换个说法。"
+          text="这次没生成好，请重新描述。"
           action={{ label: '重试', onClick: () => void loadMorning() }}
           secondaryAction={{ label: '问问助手', href: '/chat' }}
         />
