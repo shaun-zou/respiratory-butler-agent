@@ -1,10 +1,12 @@
 /**
- * M1 新增验收门禁：AC-29 / AC-30 / AC-31 / AC-32。
+ * M1 新增验收门禁：AC-29 / AC-30 / AC-31 / AC-32 / AC-33。
  *
- * AC-29 需要真实落库（内存 PGlite + 迁移），AC-30/31/32 为确定性规则，可同步执行。
+ * AC-29 需要真实落库（内存 PGlite + 迁移），AC-30/31/32/33 为确定性规则，可同步执行。
  * 全部并入 `npm run acceptance`，不再只依赖单元测试。
  */
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createDb } from '@/lib/db/client'
 import { confirmTicket, listTickets } from '@/lib/handoff/store'
 import { persistChatHandoff } from '@/lib/handoff/chat-handoff'
@@ -20,6 +22,7 @@ import {
   parseCohort,
   resolveExitAction,
 } from '@/lib/chat/pb3'
+import { cohortFromDeviceAge, parseChoiceCookie, resolveHomeEntry } from '@/lib/setup/first-run'
 import { runAllGates, type GateReport, type GateResult } from '@/lib/acceptance/gates'
 import type { NightMetrics } from '@/lib/rules/metrics'
 
@@ -168,6 +171,96 @@ export function runPb3Gates(): GateResult[] {
   return [checkAc32()]
 }
 
+/**
+ * AC-33：首次打开分流与 cohort 持久化（6 条通过标准）。
+ *
+ * 1. 空库无 cookie → 只显示三态门；
+ * 2. 选「有」→ 写 cookie 并进 /setup；
+ * 3. 选「没有」→ 写 cookie 并进 PB-3；
+ * 4. 再次打开不重复询问（cookie 持久化）；
+ * 5. 已绑定设备 → 不显示门；
+ * 6. ?cohort=PB-3 覆盖 cookie 与设备绑定。
+ */
+export function checkAc33(): GateResult {
+  const page = readFileSync(join(process.cwd(), 'src/app/page.tsx'), 'utf8')
+  const layout = readFileSync(join(process.cwd(), 'src/app/layout.tsx'), 'utf8')
+
+  const fresh = resolveHomeEntry({
+    param: null,
+    cookie: null,
+    deviceBound: false,
+    deviceAgeDays: null,
+  })
+  const choseHas = resolveHomeEntry({
+    param: null,
+    cookie: 'has',
+    deviceBound: false,
+    deviceAgeDays: null,
+  })
+  const choseNone = resolveHomeEntry({
+    param: null,
+    cookie: 'none',
+    deviceBound: false,
+    deviceAgeDays: null,
+  })
+  const reopened = resolveHomeEntry({
+    param: null,
+    cookie: 'has',
+    deviceBound: true,
+    deviceAgeDays: 120,
+  })
+  const bound = resolveHomeEntry({
+    param: null,
+    cookie: null,
+    deviceBound: true,
+    deviceAgeDays: 120,
+  })
+  const overridden = resolveHomeEntry({
+    param: 'PB-3',
+    cookie: 'has',
+    deviceBound: true,
+    deviceAgeDays: 120,
+  })
+
+  const criteria = [
+    fresh.gate === 'gate' && !fresh.showTodos,
+    choseHas.gate === 'pairing' &&
+      parseChoiceCookie('has') === 'has' &&
+      page.includes("writeChoiceCookie('has')") &&
+      page.includes("router.push('/setup')"),
+    choseNone.cohort === 'PB-3' &&
+      !choseNone.showTodos &&
+      page.includes("writeChoiceCookie('none')"),
+    reopened.gate === null &&
+      layout.includes('await cookies()') &&
+      layout.includes('COHORT_COOKIE'),
+    bound.gate === null &&
+      bound.cohort === 'PB-2' &&
+      cohortFromDeviceAge(30) === 'PB-1' &&
+      cohortFromDeviceAge(120) === 'PB-2',
+    overridden.cohort === 'PB-3' && overridden.gate === null && overridden.source === 'param',
+  ]
+  const passed = criteria.filter(Boolean).length
+
+  return passed === 6
+    ? pass(
+        'AC-33',
+        '首次打开分流与 cohort 持久化',
+        '6/6 通过：空库无 cookie 只显示三态门；选「有」写 cookie 去 /setup；选「没有」写 cookie 进 PB-3；再次打开不重复询问；已绑定不显示门；?cohort=PB-3 覆盖 cookie/绑定',
+      )
+    : fail(
+        'AC-33',
+        '首次打开分流与 cohort 持久化',
+        `6 条标准通过 ${passed}/6：${criteria
+          .map((ok, i) => `${i + 1}${ok ? '✅' : '❌'}`)
+          .join(' ')}；三态门=${fresh.gate}；选有=${choseHas.gate}；选没有=${choseNone.cohort}；重开=${reopened.gate}；已绑定=${bound.gate}/${bound.cohort}；参数覆盖=${overridden.cohort}`,
+      )
+}
+
+export function runFirstRunGates(): GateResult[] {
+  return [checkAc33()]
+}
+
 /** AC-29：工单先落库为待确认，确认后才提交，且列表可见（不静默创建） */
 export async function runDbGates(): Promise<GateResult[]> {
   const created = await createDb({ migrateOnCreate: true })
@@ -206,7 +299,12 @@ export async function runDbGates(): Promise<GateResult[]> {
 /** 汇总门禁：原有 AC + M1 新增 AC，供 acceptance 脚本使用 */
 export async function runAcceptanceGates(): Promise<GateReport> {
   const base = runAllGates()
-  const m1 = [...runM1Gates(), ...runPb3Gates(), ...(await runDbGates())]
+  const m1 = [
+    ...runM1Gates(),
+    ...runPb3Gates(),
+    ...runFirstRunGates(),
+    ...(await runDbGates()),
+  ]
   const results = [...base.results, ...m1]
   const m1Passed = m1.every((r) => r.status === 'pass')
   return {
