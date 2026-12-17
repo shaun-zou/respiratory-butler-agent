@@ -88,6 +88,19 @@ describe('首页快捷卡片', () => {
   })
 })
 
+describe('AR-03 出口', () => {
+  it('点击「给我今晚能做的动作」→ PREP-12 放松引导，不再泛化睡眠卫生', () => {
+    const ar03 = askNoData(PB3_PROMPT)
+    expect(ar03.exits).toContain('给我今晚能做的动作')
+
+    const next = askNoData('给我今晚能做的动作')
+    expect(next.scenario).toBe('PREP-12')
+    expect(next.text).toContain('腹式呼吸')
+    expect(next.text).not.toContain('睡前 3 小时')
+    expect(next.text).not.toContain('你想问的是下面哪一类')
+  })
+})
+
 describe('PB-3 快捷卡片', () => {
   it('打鼾/憋醒要不要就医 → AA-6 边界，回答不能诊断并整理就医材料', () => {
     expect(PB3_QUICK_ASK_LABEL).toBe('打鼾/憋醒要不要就医')

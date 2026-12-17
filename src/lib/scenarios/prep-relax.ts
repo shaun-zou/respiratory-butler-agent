@@ -19,7 +19,18 @@ export const RELAX_STEPS = [
 ] as const
 export const RELAX_CLOSING = '做到这里就可以了，今晚按你舒服的节奏来。'
 
-const RELAX_TERMS = ['睡不着', '入睡难', '躺下就', '睡前紧张', '放松练习', '呼吸练习', '静不下心', '越躺越清醒']
+const RELAX_TERMS = [
+  '睡不着',
+  '入睡难',
+  '躺下就',
+  '睡前紧张',
+  '放松练习',
+  '呼吸练习',
+  '静不下心',
+  '越躺越清醒',
+  // AR-03 的出口按钮：点进来应直接进入睡前放松，而不是再次澄清
+  '今晚能做的动作',
+]
 
 const PERSISTENT_EMOTION_RE = /情绪低落|持续焦虑|抑郁|提不起劲/
 
