@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useId, useState } from 'react'
+import { Suspense, useEffect, useId, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
@@ -11,6 +11,7 @@ import { StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
+import { createAutoSendGate, shouldAutoSend } from '@/lib/chat/auto-send'
 import {
   PB3_COHORT,
   PB3_PROMPT,
@@ -64,6 +65,8 @@ function ChatInner() {
   const [nightTime, setNightTime] = useState<string | null>(null)
   const reactId = useId()
   const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
+  /** StrictMode 会重复执行 effect：同一个 ?q= 只自动发送一次 */
+  const autoSendGate = useRef(createAutoSendGate())
 
   // 会话管理：URL 或本地记录复用同一 sessionId，删除后立即换新
   useEffect(() => {
@@ -81,7 +84,11 @@ function ChatInner() {
   }, [params])
 
   useEffect(() => {
-    if (initial) void send(initial)
+    if (!initial) return
+    // StrictMode 双执行/重渲染下，同一个 q 只发送一次（requestId 幂等语义不变）
+    const key = `${initial}|${params.get('cohort') ?? ''}`
+    if (!shouldAutoSend(autoSendGate.current, key)) return
+    void send(initial)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
