@@ -10,7 +10,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { HandoffTranscript } from '@/components/HandoffTranscript'
+import {
+  CLAMP_HINT_CHARS,
+  HandoffTranscript,
+  TranscriptMessageView,
+  toggleTranscriptExpanded,
+} from '@/components/HandoffTranscript'
 import { buildHandoffContext, MAX_RECENT_MESSAGES, type HandoffInput } from '@/lib/handoff/context'
 import { recentTranscript, TRANSCRIPT_MAX_LINES, TRANSCRIPT_MAX_ROUNDS, transcriptRounds } from '@/lib/handoff/transcript'
 
@@ -134,5 +139,95 @@ describe('转人工 · 对话原文', () => {
     expect(TRANSCRIPT_COMPONENT_SRC).toContain('divide-y')
     expect(TRANSCRIPT_COMPONENT_SRC).toContain('break-words')
     expect(TRANSCRIPT_COMPONENT_SRC).not.toContain('<Section')
+  })
+})
+
+describe('单条消息两行压缩与「…」展开', () => {
+  const SHORT = '好的，我先试试。'
+  const LONG =
+    '面罩贴合度下降会让漏气量升高，先检查头带松紧和面罩边缘有没有压痕，再看面罩垫是不是该换了。'
+  const AT = new Date('2026-03-11T08:00:00Z')
+
+  interface ViewProps {
+    role?: 'user' | 'assistant'
+    content?: string
+    expanded?: boolean
+    canExpand?: boolean
+  }
+
+  function view(props: ViewProps = {}): string {
+    return renderToStaticMarkup(
+      createElement(TranscriptMessageView, {
+        role: props.role ?? 'user',
+        time: '2026/03/11 08:00',
+        content: props.content ?? SHORT,
+        expanded: props.expanded ?? false,
+        canExpand: props.canExpand ?? false,
+        contentId: 'transcript-body',
+        onToggle: () => {},
+      }),
+    )
+  }
+
+  it('短消息不出现省略号，也不渲染展开控件', () => {
+    expect(SHORT.length).toBeLessThanOrEqual(CLAMP_HINT_CHARS)
+    const out = view()
+    expect(out).not.toContain('…')
+    expect(out).not.toContain('aria-expanded')
+    expect(out).not.toContain('展开这条消息全文')
+  })
+
+  it('长消息折叠时截断为两行，第二行末尾是可点击「…」', () => {
+    const out = view({ content: LONG, canExpand: true })
+    expect(LONG.length).toBeGreaterThan(CLAMP_HINT_CHARS)
+    // 两行截断交给 CSS，320 宽 / 1.5 倍字号下仍只占两行且不横向溢出
+    expect(out).toContain('line-clamp-2')
+    expect(out).toContain('break-words')
+    // 省略号是原生 button：键盘 Enter/Space 可操作，带 aria-expanded / aria-controls
+    expect(out).toContain('<button type="button"')
+    expect(out).toContain('aria-expanded="false"')
+    expect(out).toContain('aria-controls="transcript-body"')
+    expect(out).toContain('aria-label="展开这条消息全文"')
+    expect(out).toContain('>…</button>')
+    // 触控目标不小于 44pt，且贴住内容右下，不另起一行撑宽
+    expect(out).toContain('min-h-touch')
+    expect(out).toContain('min-w-touch')
+    expect(out).toContain('absolute bottom-0 right-0')
+  })
+
+  it('点击「…」展开全文：去掉两行截断、全文只出现一次', () => {
+    const out = view({ content: LONG, canExpand: true, expanded: true })
+    expect(out).not.toContain('line-clamp-2')
+    expect(out).toContain('aria-expanded="true"')
+    expect(out).toContain('收起')
+    expect(out).not.toContain('>…</button>')
+    // 展开后不重复原文：长文本在标记里只出现一次
+    expect(out.split(LONG)).toHaveLength(2)
+  })
+
+  it('再次点击收起：展开态往返，收起后回到两行与「…」', () => {
+    let expanded = false
+    expanded = toggleTranscriptExpanded(expanded)
+    expect(expanded).toBe(true)
+    expanded = toggleTranscriptExpanded(expanded)
+    expect(expanded).toBe(false)
+
+    // 「…」与「收起」共用同一个切换函数，接线不丢
+    expect(TRANSCRIPT_COMPONENT_SRC).toContain('onClick={onToggle}')
+    expect(TRANSCRIPT_COMPONENT_SRC).toContain(
+      'onToggle={() => setExpanded((v) => toggleTranscriptExpanded(v))}',
+    )
+    const collapsed = view({ content: LONG, canExpand: true, expanded: toggleTranscriptExpanded(true) })
+    expect(collapsed).toContain('line-clamp-2')
+    expect(collapsed).toContain('>…</button>')
+  })
+
+  it('整段原文：短消息默认无「…」，长消息默认带「…」', () => {
+    const short = html(summaryFrom([{ role: 'user', content: SHORT, at: AT }]))
+    expect(short).not.toContain('…')
+
+    const long = html(summaryFrom([{ role: 'assistant', content: LONG, at: AT }]))
+    expect(long).toContain('line-clamp-2')
+    expect(long).toContain('>…</button>')
   })
 })
