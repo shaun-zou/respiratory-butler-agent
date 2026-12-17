@@ -39,6 +39,13 @@ const Body = z.object({
   /** 幂等键：同一请求重复提交只产生一条回答（FR-CHAT-04） */
   requestId: z.string().min(1).max(120).optional(),
   entrySource: z.enum(['home', 'push', 'voice', 'report_page', 'handoff']).default('home'),
+  /** 语义动作：出口「照这个做」不走意图分类，按上一条建议直接确认 */
+  action: z
+    .object({
+      type: z.literal('apply_advice'),
+      adviceId: z.string().min(1).max(120).nullable().optional(),
+    })
+    .optional(),
 })
 
 let dbPromise: ReturnType<typeof createDb> | null = null
@@ -250,6 +257,7 @@ export async function POST(req: Request) {
     modelAvailable: timedOut ? false : b.modelAvailable,
     cohort: b.cohort,
     data,
+    action: b.action ?? null,
   })
   setChatSession(b.sessionId, out.session)
 
@@ -341,6 +349,12 @@ export async function POST(req: Request) {
     auditRecorded: out.audit !== null && persistence.auditWritten,
     kb: out.kb ?? [],
     evidenceNote: out.evidenceNote ?? null,
+    /** 出口「照这个做」可复用的建议标识（供下一次动作带上） */
+    advice: out.adviceInfo
+      ? { id: out.adviceInfo.id, scenario: out.adviceInfo.scenario }
+      : null,
+    /** 动作确认话术为新增文案，按「示例数据，待审核」标注 */
+    placeholder: b.action?.type === 'apply_advice',
     ruleVersion: defaultRegistry.ruleVersion,
     firstTokenMs,
     validTurnIndex: persistence.turnIndex,

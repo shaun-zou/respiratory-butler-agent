@@ -10,6 +10,7 @@
  */
 
 import type { Cohort } from '@/lib/tracking/events'
+import { APPLY_ADVICE_EXIT } from '@/lib/chat/apply-advice'
 
 export const PB3_COHORT = 'PB-3' as const
 export const DEFAULT_COHORT = 'PB-2' as const
@@ -59,11 +60,19 @@ export function homeEmptyKind(input: { cohort: Cohort; morningEmpty: boolean }):
   return null
 }
 
-export type ChatExitAction = 'call' | 'handoff' | 'pb3_chat' | 'visit_pack' | 'resend'
+export type ChatExitAction =
+  | 'call'
+  | 'handoff'
+  | 'pb3_chat'
+  | 'visit_pack'
+  | 'apply_advice'
+  | 'resend'
 
 /** 单条出口的真实落点；未识别的出口仍按原提问重发 */
 export function resolveExitAction(exit: string): ChatExitAction {
   if (/120|急救|急诊/.test(exit)) return 'call'
+  // 「照这个做」是语义动作：带动作标识与服务端建议 id，不再当普通聊天文本重发
+  if (exit === APPLY_ADVICE_EXIT) return 'apply_advice'
   if (exit === AR24_HANDOFF_EXIT || /转人工|转接|工单|留言|通知家人/.test(exit)) return 'handoff'
   if (exit === AR24_CHAT_EXIT) return 'pb3_chat'
   // 沟通/复诊材料直接导航 PG-15，不再当作聊天消息重发

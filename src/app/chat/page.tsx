@@ -12,6 +12,7 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
 import { createAutoSendGate, shouldAutoSend } from '@/lib/chat/auto-send'
+import { APPLY_ADVICE_EXIT } from '@/lib/chat/apply-advice'
 import {
   PB3_COHORT,
   PB3_PROMPT,
@@ -41,6 +42,10 @@ interface ChatTurn {
   handoff?: HandoffView | null
   traceNote?: string | null
   ruleIds?: string[]
+  /** 本轮建议标识：出口「照这个做」点击时回传给服务端 */
+  advice?: { id: string; scenario: string | null } | null
+  /** 动作确认话术为新增文案，需要「示例数据，待审核」标注 */
+  placeholder?: boolean
   kb?: Array<{ kbId: string; title: string; version: string; sourceLevel: string }>
   evidenceNote?: string | null
 }
@@ -102,6 +107,8 @@ function ChatInner() {
       scenario?: string | null
       ruleIds?: string[]
       auditRecorded?: boolean
+      advice?: { id: string; scenario: string | null } | null
+      placeholder?: boolean
       kb?: ChatTurn['kb']
       evidenceNote?: string | null
     }
@@ -124,13 +131,19 @@ function ChatInner() {
         handoff: dd.handoff,
         traceNote: trace.note,
         ruleIds: dd.ruleIds ?? [],
+        advice: dd.advice ?? null,
+        placeholder: dd.placeholder === true,
         kb: dd.kb ?? [],
         evidenceNote: dd.evidenceNote ?? null,
       },
     ])
   }
 
-  async function send(text: string, nextCohort: Cohort = cohort) {
+  async function send(
+    text: string,
+    nextCohort: Cohort = cohort,
+    action?: { type: 'apply_advice'; adviceId: string; scenario?: string | null },
+  ) {
     if (!text.trim()) return
     if (nextCohort !== cohort) setCohort(nextCohort)
     setTurns((t) => [...t, { role: 'user', text }])
@@ -143,7 +156,14 @@ function ChatInner() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, sessionId, sessionTier: tier, requestId, cohort: nextCohort }),
+        body: JSON.stringify({
+          text,
+          sessionId,
+          sessionTier: tier,
+          requestId,
+          cohort: nextCohort,
+          ...(action ? { action } : {}),
+        }),
       })
       if (!res.ok) throw new Error('请求失败')
 
@@ -195,6 +215,19 @@ function ChatInner() {
       setStage(null)
       setStreamingText(null)
     }
+  }
+
+  /** 「照这个做」：带动作标识与上一条建议 id，服务端直接复述确认，不再走意图分类 */
+  function applyAdvice(turn: ChatTurn) {
+    if (!turn.advice?.id) {
+      void send(APPLY_ADVICE_EXIT)
+      return
+    }
+    void send(APPLY_ADVICE_EXIT, cohort, {
+      type: 'apply_advice',
+      adviceId: turn.advice.id,
+      scenario: turn.advice.scenario,
+    })
   }
 
   async function openHandoff(ticketId?: string, anchor = '') {
@@ -249,6 +282,18 @@ function ChatInner() {
               /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
             )
           }
+          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        >
+          {e}
+        </button>
+      )
+    }
+    if (action === 'apply_advice') {
+      return (
+        <button
+          key={e}
+          type="button"
+          onClick={() => applyAdvice(turn)}
           className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
@@ -342,7 +387,7 @@ function ChatInner() {
               <div className="rounded-lg border border-line bg-surface p-3">
                 <p className="whitespace-pre-line text-sm text-ink-900">
                   {t.text}
-                  {shouldShowSelfCheckNote(t.ruleIds) ? <PlaceholderBadge /> : null}
+                  {shouldShowSelfCheckNote(t.ruleIds) || t.placeholder ? <PlaceholderBadge /> : null}
                 </p>
                 {t.degraded ? (
                   <p className="mt-1 text-meta text-watch-700">

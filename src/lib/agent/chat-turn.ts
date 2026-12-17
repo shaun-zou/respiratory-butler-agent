@@ -51,6 +51,14 @@ import {
 } from '@/lib/scenarios/bb5-lapse'
 import { answerRelax, classifyRelax, type RelaxAnswer } from '@/lib/scenarios/prep-relax'
 import { chatEvidence, type KbEvidenceRef } from '@/lib/kb/evidence'
+import {
+  adviceBody,
+  adviceConfirmation,
+  adviceIdFor,
+  findAdvice,
+  rememberAdvice,
+  type StoredAdvice,
+} from '@/lib/chat/apply-advice'
 import type { FactField } from '@/lib/guard/postcheck'
 import type { TemplateVars } from '@/lib/agent/templates'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
@@ -80,6 +88,8 @@ export interface ChatSessionState {
   context: SessionContext
   /** BB-5：同一轮流失只发 1 条关切，之后不再劝说（AC-30） */
   careOutreach: { signal: LapseSignal; sentAt: string } | null
+  /** 最近几轮给过的建议：出口「照这个做」按 id 取回，直接复述确认 */
+  advices: StoredAdvice[]
 }
 
 export function emptyChatSession(): ChatSessionState {
@@ -90,6 +100,7 @@ export function emptyChatSession(): ChatSessionState {
     slots: {},
     context: emptyContext(),
     careOutreach: null,
+    advices: [],
   }
 }
 
@@ -122,6 +133,8 @@ export interface ChatTurnInput {
   modelAvailable?: boolean
   at?: Date
   data?: ChatData | null
+  /** 语义动作：出口「照这个做」带动作标识，跳过意图分类，直接按上一条建议确认 */
+  action?: { type: 'apply_advice'; adviceId?: string | null } | null
 }
 
 export interface ChatTurnOutput {
@@ -154,6 +167,8 @@ export interface ChatTurnOutput {
   lapse: ChatLapseMeta | null
   /** FR-PREP-12 文字版引导（未触发为 null） */
   relax: ChatRelaxMeta | null
+  /** 本轮可复用的建议（出口「照这个做」按 id 取回） */
+  adviceInfo?: StoredAdvice
   /** 已准入知识依据（WF-02 依据段，只含可召回条目） */
   kb?: KbEvidenceRef[]
   /** 无依据时的既有提示，不替换回答正文 */
@@ -519,6 +534,63 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
   }
 
   const guard = routeGuards(input.text)
+  // 语义动作优先于意图分类：出口「照这个做」按上一条建议直接确认，不再当成新问题澄清
+  if (input.action?.type === 'apply_advice') {
+    const applied = findAdvice(prev.advices, input.action.adviceId)
+    const confirmation = adviceConfirmation(applied)
+    steps.push(7, 8, 9, 10, 11, 12, 13)
+
+    if (confirmation.scenario !== null) {
+      const result = finalizeScenario({
+        scenario: confirmation.scenario,
+        conclusion: confirmation.conclusion,
+        advice: confirmation.steps,
+        exits: ['转人工'],
+        ruleIds: confirmation.ruleIds,
+        body: adviceBody(confirmation),
+      })
+      return finalizeTurn(input, prev, {
+        ...fromScenario(prev, confirmation.scenario, result),
+        scenario: confirmation.scenario,
+        intent: null,
+        confidence: 1,
+        slots: prev.slots,
+        missingSlots: [],
+        clarify: null,
+        tools: [],
+        steps,
+        lapse: null,
+        relax: null,
+      })
+    }
+
+    // 对不上上一条建议：直接说明，不退化成通用澄清
+    const injected = injectDisclaimers(confirmation.conclusion, ['SA-1'])
+    const check = postCheck({ text: injected.text, tier: 'LB-1', requiredDisclaimers: ['SA-1'] })
+    return finalizeTurn(input, prev, {
+      text: injected.text,
+      tier: escalateTier(prev.tier, 'LB-1'),
+      ruleIds: [],
+      disclaimers: ['SA-1'],
+      shortCircuited: false,
+      degraded: null,
+      postCheckPassed: check.passed,
+      requiresHandoff: false,
+      exits: ['转人工'],
+      checklist: [],
+      scenario: null,
+      intent: null,
+      confidence: 0,
+      slots: prev.slots,
+      missingSlots: [],
+      clarify: null,
+      tools: [],
+      steps,
+      lapse: null,
+      relax: null,
+    })
+  }
+
   if (guard.urgent) {
     const urgent = handleUrgent({
       ...ctx,
@@ -731,6 +803,17 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
         steps,
         lapse: lapseMeta,
         relax: relaxMeta,
+        // 记下这轮建议，供出口「照这个做」按 id 取回并复述（不重写原话）
+        adviceInfo:
+          result.advice.length > 0
+            ? {
+                id: adviceIdFor(scenario, at.getTime()),
+                scenario,
+                steps: [...result.advice],
+                ruleIds: [...result.ruleIds],
+                topic: (result as { topic?: string | null }).topic ?? null,
+              }
+            : undefined,
       })
     }
   }
@@ -820,6 +903,9 @@ function finalizeTurn(input: ChatTurnInput, prev: ChatSessionState, fields: Turn
       fields.lapse?.careSent === true
         ? { signal: fields.lapse.signal, sentAt: at.toISOString() }
         : prev.careOutreach,
+    advices: fields.adviceInfo
+      ? rememberAdvice(prev.advices ?? [], fields.adviceInfo)
+      : (prev.advices ?? []),
   }
 
   return {
