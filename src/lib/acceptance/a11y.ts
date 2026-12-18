@@ -44,8 +44,14 @@ export const COLOR_PAIRS: ReadonlyArray<{ name: string; fg: string; bg: string }
   { name: '安全/不可逆 action-700/action-50', fg: '#b42318', bg: '#fef3f2' },
   { name: '安全/不可逆 action-700/surface', fg: '#b42318', bg: '#ffffff' },
   { name: '夜间正文 night-text/night-bg', fg: '#e6eaf2', bg: '#0b1220' },
+  { name: '夜间正文 night-text/night-surface', fg: '#e6eaf2', bg: '#131c2e' },
   { name: '夜间次要 night-muted/night-surface', fg: '#a3aec2', bg: '#131c2e' },
+  { name: '夜间次要 night-muted/night-bg', fg: '#a3aec2', bg: '#0b1220' },
   { name: '夜间强调 night-brand/night-bg', fg: '#7dd3fc', bg: '#0b1220' },
+  { name: '夜间强调 night-brand/night-surface', fg: '#7dd3fc', bg: '#131c2e' },
+  { name: '夜间急症 night-danger/night-bg', fg: '#fca5a5', bg: '#0b1220' },
+  { name: '夜间急症 night-danger/night-surface', fg: '#fca5a5', bg: '#131c2e' },
+  { name: '急救按钮白字/action-700', fg: '#ffffff', bg: '#b42318' },
 ]
 
 /** 禁止用于文字的低对比度类名（白底不足 3:1） */

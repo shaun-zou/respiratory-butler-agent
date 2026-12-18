@@ -238,8 +238,8 @@ describe('颜色与对比度收敛（AC-20）', () => {
     }
   })
 
-  it('18 组色对全部 ≥4.5:1', () => {
-    expect(COLOR_PAIRS).toHaveLength(18)
+  it('24 组色对全部 ≥4.5:1', () => {
+    expect(COLOR_PAIRS).toHaveLength(24)
     for (const pair of COLOR_PAIRS) {
       expect(contrastRatio(pair.fg, pair.bg), pair.name).toBeGreaterThanOrEqual(4.5)
     }

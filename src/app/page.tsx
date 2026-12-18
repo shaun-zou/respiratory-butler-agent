@@ -14,6 +14,7 @@ import { useCohortBootstrap } from '@/components/CohortBootstrap'
 import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
 import { DEMO_LAPSE_SESSION_ID } from '@/lib/setup/demo-lapse'
 import { QUICK_ASKS } from '@/lib/chat/quick-asks'
+import { isMinimalMode } from '@/lib/rules/night-window'
 import {
   PB3_CHAT_HREF,
   PB3_QUICK_ASK_HREF,
@@ -107,6 +108,12 @@ function HomeInner() {
   const [greeting, setGreeting] = useState('你好')
   const [dateLabel, setDateLabel] = useState('')
   const [draft, setDraft] = useState('')
+  /** 夜间入口只在夜间时段出现；首屏按白天处理，挂载后按本机时间校正 */
+  const [nightNow, setNightNow] = useState(false)
+
+  useEffect(() => {
+    setNightNow(isMinimalMode(new Date()))
+  }, [])
   /** 睡前列清单对外 3 条：能读到本地状态才显示 x/3，否则只显示「3 项待完成」（Q9） */
   const [readinessDetail, setReadinessDetail] = useState('3 项待完成')
   const router = useRouter()
@@ -387,9 +394,12 @@ function HomeInner() {
             ))}
           </ul>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
-              夜间不舒服
-            </Link>
+            {/* 白天不出现夜间入口，避免把日间用户带进夜间通道 */}
+            {nightNow ? (
+              <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
+                夜间不舒服
+              </Link>
+            ) : null}
             <Link href="/setup" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
               配对与自检
             </Link>
