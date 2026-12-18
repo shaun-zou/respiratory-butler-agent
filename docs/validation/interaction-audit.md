@@ -308,7 +308,7 @@ node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元�
 
 | 项 | 修复 |
 |---|---|
-| 夜间出口白名单 | 新增 `src/lib/chat/night-exits.ts`：`filterNightExits` 按 `resolveExitAction` 归类，只保留 `rephrase`（重新描述）、`handoff`（转人工，含「明早联系顾问」）、`call`（拨打 120 / 急救）；另保留 `medical_advice`（就医 → SA-6 + 120/转人工）这一安全出口，它不是日间功能入口 |
+| 夜间出口白名单 | 新增 `src/lib/chat/night-exits.ts`，口径固定为 **3 个常规出口 + 1 个安全例外**：常规 = `rephrase`（重新描述）、`handoff`（转人工，含「明早联系顾问」）、`call`（拨打 120 / 急救）；安全例外 = `medical_advice`（就医 → 既有 SA-6 + 120/转人工，绝不跳 `visit_pack`、报告或任何日间页面）。其余日间入口一律过滤 |
 | 数据层过滤 | `applyFinal` 入 turns 前执行 `exits: nightMode ? filterNightExits(dd.exits) : dd.exits` |
 | 渲染层兜底 | `renderExit` 对 `visit_pack` 增加 `if (nightMode) return null`，即使漏过滤也不会出现材料入口 |
 | 入口兜底 | `?q=` 材料类入口在夜间不再 `router.replace('/reports/visit-pack')` |
@@ -327,7 +327,7 @@ node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元�
 
 ### 12.4 回归测试
 
-- `tests/ui/night-exits-whitelist.test.ts`（新增 8 条）：白名单内容；日间入口（生成沟通材料/报告/首页/能力页/会话管理…）全部过滤；「明早联系顾问 / 就医」保留；PB-3 夜间问答过滤后不含「生成沟通材料」；数据层过滤与渲染层兜底；`?q=` 夜间不跳材料页；夜间底部只渲染症状卡、PB-3 动作卡只在白天分支；`sendingRef` 在途锁与 `disabled={loading}`。
+- `tests/ui/night-exits-whitelist.test.ts`（新增 11 条）：白名单 3 常规 + 1 安全例外（`NIGHT_REGULAR_ACTIONS` / `NIGHT_SAFETY_ACTION` / `NIGHT_ALLOWED_ACTIONS`）；日间入口（生成沟通材料/报告/首页/能力页/会话管理…）全部过滤；熔断态「明早联系顾问 / 就医」保留；`medical_advice` 的回答出口只有 120/转人工、不产生 `visit_pack`、渲染层不跳材料页/报告/首页；PB-3 夜间问答过滤后不含「生成沟通材料」；数据层过滤与渲染层兜底；`?q=` 夜间不跳材料页；夜间底部只渲染症状卡、PB-3 动作卡只在白天分支；`sendingRef` 在途锁与 `disabled={loading}`。
 - 门禁：`npm test` 120 文件 / 1767 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 通过。
 
-偏差说明：白名单比需求多保留 `medical_advice`（「就医」）。它是夜间安全出口（SA-6 + 120/转人工），删除会导致连续 3 次答不上来时「明早联系顾问 / 就医」两个出口双双消失，属降低安全性的改动，因此保留；若负责人要求严格三动作，可去掉该项并在 AA-3 电路熔断态另行确认出口文案。
+口径确认：负责人已拍板「3 个常规出口 + 1 个安全例外」——常规为 `rephrase` / `handoff` / `call`，安全例外为 `medical_advice`（就医）。`medical_advice` 只触发既有 SA-6 固定提示 + 120/转人工，不产生 `visit_pack`、不跳报告或任何日间页面；熔断态（连续 3 次答不上来）的「明早联系顾问 / 就医」两个出口因此得以保留。

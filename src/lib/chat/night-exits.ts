@@ -1,9 +1,12 @@
 /**
  * 夜间出口白名单（AA-3 / FR-MON-12 / AC-27）。
  *
- * 夜间只允许「重新描述 / 转人工 / 拨打 120」这三类动作，外加医疗安全出口「就医」
- * （SA-6 → 120/转人工，属安全路径，不是日间功能入口）。
- * 日间入口（生成沟通材料、报告、首页、能力页、会话管理等）在夜间一律不渲染——
+ * 口径固定为「3 个常规出口 + 1 个安全例外」：
+ * - 常规（3）：重新描述 rephrase / 转人工 handoff / 拨打 120 call；
+ * - 安全例外（1）：就医 medical_advice —— 只触发既有 SA-6 固定提示 + 120/转人工，
+ *   绝不跳 visit_pack、报告或任何日间页面（负责人已拍板保留）。
+ *
+ * 其余日间入口（生成沟通材料、报告、首页、能力页、会话管理等）在夜间一律不渲染——
  * 不做禁用卡、不显示「暂不可用」，直接不出现，避免用户点了才被拦。
  *
  * 判定复用 `resolveExitAction`，因此「立即转人工」「急救」「拨打 120」等
@@ -12,8 +15,14 @@
 
 import { resolveExitAction } from '@/lib/chat/pb3'
 
-/** call 对应「拨打 120 / 急救 / 急诊」；medical_advice 对应「就医」（SA-6 安全路径） */
-export const NIGHT_ALLOWED_ACTIONS = ['rephrase', 'handoff', 'call', 'medical_advice'] as const
+/** 常规出口（3 个）：重新描述 / 转人工 / 拨打 120 */
+export const NIGHT_REGULAR_ACTIONS = ['rephrase', 'handoff', 'call'] as const
+
+/** 安全例外（1 个）：就医 → 既有 SA-6 + 120/转人工，不跳任何日间页面 */
+export const NIGHT_SAFETY_ACTION = 'medical_advice' as const
+
+/** 夜间允许出现的全部出口动作 = 3 个常规 + 1 个安全例外 */
+export const NIGHT_ALLOWED_ACTIONS = [...NIGHT_REGULAR_ACTIONS, NIGHT_SAFETY_ACTION] as const
 
 /** 夜间人工出口的同义说法（如连续答不上来后的「明早联系顾问」） */
 const NIGHT_HANDOFF_ALIAS = /顾问/
