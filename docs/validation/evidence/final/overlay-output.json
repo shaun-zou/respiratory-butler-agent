@@ -1,0 +1,76 @@
+{
+  "visible": true,
+  "initial": {
+    "text": "我知道了",
+    "inside": true
+  },
+  "forward": [
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    },
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    },
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    },
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    }
+  ],
+  "backward": [
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    },
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    },
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    },
+    {
+      "text": "完整说明",
+      "inside": true
+    },
+    {
+      "text": "我知道了",
+      "inside": true
+    }
+  ],
+  "closed": true
+}

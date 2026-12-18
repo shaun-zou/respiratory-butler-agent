@@ -1,0 +1,21 @@
+{
+  "url": "http://127.0.0.1:3111/handoff?sessionId=s-R5fivb&ticket=T-mxt9sszg-woh7",
+  "reqs": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:3111/api/handoff"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3111/api/handoff?sessionId=s-R5fivb"
+    }
+  ],
+  "body": "← 对话\n人工服务示例数据，待审核\n\n这个问题需要人工协助。当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 24 小时。\n\n已带上这段对话，你不需要再讲一遍。\n\n服务单 T-mxt9sszg-woh7 · 待你确认\n\n确认并转人工\n拨打 120\n返回对话",
+  "nonService": 1,
+  "hasInfo": true,
+  "confirm": 1,
+  "phone": 1,
+  "back": 1,
+  "mainClass": "night-theme mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6",
+  "bg": "rgb(11, 18, 32)"
+}

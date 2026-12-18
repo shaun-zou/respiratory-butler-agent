@@ -1,0 +1,431 @@
+[
+  {
+    "route": "/",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [
+      {
+        "text": "问点什么",
+        "sw": 64,
+        "cw": 1
+      }
+    ],
+    "mainW": 320
+  },
+  {
+    "route": "/",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [
+      {
+        "text": "问点什么",
+        "sw": 96,
+        "cw": 1
+      }
+    ],
+    "mainW": 320
+  },
+  {
+    "route": "/chat",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/chat",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/night",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/night",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/handoff",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/handoff",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/setup",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/setup",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/readiness",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/readiness",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/prewear",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/prewear",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/using",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/using",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/capabilities",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/capabilities",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 448,
+    "overflow": true,
+    "out": [
+      {
+        "tag": "span",
+        "text": "昨夜 2026-12-17 摘要已生成 · 有 11 个夜晚可用",
+        "x": 43,
+        "w": 404.8,
+        "right": 447.8,
+        "cls": "shrink-0 rounded px-2 py-1 text-meta bg-good-50 text-good-700"
+      },
+      {
+        "tag": "span",
+        "text": "就诊材料可用；随访计划暂未开放",
+        "x": 43,
+        "w": 294,
+        "right": 337,
+        "cls": "shrink-0 rounded px-2 py-1 text-meta bg-good-50 text-good-700"
+      }
+    ],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/sessions",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/sessions",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/messages",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/messages",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/settings/profile",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/settings/profile",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/settings/privacy",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/settings/privacy",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/morning",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/morning",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/metric",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/metric",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/trace",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/trace",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/visit-pack",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/reports/visit-pack",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/disclaimer",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/disclaimer",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/disconnect",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  },
+  {
+    "route": "/disconnect",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "clipped": [],
+    "mainW": 320
+  }
+]

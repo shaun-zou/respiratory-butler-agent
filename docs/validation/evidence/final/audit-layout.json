@@ -1,0 +1,458 @@
+[
+  {
+    "route": "/",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": {
+      "x": 244,
+      "right": 304,
+      "w": 60,
+      "h": 44,
+      "visible": true
+    },
+    "badge": {
+      "x": 25,
+      "right": 295,
+      "w": 270,
+      "h": 18
+    }
+  },
+  {
+    "route": "/",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": {
+      "x": 206,
+      "right": 296,
+      "w": 90,
+      "h": 66,
+      "visible": true
+    },
+    "badge": {
+      "x": 37,
+      "right": 283,
+      "w": 246,
+      "h": 27
+    }
+  },
+  {
+    "route": "/chat",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": {
+      "x": 244,
+      "right": 304,
+      "w": 60,
+      "h": 44,
+      "visible": true
+    },
+    "badge": null
+  },
+  {
+    "route": "/chat",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": {
+      "x": 206,
+      "right": 296,
+      "w": 90,
+      "h": 66,
+      "visible": true
+    },
+    "badge": null
+  },
+  {
+    "route": "/night",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": {
+      "x": 244,
+      "right": 304,
+      "w": 60,
+      "h": 44,
+      "visible": true
+    },
+    "badge": null
+  },
+  {
+    "route": "/night",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": {
+      "x": 206,
+      "right": 296,
+      "w": 90,
+      "h": 66,
+      "visible": true
+    },
+    "badge": null
+  },
+  {
+    "route": "/handoff",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/handoff",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/setup",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/setup",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/readiness",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/readiness",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/prewear",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/prewear",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/using",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/using",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/capabilities",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": {
+      "x": 29,
+      "right": 291,
+      "w": 262,
+      "h": 44
+    }
+  },
+  {
+    "route": "/capabilities",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": {
+      "x": 43,
+      "right": 277,
+      "w": 234,
+      "h": 66
+    }
+  },
+  {
+    "route": "/sessions",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/sessions",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/messages",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/messages",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/settings/profile",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/settings/profile",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/settings/privacy",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/settings/privacy",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/morning",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/morning",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/metric",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/metric",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/trace",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/trace",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/visit-pack",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/reports/visit-pack",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/disclaimer",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/disclaimer",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/disconnect",
+    "mode": "320",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  },
+  {
+    "route": "/disconnect",
+    "mode": "320-font150",
+    "vw": 320,
+    "docSW": 320,
+    "overflow": false,
+    "out": [],
+    "send": null,
+    "badge": null
+  }
+]

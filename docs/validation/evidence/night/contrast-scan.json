@@ -1,0 +1,37 @@
+{
+  "chat": {
+    "bad": [],
+    "whites": [],
+    "key": [
+      {
+        "text": "现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。",
+        "color": "rgb(230, 234, 242)"
+      }
+    ]
+  },
+  "chatBottom": {
+    "button": {
+      "text": "重新描述",
+      "color": "rgb(230, 234, 242)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "parent": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "class": "flex flex-wrap gap-2"
+    },
+    "rect": {
+      "w": 82,
+      "h": 44
+    }
+  },
+  "handoff": {
+    "bad": [],
+    "whites": [],
+    "key": [
+      {
+        "text": "示例数据，待审核",
+        "color": "rgb(252, 165, 165)"
+      }
+    ]
+  }
+}

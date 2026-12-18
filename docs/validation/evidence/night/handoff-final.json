@@ -1,0 +1,26 @@
+{
+  "night": {
+    "body": "← 对话\n人工服务示例数据，待审核\n\n这个问题需要人工协助。当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 24 小时。\n\n服务单 T-mxt9u56i-wy7o · 排队中\n\n已排队中，有人接手后会在这里更新。\n\n拨打 120\n返回对话",
+    "nonService": 1,
+    "hasInfo": false,
+    "ticket": true,
+    "status": false,
+    "confirm": 0,
+    "phone": 1,
+    "back": 1,
+    "mainBg": "rgb(11, 18, 32)",
+    "headerBg": "rgb(19, 28, 46)",
+    "nightClass": true,
+    "buttons": []
+  },
+  "day": {
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyBg": "rgb(246, 247, 249)",
+    "headerBg": "rgb(255, 255, 255)",
+    "nightClass": false,
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "nonService": 1,
+    "confirm": 1,
+    "body": "← 首页\n人工服务示例数据，待审核\n对话\n\n这个问题需要人工协助，正在为你转接，预计等待约 3 分钟；也可以留言，我们 24 小时内回复。\n\n人工服务单草稿已由助手填好，提交前需要你确认；24 小时未确认会自动失效。\n\n新建设备问题服务单\n新建数据问题服务单\n刷新状态\n\n人工服务单\n\n服务单 T-mxt9u8la-bmhm · 用户主动转人工 · 常规 · 2026/12/19 01:37:53\n\n待你确认\n排队提示\n确认后开始排队\n建议动作\n人工了解诉求并给出下一步\n查看已带过去的信息\n确认并转人工不用\n留言（坐席会看到，不必重复描述）提交留言\n预约回电\n尽快\n今天下午\n今天晚上\n明天上午\n登记回电\n\n非服务时段可留言或预约回电；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。"
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "chat": {
+    "overlayVisible": true,
+    "overlay": {
+      "backdrop": {
+        "sel": "[role=dialog][aria-modal=true]",
+        "bg": "oklab(0.20991 -0.003893 -0.0339065 / 0.5)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(230, 234, 242)",
+        "cls": "fixed inset-0 z-50 flex items-end bg-ink-900/50 p-4",
+        "text": "先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情况请立即联系 120 或",
+        "w": 390,
+        "h": 844
+      },
+      "section": {
+        "sel": "[role=dialog][aria-modal=true] section",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(230, 234, 242)",
+        "cls": "w-full rounded-card bg-surface p-4",
+        "text": "先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情况请立即联系 120 或",
+        "w": 358,
+        "h": 274,
+        "contrast": 14.12
+      },
+      "title": {
+        "sel": "[role=dialog][aria-modal=true] h2",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(230, 234, 242)",
+        "cls": "text-base font-semibold text-ink-900",
+        "text": "先说清楚边界",
+        "w": 326,
+        "h": 24
+      },
+      "body": {
+        "sel": "[role=dialog][aria-modal=true] p",
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(230, 234, 242)",
+        "cls": "mt-2 text-sm text-ink-700",
+        "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。",
+        "w": 326,
+        "h": 40
+      }
+    },
+    "page": {
+      "body": {
+        "sel": "body",
+        "bg": "rgb(11, 18, 32)",
+        "color": "rgb(16, 24, 40)",
+        "border": "rgb(16, 24, 40)",
+        "cls": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased night-backdrop",
+        "text": "夜间\n23:40\n\n现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。\n\n夜间可以做什么\n\n我是健康管理助手，不做诊断、不调参数。\n\n先说一句就行，或者看看我能做什么。\n\n直接说哪里不舒服\n转人工\n漏气\n憋闷\n口干\n面罩压迫\n发送",
+        "w": 390,
+        "h": 844,
+        "contrast": 1.06
+      },
+      "main": {
+        "sel": "main",
+        "bg": "rgb(11, 18, 32)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(230, 234, 242)",
+        "cls": "mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4 night-theme",
+        "text": "夜间\n23:40\n\n现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。\n\n夜间可以做什么\n\n我是健康管理助手，不做诊断、不调参数。\n\n先说一句就行，或者看看我能做什么。\n\n直接说哪里不舒服\n转人工\n漏气\n憋闷\n口干\n面罩压迫\n发送",
+        "w": 390,
+        "h": 844,
+        "contrast": 15.53
+      },
+      "header": {
+        "sel": "header",
+        "bg": "rgb(11, 18, 32)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(38, 50, 74)",
+        "cls": "flex min-h-topbar items-center justify-between border-b border-night-line bg-night-bg px-4 text-night-text",
+        "text": "夜间\n23:40",
+        "w": 358,
+        "h": 48,
+        "contrast": 15.53
+      },
+      "input": {
+        "sel": "input[placeholder=\"继续问…\"]",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(38, 50, 74)",
+        "cls": "min-h-touch min-w-0 flex-1 rounded-lg border border-line-strong px-3 text-sm",
+        "text": "",
+        "w": 290,
+        "h": 44,
+        "contrast": 14.12
+      }
+    },
+    "disclaimer": {
+      "color": "rgb(163, 174, 194)",
+      "bg": "rgb(11, 18, 32)",
+      "text": "我是健康管理助手，不做诊断、不调参数。"
+    },
+    "after": {
+      "cards": 2,
+      "userBubble": {
+        "sel": "[role=log] p.bg-ink-900",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(255, 255, 255)",
+        "border": "rgb(38, 50, 74)",
+        "cls": "min-w-0 max-w-[80%] break-words rounded-lg bg-ink-900 px-3 py-2 text-sm text-white",
+        "text": "漏气怎么办",
+        "w": 96,
+        "h": 38,
+        "contrast": 17.03
+      },
+      "assistantCard": {
+        "sel": "[role=log] > div.space-y-2 .bg-surface",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)",
+        "border": "rgb(38, 50, 74)",
+        "cls": "rounded-lg border border-line bg-surface p-3",
+        "text": "我是健康管理助手，不做诊断、不调参数。\n漏气多数是面罩没有贴合。先把头带调到能塞进一根手指的松紧，重新戴一次。如持续不适请及时就医。\n这不是诊断；症状加重请及时就医。",
+        "w": 358,
+        "h": 106,
+        "contrast": 14.12
+      },
+      "allButtons": [
+        {
+          "text": "夜间可以做什么",
+          "bg": "rgb(19, 28, 46)",
+          "color": "rgb(230, 234, 242)",
+          "cls": "inline-flex min-h-touch min-w-touch items-center justify-center rounded border border-night-line bg-"
+        },
+        {
+          "text": "重新描述",
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(230, 234, 242)",
+          "cls": "min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        },
+        {
+          "text": "转人工",
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(230, 234, 242)",
+          "cls": "min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        },
+        {
+          "text": "发送",
+          "bg": "rgb(11, 107, 119)",
+          "color": "rgb(255, 255, 255)",
+          "cls": "min-h-touch shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white"
+        }
+      ],
+      "bodyText": "夜间\n23:40\n\n现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。\n\n夜间可以做什么\n\n我是健康管理助手，不做诊断、不调参数。\n\n漏气怎么办\n\n我是健康管理助手，不做诊断、不调参数。\n漏气多数是面罩没有贴合。先把头带调到能塞进一根手指的松紧，重新戴一次。如持续不适请及时就医。\n这不是诊断；症状加重请及时就医。\n\n· 先把头带调到能塞进一根手指的松紧，重新戴一次。\n· 如持续不适请及时就医。\n重新描述\n转人工\n\n这周趋势怎么样\n\n我是健康管理助手，不做诊断、不调参数。\n夜里先看设备屏幕上的数字，明早我给你完整解读。如持续不适请及时就医。\n数据来自你的设备，可能与医院监测口径不同。\n\n· 如持续不适请及时就医。\n重新描述\n转人工\n发送"
+    },
+    "evidence": []
+  },
+  "handoff": {
+    "main": {
+      "sel": "main",
+      "bg": "rgb(11, 18, 32)",
+      "color": "rgb(230, 234, 242)",
+      "border": "rgb(230, 234, 242)",
+      "cls": "night-theme mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6",
+      "text": "← 对话\n人工服务示例数据，待审核\n\n这个问题需要人工协助。当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 24 小时。\n\n服务单 T-mxt9ruym-9poz · 排队中\n\n已",
+      "w": 390,
+      "h": 844,
+      "contrast": 15.53
+    },
+    "header": {
+      "sel": "header",
+      "bg": "rgb(19, 28, 46)",
+      "color": "rgb(230, 234, 242)",
+      "border": "rgb(38, 50, 74)",
+      "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+      "text": "← 对话\n人工服务示例数据，待审核",
+      "w": 358,
+      "h": 48,
+      "contrast": 14.12
+    },
+    "bodyText": "← 对话\n人工服务示例数据，待审核\n\n这个问题需要人工协助。当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 24 小时。\n\n服务单 T-mxt9ruym-9poz · 排队中\n\n已排队中，有人接手后会在这里更新。\n\n拨打 120\n返回对话",
+    "nightClass": true,
+    "nonService": 1,
+    "hasInfo": false,
+    "hasTicket": true,
+    "hasStatus": true,
+    "confirm": 0,
+    "phone": 1,
+    "back": 1,
+    "buttons": [],
+    "links": [
+      {
+        "text": "← 对话",
+        "href": "/chat?sessionId=s-night-focus&night=1",
+        "color": "rgb(163, 174, 194)"
+      },
+      {
+        "text": "拨打 120",
+        "href": "tel:120",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "返回对话",
+        "href": "/chat?sessionId=s-night-focus&night=1",
+        "color": "rgb(230, 234, 242)"
+      }
+    ],
+    "daySections": {
+      "留言": 0,
+      "回电": 0,
+      "刷新": 0,
+      "服务时段": 1
+    }
+  },
+  "dayChat": {
+    "main": {
+      "sel": "main",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(16, 24, 40)",
+      "border": "rgb(16, 24, 40)",
+      "cls": "mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4",
+      "text": "← 首页\n对话\n转人工\n先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情",
+      "w": 390,
+      "h": 844
+    },
+    "body": {
+      "sel": "body",
+      "bg": "rgb(246, 247, 249)",
+      "color": "rgb(16, 24, 40)",
+      "border": "rgb(16, 24, 40)",
+      "cls": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+      "text": "← 首页\n对话\n转人工\n先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情",
+      "w": 390,
+      "h": 844,
+      "contrast": 16.56
+    },
+    "header": {
+      "sel": "header",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(16, 24, 40)",
+      "border": "rgb(228, 231, 236)",
+      "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+      "text": "← 首页\n对话\n转人工",
+      "w": 358,
+      "h": 48,
+      "contrast": 17.75
+    },
+    "nightClass": false,
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "bodyText": "← 首页\n对话\n转人工\n先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情况请立即联系 120 或就近急诊\n我知道了\n完整说明\n\n这个浮层每天最多 1 次、每 7 天最多 2 次，与页面常驻的声明小字分开计数。\n\n我能做什么\n会话管理\n\n我是健康管理助手，不做诊断、不调参数。\n\n先说一句就行，或者看看我能做什么。\n\n看看你能做什么\n转人工\n打鼾、憋醒是不是睡眠呼吸暂停？\n发送"
+  },
+  "dayHandoff": {
+    "main": {
+      "sel": "main",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(16, 24, 40)",
+      "border": "rgb(16, 24, 40)",
+      "cls": "mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6",
+      "text": "← 首页\n人工服务示例数据，待审核\n对话\n\n这个问题需要人工协助，正在为你转接，预计等待约 3 分钟；也可以留言，我们 24 小时内回复。\n\n人工服务单草稿已由助手填好，提交前需要你确认；24 小时未确认会自动失效。\n\n新建设备问题服务单\n",
+      "w": 390,
+      "h": 1014.8
+    },
+    "nightClass": false,
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "h1": "人工服务示例数据，待审核",
+    "nonService": 1,
+    "confirm": 1,
+    "bodyText": "← 首页\n人工服务示例数据，待审核\n对话\n\n这个问题需要人工协助，正在为你转接，预计等待约 3 分钟；也可以留言，我们 24 小时内回复。\n\n人工服务单草稿已由助手填好，提交前需要你确认；24 小时未确认会自动失效。\n\n新建设备问题服务单\n新建数据问题服务单\n刷新状态\n\n人工服务单\n\n服务单 T-mxt9rzmm-fmvz · 用户主动转人工 · 常规 · 2026/12/19 01:36:08\n\n待你确认\n排队提示\n确认后开始排队\n建议动作\n人工了解诉求并给出下一步\n查看已带过去的信息\n确认并转人工不用\n留言（坐席会看到，不必重复描述）提交留言\n预约回电\n尽快\n今天下午\n今天晚上\n明天上午\n登记回电\n\n非服务时段可留言或预约回电；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。"
+  }
+}

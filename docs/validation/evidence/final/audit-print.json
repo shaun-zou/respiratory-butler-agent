@@ -1,0 +1,66 @@
+{
+  "defaultChecked": 38,
+  "total": 42,
+  "printCalls": 1,
+  "default": {
+    "pages": 2,
+    "a4": true,
+    "fields": {
+      "身份信息": false,
+      "u-***al": false,
+      "体重": false,
+      "饮酒": false,
+      "情绪": false,
+      "回首页": false,
+      "样本数": true,
+      "最近上报": true,
+      "计算方式版本": true
+    }
+  },
+  "one": {
+    "pages": 1,
+    "a4": true,
+    "fields": {
+      "身份信息": false,
+      "u-***al": false,
+      "体重": false,
+      "饮酒": false,
+      "情绪": false,
+      "回首页": false,
+      "样本数": true,
+      "最近上报": true,
+      "计算方式版本": true
+    }
+  },
+  "all": {
+    "pages": 2,
+    "a4": true,
+    "fields": {
+      "身份信息": true,
+      "u-***al": true,
+      "体重": true,
+      "饮酒": true,
+      "情绪": true,
+      "回首页": false,
+      "样本数": true,
+      "最近上报": true,
+      "计算方式版本": true
+    }
+  },
+  "html": {
+    "pages": 1,
+    "a4": true,
+    "fields": {
+      "身份信息": false,
+      "u-***al": false,
+      "体重": false,
+      "饮酒": false,
+      "情绪": false,
+      "回首页": false,
+      "样本数": true,
+      "最近上报": true,
+      "计算方式版本": true
+    }
+  },
+  "htmlText": "复诊材料\n\n生成时间 2026-12-18T08:57:52.626Z｜计算方式版本 v2｜示例数据，待审核｜版式 1–2 页模板 示例\n\n复诊日 2027-01-16\n\n使用概况\n\t统计区间\t2026-11-18 至 2026-12-17\n\n数据来源：设备数据，非诊断结论。\n\n本材料由健康管理助手整理，属于健康管理信息，非医疗建议。\n\n样本数 27 晚｜最近上报 2026-12-18 22:00｜计算方式版本 v2"
+}
