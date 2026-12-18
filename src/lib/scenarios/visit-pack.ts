@@ -308,18 +308,25 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
   return { ...pack, html: renderVisitPackHtml(pack) }
 }
 
-/** 打印版 HTML：A4 版式，浏览器打印即导出 PDF */
+/** 打印版 HTML：A4 版式，浏览器打印即导出 PDF；只输出用户勾选的字段 */
 export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
   const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-  const sections = pack.sections
+  // 打印版只出勾选字段：未勾选身份/体重/饮酒/情绪等一律不落到纸面（AC-31）
+  const selectedRows = (section: VisitPackSection) => section.rows.filter((r) => r.selected)
+  const printedSections = pack.sections.filter((section) => selectedRows(section).length > 0)
+  const identitySelected = pack.sections.some((section) =>
+    section.rows.some((row) => row.label === IDENTITY_FIELD && row.selected),
+  )
+
+  const sections = printedSections
     .map(
       (s) =>
-        `<section><h2>${esc(s.title)}</h2><table>${s.rows
+        `<section><h2>${esc(s.title)}</h2><table>${selectedRows(s)
           .map(
             (r) =>
-              `<tr><td class="chk"><input type="checkbox" ${r.selected ? 'checked' : ''} disabled></td><td class="label">${esc(
+              `<tr><td class="chk"><input type="checkbox" checked disabled></td><td class="label">${esc(
                 r.label,
               )}</td><td class="value">${esc(r.value)}</td></tr>`,
           )
@@ -332,19 +339,22 @@ export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
     '<html lang="zh-CN"><head><meta charset="utf-8">',
     `<title>${esc(pack.title)}</title>`,
     '<style>',
-    '@page { size: A4; margin: 16mm; }',
-    'body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #111; }',
-    'h1 { font-size: 20px; margin: 0 0 4px; }',
-    'h2 { font-size: 15px; margin: 16px 0 6px; }',
-    'table { width: 100%; border-collapse: collapse; font-size: 12px; }',
-    'td { border-bottom: 1px solid #ddd; padding: 4px 6px; vertical-align: top; }',
-    'td.chk { width: 22px; } td.label { width: 28%; color: #555; }',
-    '.meta { font-size: 12px; color: #555; }',
-    '.badge { display: inline-block; border: 1px solid #999; border-radius: 3px; padding: 0 4px; font-size: 11px; }',
-    '.note { margin-top: 12px; font-size: 12px; }',
+    '@page { size: A4; margin: 12mm; }',
+    'body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #111; font-size: 11px; }',
+    'h1 { font-size: 16px; margin: 0 0 2px; }',
+    'h2 { font-size: 12px; margin: 8px 0 2px; }',
+    'section { break-inside: avoid; }',
+    'table { width: 100%; border-collapse: collapse; font-size: 10.5px; }',
+    'td { border-bottom: 1px solid #e5e5e5; padding: 2px 4px; line-height: 1.25; vertical-align: top; }',
+    'td.chk { width: 14px; } td.label { width: 26%; color: #555; }',
+    '.meta { font-size: 9.5px; color: #555; margin: 1px 0; }',
+    '.badge { display: inline-block; border: 1px solid #999; border-radius: 3px; padding: 0 4px; font-size: 9px; }',
+    '.note { margin: 6px 0 0; font-size: 9.5px; }',
     '</style></head><body>',
     `<h1>${esc(pack.title)}</h1>`,
-    `<p class="meta">用户 ${esc(pack.identity.masked)}｜生成时间 ${esc(pack.generatedAt)}｜计算方式版本 ${esc(pack.ruleVersion)}｜示例数据，待审核｜版式 ${esc(pack.layout.text)}${
+    `<p class="meta">${identitySelected ? `用户 ${esc(pack.identity.masked)}｜` : ''}生成时间 ${esc(
+      pack.generatedAt,
+    )}｜计算方式版本 ${esc(pack.ruleVersion)}｜示例数据，待审核｜版式 ${esc(pack.layout.text)}${
       pack.layout.badge ? ` <span class="badge">${esc(pack.layout.badge)}</span>` : ''
     }</p>`,
     pack.revisit.date
@@ -359,6 +369,33 @@ export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
     `<p class="note">${esc(pack.aiDisclosure)}</p>`,
     '</body></html>',
   ].join('')
+}
+
+/**
+ * 打印版式估算（A4 1–2 页，FR-RPT-09）。
+ *
+ * 与 renderVisitPackHtml 的打印样式常量保持同一口径，供回归测试锁定页数；
+ * 只统计勾选字段所在的行与板块。
+ */
+export const PRINT_LAYOUT = {
+  pageHeightMm: 297,
+  marginMm: 12,
+  headerMm: 20,
+  sectionHeaderMm: 6,
+  rowMm: 4.6,
+  noteMm: 5,
+} as const
+
+export function estimatePrintPages(pack: Omit<VisitPack, 'html'>): number {
+  const printedSections = pack.sections.filter((s) => s.rows.some((r) => r.selected))
+  const rows = printedSections.reduce((n, s) => n + s.rows.filter((r) => r.selected).length, 0)
+  const usableMm = PRINT_LAYOUT.pageHeightMm - PRINT_LAYOUT.marginMm * 2
+  const heightMm =
+    PRINT_LAYOUT.headerMm +
+    printedSections.length * PRINT_LAYOUT.sectionHeaderMm +
+    rows * PRINT_LAYOUT.rowMm +
+    PRINT_LAYOUT.noteMm * 2
+  return Math.max(1, Math.ceil(heightMm / usableMm))
 }
 
 /** 结构化导出（DP-02）：只导出勾选字段 */
@@ -382,3 +419,28 @@ export function exportVisitPackJson(pack: VisitPack): string {
     2,
   )
 }
+
+export interface VisitPackPreviewState {
+  pack: Omit<VisitPack, 'html'>
+  selectedCount: number
+  canExport: boolean
+}
+
+/**
+ * 预览接口返回校验（PG-15）。
+ *
+ * GET 5xx / 非 JSON / 缺 pack.sections 时抛可读错误，页面据此展示重试与返回出口，
+ * 不允许把空对象直接塞进状态后在渲染期读 sections 崩整页。
+ */
+export function parseVisitPackPreview(status: number, body: unknown): VisitPackPreviewState {
+  if (status < 200 || status >= 300) throw new Error('visit-pack 预览接口返回错误')
+  const data = body as Partial<VisitPackPreviewState> | null
+  const pack = data?.pack
+  if (!pack || !Array.isArray(pack.sections)) throw new Error('visit-pack 预览数据不完整')
+  return {
+    pack,
+    selectedCount: typeof data?.selectedCount === 'number' ? data.selectedCount : 0,
+    canExport: data?.canExport === true,
+  }
+}
+

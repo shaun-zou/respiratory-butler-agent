@@ -177,7 +177,7 @@ export default function PrivacyPage() {
               {deleting ? '删除中…' : '注销并删除数据'}
             </button>
             <p className="mt-2 text-meta text-action-700">
-              删除立即生效，不做回收站；设备原始数据与设备绑定需要在服务侧同步注销；当前演示版本暂留。
+              删除立即生效，不做回收站；设备原始分段、派生夜指标与设备绑定会一并删除，仅保留一条不含健康数据的注销留痕。
             </p>
           </section>
         </>

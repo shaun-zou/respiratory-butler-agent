@@ -7,7 +7,7 @@ import type { DispositionTier } from '@/lib/types'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
+import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
 import { messages, sessions } from '@/lib/db/schema'
 import { writeAudit } from '@/lib/guard/audit'
 import { escalateTier } from '@/lib/guard/tier'
@@ -60,10 +60,7 @@ async function getDb() {
   if (!dbPromise) {
     dbPromise = getRuntimeDb()
     const { db } = await dbPromise
-    const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
-    if ((rows.rows[0] as { n: number }).n === 0) {
-      await seedDatabase(db)
-    }
+    await ensureSeeded(db)
   }
   return dbPromise
 }

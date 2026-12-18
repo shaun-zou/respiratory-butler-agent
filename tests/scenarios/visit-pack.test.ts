@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   AI_DISCLOSURE,
   DATA_SOURCE_STATEMENT,
+  PRINT_LAYOUT,
   buildVisitPack,
+  estimatePrintPages,
   exportVisitPackJson,
   maskIdentity,
+  parseVisitPackPreview,
 } from '@/lib/scenarios/visit-pack'
 import type { NightMetrics } from '@/lib/rules/metrics'
 import type { NightEvent } from '@/lib/rules/events'
@@ -273,6 +276,119 @@ describe('复诊材料 · 导出', () => {
     })
     expect(p.html).not.toContain('<script>')
     expect(p.html).toContain('&lt;script&gt;')
+  })
+})
+
+describe('打印版 · 1–2 页且只输出勾选字段（FR-RPT-09 / AC-31）', () => {
+  const THIRTY_NIGHTS = Array.from({ length: 30 }, (_, i) =>
+    night(`2026-02-${String(i + 1).padStart(2, '0')}`),
+  )
+
+  it('30 晚逐夜趋势仍压在 A4 1–2 页内', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: THIRTY_NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
+      revisitConfirmed: true,
+      events: EVENTS,
+      questions: ['需要复查压力设置吗'],
+    })
+    expect(PRINT_LAYOUT.pageHeightMm).toBe(297)
+    expect(estimatePrintPages(p)).toBeLessThanOrEqual(2)
+    // 全部字段都勾选（含主观记录）也不允许涨到 3 页
+    const all = buildVisitPack({
+      userId: 'u-123456',
+      nights: THIRTY_NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
+      revisitConfirmed: true,
+      events: EVENTS,
+      questions: ['需要复查压力设置吗'],
+      includeSubjective: true,
+      subjective: { weight: '72 kg', alcohol: '每周 2 次', mood: '偶尔焦虑' },
+      selectedFields: [
+        ...THIRTY_NIGHTS.map((n) => n.nightDate),
+        '统计区间',
+        '有数据的夜晚数',
+        '最近上报',
+        '平均使用时长',
+        '使用达标情况',
+        '设备',
+        '身份信息',
+        '异常事件',
+        '待咨询问题',
+        '问题 1',
+        '体重',
+        '饮酒',
+        '情绪',
+      ],
+    })
+    expect(estimatePrintPages(all)).toBeLessThanOrEqual(2)
+  })
+
+  it('未勾选的身份、体重、饮酒、情绪不出现在打印 HTML 里', () => {
+    const p = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
+      includeSubjective: true,
+      subjective: { weight: '72 kg', alcohol: '每周 2 次', mood: '偶尔焦虑' },
+    })
+    for (const hidden of ['身份信息', '体重', '饮酒', '情绪', '72 kg', '每周 2 次', '偶尔焦虑', 'u-***56']) {
+      expect(p.html, `打印版泄露未勾选字段：${hidden}`).not.toContain(hidden)
+    }
+  })
+
+  it('只打印勾选字段：未勾选的板块整块省略，勾选的身份才出现', () => {
+    const onlyRange = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
+      selectedFields: ['统计区间'],
+    })
+    expect(onlyRange.html).toContain('统计区间')
+    expect(onlyRange.html).not.toContain('指标趋势')
+    expect(onlyRange.html).not.toContain('异常事件')
+    // 勾选字段数 = 打印行数 = 勾选框数
+    expect((onlyRange.html.match(/type="checkbox"/g) ?? [])).toHaveLength(1)
+
+    const withIdentity = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
+      selectedFields: ['身份信息'],
+    })
+    expect(withIdentity.html).toContain('身份信息')
+    expect(withIdentity.html).toContain('u-***56')
+  })
+})
+
+describe('预览接口返回校验（PG-15 5xx 不崩整页）', () => {
+  const okBody = {
+    pack: { sections: [], defaultSelectedFields: [], revisit: { date: null } },
+    selectedCount: 0,
+    canExport: false,
+  }
+
+  it('5xx 或非 JSON 抛错，交给页面展示重试出口', () => {
+    expect(() => parseVisitPackPreview(500, { error: 'boom' })).toThrow()
+    expect(() => parseVisitPackPreview(502, null)).toThrow()
+  })
+
+  it('缺 pack.sections 时抛错，而不是让渲染读 undefined', () => {
+    expect(() => parseVisitPackPreview(200, { pack: null })).toThrow()
+    expect(() => parseVisitPackPreview(200, { pack: {} })).toThrow()
+  })
+
+  it('200 正常返回时给出预览状态', () => {
+    const state = parseVisitPackPreview(200, okBody)
+    expect(state.pack.sections).toEqual([])
+    expect(state.selectedCount).toBe(0)
+    expect(state.canExport).toBe(false)
   })
 })
 

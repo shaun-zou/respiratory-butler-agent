@@ -1,18 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import type { VisitPack } from '@/lib/scenarios/visit-pack'
+import { parseVisitPackPreview, type VisitPackPreviewState } from '@/lib/scenarios/visit-pack'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { StateBlock } from '@/components/cards'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
 
-type VisitPackPreview = Omit<VisitPack, 'html'>
-
-interface LoadState {
-  pack: VisitPackPreview
-  selectedCount: number
-  canExport: boolean
-}
+type LoadState = VisitPackPreviewState
 
 interface ExportFailure {
   fallback: string[]
@@ -35,27 +30,42 @@ export default function VisitPackPage() {
   const [state, setState] = useState<LoadState | null>(null)
   const [cohort, setCohort] = useState<CopyCohort>('unknown')
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  /** 重试用：变更即重新拉取，避免整页刷新丢上下文 */
+  const [reloadKey, setReloadKey] = useState(0)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [revisitDate, setRevisitDate] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failure, setFailure] = useState<ExportFailure | null>(null)
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     const c = resolveCohort()
     setCohort(c)
-    fetch(`/api/reports/visit-pack?subjective=1&cohort=${c}`)
-      .then((r) => r.json())
-      .then((d: LoadState) => {
-        setState(d)
-        setSelected(new Set(d.pack.defaultSelectedFields))
-        setRevisitDate(d.pack.revisit.date ?? '')
-        setConfirmed(d.pack.revisit.confirmed && !d.pack.revisit.estimated)
-      })
-      .catch(() => setError('无法加载材料'))
+    setLoading(true)
+    setError(null)
+    setState(null)
+    try {
+      const res = await fetch(`/api/reports/visit-pack?subjective=1&cohort=${c}`)
+      // 5xx / 非 JSON / 缺 sections 都按失败处理，给出重试与返回出口，不进入渲染崩溃
+      const body: unknown = await res.json().catch(() => null)
+      const data = parseVisitPackPreview(res.status, body)
+      setState(data)
+      setSelected(new Set(data.pack.defaultSelectedFields))
+      setRevisitDate(data.pack.revisit.date ?? '')
+      setConfirmed(data.pack.revisit.confirmed && !data.pack.revisit.estimated)
+    } catch {
+      setError('材料这次没加载出来，可以重试，或先返回首页。')
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  const allRows = useMemo(() => state?.pack.sections.flatMap((s) => s.rows) ?? [], [state])
+  useEffect(() => {
+    void load()
+  }, [load, reloadKey])
+
+  const allRows = useMemo(() => state?.pack?.sections.flatMap((s) => s.rows) ?? [], [state])
 
   const toggle = (label: string) => {
     setSelected((prev) => {
@@ -135,8 +145,30 @@ export default function VisitPackPage() {
     setMessage('已按勾选字段导出。')
   }
 
-  if (error) return <main className="p-6 text-sm text-ink-700">{error}</main>
-  if (!state) return <main className="p-6 text-sm text-ink-500">加载中…</main>
+  if (error) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
+        <StateBlock
+          kind="error"
+          title="材料没加载出来"
+          text={error}
+          action={{ label: '重试', onClick: () => setReloadKey((k) => k + 1) }}
+          secondaryAction={{ label: '返回首页', href: '/' }}
+        />
+        <Link href="/handoff" className="min-h-touch text-sm text-ink-600 underline">
+          转人工服务
+        </Link>
+      </main>
+    )
+  }
+  if (loading || !state) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6" aria-busy="true">
+        <div className="h-16 animate-pulse rounded-card bg-surface-2" />
+        <div className="h-24 animate-pulse rounded-card bg-surface-2" />
+      </main>
+    )
+  }
 
   const { pack } = state
   const copy = pack.copy
@@ -166,7 +198,12 @@ export default function VisitPackPage() {
 
       <p className="print-only text-meta text-ink-600">{copy.printHeader}</p>
 
-      <section className="rounded-card border border-line bg-surface p-4 text-sm text-ink-700">
+      {/* 身份字段未勾选时整块不打印：脱敏身份也不落到纸面（AC-31） */}
+      <section
+        className={`rounded-card border border-line bg-surface p-4 text-sm text-ink-700${
+          selected.has('身份信息') ? '' : ' print-hide'
+        }`}
+      >
         <p>
           用户 {pack.identity.masked}｜计算方式版本 {pack.ruleVersion}
         </p>

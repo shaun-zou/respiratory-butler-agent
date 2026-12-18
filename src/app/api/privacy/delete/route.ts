@@ -1,9 +1,9 @@
 /**
  * PG-20 注销与删除（DP-03）。
  *
- * 删除画像、授权、会话消息、工单、事件与提醒、派生指标、埋点与判定留痕；删除不可恢复。
- * 设备原始分段（telemetry_segments）与设备绑定暂留：DP-03 要求一并删除，但需服务侧
- * 同步注销设备，已登记为待拍板项，页面对用户明确说明。
+ * 彻底删除该用户的遥测原始段、派生夜指标、设备绑定、画像、授权、会话消息、
+ * 工单、事件与提醒、埋点与判定留痕；删除不可恢复。
+ * 仅保留一条最小注销留痕（不含任何健康数据），并阻止空库自动补种子。
  */
 
 import { NextResponse } from 'next/server'
@@ -12,19 +12,7 @@ import { sql } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
 import { SEED_USER_ID } from '@/lib/db/seed'
-import {
-  alertDeliveries,
-  auditLogs,
-  baselines,
-  events,
-  handoffs,
-  messages,
-  nights,
-  profile,
-  sessions,
-  trackingEvents,
-  userConsents,
-} from '@/lib/db/schema'
+import { deleteAllUserData } from '@/lib/privacy/delete-user-data'
 import { resetAllChatSessions } from '@/lib/agent/session-store'
 
 const Body = z.object({
@@ -38,6 +26,17 @@ async function getDb() {
   return dbPromise
 }
 
+async function counts(db: Awaited<ReturnType<typeof getDb>>['db']) {
+  const rows = await db.execute(
+    sql`select
+      (select count(*)::int from telemetry_segments) as segments,
+      (select count(*)::int from nights) as nights,
+      (select count(*)::int from devices) as devices,
+      (select count(*)::int from messages) as messages`,
+  )
+  return rows.rows[0] as { segments: number; nights: number; devices: number; messages: number }
+}
+
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) {
@@ -45,32 +44,25 @@ export async function POST(req: Request) {
   }
 
   const { db } = await getDb()
-  await db.delete(messages)
-  await db.delete(sessions)
-  await db.delete(handoffs)
-  await db.delete(auditLogs)
-  await db.delete(trackingEvents)
-  await db.delete(alertDeliveries)
-  await db.delete(events)
-  await db.delete(nights)
-  await db.delete(baselines)
-  await db.delete(profile)
-  await db.delete(userConsents)
-
+  const result = await deleteAllUserData(db)
   resetAllChatSessions()
 
-  const left = await db.execute(
-    sql`select count(*)::int as segments from telemetry_segments where device_sn is not null`,
-  )
+  const left = await counts(db)
   return NextResponse.json({
     ok: true,
     kept: {
-      telemetrySegments: (left.rows[0] as { segments: number }).segments,
-      reason: '设备原始分段与设备绑定需服务侧同步注销，本机 MVP 暂留，已登记待拍板。',
+      telemetrySegments: left.segments,
+      nights: left.nights,
+      devices: left.devices,
+      auditTombstone: result.keptAuditTombstone,
+      reason:
+        '健康数据已全部删除，仅保留一条不含健康数据的注销留痕，用于阻止空库自动补种子。',
     },
     deleted: {
       userId: SEED_USER_ID,
-      scope: 'profile, consents, messages, sessions, handoffs, audit, events, alerts, nights, baselines, tracking',
+      scope:
+        'telemetry_segments, nights, devices, profile, consents, messages, sessions, handoffs, audit, events, alerts, baselines, tracking',
+      counts: result.deleted,
     },
   })
 }

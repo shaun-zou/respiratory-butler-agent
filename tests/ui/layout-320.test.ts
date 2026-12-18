@@ -1,0 +1,79 @@
+/**
+ * 320px 宽 + 1.5 倍字号不横向溢出（AC-20 / §8.2）。
+ *
+ * 重点页面：/capabilities、/chat、/night。
+ * 约束：可伸缩输入行用 min-w-0 + flex-1，按钮 shrink-0，成组元素可换行，不用固定宽度。
+ */
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { checkA11y } from '@/lib/acceptance/a11y'
+
+function src(path: string): string {
+  return readFileSync(join(process.cwd(), path), 'utf8')
+}
+
+const CHAT = src('src/app/chat/page.tsx')
+const NIGHT = src('src/app/night/page.tsx')
+const CAPABILITIES = src('src/app/capabilities/page.tsx')
+
+/** 取出文件中的 <input …> 标签 */
+function inputTags(source: string): string[] {
+  return source.match(/<input\b[\s\S]*?>/g) ?? []
+}
+
+describe('320 宽 + 1.5 倍字号：输入行可伸缩', () => {
+  it('对话页输入框 min-w-0 + 可换行表单，发送按钮不被挤出屏幕', () => {
+    expect(CHAT).toContain('mt-3 flex flex-wrap gap-2')
+    const inputs = inputTags(CHAT)
+    expect(inputs.length).toBeGreaterThan(0)
+    for (const tag of inputs) {
+      if (/\bflex-1\b/.test(tag)) expect(tag).toContain('min-w-0')
+    }
+    expect(CHAT).toContain('min-h-touch shrink-0 rounded-lg bg-brand-700')
+  })
+
+  it('夜间页输入行同样可伸缩，发送按钮固定触控宽度', () => {
+    expect(NIGHT).toContain('mt-auto flex flex-wrap gap-2')
+    for (const tag of inputTags(NIGHT)) {
+      if (/\bflex-1\b/.test(tag)) expect(tag).toContain('min-w-0')
+    }
+    expect(NIGHT).toContain('min-h-touch shrink-0 rounded-lg bg-brand-700')
+  })
+
+  it('对话气泡允许断词，长文本不撑破 320 宽度', () => {
+    expect(CHAT).toContain('min-w-0 max-w-[80%] break-words')
+    expect(CHAT).toContain('whitespace-pre-line break-words')
+  })
+})
+
+describe('320 宽 + 1.5 倍字号：顶栏与卡片换行', () => {
+  it('功能说明页顶栏三项可换行，标题可断词', () => {
+    expect(CAPABILITIES).toContain('flex flex-wrap items-center justify-between gap-2')
+    expect(CAPABILITIES).toContain('min-w-0 break-words text-base font-semibold')
+    expect(CAPABILITIES).toContain('inline-flex min-h-touch shrink-0 items-center')
+  })
+
+  it('功能说明卡片标题与状态徽标可换行，正文可断词', () => {
+    expect(CAPABILITIES).toContain('flex flex-wrap items-start justify-between gap-2')
+    expect(CAPABILITIES).toContain('min-w-0 flex-1')
+    expect(CAPABILITIES).toContain('break-words text-meta text-ink-600')
+  })
+
+  it('三个页面都不使用固定像素宽度', () => {
+    for (const [name, text] of [
+      ['chat', CHAT],
+      ['night', NIGHT],
+      ['capabilities', CAPABILITIES],
+    ] as const) {
+      expect(text, `${name} 用了固定宽度`).not.toMatch(/\b(?:w|min-w|max-w)-\[\d+px\]/)
+    }
+  })
+
+  it('静态检查门禁覆盖可伸缩输入行（flex-1 必须 min-w-0）', () => {
+    const result = checkA11y()
+    expect(result.layoutOk).toBe(true)
+    expect(result.problems.filter((p) => p.includes('min-w-0'))).toHaveLength(0)
+  })
+})

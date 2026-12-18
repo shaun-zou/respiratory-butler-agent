@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server'
 import { desc, eq } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_USER_ID, seedDatabase } from '@/lib/db/seed'
+import { SEED_USER_ID, ensureSeeded } from '@/lib/db/seed'
 import {
   auditLogs,
   handoffs,
@@ -25,10 +25,7 @@ async function getDb() {
   if (!dbPromise) {
     dbPromise = getRuntimeDb()
     const { db } = await dbPromise
-    const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
-    if ((rows.rows[0] as { n: number }).n === 0) {
-      await seedDatabase(db)
-    }
+    await ensureSeeded(db)
   }
   return dbPromise
 }

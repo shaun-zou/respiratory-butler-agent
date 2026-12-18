@@ -295,7 +295,7 @@ export default function NightPage() {
       ) : null}
 
       <form
-        className="mt-auto flex gap-2"
+        className="mt-auto flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault()
           void send(input)
@@ -306,18 +306,18 @@ export default function NightPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="说一句就好…"
-          className="min-h-touch flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-text placeholder:text-night-muted"
+          className="min-h-touch min-w-0 flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-text placeholder:text-night-muted"
         />
         <button
           type="submit"
           disabled={loading}
-          className="min-h-touch rounded-lg bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
+          className="min-h-touch shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
         >
           {loading ? '…' : '发送'}
         </button>
       </form>
 
-      <Disclaimer text={disclaimerText('SA-1')} />
+      <Disclaimer tone="night" text={disclaimerText('SA-1')} />
     </main>
   )
 }

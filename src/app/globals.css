@@ -197,4 +197,28 @@
     font-size: 9pt !important;
     line-height: 1.4;
   }
+
+  /* 打印压缩：收紧卡片内边距与行距，只隐藏未勾选字段，不删内容（1–2 页） */
+  section {
+    padding: 0 !important;
+  }
+
+  h1 {
+    margin: 0 0 2pt !important;
+  }
+
+  h2 {
+    font-size: 10pt !important;
+    margin: 5pt 0 2pt !important;
+  }
+
+  ul {
+    margin: 0 !important;
+  }
+
+  li {
+    margin: 0 !important;
+    padding: 1pt 0 !important;
+    border-bottom: 1px solid #dddddd !important;
+  }
 }

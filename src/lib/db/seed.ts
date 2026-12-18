@@ -7,7 +7,7 @@
 
 import type { Db } from '@/lib/db/client'
 import { sql } from 'drizzle-orm'
-import { devices, telemetrySegments, users } from '@/lib/db/schema'
+import { auditLogs, devices, telemetrySegments, users } from '@/lib/db/schema'
 import { assessQuality } from '@/lib/rules/quality'
 import { ingestSegments, sortSegments } from '@/lib/telemetry/ingest'
 import { simulateNap, simulateNight, type NightKind } from '@/lib/telemetry/simulator'
@@ -154,17 +154,45 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
 }
 
 /**
+ * 注销留痕标记：只记“已注销”这一事实，不含任何健康数据。
+ * 同时阻止空库自动补种子把已注销的数据重新写回来（DP-03）。
+ */
+export const DELETION_TOMBSTONE_PROMPT = 'deletion-tombstone'
+
+export async function deletionTombstoneExists(db: Db): Promise<boolean> {
+  const rows = await db.execute(
+    sql`select 1 as hit from audit_logs where prompt_version = ${DELETION_TOMBSTONE_PROMPT} limit 1`,
+  )
+  return rows.rows.length > 0
+}
+
+/** 写一条最小注销留痕：无消息、无规则、无免责声明、无数据时点 */
+export async function writeDeletionTombstone(db: Db): Promise<void> {
+  await db.insert(auditLogs).values({
+    messageId: 0,
+    tier: 'LB-1',
+    hitRuleIds: [],
+    disclaimerIds: [],
+    kbIds: [],
+    promptVersion: DELETION_TOMBSTONE_PROMPT,
+    ruleVersion: 'deletion',
+    dataAsOf: null,
+  })
+}
+
+/**
  * 空库时写入种子（启动脚本 / DB_AUTO_SEED=1 用）。
  *
  * 以 telemetry_segments 是否有数据作为判据，重复启动不会重复写入；
  * 已有数据时一律跳过，避免把 staging 上的真实导入数据覆盖掉。
+ * 已注销（存在注销留痕）时同样跳过，禁止把删除过的数据重新种回来。
  */
 export async function ensureSeeded(
   db: Db,
 ): Promise<{ seeded: boolean; nights: number; segments: number }> {
   const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
   const segments = Number((rows.rows[0] as { n: number } | undefined)?.n ?? 0)
-  if (segments > 0) {
+  if (segments > 0 || (await deletionTombstoneExists(db))) {
     return { seeded: false, nights: 0, segments }
   }
   const result = await seedDatabase(db)

@@ -97,4 +97,16 @@ describe('夜间页/面板按钮使用夜间 token，无白底白字', () => {
     const hits = CHAT.match(/inline-flex min-h-touch items-center text-meta text-ink-600 underline/g) ?? []
     expect(hits).toHaveLength(2)
   })
+
+  it('夜间页 SA-1 用夜间前景 token，对比度 ≥4.5:1', () => {
+    const DISCLAIMER = src('src/components/Disclaimer.tsx')
+    // 夜间变体：禁止继续用浅色 ink-600（在 night-bg 上只有 2.4:1 左右）
+    expect(DISCLAIMER).toContain("tone?: 'light' | 'night'")
+    expect(DISCLAIMER).toContain('text-night-muted')
+    expect(NIGHT).toContain('<Disclaimer tone="night" text={disclaimerText(\'SA-1\')} />')
+    // 门禁口径：夜间次要文字与夜间底色对必须达标
+    const ratio = contrastRatio('#a3aec2', '#0b1220')
+    expect(ratio).toBeGreaterThanOrEqual(4.5)
+    expect(COLOR_PAIRS.some((p) => p.name === '夜间次要 night-muted/night-bg')).toBe(true)
+  })
 })

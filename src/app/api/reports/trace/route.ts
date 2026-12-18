@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server'
 import { sql } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, seedDatabase } from '@/lib/db/seed'
+import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
 import { computeNightMetrics, type NightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { CALIBER_NOTE } from '@/lib/scenarios/aa4-morning'
@@ -27,10 +27,7 @@ async function getDb() {
   if (!dbPromise) {
     dbPromise = getRuntimeDb()
     const { db } = await dbPromise
-    const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
-    if ((rows.rows[0] as { n: number }).n === 0) {
-      await seedDatabase(db)
-    }
+    await ensureSeeded(db)
   }
   return dbPromise
 }

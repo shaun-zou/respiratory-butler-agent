@@ -194,3 +194,18 @@
 1. `/using` 与首页的夜间入口是否都需要夜间门控——已按“只能从夜间时段或 `/night` 进入”统一处理，若产品希望 `/using` 白天也可直接跳夜间，请回退 F-3。
 2. 夜间页 AppBar 仍为浅色（白底深字，对比度 7.7:1），未强行改为深色；是否需要与夜间正文统一为深色皮肤，涉及品牌口径。
 3. 隐私授权/删除的真实交互与二次确认文案属合规口径，本次只验证接口可达，未改文案。
+
+## 8. 独立测试报告修复记录 · 第一批（P0/P1）
+
+| 编号 | 问题 | 修复 | 回归测试（证据） |
+|---|---|---|---|
+| B1-1 | P0 注销不彻底：注销后 `telemetry_segments` 仍 87 段、晨报仍返回 7h28m | 新增 `deleteAllUserData`，按 DP-03 清空遥测原始段、派生夜指标、设备绑定、画像/授权、消息/会话/工单/事件/埋点/判定留痕；只写一条不含健康数据的最小注销留痕（`prompt_version=deletion-tombstone`，`message_id=0`，规则/声明/KB 列表为空，`data_as_of=null`），并阻断空库自动补种子；注销页说明“设备原始分段、派生夜指标与设备绑定会一并删除” | `tests/db/privacy-delete.test.ts`（4 条，真实内存库：删除后各表为 0、留痕仅 1 条、`ensureSeeded` 不再写入）；`tests/db/privacy-delete-morning.test.ts`（4 条，真实路由 + PGlite：注销前有昨夜指标，注销后 `/api/reports/morning` 只返回 `{empty:true}`，重复访问不补种子） |
+| B1-2 | 复诊材料默认打印 3 页；打印版仍输出未勾选的身份/体重/饮酒/情绪 | 打印 HTML 只渲染已勾选行，未勾选字段整块省略；身份未勾选时页眉不再带脱敏身份；内联 A4 样式压缩到 12mm 页边距、10.5px 表格、2px 行距；页面打印态同步收紧行距，身份卡未勾选时 `print-hide` | `tests/scenarios/visit-pack.test.ts` 新增 6 条：30 晚（含全字段勾选）`estimatePrintPages ≤ 2`；未勾选的身份/体重/饮酒/情绪及值不出现在 HTML；勾选数与打印行/勾选框数一致 |
+| B1-3 | 320px + 1.5 倍字号：`/capabilities`、`/chat`、`/night` 横向溢出、发送按钮跑出屏幕 | 对话/夜间输入行改 `flex flex-wrap` + `min-w-0 flex-1` + 发送 `shrink-0`；对话气泡 `break-words`；功能说明页顶栏与卡片改可换行，标题/正文 `min-w-0 break-words`；a11y 静态门禁新增“`flex-1` 输入框必须 `min-w-0`”规则 | `tests/ui/layout-320.test.ts`（7 条：三页输入行、气泡断词、顶栏换行、无固定像素宽度、`checkA11y().layoutOk`） |
+| B1-4 | `/night` 的 SA-1 声明对比度 2.44:1（浅色 `ink-600` 落在 `night-bg`） | `Disclaimer` 新增 `tone="night"`，使用 `text-night-muted`；夜间页 SA-1 改用夜间 token；对比度门禁覆盖 `night-muted/night-bg` | `tests/ui/night-contrast.test.ts` 新增 1 条：夜间页 SA-1 必须 `tone="night"` + `text-night-muted`，且 `#a3aec2` / `#0b1220` ≥ 4.5:1 在 `COLOR_PAIRS` 内 |
+| B1-5 | `/reports/visit-pack` GET 5xx 整页崩溃（`reading 'sections'`） | 新增 `parseVisitPackPreview`：非 2xx、非 JSON、缺 `pack.sections` 一律抛可读错误；页面先校验再入状态，`state?.pack?.sections` 空值保护；错误态给“重试 + 返回首页 + 转人工”；新增路由级 `error.tsx` 错误边界（重试 `reset` + 返回首页） | `tests/scenarios/visit-pack.test.ts` 新增 3 条解析校验；`tests/ui/visit-pack-resilience.test.ts`（5 条：状态校验、空值保护、重试/返回出口、骨架替代“加载中…”、错误边界存在） |
+
+第一批门禁：`npm test` 116 文件 / 1724 条通过；`npm run typecheck` 通过；`npm run acceptance` P0 门禁通过（AC-20a 含新布局规则）；`npm run build` 通过。
+
+仍未覆盖（不计为通过）：真实打印对话框的物理页数（现按同一套打印样式常量估算 ≤2 页）、真实浏览器 320px/1.5 倍字号像素级横向滚动、真实点击注销按钮（接口与真实写库已验证，页面按钮未做浏览器点击）。
+

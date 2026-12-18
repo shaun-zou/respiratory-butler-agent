@@ -187,6 +187,13 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
     for (const bad of FORBIDDEN_LAYOUT_CLASSES) {
       if (c.text.includes(bad)) layoutIssues.push(`${c.f} 使用 ${bad}，1.5 倍字号或 320 宽会破版（改用 min-h-dvh / break-words）`)
     }
+    // 可伸缩输入行必须 min-w-0：否则 320 宽 + 1.5 倍字号会把发送按钮挤出屏幕
+    for (const tag of c.text.match(/<input\b[\s\S]*?>/g) ?? []) {
+      if (/\bflex-1\b/.test(tag) && !/\bmin-w-0\b/.test(tag)) {
+        layoutIssues.push(`${c.f} 的 flex-1 输入框缺少 min-w-0，320 宽会把发送按钮挤出屏幕`)
+        break
+      }
+    }
   }
   const layoutOk = layoutIssues.length === 0
   problems.push(...layoutIssues)

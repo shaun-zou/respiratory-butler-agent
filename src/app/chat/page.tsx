@@ -476,7 +476,12 @@ function ChatInner() {
         )}
       </div>
 
-      <div className="mt-1 flex-1 space-y-3 overflow-y-auto" role="log" aria-live="polite" aria-label="对话消息">
+      <div
+        className="mt-1 min-w-0 flex-1 space-y-3 overflow-y-auto"
+        role="log"
+        aria-live="polite"
+        aria-label="对话消息"
+      >
         <Disclaimer text={disclaimerText('SA-1', { short: true })} />
         {turns.length === 0 && !loading && !stage && !streamingText ? (
           <>
@@ -521,12 +526,12 @@ function ChatInner() {
         {turns.map((t, i) =>
           t.role === 'user' ? (
             <div key={i} className="flex justify-end">
-              <p className="max-w-[80%] rounded-lg bg-ink-900 px-3 py-2 text-sm text-white">{t.text}</p>
+              <p className="min-w-0 max-w-[80%] break-words rounded-lg bg-ink-900 px-3 py-2 text-sm text-white">{t.text}</p>
             </div>
           ) : (
             <div key={i} className="space-y-2">
               <div className="rounded-lg border border-line bg-surface p-3">
-                <p className="whitespace-pre-line text-sm text-ink-900">
+                <p className="whitespace-pre-line break-words text-sm text-ink-900">
                   {t.text}
                   {shouldShowSelfCheckNote(t.ruleIds) || t.placeholder ? <PlaceholderBadge /> : null}
                 </p>
@@ -625,7 +630,7 @@ function ChatInner() {
         )}
         {streamingText !== null ? (
           <div className="rounded-lg border border-line bg-surface p-3">
-            <p className="whitespace-pre-line text-sm text-ink-900">{streamingText}</p>
+            <p className="whitespace-pre-line break-words text-sm text-ink-900">{streamingText}</p>
             <p className="mt-1 text-meta text-ink-600">正在输出…</p>
           </div>
         ) : null}
@@ -641,7 +646,7 @@ function ChatInner() {
       ) : null}
 
       <form
-        className="mt-3 flex gap-2"
+        className="mt-3 flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault()
           void send(input)
@@ -652,9 +657,9 @@ function ChatInner() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="继续问…"
-          className="min-h-touch flex-1 rounded-lg border border-line-strong px-3 text-sm"
+          className="min-h-touch min-w-0 flex-1 rounded-lg border border-line-strong px-3 text-sm"
         />
-        <button type="submit" className="min-h-touch rounded-lg bg-brand-700 px-4 text-sm text-white">
+        <button type="submit" className="min-h-touch shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white">
           发送
         </button>
       </form>

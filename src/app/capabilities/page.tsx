@@ -24,16 +24,17 @@ export default function CapabilitiesPage() {
   }, [])
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/chat" className="text-sm text-ink-500">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md min-w-0 flex-col gap-4 px-4 py-6">
+      {/* 320 宽 + 1.5 倍字号：三项顶栏允许换行，不做固定宽度 */}
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/chat" className="inline-flex min-h-touch shrink-0 items-center text-sm text-ink-500">
           ← 对话
         </Link>
-        <h1 className="text-base font-semibold text-ink-900">
+        <h1 className="min-w-0 break-words text-base font-semibold text-ink-900">
           我能做什么
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch shrink-0 items-center text-sm text-ink-500">
           首页
         </Link>
       </header>
@@ -60,12 +61,12 @@ export default function CapabilitiesPage() {
                   item.available ? 'border-line bg-surface' : 'border-line bg-canvas'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className={`text-sm font-medium ${item.available ? 'text-ink-900' : 'text-ink-500'}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className={`break-words text-sm font-medium ${item.available ? 'text-ink-900' : 'text-ink-500'}`}>
                       {item.label}
                     </p>
-                    <p className="mt-1 text-meta text-ink-600">{item.boundary}</p>
+                    <p className="mt-1 break-words text-meta text-ink-600">{item.boundary}</p>
                   </div>
                   <span
                     className={`shrink-0 rounded px-2 py-1 text-meta ${
