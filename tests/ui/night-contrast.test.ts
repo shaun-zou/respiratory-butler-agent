@@ -19,6 +19,7 @@ function src(path: string): string {
 const HOME = src('src/app/page.tsx')
 const NIGHT = src('src/app/night/page.tsx')
 const ENTRIES = src('src/components/NightEntries.tsx')
+const CHAT = src('src/app/chat/page.tsx')
 
 function at(hour: number, minute = 0): Date {
   return new Date(2026, 11, 18, hour, minute, 0)
@@ -36,6 +37,15 @@ describe('日间首页不出现夜间入口', () => {
     expect(HOME).toContain('const [nightNow, setNightNow] = useState(false)')
     expect(HOME).toContain('setNightNow(isMinimalMode(new Date()))')
     const block = HOME.slice(HOME.indexOf('{nightNow ? ('), HOME.indexOf('配对与自检'))
+    expect(block).toContain('href="/night"')
+    expect(block).toContain('夜间不舒服')
+  })
+
+  it('使用中纠错页同样不在白天露出夜间入口', () => {
+    const using = src('src/app/using/page.tsx')
+    const at = using.indexOf('白天不出现夜间入口')
+    expect(at).toBeGreaterThan(0)
+    const block = using.slice(at, at + 320)
     expect(block).toContain('href="/night"')
     expect(block).toContain('夜间不舒服')
   })
@@ -81,5 +91,10 @@ describe('夜间页/面板按钮使用夜间 token，无白底白字', () => {
     for (const pair of nightPairs) {
       expect(contrastRatio(pair.fg, pair.bg), pair.name).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('对话页白天入口链接也保持 44pt 点击区', () => {
+    const hits = CHAT.match(/inline-flex min-h-touch items-center text-meta text-ink-600 underline/g) ?? []
+    expect(hits).toHaveLength(2)
   })
 })

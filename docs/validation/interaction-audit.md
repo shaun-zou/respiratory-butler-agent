@@ -1,0 +1,196 @@
+# M1 全页面元素级交互审计（2026-12-18）
+
+- 范围：M1 全部 20 个页面路由 + 25 个 API 路由；白天/夜间、PB-1/2/3、空/加载/错误/降级、历史快捷卡只读、转人工流程、复诊材料勾选/导出/打印、设置/隐私/会话/消息。
+- 结论：本次审计发现 4 个 fail（2 个为首批修复、2 个本次新发现），均已修复；其余可达元素静态与接口链路通过。**未做真实浏览器点击遍历**（环境限制见 §1），报告中逐条标明证据等级，未测项不写成通过。
+
+## 1. 方法与边界（重要）
+
+| 项 | 情况 |
+|---|---|
+| 首选方案：Playwright/Chromium 真实点击 | **不可用**。`npx playwright` 离线不可安装；本机 Chrome/Chromium 为受管包装器，启动调试参数直接被拒：`Cannot open managed browser: Browser entrypoint accepts URLs/files, not Chrome launch flags`。因此无法建立 CDP 会话做逐项点击/键盘遍历。 |
+| 实际采用 | ① 对真实服务 `next start`（3000 端口，PGlite 种子 30 夜）逐路由发起 HTTP 请求并抓取 SSR HTML；② 从 HTML 提取 button/a/summary 标签、`href`、`min-h-touch`，做死链与触控尺寸扫描；③ 真实调用 API（转人工建单/确认/取消/留言/回电、材料导出/打印、报告、会话、消息、隐私导出、夜间应答）；④ 复用 112 个 Vitest 文件（1695 用例）作为行为证据；⑤ 源码扫描白底白字组合。 |
+| 证据等级 | `SSR+HTTP`=真实服务渲染/接口；`TEST`=单测断言；`STATIC`=源码扫描。**没有任何条目标为“浏览器点击通过”**。 |
+| 未覆盖 | 见 §6，含真实点击、Tab 键顺序、焦点环、打印对话框、文件下载落盘、删除类写操作、真机 320 宽/1.5 倍字号视觉、夜间面板展开后的实际视觉。 |
+
+## 2. 覆盖矩阵（真实 HTTP）
+
+全部 20 个页面在白天返回 200，无重定向；`/`、`/chat`、`/handoff`、`/reports/morning`、`/reports/visit-pack`、`/capabilities` 在 `cohort=PB-2` 与 `PB-3` 下均 200。SSR 提取到的 `href` 全部命中已注册路由，**死链 0**。
+
+| 路由 | 白天 | PB-2 | PB-3 | 主要元素（SSR 标签） |
+|---|---|---|---|---|
+| `/` | 200 | 200 | 200 | 🔔、⚙、去完成、看步骤、查看、配对与自检、QUICK_ASKS、`夜间不舒服`（仅夜间） |
+| `/chat` | 200 | 200 | 200 | ← 首页、转人工、我能做什么、会话管理、看看你能做什么、快捷卡、发送 |
+| `/night` | 200 | - | - | ← 首页、转人工、夜间可以做什么、漏气/憋闷/口干/面罩压迫、发送 |
+| `/handoff` | 200 | 200 | 200 | ← 首页、对话、新建设备/数据服务单、刷新状态、确认/取消/留言/回电 |
+| `/setup` | 200 | - | - | ← 首页、转人工、三步勾选、卡住了 |
+| `/readiness` | 200 | - | - | ← 首页、卡点、三条清单勾选 |
+| `/prewear` | 200 | - | - | 四类卡点、照这个做、再问问、转人工 |
+| `/using` | 200 | - | - | ← 首页、转人工、睡前清单、昨夜中断、夜间不舒服（仅夜间）、重试 |
+| `/capabilities` | 200 | 200 | 200 | 去对话 ×5、直接打开、← 对话 |
+| `/sessions` | 200 | - | - | 继续对话、删除、← 对话 |
+| `/messages` | 200 | - | - | ← 首页、设置、消息项 |
+| `/settings/profile` | 200 | - | - | 表单、保存、← 首页、隐私 |
+| `/settings/privacy` | 200 | - | - | 授权开关、导出、删除、← 设置 |
+| `/reports` | 200 | - | - | 依据、回首页、周报/晨间入口 |
+| `/reports/morning` | 200 | 200 | 200 | ← 首页、完整报告、继续问 followUps |
+| `/reports/metric` | 200 | - | - | ← 晨间摘要、周报、使用时长/AHI/漏气、这条指标的依据 |
+| `/reports/trace` | 200 | - | - | ← 晨间摘要、首页、返回晨间摘要 |
+| `/reports/visit-pack` | 200 | 200 | 200 | 字段勾选、确认复诊日、导出、打印 |
+| `/disclaimer` | 200 | - | - | ← 对话、功能说明、我知道了，回对话 |
+| `/disconnect` | 200 | - | - | ← 首页、转人工、处理建议 |
+
+## 3. 元素级清单（按页面）
+
+> 状态：`pass`=SSR/HTTP 可达且预期行为成立（含单测）；`pass(fix)`=本次发现并修复；`not-covered`=静态可达但真实交互未执行（不视作通过）。
+
+### 3.1 首页 `/`（PB-1/2、PB-3）
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| AppBar 动作 | 🔔 | 打开消息中心 `/messages` | SSR `href="/messages"`，200 | SSR+HTTP | pass |
+| AppBar 动作 | ⚙ | 打开设置 `/settings/profile` | SSR 200 | SSR+HTTP | pass |
+| link | 去完成 / 看步骤 / 查看 | 进入对应待办页 | href 命中路由，无死链 | SSR+HTTP | pass |
+| link | 配对与自检 | `/setup` | 200 | SSR+HTTP | pass |
+| link | 夜间不舒服 | **仅夜间时段出现** | 白天 SSR 不渲染；夜间挂载后出现 | STATIC+TEST（`isMinimalMode` 双向断言） | pass(fix) |
+| chip | 昨晚漏气为什么高 / 这周 AHI 趋势怎么样 / 这周趋势怎么样 | 进对话并命中 AA-2 / AA-5 | `/api/chat` 实测 AA-2、AA-5 | HTTP+TEST | pass |
+| chip | 打鼾、憋醒是不是睡眠呼吸暂停？（PB-3） | AA-6 越界 + 材料 | 实测 AA-6、LB-4 | HTTP+TEST | pass |
+| link | 没有设备？先聊聊（PB-3） | PB-3 对话入口 | 200，`?cohort=PB-3` | SSR+HTTP | pass |
+| 空态动作 | 看看你能做什么 | `/capabilities` | 200 | SSR+HTTP | pass |
+
+### 3.2 对话页 `/chat`（白天/夜间）
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| AppBar 动作 | 转人工 | 建单并进 `/handoff` | `openHandoff` 建单接口 200 | HTTP+TEST | pass |
+| link | 我能做什么 / 会话管理（白天） | `/capabilities`、`/sessions` | 200；点击区补 44pt | SSR+STATIC+TEST | pass(fix) |
+| button+panel | 夜间可以做什么（夜间） | 页内面板，不跳转 | SSR 无 `/capabilities`、`/sessions` | SSR+TEST | pass |
+| panel 项 | 说说哪里不舒服 / 转人工 / 明早看报告 | 前两个可点，报告为只读信息行 | 无 disabled button、无 href | TEST（SSR 渲染断言） | pass（展开视觉未覆盖） |
+| chip | 空态快捷提问（PB-3） | AA-6 | `/api/chat` 实测 | HTTP+TEST | pass |
+| 快捷卡（最新轮） | 出口按钮 | 44pt 可点，按语义动作执行 | `renderExit` + `resolveExitAction` | TEST | pass（真实点击未覆盖） |
+| 快捷卡（历史轮） | 出口文字 | `<span>` 只读、无 button/Link/onClick/href | 源码 + 单测断言 | TEST+STATIC | pass（视觉未覆盖） |
+| button | 重新描述 | 聚焦输入并回填上一问，不发送 | 源码 `rephrase`，无 send | TEST | pass |
+| button | 转人工 / 拨打 120 / 生成沟通材料 / 照这个做 | handoff / call / visit_pack / apply_advice | `resolveExitAction` 单测逐项 | TEST | pass |
+| button | 就医 | medical_advice → SA-6 + 120/转人工 | `/api/chat` 实测 | HTTP+TEST | pass |
+| form | 输入 + 发送 | 发送一轮并落入对话 | `/api/chat` 200 | HTTP | pass |
+| 降级 | 重新描述 / 转人工 | 不重复回答 | 单测 + 源码 | TEST | pass |
+| SA-1 声明 | 固定提示 | 始终展示 | SSR 含 SA-1 | SSR | pass |
+
+### 3.3 夜间页 `/night`
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| AppBar link | ← 首页 | 回首页 | 200，白底深字（7.7:1） | SSR+STATIC | pass |
+| AppBar 动作 | 转人工 | `/handoff?sessionId=…` | 200 | SSR | pass |
+| button+panel | 夜间可以做什么 | 页内面板 | 面板三项，无死链 | TEST | pass（展开视觉未覆盖） |
+| button | 开始说 / 转人工 | 聚焦输入 / 进人工 | 回调接线 | TEST | pass |
+| 信息行 | 明早看报告 | 不可点，7 点口径 | 无按钮、无 href | TEST | pass |
+| chip | 漏气 / 憋闷 / 口干 / 面罩压迫 | 夜间应答 ≤3 句 + 两出口 | `/api/night/answer` 200；`exits=['重新描述','转人工']` | HTTP+TEST | pass |
+| button | 重新描述 | 聚焦 + 回填，不发送 | 源码 + 单测 | TEST | pass |
+| button | 转人工 | `/handoff?topic=night` | 200 | SSR | pass |
+| button | 就医 | 展开 SA-6 + 120/转人工 | SA-6 文案、`tel:120` | STATIC+TEST | pass |
+| button | 按夜间简短模式再看一遍 | 以 preview 重算 | `/api/night/answer` preview 200 | HTTP | pass |
+| form | 输入 + 发送 | 夜间应答 | 200 | HTTP | pass |
+| 样式 | 整页按钮 | 夜间 token 背景，无白底白字 | 根节点 `bg-night-bg`，7 处 `bg-night-surface`，色对 ≥4.5:1 | STATIC+TEST+SSR | pass(fix) |
+
+### 3.4 转人工 `/handoff`
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| button | 新建设备问题服务单 / 新建数据问题服务单 | 建草稿 | POST `/api/handoff` 200，返回工单 | HTTP | pass |
+| button | 刷新状态 | 重新拉取 | GET `/api/handoff?sessionId=…` 200 | HTTP | pass |
+| button | 确认提交 | 草稿 → queued | PATCH `action=confirm` 200 | HTTP | pass |
+| button | 取消 | 草稿 → cancelled | PATCH `action=cancel` 200 | HTTP | pass |
+| form | 留言 | 追加消息 | PATCH `action=message` 200 | HTTP | pass |
+| form | 回电登记 | 记录电话与时段 | PATCH `action=callback` 200 | HTTP | pass |
+| details | 查看已带过去的信息 | 默认折叠；原文两层压缩 | `details` 无 open；两行压缩测试 | TEST+SSR | pass（展开交互未覆盖） |
+| 出口 | 重新描述 / 转人工 | rephrase / handoff | 单测 | TEST | pass |
+
+### 3.5 睡前链路 `/setup` `/readiness` `/prewear` `/using`
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| step/checkbox | 面罩 / 管路 / 电源 / 滤棉 | 推进三步并出结论 | 页面 200；`/api/setup/pairing` 存在 | SSR+TEST | pass（勾选交互未覆盖） |
+| button | 卡住了 | 出人工草稿/自查 | 页面 200 | SSR | not-covered |
+| link | 卡点 | `/prewear` | 200 | SSR | pass |
+| checkbox | 睡前清单三条 | 勾选后 3/3 | 页面 200，本地存储键 | SSR+TEST | not-covered |
+| card | 四类卡点（漏气/憋闷/口干/压迫） | 各给一句动作 | `/api/prewear?cohort=PB-2` 200 | HTTP+TEST | pass |
+| button | 照这个做（佩戴前） | 关闭建议卡，不发请求 | 本地状态 | STATIC | pass |
+| link | 再问问 | `/chat?q=面罩戴久了有压痕怎么办` → AA-2 | `/api/chat` 实测 AA-2 | HTTP+TEST | pass |
+| link | 夜间不舒服（`/using`） | **仅夜间出现** | 白天 SSR 不渲染 | SSR+STATIC+TEST | pass(fix) |
+| button | 重试 | 重新拉取实时状态 | `/api/live/using` 存在 | SSR | not-covered |
+| link | 睡前清单 / 昨夜中断 | `/readiness`、`/disconnect` | 200 | SSR | pass |
+
+### 3.6 能力 / 会话 / 消息 / 设置 / 隐私
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| link | 智能准备「去对话」 | 配对和自检 → AA-1 | 实测 AA-1 | HTTP+TEST | pass |
+| link | 实时监测「去对话」 | 漏气怎么办 → AA-2 | 实测 AA-2 | HTTP+TEST | pass |
+| link | 报告与洞察「去对话」 | 昨夜的数据怎么看 → AA-4 | 实测 AA-4 | HTTP+TEST | pass |
+| link | 慢病管理「去对话」 | `visit_pack` 直接导航 | 源码 + 单测 | TEST | pass |
+| link | 生活方式「去对话」 | 睡眠卫生建议 | 实测 | HTTP+TEST | pass |
+| link | 继续对话（`/sessions`） | 回到对应会话 | 页面 200 | SSR | pass |
+| button | 删除会话（`/sessions`） | DELETE `/api/sessions` | 未执行（破坏性） | - | not-covered |
+| button | 消息项（`/messages`） | 展开/已读 | 页面 200；GET `/api/messages` 200 | HTTP+SSR | not-covered |
+| form | 资料保存（`/settings/profile`） | POST `/api/profile` | 未执行（写操作） | - | not-covered |
+| switch | 授权开关（`/settings/privacy`） | PATCH `/api/privacy/consents` | 未执行（写操作）；GET 该路由 405 属预期（仅 PATCH） | HTTP | not-covered |
+| button | 导出（隐私） | GET `/api/privacy/export` | 200 | HTTP | pass（下载落盘未覆盖） |
+| button | 删除账号/数据 | POST `/api/privacy/delete` | 未执行（破坏性） | - | not-covered |
+
+### 3.7 报告与材料
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| 卡片/link | 完整报告 / 依据 | `/reports`、`/reports/trace?scope=morning&m=ahi` | 200 | SSR+HTTP | pass |
+| tab | 使用时长 / AHI / 漏气 | 切指标 | `/api/reports/metric?metric=ahi` 200 | HTTP+SSR | pass（点击未覆盖） |
+| chip | 继续问 followUps | 沿用报告上下文 | 3 条实测，AA-4/AA-5/AA-2 | HTTP+TEST | pass |
+| checkbox | 材料字段勾选 | 未勾选不进导出 | 单测 + `fields` 参数 | TEST+HTTP | pass（勾选交互未覆盖） |
+| button | 确认复诊日 | 未确认时拦截导出 | POST 返回 409 `needConfirm` | HTTP | pass |
+| button | 导出 JSON | 返回导出内容 | POST 200 `{ok:true,format:"json"}` | HTTP | pass（落盘未覆盖） |
+| button | 打印 / 打印版 | 生成打印 HTML | GET `format=html&confirm=1` → 200 `text/html` | HTTP | pass（打印对话框未覆盖） |
+
+### 3.8 免责声明 / 断开
+
+| 元素类型 | 标签 | 预期动作 | 实际结果 | 证据 | 状态 |
+|---|---|---|---|---|---|
+| link | 功能说明、我知道了，回对话 | `/capabilities`、`/chat` | 200 | SSR | pass |
+| link | 转人工、回首页（`/disconnect`） | `/handoff`、`/` | 200 | SSR | pass |
+
+## 4. 状态覆盖
+
+| 状态 | 覆盖方式 | 结论 |
+|---|---|---|
+| 空态 | 首页 PB-3、对话空态、夜间首屏、材料空勾选 | SSR 渲染成立；单测断言 |
+| 加载 | 对话流式 stage、夜间 loading、handoff loading | 单测/源码；真实慢网未覆盖 |
+| 错误/降级 | `/chat` 降级气泡、`/night` 错误 StateBlock、`/handoff` 错误条 | 单测覆盖；故障注入未执行 |
+| 降级出口 | 重新描述 / 转人工 | 单测：不重发、不重复回答 |
+| 历史快捷卡 | 只读 span vs 最新可点 | 单测：无 button/Link/onClick/href |
+| 夜间 | `/night`、`/chat?night=1` | SSR/HTTP/单测；真实点击面板未覆盖 |
+| PB 分组 | `/`、`/chat`、`/handoff`、`/reports/*`、`/capabilities` 的 PB-2/PB-3 | 均 200，文案分支单测 |
+
+## 5. Fail 清单与修复
+
+| 编号 | 页面/元素 | 问题 | 级别 | 修复 | 提交 |
+|---|---|---|---|---|---|
+| F-1 | 首页「今晚要做的」下方「夜间不舒服」 | 白天也出现，点击把日间用户带进夜间通道 | P1 | 由 `nightNow`（`isMinimalMode(new Date())`）控制，白天不渲染，夜间保留 | `6fea349` |
+| F-2 | 夜间页/夜间面板按钮 | 白底白字（触发按钮、开始说、转人工、重新描述等仅描边/继承浅色） | P1 | 夜间页根节点 `bg-night-bg`；所有按钮显式 `bg-night-surface text-night-text`；新增 `night-danger`；新增 6 组夜间色对进 a11y 门禁（≥4.5:1） | `6fea349` |
+| F-3 | `/using` 底部「夜间不舒服」 | 与首页同源：白天也出现 | P2 | 同样用 `night` 时段时间门控 | 本次（见提交） |
+| F-4 | `/chat` 白天「我能做什么 / 会话管理」 | 文本链接点击区不足 44pt | P2 | `inline-flex min-h-touch items-center` | 本次（见提交） |
+
+复测：`tests/ui/night-contrast.test.ts`（8 条）锁定日间无入口、夜间有入口、夜间按钮 token、夜间色对 ≥4.5、白天链接 44pt；`tests/ui/design-tokens.test.ts` 与 `tests/ui/ui7-polish.test.ts` 覆盖 24 组色对。
+
+## 6. 未覆盖项（不计为通过）
+
+1. **真实浏览器逐项点击/键盘遍历**：环境无可用 Chromium/Playwright（受管浏览器拒绝调试参数、离线无法安装）。
+2. 夜间面板展开后的实际视觉（对比度已按 token 计算，未做像素采样）。
+3. 历史卡片灰化的视觉呈现与不可聚焦（DOM 语义由单测锁定，未做 Tab 顺序实测）。
+4. 打印对话框、导出文件实际落盘、分享链接打开。
+5. 破坏性/写操作：删除会话、删除消息、保存资料、授权开关、删除数据（未执行，避免污染预览数据）。
+6. 真机 320 宽 + 1.5 倍字号的整页视觉与横向溢出（既有测试覆盖组件级，未覆盖全页）。
+7. 慢网/接口 5xx 的加载与错误态（仅单测与源码）。
+
+## 7. 待产品/合规确认（未自行修改）
+
+1. `/using` 与首页的夜间入口是否都需要夜间门控——已按“只能从夜间时段或 `/night` 进入”统一处理，若产品希望 `/using` 白天也可直接跳夜间，请回退 F-3。
+2. 夜间页 AppBar 仍为浅色（白底深字，对比度 7.7:1），未强行改为深色；是否需要与夜间正文统一为深色皮肤，涉及品牌口径。
+3. 隐私授权/删除的真实交互与二次确认文案属合规口径，本次只验证接口可达，未改文案。

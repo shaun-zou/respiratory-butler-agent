@@ -460,10 +460,16 @@ function ChatInner() {
           />
         ) : (
           <>
-            <Link href="/capabilities" className="text-meta text-ink-600 underline">
+            <Link
+              href="/capabilities"
+              className="inline-flex min-h-touch items-center text-meta text-ink-600 underline"
+            >
               我能做什么
             </Link>
-            <Link href="/sessions" className="text-meta text-ink-600 underline">
+            <Link
+              href="/sessions"
+              className="inline-flex min-h-touch items-center text-meta text-ink-600 underline"
+            >
               会话管理
             </Link>
           </>

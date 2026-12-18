@@ -233,9 +233,12 @@ export default function UsingPage() {
         <Link href="/disconnect" className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm">
           昨夜中断
         </Link>
-        <Link href="/night" className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm">
-          夜间不舒服
-        </Link>
+        {/* 白天不出现夜间入口，避免把日间用户带进夜间通道 */}
+        {night ? (
+          <Link href="/night" className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm">
+            夜间不舒服
+          </Link>
+        ) : null}
       </div>
 
       <Disclaimer text={disclaimerText('SA-1')} />
