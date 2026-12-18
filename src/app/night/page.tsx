@@ -12,8 +12,7 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError } from '@/lib/ui/fetch'
 import { isMedicalExit } from '@/lib/chat/medical-advice'
 import { NIGHT_MISS_LIMIT, type NightView } from '@/lib/scenarios/night-view'
-
-const QUICK = ['漏气', '憋闷', '口干', '面罩压迫']
+import { NIGHT_SYMPTOM_CHIPS } from '@/lib/chat/night-exits'
 
 /**
  * PG-13 夜间应答页（FR-MON-10/12，AA-3，AC-27）。
@@ -282,7 +281,7 @@ export default function NightPage() {
       ) : null}
 
       <div className="mt-1 flex flex-wrap gap-2">
-        {QUICK.map((q) => (
+        {NIGHT_SYMPTOM_CHIPS.map((q) => (
           <button
             key={q}
             type="button"

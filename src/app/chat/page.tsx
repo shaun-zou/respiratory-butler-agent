@@ -16,6 +16,7 @@ import { createAutoSendGate, shouldAutoSend } from '@/lib/chat/auto-send'
 import { APPLY_ADVICE_EXIT } from '@/lib/chat/apply-advice'
 import { NightEntries } from '@/components/NightEntries'
 import { latestAssistantIndex } from '@/lib/chat/latest-turn'
+import { NIGHT_SYMPTOM_CHIPS, filterNightExits } from '@/lib/chat/night-exits'
 import {
   PB3_COHORT,
   PB3_PROMPT,
@@ -81,6 +82,8 @@ function ChatInner() {
   const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
   /** StrictMode 会重复执行 effect：同一个 ?q= 只自动发送一次 */
   const autoSendGate = useRef(createAutoSendGate())
+  /** 单次触发：上一轮请求未结束时忽略重复点击，避免一次点击发两次请求 */
+  const sendingRef = useRef(false)
 
   // 会话管理：URL 或本地记录复用同一 sessionId，删除后立即换新
   useEffect(() => {
@@ -104,6 +107,8 @@ function ChatInner() {
     if (!shouldAutoSend(autoSendGate.current, key)) return
     // 材料类/转人工入口不重发聊天，直接走与出口相同的导航映射（PG-15 / 转人工）
     const entryAction = resolveExitAction(initial)
+    // 夜间不承接日间入口：材料页是白天页面，夜间守卫也会拦回，直接不跳
+    if (nightMode && entryAction === 'visit_pack') return
     if (entryAction === 'visit_pack') {
       router.replace(`/reports/visit-pack?cohort=${encodeURIComponent(cohort)}`)
       return
@@ -145,7 +150,8 @@ function ChatInner() {
         role: 'assistant',
         text: dd.text,
         tier: dd.tier,
-        exits: dd.exits,
+        // 夜间出口白名单：日间动作（生成沟通材料等）直接过滤，不渲染成卡
+        exits: nightMode ? filterNightExits(dd.exits) : dd.exits,
         checklist: dd.checklist,
         degraded: dd.degraded,
         handoff: dd.handoff,
@@ -167,7 +173,8 @@ function ChatInner() {
       | { type: 'device_clarify' }
       | { type: 'medical_advice' },
   ) {
-    if (!text.trim()) return
+    if (!text.trim() || sendingRef.current) return
+    sendingRef.current = true
     if (nextCohort !== cohort) setCohort(nextCohort)
     setRephraseHint(null)
     setInputExample(null)
@@ -248,6 +255,7 @@ function ChatInner() {
       ])
     } finally {
       clearTimeout(timer)
+      sendingRef.current = false
       setLoading(false)
       setStage(null)
       setStreamingText(null)
@@ -340,6 +348,8 @@ function ChatInner() {
       )
     }
     if (action === 'visit_pack') {
+      // 兜底：夜间即使数据里漏了过滤，也不渲染材料入口
+      if (nightMode) return null
       return (
         <Link
           key={e}
@@ -522,13 +532,29 @@ function ChatInner() {
               secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
             />
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void send(PB3_QUICK_ASK_LABEL, PB3_COHORT)}
-                className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
-              >
-                {PB3_QUICK_ASK_LABEL}
-              </button>
+              {nightMode ? (
+                // 夜间只留症状引导卡（说一句就能答）；动作卡/日间功能入口不渲染
+                NIGHT_SYMPTOM_CHIPS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => void send(q)}
+                    className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                  >
+                    {q}
+                  </button>
+                ))
+              ) : (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void send(PB3_QUICK_ASK_LABEL, PB3_COHORT)}
+                  className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                >
+                  {PB3_QUICK_ASK_LABEL}
+                </button>
+              )}
             </div>
           </>
         ) : null}

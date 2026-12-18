@@ -297,3 +297,37 @@ node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元�
 - 门禁：`npm test` 119 文件 / 1758 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 均通过。
 
 仍未覆盖：真实手指点击的观感、示例句是否被用户理解（需可用性测试）；面板展开后的真实滚动与遮挡仍以静态/SSR 断言为主。
+
+## 12. 用户反馈修复（第五轮：夜间底部快捷卡带出日间出口）
+
+### 12.1 问题
+
+夜间会话里，底部快捷卡「打鼾、憋醒是不是睡眠呼吸暂停？」（`PB3_QUICK_ASK_LABEL`）在夜间空态也会渲染。它是 PB-3 边界的**动作卡**：点一次会走 AA-6 边界问答，回答出口是「生成沟通材料 / 转人工」，于是在夜间出现一张不可用的「生成沟通材料」卡（该页属白天页面，夜间守卫会拦回）。
+
+### 12.2 修复
+
+| 项 | 修复 |
+|---|---|
+| 夜间出口白名单 | 新增 `src/lib/chat/night-exits.ts`：`filterNightExits` 按 `resolveExitAction` 归类，只保留 `rephrase`（重新描述）、`handoff`（转人工，含「明早联系顾问」）、`call`（拨打 120 / 急救）；另保留 `medical_advice`（就医 → SA-6 + 120/转人工）这一安全出口，它不是日间功能入口 |
+| 数据层过滤 | `applyFinal` 入 turns 前执行 `exits: nightMode ? filterNightExits(dd.exits) : dd.exits` |
+| 渲染层兜底 | `renderExit` 对 `visit_pack` 增加 `if (nightMode) return null`，即使漏过滤也不会出现材料入口 |
+| 入口兜底 | `?q=` 材料类入口在夜间不再 `router.replace('/reports/visit-pack')` |
+| 底部快捷卡 | 夜间只渲染四个症状引导卡（漏气 / 憋闷 / 口干 / 面罩压迫，`NIGHT_SYMPTOM_CHIPS`）；PB-3 动作卡只在白天分支渲染；`/night` 通道页复用同一份症状词 |
+| 单次触发 | `send()` 增加 `sendingRef` 在途锁：请求未结束时忽略重复点击；快捷卡与发送按钮 `disabled={loading}` |
+
+不做禁用卡、不显示「暂不可用」：夜间日间入口**直接不出现**。
+
+### 12.3 实测（真实 Chrome，390 宽）
+
+```
+空态按钮：我知道了 / 夜间可以做什么 / 直接说哪里不舒服 / 漏气 / 憋闷 / 口干 / 面罩压迫 / 发送
+双击「漏气」：请求数=1，回答出口=重新描述 / 转人工，页面无「生成沟通材料」
+夜间带 ?q=打鼾…：无「生成沟通材料」、无 /reports/visit-pack 链接，出口仅「转人工」
+```
+
+### 12.4 回归测试
+
+- `tests/ui/night-exits-whitelist.test.ts`（新增 8 条）：白名单内容；日间入口（生成沟通材料/报告/首页/能力页/会话管理…）全部过滤；「明早联系顾问 / 就医」保留；PB-3 夜间问答过滤后不含「生成沟通材料」；数据层过滤与渲染层兜底；`?q=` 夜间不跳材料页；夜间底部只渲染症状卡、PB-3 动作卡只在白天分支；`sendingRef` 在途锁与 `disabled={loading}`。
+- 门禁：`npm test` 120 文件 / 1767 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 通过。
+
+偏差说明：白名单比需求多保留 `medical_advice`（「就医」）。它是夜间安全出口（SA-6 + 120/转人工），删除会导致连续 3 次答不上来时「明早联系顾问 / 就医」两个出口双双消失，属降低安全性的改动，因此保留；若负责人要求严格三动作，可去掉该项并在 AA-3 电路熔断态另行确认出口文案。
