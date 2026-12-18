@@ -1,0 +1,82 @@
+[
+  {
+    "route": "/",
+    "out": []
+  },
+  {
+    "route": "/chat",
+    "out": []
+  },
+  {
+    "route": "/night",
+    "out": []
+  },
+  {
+    "route": "/handoff",
+    "out": []
+  },
+  {
+    "route": "/setup",
+    "out": []
+  },
+  {
+    "route": "/readiness",
+    "out": []
+  },
+  {
+    "route": "/prewear",
+    "out": []
+  },
+  {
+    "route": "/using",
+    "out": []
+  },
+  {
+    "route": "/capabilities",
+    "out": []
+  },
+  {
+    "route": "/sessions",
+    "out": []
+  },
+  {
+    "route": "/messages",
+    "out": []
+  },
+  {
+    "route": "/settings/profile",
+    "out": []
+  },
+  {
+    "route": "/settings/privacy",
+    "out": []
+  },
+  {
+    "route": "/reports",
+    "out": []
+  },
+  {
+    "route": "/reports/morning",
+    "out": []
+  },
+  {
+    "route": "/reports/metric",
+    "out": []
+  },
+  {
+    "route": "/reports/trace",
+    "out": []
+  },
+  {
+    "route": "/reports/visit-pack",
+    "out": []
+  },
+  {
+    "route": "/disclaimer",
+    "out": []
+  },
+  {
+    "route": "/disconnect",
+    "out": []
+  }
+]

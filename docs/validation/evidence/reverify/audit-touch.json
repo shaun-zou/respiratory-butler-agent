@@ -1,0 +1,632 @@
+[
+  {
+    "route": "/",
+    "out": []
+  },
+  {
+    "route": "/chat",
+    "out": []
+  },
+  {
+    "route": "/night",
+    "out": []
+  },
+  {
+    "route": "/handoff",
+    "out": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "11 位手机号",
+        "w": 230,
+        "h": 22,
+        "href": null
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "尽快\n今天下午\n今天晚上\n明天上午",
+        "w": 94,
+        "h": 22,
+        "href": null
+      }
+    ]
+  },
+  {
+    "route": "/setup",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "转人工",
+        "w": 42,
+        "h": 44,
+        "href": "/handoff"
+      }
+    ]
+  },
+  {
+    "route": "/readiness",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "卡点",
+        "w": 28,
+        "h": 44,
+        "href": "/prewear"
+      }
+    ]
+  },
+  {
+    "route": "/prewear",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "转人工",
+        "w": 42,
+        "h": 44,
+        "href": "/handoff?sessionId=s-prewear-R5fivb"
+      }
+    ]
+  },
+  {
+    "route": "/using",
+    "out": []
+  },
+  {
+    "route": "/capabilities",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "首页",
+        "w": 28,
+        "h": 44,
+        "href": "/"
+      }
+    ]
+  },
+  {
+    "route": "/sessions",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "首页",
+        "w": 28,
+        "h": 44,
+        "href": "/"
+      }
+    ]
+  },
+  {
+    "route": "/messages",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "设置",
+        "w": 28,
+        "h": 44,
+        "href": "/settings/profile"
+      }
+    ]
+  },
+  {
+    "route": "/settings/profile",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "隐私",
+        "w": 28,
+        "h": 44,
+        "href": "/settings/privacy"
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "修改",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "回滚",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "修改",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "回滚",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "修改",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "回滚",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "修改",
+        "w": 42,
+        "h": 44,
+        "href": null
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "回滚",
+        "w": 42,
+        "h": 44,
+        "href": null
+      }
+    ]
+  },
+  {
+    "route": "/settings/privacy",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "首页",
+        "w": 28,
+        "h": 44,
+        "href": "/"
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "",
+        "w": 324,
+        "h": 18,
+        "href": null
+      }
+    ]
+  },
+  {
+    "route": "/reports",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "依据",
+        "w": 28,
+        "h": 44,
+        "href": "/reports/trace?scope=weekly"
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "回首页",
+        "w": 42,
+        "h": 44,
+        "href": "/"
+      }
+    ]
+  },
+  {
+    "route": "/reports/morning",
+    "out": []
+  },
+  {
+    "route": "/reports/metric",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "周报",
+        "w": 28,
+        "h": 44,
+        "href": "/reports"
+      }
+    ]
+  },
+  {
+    "route": "/reports/trace",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "首页",
+        "w": 28,
+        "h": 44,
+        "href": "/"
+      }
+    ]
+  },
+  {
+    "route": "/reports/visit-pack",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "回首页",
+        "w": 42,
+        "h": 44,
+        "href": "/"
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 统计区间",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 有数据的夜晚数",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 最近上报",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 平均使用时长",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 使用达标情况",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 设备",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 身份信息",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-18",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-19",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-20",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-21",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-22",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-23",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-24",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-25",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-26",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-27",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-28",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-29",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-11-30",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-01",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-02",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-03",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-04",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-05",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-06",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-07",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-08",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-09",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-10",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-11",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-12",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-13",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-14",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-15",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-16",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 2026-12-17",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 异常事件",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 待咨询问题",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 体重",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 饮酒",
+        "w": 16,
+        "h": 16,
+        "href": null
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "勾选 情绪",
+        "w": 16,
+        "h": 16,
+        "href": null
+      }
+    ]
+  },
+  {
+    "route": "/disclaimer",
+    "out": []
+  },
+  {
+    "route": "/disconnect",
+    "out": [
+      {
+        "tag": "a",
+        "type": "",
+        "text": "转人工",
+        "w": 42,
+        "h": 44,
+        "href": "/handoff?sessionId=s-disconnect-R5fivb"
+      }
+    ]
+  }
+]

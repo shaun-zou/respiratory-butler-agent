@@ -1,0 +1,77 @@
+[
+  {
+    "name": "chat-overlay",
+    "visible": false,
+    "focused": "← 首页对话转人工我能做什么会话管理我是健康管理助手，不做诊断、不调参数。先说一句就行，或者看看我能做什么。看看你能做什么转人工打鼾、憋醒是不是睡眠呼吸暂停？发送(self.__next_f=self.__next_f||[]).push([0])self.__next_f.push([1,\"1:\\\"$Sreact.fragment\\\"\\n3:I[9766,[],\\\"\\\"]\\n4:I[8924,[],\\\"\\\"]\\n5:I[1959,[],\\\"ClientPageRoot\\\"]\\n6:I[2641,[\\\"2619\\\",\\\"static/chunks/2619-3c9e02e22d10480a.js\\\",\\\"4498\\\",\\\"static/chunks/4498-47e7aac78f935179.js\\\",\\\"3874\\\",\\\"static/chunks/3874-967f040972e31c6a.js\\\",\\\"8457\\\",\\\"static/chunks/app/chat/page-cdf4a5f372399a01.js\\\"],\\\"default\\\"]\\n7:I[4431,[],\\\"OutletBoundary\\\"]\\n9:I[5278,[],\\\"AsyncMetadataOutlet\\\"]\\nb:I[4431,[],\\\"ViewportBoundary\\\"]\\nd:I[4431,[],\\\"MetadataBoundary\\\"]\\ne:\\\"$Sreact.suspense\\\"\\n10:I[7150,[],\\\"\\\"]\\n11:I[5560,[\\\"7177\\\",\\\"static/chunks/app/layout-9dc2f92893faa45d.js\\\"],\\\"CohortBootstrapProvider\\\"]\\n:HL[\\\"/_next/static/css/b7f3bce11e353559.css\\\",\\\"style\\\"]\\n\"])self.__next_f.push([1,\"0:{\\\"P\\\":null,\\\"b\\\":\\\"5pTpsG2QtZb5lBbyKUDju\\\",\\\"p\\\":\\\"\\\",\\\"c\\\":[\\\"\\\",\\\"chat\\\"],\\\"i\\\":false,\\\"f\\\":[[[\\\"\\\",{\\\"children\\\":[\\\"chat\\\",{\\\"children\\\":[\\\"__PAGE__\\\",{}]}]},\\\"$undefined\\\",\\\"$undefined\\\",true],[\\\"\\\",[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/css/b7f3bce11e353559.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}]],\\\"$L2\\\"]}],{\\\"children\\\":[\\\"chat\\\",[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[null,[\\\"$\\\",\\\"$L3\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L4\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":\\\"$undefined\\\",\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]]}],{\\\"children\\\":[\\\"__PAGE__\\\",[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[\\\"$\\\",\\\"$L5\\\",null,{\\\"Component\\\":\\\"$6\\\",\\\"searchParams\\\":{},\\\"params\\\":{}}],null,[\\\"$\\\",\\\"$L7\\\",null,{\\\"children\\\":[\\\"$L8\\\",[\\\"$\\\",\\\"$L9\\\",null,{\\\"promise\\\":\\\"$@a\\\"}]]}]]}],{},null,false]},null,false]},null,false],[\\\"$\\\",\\\"$1\\\",\\\"h\\\",{\\\"children\\\":[null,[[\\\"$\\\",\\\"$Lb\\\",null,{\\\"children\\\":\\\"$Lc\\\"}],null],[\\\"$\\\",\\\"$Ld\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"hidden\\\":true,\\\"children\\\":[\\\"$\\\",\\\"$e\\\",null,{\\\"fallback\\\":null,\\\"children\\\":\\\"$Lf\\\"}]}]}]]}],false]],\\\"m\\\":\\\"$undefined\\\",\\\"G\\\":[\\\"$10\\\",[]],\\\"s\\\":false,\\\"S\\\":false}\\n\"])self.__next_f.push([1,\"c:[[\\\"$\\\",\\\"meta\\\",\\\"0\\\",{\\\"charSet\\\":\\\"utf-8\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"viewport\\\",\\\"content\\\":\\\"width=device-width, initial-scale=1\\\"}]]\\n8:null\\na:{\\\"metadata\\\":[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"呼吸健康私人管家\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"description\\\",\\\"content\\\":\\\"AI 健康管理助手（当前演示版本）\\\"}]],\\\"error\\\":null,\\\"digest\\\":\\\"$undefined\\\"}\\nf:\\\"$a:metadata\\\"\\n\"])self.__next_f.push([1,\"2:[\\\"$\\\",\\\"html\\\",null,{\\\"lang\\\":\\\"zh-CN\\\",\\\"children\\\":[\\\"$\\\",\\\"body\\\",null,{\\\"className\\\":\\\"min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased\\\",\\\"children\\\":[\\\"$\\\",\\\"$L11\\\",null,{\\\"value\\\":{\\\"cookie\\\":\\\"has\\\",\\\"deviceBound\\\":true,\\\"deviceAgeDays\\\":0,\\\"demoFirstRun\\\":false,\\\"demoLapse\\\":true},\\\"children\\\":[\\\"$\\\",\\\"$L3\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L4\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":[[[\\\"$\\\",\\\"title\\\",null,{\\\"children\\\":\\\"404: This page could not be found.\\\"}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"fontFamily\\\":\\\"system-ui,\\\\\\\"Segoe UI\\\\\\\",Roboto,Helvetica,Arial,sans-serif,\\\\\\\"Apple Color Emoji\\\\\\\",\\\\\\\"Segoe UI Emoji\\\\\\\"\\\",\\\"height\\\":\\\"100vh\\\",\\\"textAlign\\\":\\\"center\\\",\\\"display\\\":\\\"flex\\\",\\\"flexDirection\\\":\\\"column\\\",\\\"alignItems\\\":\\\"center\\\",\\\"justifyContent\\\":\\\"center\\\"},\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"style\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\\\"}}],[\\\"$\\\",\\\"h1\\\",null,{\\\"className\\\":\\\"next-error-h1\\\",\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\",\\\"margin\\\":\\\"0 20px 0 0\\\",\\\"padding\\\":\\\"0 23px 0 0\\\",\\\"fontSize\\\":24,\\\"fontWeight\\\":500,\\\"verticalAlign\\\":\\\"top\\\",\\\"lineHeight\\\":\\\"49px\\\"},\\\"children\\\":404}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\"},\\\"children\\\":[\\\"$\\\",\\\"h2\\\",null,{\\\"style\\\":{\\\"fontSize\\\":14,\\\"fontWeight\\\":400,\\\"lineHeight\\\":\\\"49px\\\",\\\"margin\\\":0},\\\"children\\\":\\\"This page could not be found.\\\"}]}]]}]}]],[]],\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]}]}]}]\\n\"])",
+    "closeBox": null,
+    "afterTab": {
+      "text": "← 首页",
+      "inside": false
+    },
+    "closedByEsc": true,
+    "posts": 0
+  },
+  {
+    "name": "chat-autosend-once",
+    "posts": 1,
+    "userBubbles": 1,
+    "assistants": 1
+  },
+  {
+    "name": "chat-history-readonly",
+    "firstExits": {
+      "html": "<button type=\"button\" class=\"min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700\">照这个做</button><button type=\"button\" class=\"min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700\">转人工</button>",
+      "tags": [
+        "button",
+        "button"
+      ],
+      "text": "照这个做\n转人工"
+    },
+    "summary": [
+      {
+        "i": 0,
+        "tags": [
+          "span",
+          "span"
+        ],
+        "html": "<div class=\"rounded-lg border border-line bg-surface p-3\"><p class=\"whitespace-pre-line break-words text-sm text-ink-900\">我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n漏气多数是面罩没有贴合。先把头带调到能塞进一根手指的松紧，重新戴一次。如果连续两晚仍然漏气明显，联系服务商换面罩尺寸。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。</p></div><ul class=\"ml-1 space-y-1 text-sm text-ink-600\"><li>· 先把头带调到能塞进一根手指的松紧，重新戴一次。</li><li>· 如果连续两晚仍然漏气明显，联系服务商换面罩尺寸。</li></ul><div class=\"flex flex-wrap gap-2\"><span class=\"inline-flex items-center rounded border border-line px-3 py-1 text-sm text-ink-500\">照这个做</span><span class=\"inline-flex items-center rounded border border-line px-3 py-1 text-sm text-ink-500\">转人工</span></div>"
+      },
+      {
+        "i": 1,
+        "tags": [
+          "a",
+          "button"
+        ],
+        "html": "康指导，不做诊断、不开处方、不调整治疗参数。\n统计区间：2026-12-11 至 2026-12-17（有效样本 6 晚）\n2026-12-12 至 2026-12-17 共 6 晚，AHI 前半段平均 4、后半段平均 3.8。同期漏气 P95前半段平均 18.8、后半段平均 18.8（2026-12-12 至 2026-12-17，6 晚）。这是同期变化，不是因果结论。\n2026-12-12 至 2026-12-17 共 6 晚，使用时长（分钟） 前半段平均 396、后半段平均 446。这是同期变化，不是因果结论。\n改一件事：保持现在的佩戴方式，下周继续回看。\n回看约定：2026-12-24 我们一起回看这一周的变化。\n以上数据来自你的设备记录（统计区间 2026-12-11 至 2026-12-17，6 晚样本，最近更新 22:00），用于趋势参考，可能与医院睡眠监测口径存在差异。</p></div><ul class=\"ml-1 space-y-1 text-sm text-ink-600\"><li>· 保持现在的佩戴方式，下周继续回看。</li></ul><div class=\"flex flex-wrap gap-2\"><a class=\"inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700\" href=\"/reports/visit-pack?cohort=PB-2\">生成复诊材料</a><button type=\"button\" class=\"min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700\">转人工</button></div>"
+      }
+    ],
+    "postBeforeHist": 2,
+    "postAfterHist": 2,
+    "userAfterHist": 2,
+    "histVisible": true,
+    "latestExists": 1,
+    "posts": 2
+  },
+  {
+    "name": "chat-latest-exit-navigation",
+    "url": "http://127.0.0.1:3111/reports/visit-pack?cohort=PB-2"
+  },
+  {
+    "name": "chat-degraded-rephrase",
+    "reExists": 1,
+    "postsAfterFail": 1,
+    "postsAfter": 1,
+    "inputVal": "漏气怎么办",
+    "hint": 1,
+    "focused": "INPUT"
+  },
+  {
+    "name": "chat-double-click-send",
+    "posts": 1,
+    "userBubbles": 1
+  },
+  {
+    "name": "chat-double-click-exit",
+    "posts": 2
+  }
+]
