@@ -331,3 +331,40 @@ node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元�
 - 门禁：`npm test` 120 文件 / 1767 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 通过。
 
 口径确认：负责人已拍板「3 个常规出口 + 1 个安全例外」——常规为 `rephrase` / `handoff` / `call`，安全例外为 `medical_advice`（就医）。`medical_advice` 只触发既有 SA-6 固定提示 + 120/转人工，不产生 `visit_pack`、不跳报告或任何日间页面；熔断态（连续 3 次答不上来）的「明早联系顾问 / 就医」两个出口因此得以保留。
+
+## 13. 用户反馈修复（第六轮：夜间主题只改了上半页 / 夜间转人工未精简）
+
+### 13.1 问题
+
+夜间会话只有顶栏、状态条和部分气泡是深色：助手气泡、依据与标签、快捷卡、底部动作区、免责声明仍是白底黑字；跳转的 `/handoff` 也整套白天样式。转人工页的「非服务时段」说明出现两次（SA-5 声明 + 独立提示条）。
+
+### 13.2 修复
+
+| 项 | 修复 |
+|---|---|
+| 夜间主题 | `globals.css` 新增 `.night-theme` 作用域：容器加类后，内部沿用日间工具类，统一换成夜间 token（`bg-surface/bg-canvas/bg-surface-2/状态浅底 → night-surface`，`text-ink-* → night-text/night-muted`，`border-line* → night-line`，`text-watch/action → night-danger`，`text-brand/good → night-brand`，输入框/下拉/占位符统一夜间底）；另加 `.night-backdrop` 给 body，滚动到边界不露白 |
+| 对话页 | `<main>` 夜间加 `night-theme`，body 同步 `night-backdrop`；气泡（助手/用户）、依据行、「示例数据，待审核」徽标、快捷卡、出口按钮、免责声明、输入区全部落在主题作用域内 |
+| 转人工页判定 | `GET /api/handoff` 用 `resolveNow()` + `isMinimalMode()` 返回 `night`，`serviceWindowState(now)` 与之同一时刻；页面支持 `?night=1` 显式覆盖（演示/测试） |
+| 转人工页主题 | 夜间分支 `<main className="night-theme ...">` + body `night-backdrop`，AppBar/卡片/按钮同一套深色 |
+| 非服务时段说明去重 | 删除独立的 `{service.label}：{service.notice}` 提示条（白天也不再重复），统一由 SA-5 说明一次 |
+| 夜间转人工精简 | 只保留：一处非服务时段说明（SA-5）、已带过去的关键信息（近 N 晚/这段对话，不再指向被删的折叠区）、服务单号+状态、「确认并转人工」主行动、「拨打 120」与「返回对话」备选。删掉：草稿 24 小时说明、留言、预约回电、留言记录、排队提示/建议动作、查看已带过去的信息、新建服务单、刷新状态、工单切换、模拟坐席动作 |
+
+主行动不被非服务时段收起：API 的 `confirm` 不对服务时段设限，夜间仍可确认草稿。
+
+### 13.3 真实浏览器实测（`APP_NOW=2026-12-19T23:40:00+08:00`，390×844）
+
+| 检查 | 结果 |
+|---|---|
+| `/chat?night=1` body / main 底色 | `rgb(11,18,32)`，与顶栏一致 |
+| 气泡、卡片 | `rgb(19,28,46)`；正文 `rgb(230,234,242)`；免责声明同样 `rgb(230,234,242)` |
+| 输入框 / 发送按钮 | 输入 `rgb(19,28,46)`，发送 `rgb(11,107,119)`（白字 5.4:1） |
+| 免责浮层（先说清楚边界） | 卡片 `rgb(19,28,46)`、标题 `rgb(230,234,242)`，位于 `.night-theme` 作用域内 |
+| `/handoff`（从夜间对话点「转人工」进入） | `main.night-theme`、body/main `rgb(11,18,32)`；「非服务时段」出现 **1** 次；`确认并转人工`、`拨打 120`、`返回对话` 均在；无「提交留言 / 登记回电 / 排队提示 / 建议动作」 |
+
+### 13.4 回归测试
+
+- `tests/ui/night-theme.test.ts`（新增 8 条）：`.night-theme` 选择器与 token 映射、`.night-backdrop`；对话页整页主题 + body 同步；转人工页夜间主题；服务端 `night` 标记与同一时刻的时段态；非服务时段说明恰好一处（夜间与白天各一处，不再叠提示条）；夜间保留确认主行动 + 120/返回 + 已带信息且不受 `canTransfer` 收起；夜间不含白天长内容；白天版式未被误删。
+- `tests/handoff/transcript.test.ts`：折叠区断言改为锚定真实 `<details>` 开标签（夜间分支不渲染该折叠区）。
+- 门禁：`npm test` 121 文件 / 1778 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 通过。
+
+仍未覆盖：真实设备上的夜间观感与自动亮度、系统深色模式联动（当前夜间由时间/`?night=1` 决定，不读 `prefers-color-scheme`）。

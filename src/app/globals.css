@@ -119,6 +119,100 @@
 }
 
 /*
+ * 夜间主题（AA-3 / FR-MON-12 / AC-27，§7.2）。
+ *
+ * 用法：给整页容器加 `.night-theme`，内部继续用日间工具类，
+ * 由这里统一换成夜间 token —— 避免只改顶栏/状态条、漏掉气泡、卡片、快捷卡、
+ * 底部动作区与免责声明（「只改上半页」就是漏改）。
+ * 前景/背景组合均在 COLOR_PAIRS 里有 ≥4.5:1 的对照。
+ */
+.night-theme {
+  background-color: var(--color-night-bg);
+  color: var(--color-night-text);
+}
+
+.night-theme .bg-surface,
+.night-theme .bg-white,
+.night-theme .bg-surface-2,
+.night-theme .bg-good-50,
+.night-theme .bg-watch-50,
+.night-theme .bg-action-50,
+.night-theme .bg-brand-50 {
+  background-color: var(--color-night-surface);
+}
+
+.night-theme .bg-canvas {
+  background-color: var(--color-night-bg);
+}
+
+/* 用户气泡：日间用 ink-900 深底，夜间改夜间卡片底 + 描边区分 */
+.night-theme .bg-ink-900 {
+  background-color: var(--color-night-surface);
+  border: 1px solid var(--color-night-line);
+}
+
+.night-theme .text-ink-900,
+.night-theme .text-ink-700 {
+  color: var(--color-night-text);
+}
+
+.night-theme .text-ink-600,
+.night-theme .text-ink-500 {
+  color: var(--color-night-muted);
+}
+
+.night-theme .text-brand-700,
+.night-theme .text-brand-800,
+.night-theme .text-good-700 {
+  color: var(--color-night-brand);
+}
+
+.night-theme .text-watch-700,
+.night-theme .text-action-700 {
+  color: var(--color-night-danger);
+}
+
+.night-theme .border-line,
+.night-theme .border-line-strong {
+  border-color: var(--color-night-line);
+}
+
+.night-theme .border-brand-700 {
+  border-color: var(--color-night-brand);
+}
+
+.night-theme .border-action-700 {
+  border-color: var(--color-night-danger);
+}
+
+/* 带透明度的描边（border-watch-700/50 等）统一收成夜间描边 */
+.night-theme .border-watch-700\/50,
+.night-theme .border-action-700\/40,
+.night-theme .border-action-700\/50,
+.night-theme .border-good-700\/40,
+.night-theme .border-brand-700\/40 {
+  border-color: var(--color-night-line);
+}
+
+/* 输入区、下拉与占位符：夜间底 + 夜间前景，禁止白底黑字 */
+.night-theme input,
+.night-theme textarea,
+.night-theme select {
+  background-color: var(--color-night-surface);
+  border-color: var(--color-night-line);
+  color: var(--color-night-text);
+}
+
+.night-theme ::placeholder {
+  color: var(--color-night-muted);
+}
+
+/* 整页底色：夜间会话滚动到边界时也不露出白天画布 */
+.night-backdrop {
+  background-color: var(--color-night-bg);
+}
+
+/*
  * 打印（PG-15 复诊材料与报告，§9.3/§9.4）：
  * A4、16mm 页边距、正文 9pt（≈12px，打印单位，避免用 px 写死）、黑白可读；
  * 交互元素不参与打印。

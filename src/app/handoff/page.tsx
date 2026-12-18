@@ -103,6 +103,8 @@ function HandoffInner() {
   const [phone, setPhone] = useState('')
   const [callbackWindow, setCallbackWindow] = useState('尽快')
   const [service, setService] = useState<ServiceWindowState | null>(null)
+  /** 夜间极简态：服务端按 APP_NOW 判定，也可用 ?night=1 显式指定（演示/测试） */
+  const [night, setNight] = useState(() => params.get('night') === '1')
 
   useEffect(() => {
     if (typeof window !== 'undefined') localStorage.setItem('resp-handoff-session', sessionId)
@@ -124,6 +126,7 @@ function HandoffInner() {
       const list = (d.tickets ?? []) as TicketView[]
       setTickets(list)
       setService((d.serviceWindow ?? null) as ServiceWindowState | null)
+      if (d.night === true) setNight(true)
       setSelectedId((id) => id ?? list[0]?.id ?? null)
       // 用户点「转人工」进入本页即生成可见草稿；仍需确认后才提交（AC-29）
       if (list.length === 0 && !initialTicketId && !autoCreated.current) {
@@ -145,6 +148,12 @@ function HandoffInner() {
   useEffect(() => {
     void load()
   }, [load])
+
+  // 夜间主题铺满整页（body 底色同步换深）
+  useEffect(() => {
+    document.body.classList.toggle('night-backdrop', night)
+    return () => document.body.classList.remove('night-backdrop')
+  }, [night])
 
   function replace(ticket: TicketView) {
     setTickets((list) => list.map((t) => (t.id === ticket.id ? ticket : t)))
@@ -205,6 +214,103 @@ function HandoffInner() {
   const selected = tickets.find((t) => t.id === selectedId) ?? tickets[0] ?? null
   const active = selected ? !TERMINAL.includes(selected.status) : false
   const fromChat = Boolean(initialTicketId)
+  const chatHref = `/chat?sessionId=${encodeURIComponent(sessionId)}&night=1`
+  const nightsCount = ctxNumber(selected?.contextSummary ?? {}, 'recentNights')
+
+  // 夜间精简版：一处非服务时段说明 + 已带过去的关键信息 + 确认主行动 + 120/返回备选
+  if (night) {
+    return (
+      <main className="night-theme mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
+        <AppBar
+          title={
+            <>
+              人工服务
+              <PlaceholderBadge />
+            </>
+          }
+          backHref={chatHref}
+          backLabel="对话"
+        />
+
+        {/* 非服务时段说明只出现一次：夜间不再叠「SA-5 + 独立提示条」两处 */}
+        {service ? <Disclaimer text={disclaimerText('SA-5', { serviceOpen: service.open })} /> : null}
+
+        {error ? (
+          <div className="rounded border border-action-700/40 bg-action-50 p-3 text-sm text-action-700">
+            <p>{error}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="min-h-touch rounded border border-action-700 px-3 text-sm text-action-700"
+              >
+                重试
+              </button>
+              <Link
+                href={chatHref}
+                className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
+              >
+                返回对话
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        {notice ? (
+          <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
+        ) : null}
+
+        {loading ? <p className="text-sm text-ink-600">加载中…</p> : null}
+
+        {/* 已带过去的关键信息（夜间不展开原文，避免长内容） */}
+        {fromChat && selected ? (
+          <p className="rounded border border-brand-700/40 bg-brand-50 p-3 text-sm text-brand-800">
+            {nightsCount > 0
+              ? `已带上近 ${nightsCount} 个夜晚的数据，你不需要再讲一遍。`
+              : '已带上这段对话，你不需要再讲一遍。'}
+          </p>
+        ) : null}
+
+        {selected ? (
+          <>
+            <p className="text-meta text-ink-600">
+              服务单 {selected.id} · {STATUS_TEXT[selected.status] ?? selected.status}
+            </p>
+            {selected.status === 'pending_confirm' ? (
+              <button
+                type="button"
+                onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
+                className="min-h-touch w-full rounded bg-brand-700 px-3 text-sm text-white"
+              >
+                确认并转人工
+              </button>
+            ) : (
+              <p className="text-sm text-ink-700">
+                已{STATUS_TEXT[selected.status] ?? selected.status}，有人接手后会在这里更新。
+              </p>
+            )}
+          </>
+        ) : !loading ? (
+          <p className="text-sm text-ink-600">还没有人工服务单，可以先回对话说「转人工」。</p>
+        ) : null}
+
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="tel:120"
+            className="inline-flex min-h-touch items-center rounded bg-action-700 px-4 text-sm text-white"
+          >
+            拨打 120
+          </a>
+          <Link
+            href={chatHref}
+            className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
+          >
+            返回对话
+          </Link>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
@@ -227,17 +333,7 @@ function HandoffInner() {
         人工服务单草稿已由助手填好，<strong>提交前需要你确认</strong>；24 小时未确认会自动失效。
       </p>
 
-      {service ? (
-        <p
-          className={`rounded border p-3 text-sm ${
-            service.open
-              ? 'border-line bg-canvas text-ink-600'
-              : 'border-watch-700/50 bg-watch-50 text-watch-700'
-          }`}
-        >
-          {service.label}：{service.notice}
-        </p>
-      ) : null}
+      {/* 服务时段口径只由上方 SA-5 说明一次（Q5），页面不再重复「非服务时段」提示条 */}
 
       {fromChat ? (
         <p className="rounded border border-brand-700/40 bg-brand-50 p-3 text-sm text-brand-800">

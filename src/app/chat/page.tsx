@@ -121,6 +121,12 @@ function ChatInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // 夜间主题铺满整页：body 底色同步换深，滚动到边界也不露白
+  useEffect(() => {
+    document.body.classList.toggle('night-backdrop', nightMode)
+    return () => document.body.classList.remove('night-backdrop')
+  }, [nightMode])
+
   function applyFinal(d: Record<string, unknown>) {
     const dd = d as {
       text: string
@@ -455,7 +461,9 @@ function ChatInner() {
   const lastAssistant = latestAssistantIndex(turns)
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4">
+    <main
+      className={`mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4${nightMode ? ' night-theme' : ''}`}
+    >
       <AppBar
         title="对话"
         backHref="/"

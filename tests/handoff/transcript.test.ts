@@ -124,7 +124,10 @@ describe('转人工 · 对话原文', () => {
   })
 
   it('转人工页接线：原文收进「查看已带过去的信息」，默认折叠且顶部不重复', () => {
-    const details = HANDOFF_SRC.slice(HANDOFF_SRC.indexOf('查看已带过去的信息') - 80, HANDOFF_SRC.indexOf('</details>') + 10)
+    // 以真正的 <details> 开标签为锚点（夜间精简版不渲染该折叠区）
+    const start = HANDOFF_SRC.indexOf('<details className="mt-2 text-meta text-ink-600">')
+    expect(start).toBeGreaterThan(-1)
+    const details = HANDOFF_SRC.slice(start, HANDOFF_SRC.indexOf('</details>', start) + 10)
     expect(details).toContain('<details')
     expect(details).not.toContain('open')
     expect(details).toContain('<HandoffTranscript contextSummary={selected.contextSummary} />')

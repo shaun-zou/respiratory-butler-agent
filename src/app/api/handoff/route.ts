@@ -14,6 +14,8 @@ import { buildHandoffContext, type HandoffMessage, type HandoffNightSummary } fr
 import { createDraft, expireStaleDrafts, listTickets, type StoredHandoff } from '@/lib/handoff/store'
 import { slaFor } from '@/lib/handoff/sla'
 import { serviceWindowState } from '@/lib/handoff/service-window'
+import { isMinimalMode } from '@/lib/rules/night-window'
+import { resolveNow } from '@/lib/ui/clock'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
@@ -111,7 +113,13 @@ export async function GET(req: Request) {
   await expireStaleDrafts(db)
   const tickets = await listTickets(db, sessionId)
   // PG-18：非服务时段只留留言与预约回电，页面据此收起转接按钮
-  return NextResponse.json({ tickets: tickets.map(serialize), serviceWindow: serviceWindowState() })
+  // 夜间极简态（23:00–06:00）页面换成夜间主题与精简版式，时间口径与守卫一致（APP_NOW）
+  const now = resolveNow()
+  return NextResponse.json({
+    tickets: tickets.map(serialize),
+    serviceWindow: serviceWindowState(now),
+    night: isMinimalMode(now),
+  })
 }
 
 export async function POST(req: Request) {
