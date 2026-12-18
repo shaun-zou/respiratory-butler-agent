@@ -83,14 +83,14 @@ export default function ProfileSettingsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           方案与画像
           <PlaceholderBadge />
         </h1>
-        <Link href="/settings/privacy" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/settings/privacy" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           隐私
         </Link>
       </header>
@@ -117,7 +117,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="button"
                 onClick={() => begin(block.key)}
-                className="min-h-touch rounded border border-line-strong px-2 text-meta"
+                className="min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta"
               >
                 修改
               </button>
@@ -125,7 +125,7 @@ export default function ProfileSettingsPage() {
                 type="button"
                 disabled={!block.previousSummary}
                 onClick={() => void submit(block.key, 'rollback')}
-                className="min-h-touch rounded border border-line-strong px-2 text-meta disabled:opacity-40"
+                className="min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta disabled:opacity-40"
               >
                 回滚
               </button>

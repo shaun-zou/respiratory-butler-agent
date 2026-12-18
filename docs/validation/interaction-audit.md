@@ -224,3 +224,32 @@
 仍未覆盖（不计为通过）：真实浏览器里 12s 断网/5xx 注入的实际等待与提示、真实点击 44pt 目标的命中区、夜间高危在真实设备上的视觉重复度（正文去重已由单测锁定）。
 
 
+
+## 10. 独立复验修复记录（第三轮：P1-1 / P1-2 / P2-3~P2-8）
+
+本轮首次接入**真实浏览器量测**：受管 `google-chrome` 入口仍拒绝调试参数，但直接调用 `/opt/google/chrome/chrome --headless=new --remote-debugging-port` 可用。新增审计工具 `scripts/audit/layout-probe.mjs`（CDP：`Emulation.setDeviceMetricsOverride` + 根字号放大 + 页面内测量），对 20 个页面做两件事：
+
+1. 320px 视口 + 根字号 24px（=1.5 倍）下的 `documentElement.scrollWidth` 与越界元素（基准用 `clientWidth`，因为内容溢出时 `innerWidth` 会跟着变宽，这正是上一轮误判 448 的来源之一）；
+2. 可点元素实际命中区（`a/button/input/select/textarea/summary`，勾选框按整行 `label` 计），逐元素判定 ≥44×44。
+
+| 编号 | 问题 | 修复 | 证据 |
+|---|---|---|---|
+| C3-1（P1 阻塞） | `/capabilities` 320 + 1.5 倍字号横向溢出（`scrollWidth=448`，状态徽标 `right=447.8`） | **根因不是顶栏**：卡片状态徽标文案很长（`昨夜 2026-12-17 摘要已生成 · 有 11 个夜晚可用`）且带 `shrink-0`，实测宽 404.8px，把整页顶到 448。改为 `min-w-0 max-w-full break-words`（可换行），顶栏返回/首页同时去掉 `shrink-0` 并补 `min-w-touch` | 真实浏览器：`/capabilities` 320/1.0 与 320/1.5 均 `scrollWidth=320`；20 页在 320/1.5 下全部 `scrollWidth=320`（`/disconnect`、`/disclaimer` 在服务重启后补测）。回归：`tests/ui/layout-320.test.ts` 新增「状态徽标可换行」断言 |
+| C3-2（P1 阻塞） | 44pt 触控区仍有 67 个不达标：材料 42 个字段勾选框 16×16、资料页「修改/回滚」42px 宽、转人工回电输入/下拉 22px 高 | 材料字段改**整行 `<label>`**（`min-h-touch` + `cursor-pointer`，小方块只做视觉）；资料页两个按钮补 `min-w-touch`；回电 `input`/`select` 补 `min-h-touch`；其余 14 处窄文本链接补 `min-w-touch justify-center`（返回/首页/设置/隐私/依据/卡点/周报/首页等）；隐私删除确认勾选框改为整行 label；会话「删除」与转人工「收起」补 `min-w-touch` | 真实浏览器逐元素：320 宽下 20 页共 202 个可点元素，**小目标 0**（修复前 64 个：材料 43、资料页 5、隐私 2、报告 2，其余 12 个窄链接）。静态门禁升级：新增「短文本（≤3 字）且无 px-3+ 内边距必须 `min-w-touch`」「`input/select/textarea` 必须 `min-h-touch`」「勾选框必须包在 `min-h-touch` 的整行 label 里」三条规则（`src/lib/acceptance/a11y.ts`）。回归：`tests/ui/touch-44.test.ts` 新增 4 条逐元素断言（材料整行 label、修改/回滚宽度、回电控件高度、隐私整行 label） |
+| C3-3（P2） | `/handoff`、`/reports/visit-pack` 慢网 13s 仍停在加载中/骨架 | 两页请求都接 `AbortController` + `SLOW_LOAD_MS=12000`：转人工超时→`SLOW_LOAD_NOTICE` + 重试 / 回到对话 / 返回首页；材料页预览与导出都超时中止，错误态给重试 / 返回首页 / 转人工 | `tests/ui/slow-net-retry.test.ts` 新增 2 条（转人工中止与三个出口、材料页预览+导出均接超时）；`tests/ui/visit-pack-resilience.test.ts` 新增 1 条 |
+| C3-4（P2） | 材料导出 POST 5xx 仍显示服务端原文 `boom` | `res.status >= 500` 先拦截，统一「导出没成功，可以重试；也可以去人工服务单，我们帮你整理。」；只透出字符串型业务校验文案（`typeof data.error === 'string'`），非 JSON 解析失败按空对象处理；超时另有专门文案 | `tests/ui/visit-pack-resilience.test.ts` 新增 1 条（5xx 分支、可读文案、不透出原文、导出也带 signal） |
+| C3-5（P2） | 打印固定页脚缺失：单字段 PDF 没有样本数/最近上报/规则版本；页面打印也没有版本 | `VisitPack` 新增 `printFooter`（样本数 / 最近上报 / 计算方式版本），打印 HTML 增加 `position: fixed` 的页脚（打印时每页重复）；页面加 `.print-only` 页脚；`PRINT_LAYOUT.footerMm=8` 计入页数估算；打印态 `label` 还原为正常行高（44pt 只服务屏幕） | `tests/scenarios/visit-pack.test.ts` 新增 2 条（单字段 PDF 页脚三要素 + 未上报兜底、打印版无「回首页」）；真实浏览器 `matchMedia('print')` 量测：页面打印态 `scrollHeight=1646px`（A4 可用高 265mm≈1001px）→ ≈1.64 页；打印态可见 `a`/`button` 均为 0（「回首页」已隐藏） |
+| C3-6（P2） | 免责声明浮层无焦点陷阱，Tab 会跑到背景 | `DisclaimerOverlay` 增加 `dialogRef` + Tab/Shift+Tab 循环逻辑：焦点在最后一个元素向后 Tab 回首个，在首个 Shift+Tab 到最后一个；焦点意外落到浮层外时拉回 | `tests/ui/ui4-dialog-night.test.ts` 新增 1 条（Tab 分支、首尾回环、`ref={dialogRef}`） |
+| C3-7（P2） | 能力页「慢病管理」写「去对话」但直达 `/reports/visit-pack` | `CapabilityItem` 新增 `actionLabel`；慢病管理按 cohort 输出「去准备复诊材料 / 去准备就诊材料」，其余入口仍为「去对话」 | `tests/agent/capabilities.test.ts` 新增 1 条（PB-2/PB-3 标签、其余入口不得改写）；`docs/validation/quick-cards-audit.md` 同步说明 |
+| C3-8（P2） | 打印 PDF 仍带「回首页」链接 | 页面「回首页」链接加 `no-print`（打印 CSS 本就隐藏 `.no-print`/`a`），打印 HTML 本身不含任何 `<a>` | `tests/scenarios/visit-pack.test.ts` 与 `tests/ui/visit-pack-resilience.test.ts` 各 1 条；真实浏览器打印态可见链接数 0 |
+
+第三批门禁：`npm test` 118 文件 / 1750 条通过；`npm run typecheck` 通过；`npm run acceptance` P0 门禁通过（AC-20a 含新增触控规则）；`npm run build` 通过。
+
+复现命令（需先 `npm run dev`，再执行；Linux 需 `--script-shell=/bin/bash`）：
+
+```bash
+node scripts/audit/layout-probe.mjs --width 320 --scale 1.5            # 20 页横向溢出
+node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元素 44×44
+```
+
+仍未覆盖（不计为通过，保持 BLOCKED）：**真实打印对话框的物理页数与分页位置**（现为「打印 HTML 估算 ≤2 页 + 打印态 DOM 高度 ≈1.64 页」）、12s 断网/5xx 注入的真实等待时长与提示、真实手指点击对 44pt 命中区的主观可用性、读屏软件朗读顺序。

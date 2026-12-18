@@ -119,11 +119,12 @@ export function extractCssBlock(css: string, atRule: string): string | null {
 }
 
 /** 取出文件中的可点击元素开标签（跳过属性里的箭头函数与字符串） */
-function clickableTags(text: string): Array<{ tag: string; name: string }> {
-  const out: Array<{ tag: string; name: string }> = []
+function clickableTags(text: string): Array<{ tag: string; name: string; index: number }> {
+  const out: Array<{ tag: string; name: string; index: number }> = []
   const re = /<(button|a|Link|summary)\b/g
   let match: RegExpExecArray | null
   while ((match = re.exec(text)) !== null) {
+    const start = match.index
     let i = match.index
     let depth = 0
     let quote: string | null = null
@@ -141,8 +142,17 @@ function clickableTags(text: string): Array<{ tag: string; name: string }> {
       else if (ch === '}') depth -= 1
       else if (ch === '>' && depth === 0) break
     }
-    out.push({ tag: text.slice(match.index, i + 1), name: match[1] ?? '' })
+    out.push({ tag: text.slice(start, i + 1), name: match[1] ?? '', index: start })
     re.lastIndex = i + 1
+  }
+  return out
+}
+
+/** 取出表单控件开标签（input / select / textarea） */
+function formTags(text: string): Array<{ tag: string; index: number }> {
+  const out: Array<{ tag: string; index: number }> = []
+  for (const tag of text.match(/<(input|select|textarea)\b[\s\S]*?>/g) ?? []) {
+    out.push({ tag, index: text.indexOf(tag) })
   }
   return out
 }
@@ -192,11 +202,20 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
   const clickable = contents.filter((c) => /<(button|a|Link|summary)\b/.test(c.text) && /\.tsx$/.test(c.f))
   const touchIssues: string[] = []
   for (const c of clickable) {
-    for (const { tag, name } of clickableTags(c.text)) {
+    for (const { tag, name, index } of clickableTags(c.text)) {
       const literal = tag.match(/className="([^"]*)"/)
       if (literal) {
-        if (!/(^|\s)min-h-touch(\s|$)/.test(literal[1] ?? '')) {
+        const cls = literal[1] ?? ''
+        if (!/(^|\s)min-h-touch(\s|$)/.test(cls)) {
           touchIssues.push(`${c.f} 的可点击元素（${name}）未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+        }
+        // 44×44：短文本（≤3 字）且没有左右内边距时，宽度会不足 44pt，必须显式 min-w-touch
+        const label = (c.text.slice(index + tag.length).match(/^([^<{]*)/)?.[1] ?? '').trim()
+        const hasPadding = /(^|\s)(px-[3-9]|p-[3-9])(\s|$)/.test(cls)
+        if (label.length > 0 && label.length <= 3 && !hasPadding && !/(^|\s)min-w-touch(\s|$)/.test(cls)) {
+          touchIssues.push(
+            `${c.f} 的短文本可点元素「${label}」缺少 min-w-touch，实际点击宽度不足 ${MIN_TOUCH_PT}pt`,
+          )
         }
       } else if (/className=\{/.test(tag)) {
         // 动态 class 表达式：要求文件内已声明 min-h-touch 令牌
@@ -205,6 +224,34 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
         }
       } else {
         touchIssues.push(`${c.f} 的可点击元素（${name}）没有 className，未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+      }
+    }
+  }
+
+  // 3b) 表单控件：文本框/下拉必须有 min-h-touch；勾选框必须包在 min-h-touch 的整行 label 里
+  for (const c of contents) {
+    if (!c.f.endsWith('.tsx')) continue
+    for (const { tag, index } of formTags(c.text)) {
+      const literal = tag.match(/className="([^"]*)"/)
+      const isCheck = /type="(checkbox|radio)"/.test(tag)
+      if (isCheck) {
+        const before = c.text.slice(0, index)
+        const labelAt = before.lastIndexOf('<label')
+        const labelTag =
+          labelAt >= 0 ? before.slice(labelAt, before.indexOf('>', labelAt) + 1) : ''
+        if (!/min-h-touch/.test(labelTag)) {
+          touchIssues.push(`${c.f} 的勾选框没有包在 min-h-touch 的整行 label 里（≥${MIN_TOUCH_PT}pt）`)
+        }
+        continue
+      }
+      if (literal) {
+        if (!/(^|\s)min-h-touch(\s|$)/.test(literal[1] ?? '')) {
+          touchIssues.push(`${c.f} 的输入/下拉控件未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+        }
+      } else if (/className=\{/.test(tag)) {
+        if (!c.text.includes('min-h-touch')) {
+          touchIssues.push(`${c.f} 的输入/下拉控件未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+        }
       }
     }
   }

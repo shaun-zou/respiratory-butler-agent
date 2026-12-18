@@ -79,7 +79,7 @@ export function TranscriptMessageView({
               aria-expanded="true"
               aria-controls={contentId}
               onClick={onToggle}
-              className="mt-1 min-h-touch rounded border border-line-strong px-2 text-meta text-brand-700"
+              className="mt-1 min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta text-brand-700"
             >
               收起
             </button>

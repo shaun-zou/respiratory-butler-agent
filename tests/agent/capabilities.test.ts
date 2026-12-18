@@ -69,4 +69,20 @@ describe('PG-06 · 能力入口清单（FR-CHAT-03，Q3 裁决）', () => {
       if (item.pageHref) expect(item.pageHref.startsWith('/')).toBe(true)
     }
   })
+
+  it('主按钮标签与实际落地一致：慢病管理写「去准备…材料」，不写「去对话」', () => {
+    const chronic = capabilityList({ ...BASE, cohort: 'PB-2' }).find((i) => i.id === 'chronic')!
+    // 该入口经对话直接落到 /reports/visit-pack，标签必须写实际动作
+    expect(chronic.pageHref).toBe('/reports/visit-pack')
+    expect(chronic.actionLabel).toBe('去准备复诊材料')
+
+    const untreated = capabilityList({ ...BASE, cohort: 'PB-3' }).find((i) => i.id === 'chronic')!
+    expect(untreated.actionLabel).toBe('去准备就诊材料')
+
+    // 其余入口保持「去对话」
+    for (const item of capabilityList({ ...BASE, cohort: 'PB-2' })) {
+      if (item.id === 'chronic') continue
+      expect(item.actionLabel, `${item.id} 不应改写动作标签`).toBeUndefined()
+    }
+  })
 })

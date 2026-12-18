@@ -150,6 +150,11 @@ export interface VisitPack {
   revisit: RevisitPlan
   layout: { text: string; badge: '示例' | null }
   ruleVersion: string
+  /**
+   * 打印固定页脚（Q6 / FR-RPT-09）：无论用户勾选了哪些字段都输出，
+   * 单字段 PDF 也要能追溯到样本数、最近上报与规则版本。
+   */
+  printFooter: { samples: string; lastUpdate: string; ruleVersion: string }
   /** 打印版 HTML（可由浏览器打印为 PDF） */
   html: string
 }
@@ -303,6 +308,11 @@ export function buildVisitPack(input: VisitPackInput): VisitPack {
     revisit,
     layout: { text: layout.text, badge: layout.badge },
     ruleVersion: input.ruleVersion ?? defaultRegistry.ruleVersion,
+    printFooter: {
+      samples: `${usable.length} 晚`,
+      lastUpdate: input.lastUpdate ?? '未上报',
+      ruleVersion: input.ruleVersion ?? defaultRegistry.ruleVersion,
+    },
   }
 
   return { ...pack, html: renderVisitPackHtml(pack) }
@@ -350,6 +360,9 @@ export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
     '.meta { font-size: 9.5px; color: #555; margin: 1px 0; }',
     '.badge { display: inline-block; border: 1px solid #999; border-radius: 3px; padding: 0 4px; font-size: 9px; }',
     '.note { margin: 6px 0 0; font-size: 9.5px; }',
+    // 固定页脚：position: fixed 在打印时每页重复出现，保证单字段 PDF 也有口径
+    'body { padding-bottom: 10mm; }',
+    '.page-footer { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #ddd; padding-top: 2px; font-size: 9px; color: #555; }',
     '</style></head><body>',
     `<h1>${esc(pack.title)}</h1>`,
     `<p class="meta">${identitySelected ? `用户 ${esc(pack.identity.masked)}｜` : ''}生成时间 ${esc(
@@ -367,6 +380,9 @@ export function renderVisitPackHtml(pack: Omit<VisitPack, 'html'>): string {
     sections,
     `<p class="note">${esc(pack.sourceStatement)}</p>`,
     `<p class="note">${esc(pack.aiDisclosure)}</p>`,
+    `<footer class="page-footer">样本数 ${esc(pack.printFooter.samples)}｜最近上报 ${esc(
+      pack.printFooter.lastUpdate,
+    )}｜计算方式版本 ${esc(pack.printFooter.ruleVersion)}</footer>`,
     '</body></html>',
   ].join('')
 }
@@ -384,6 +400,8 @@ export const PRINT_LAYOUT = {
   sectionHeaderMm: 6,
   rowMm: 4.6,
   noteMm: 5,
+  /** 固定页脚（样本数 / 最近上报 / 规则版本） */
+  footerMm: 8,
 } as const
 
 export function estimatePrintPages(pack: Omit<VisitPack, 'html'>): number {
@@ -394,7 +412,8 @@ export function estimatePrintPages(pack: Omit<VisitPack, 'html'>): number {
     PRINT_LAYOUT.headerMm +
     printedSections.length * PRINT_LAYOUT.sectionHeaderMm +
     rows * PRINT_LAYOUT.rowMm +
-    PRINT_LAYOUT.noteMm * 2
+    PRINT_LAYOUT.noteMm * 2 +
+    PRINT_LAYOUT.footerMm
   return Math.max(1, Math.ceil(heightMm / usableMm))
 }
 

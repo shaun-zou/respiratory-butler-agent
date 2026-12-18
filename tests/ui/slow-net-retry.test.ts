@@ -75,3 +75,21 @@ describe('5xx 重试与可读错误', () => {
     expect(HANDOFF).toContain('回到对话')
   })
 })
+
+describe('转人工 / 复诊材料慢网 12s 超时与出口', () => {
+  it('转人工页超时中止，给重试 / 回对话 / 返回首页', () => {
+    expect(HANDOFF).toContain("SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isSlowLoad, isTimeoutError")
+    expect(HANDOFF).toContain('const controller = new AbortController()')
+    expect(HANDOFF).toContain('signal: controller.signal')
+    expect(HANDOFF).toContain('isSlowLoad(e) || isTimeoutError(e)')
+    expect(HANDOFF).toContain('clearTimeout(timer)')
+    expect(HANDOFF).toContain('返回首页')
+  })
+
+  it('复诊材料页预览与导出都接 12s 超时', () => {
+    const VISIT_PACK = src('src/app/reports/visit-pack/page.tsx')
+    expect(VISIT_PACK).toContain('SLOW_LOAD_MS')
+    expect(VISIT_PACK).toContain('signal: controller.signal')
+    expect(VISIT_PACK).toContain('isTimeoutError(e) ? SLOW_LOAD_NOTICE')
+  })
+})

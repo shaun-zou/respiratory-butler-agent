@@ -52,13 +52,22 @@ describe('320 宽 + 1.5 倍字号：顶栏与卡片换行', () => {
   it('功能说明页顶栏三项可换行，标题可断词', () => {
     expect(CAPABILITIES).toContain('flex flex-wrap items-center justify-between gap-2')
     expect(CAPABILITIES).toContain('min-w-0 break-words text-base font-semibold')
-    expect(CAPABILITIES).toContain('inline-flex min-h-touch shrink-0 items-center')
+    // 返回/首页不再 shrink-0：固定不缩会把 320 视口顶宽
+    expect(CAPABILITIES).toContain(
+      'inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500',
+    )
+    expect(CAPABILITIES).not.toContain('inline-flex min-h-touch shrink-0 items-center')
   })
 
   it('功能说明卡片标题与状态徽标可换行，正文可断词', () => {
     expect(CAPABILITIES).toContain('flex flex-wrap items-start justify-between gap-2')
     expect(CAPABILITIES).toContain('min-w-0 flex-1')
     expect(CAPABILITIES).toContain('break-words text-meta text-ink-600')
+  })
+
+  it('状态徽标可换行：长状态文案（夜数 + 日期）不能 shrink-0 顶出视口', () => {
+    expect(CAPABILITIES).toContain('min-w-0 max-w-full break-words rounded px-2 py-1')
+    expect(CAPABILITIES).not.toContain('shrink-0 rounded px-2 py-1')
   })
 
   it('三个页面都不使用固定像素宽度', () => {

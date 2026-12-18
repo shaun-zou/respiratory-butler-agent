@@ -203,6 +203,14 @@
     padding: 0 !important;
   }
 
+  /* 44pt 触控区只服务屏幕点击，打印时归还正常行高，并把整行 label 还原成单行文本 */
+  label {
+    display: block !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+
   h1 {
     margin: 0 0 2pt !important;
   }

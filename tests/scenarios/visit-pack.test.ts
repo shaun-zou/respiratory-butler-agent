@@ -365,6 +365,39 @@ describe('打印版 · 1–2 页且只输出勾选字段（FR-RPT-09 / AC-31）'
     expect(withIdentity.html).toContain('身份信息')
     expect(withIdentity.html).toContain('u-***56')
   })
+
+  it('打印固定页脚：单字段 PDF 也有样本数、最近上报与计算方式版本', () => {
+    const single = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      cohort: 'PB-2',
+      lastUpdate: '2026-03-11 07:12',
+      selectedFields: ['统计区间'],
+    })
+    expect(single.printFooter.samples).toBe('2 晚')
+    expect(single.printFooter.lastUpdate).toBe('2026-03-11 07:12')
+    expect(single.html).toContain('class="page-footer"')
+    expect(single.html).toContain('样本数 2 晚')
+    expect(single.html).toContain('最近上报 2026-03-11 07:12')
+    expect(single.html).toContain(`计算方式版本 ${single.ruleVersion}`)
+    // 固定页脚：position: fixed 让每页都重复出现
+    expect(single.html).toContain('position: fixed')
+    // 未提供最近上报时也要明确写出来，不能省略整段
+    const noUpload = buildVisitPack({
+      userId: 'u-123456',
+      nights: NIGHTS,
+      generatedAt: GENERATED_AT,
+      selectedFields: ['统计区间'],
+    })
+    expect(noUpload.html).toContain('最近上报 未上报')
+  })
+
+  it('打印版不输出「回首页」链接', () => {
+    const p = buildVisitPack({ userId: 'u-123456', nights: NIGHTS, generatedAt: GENERATED_AT })
+    expect(p.html).not.toContain('回首页')
+    expect(p.html).not.toContain('<a ')
+  })
 })
 
 describe('预览接口返回校验（PG-15 5xx 不崩整页）', () => {

@@ -9,7 +9,7 @@ import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { HandoffTranscript } from '@/components/HandoffTranscript'
 import { StateBlock } from '@/components/cards'
-import { isSlowLoad } from '@/lib/ui/fetch'
+import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isSlowLoad, isTimeoutError } from '@/lib/ui/fetch'
 import type { ServiceWindowState } from '@/lib/handoff/service-window'
 
 interface SlaView {
@@ -111,8 +111,13 @@ function HandoffInner() {
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
+    // 慢网 12s 兜底：超时即中止，给重试/回对话出口，不停在「加载中…」
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), SLOW_LOAD_MS)
     try {
-      const res = await fetch(`/api/handoff?sessionId=${encodeURIComponent(sessionId)}`)
+      const res = await fetch(`/api/handoff?sessionId=${encodeURIComponent(sessionId)}`, {
+        signal: controller.signal,
+      })
       const d = await res.json().catch(() => ({}))
       // 5xx / 非 JSON 不直接把服务端原文摊给用户，统一给可读说明与出口
       if (!res.ok) throw new Error('服务暂时不可用')
@@ -127,11 +132,12 @@ function HandoffInner() {
       }
     } catch (e) {
       setError(
-        isSlowLoad(e)
-          ? '网络有点慢，已停止等待。可以重试，或先在对话里继续。'
+        isSlowLoad(e) || isTimeoutError(e)
+          ? SLOW_LOAD_NOTICE
           : '这次没加载出来，可以重试，或先在对话里继续。',
       )
     } finally {
+      clearTimeout(timer)
       setLoading(false)
     }
   }, [sessionId])
@@ -263,6 +269,12 @@ function HandoffInner() {
               className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
             >
               回到对话
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded border border-action-700 px-3 text-sm text-action-700"
+            >
+              返回首页
             </Link>
           </div>
         </div>
@@ -428,13 +440,14 @@ function HandoffInner() {
                     onChange={(e) => setPhone(e.target.value)}
                     inputMode="tel"
                     maxLength={11}
-                    className="min-w-0 flex-1 rounded border border-line-strong px-2 text-sm"
+                    className="min-h-touch min-w-0 flex-1 rounded border border-line-strong px-2 text-sm"
                     placeholder="11 位手机号"
                   />
                   <select
                     value={callbackWindow}
                     onChange={(e) => setCallbackWindow(e.target.value)}
-                    className="rounded border border-line-strong px-2 text-sm"
+                    aria-label="回电时段"
+                    className="min-h-touch rounded border border-line-strong px-2 text-sm"
                   >
                     <option value="尽快">尽快</option>
                     <option value="今天下午">今天下午</option>

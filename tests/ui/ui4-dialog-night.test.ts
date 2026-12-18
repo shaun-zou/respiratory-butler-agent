@@ -136,6 +136,16 @@ describe('PG-19 免责浮层 · 键盘可达（§5.4.2/§7.3）', () => {
     expect(overlay).toContain('我知道了')
     expect(overlay).not.toContain('type="checkbox"')
   })
+
+  it('焦点陷阱：Tab / Shift+Tab 只在浮层内循环，不逃到背景', () => {
+    expect(overlay).toContain("event.key !== 'Tab'")
+    expect(overlay).toContain('dialogRef.current')
+    expect(overlay).toContain('event.shiftKey')
+    expect(overlay).toContain('last.focus()')
+    expect(overlay).toContain('first.focus()')
+    // 遮罩容器是焦点陷阱的边界
+    expect(overlay).toContain('ref={dialogRef}')
+  })
 })
 
 describe('PG-18 转人工承接（§5.3.5/§10.4，AC-15/AC-29）', () => {

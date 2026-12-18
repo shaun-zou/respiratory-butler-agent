@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { parseVisitPackPreview, type VisitPackPreviewState } from '@/lib/scenarios/visit-pack'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
+import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError } from '@/lib/ui/fetch'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
 
 type LoadState = VisitPackPreviewState
@@ -45,8 +46,13 @@ export default function VisitPackPage() {
     setLoading(true)
     setError(null)
     setState(null)
+    // 慢网 12s 兜底：超时即中止并给重试/返回/转人工，不能一直停在骨架
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), SLOW_LOAD_MS)
     try {
-      const res = await fetch(`/api/reports/visit-pack?subjective=1&cohort=${c}`)
+      const res = await fetch(`/api/reports/visit-pack?subjective=1&cohort=${c}`, {
+        signal: controller.signal,
+      })
       // 5xx / 非 JSON / 缺 sections 都按失败处理，给出重试与返回出口，不进入渲染崩溃
       const body: unknown = await res.json().catch(() => null)
       const data = parseVisitPackPreview(res.status, body)
@@ -54,9 +60,10 @@ export default function VisitPackPage() {
       setSelected(new Set(data.pack.defaultSelectedFields))
       setRevisitDate(data.pack.revisit.date ?? '')
       setConfirmed(data.pack.revisit.confirmed && !data.pack.revisit.estimated)
-    } catch {
-      setError('材料这次没加载出来，可以重试，或先返回首页。')
+    } catch (e) {
+      setError(isTimeoutError(e) ? SLOW_LOAD_NOTICE : '材料这次没加载出来，可以重试，或先返回首页。')
     } finally {
+      clearTimeout(timer)
       setLoading(false)
     }
   }, [])
@@ -88,11 +95,15 @@ export default function VisitPackPage() {
       fallback?: string[]
       notice?: string
       ticket?: ExportFailure['ticket']
-    }
+    } = {}
+    // 慢网同样 12s 兜底：超时按失败处理，给重试与转人工出口
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), SLOW_LOAD_MS)
     try {
       const res = await fetch('/api/reports/visit-pack', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           sessionId: 's-visit-pack',
           cohort,
@@ -104,15 +115,26 @@ export default function VisitPackPage() {
           reason: simulateFailure ? '导出或分享失败' : undefined,
         }),
       })
-      data = await res.json()
-    } catch {
+      // 5xx 不把服务端原文（如 boom）摊给用户，统一给可读错误 + 重试/转人工
+      if (res.status >= 500) {
+        setMessage('导出没成功，可以重试；也可以去人工服务单，我们帮你整理。')
+        return
+      }
+      data = (await res.json().catch(() => ({}))) as typeof data
+    } catch (e) {
       // 网络或渲染异常也走兜底：生成人工服务单并给替代路径
       if (!simulateFailure) {
         await exportPack(format, true)
         return
       }
-      setMessage('导出没成功，请稍后重试。')
+      setMessage(
+        isTimeoutError(e)
+          ? '导出等太久了，已停止等待。可以重试；也可以去人工服务单，我们帮你整理。'
+          : '导出没成功，请稍后重试；也可以去人工服务单，我们帮你整理。',
+      )
       return
+    } finally {
+      clearTimeout(timer)
     }
     if (data.needConfirm) {
       setMessage(
@@ -123,7 +145,8 @@ export default function VisitPackPage() {
       )
       return
     }
-    if (data.error) {
+    // 只透出业务校验文案（字符串），其余一律换成可读说明
+    if (typeof data.error === 'string') {
       setMessage(data.error)
       return
     }
@@ -188,7 +211,7 @@ export default function VisitPackPage() {
           >
             {copy.printButton}
           </button>
-          <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+          <Link href="/" className="no-print inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
             回首页
           </Link>
         </div>
@@ -242,20 +265,23 @@ export default function VisitPackPage() {
               return (
                 <li
                   key={`${section.key}-${row.label}`}
-                  className={`flex flex-wrap items-start gap-x-2 gap-y-1 text-sm${selected.has(row.label) ? '' : ' print-hide'}`}
+                  className={`text-sm${selected.has(row.label) ? '' : ' print-hide'}`}
                 >
-                  <input
-                    aria-label={`勾选 ${row.label}`}
-                    type="checkbox"
-                    checked={selected.has(row.label)}
-                    onChange={() => toggle(row.label)}
-                    className="mt-1 h-4 w-4"
-                  />
-                  <span className="shrink-0 text-ink-500">
-                    {row.label}
-                    {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
-                  </span>
-                  <span className="min-w-0 flex-1 text-ink-900">{row.value}</span>
+                  {/* 整行 label 是可点区（≥44pt），小方块只做视觉勾选指示 */}
+                  <label className="flex min-h-touch cursor-pointer flex-wrap items-start gap-x-2 gap-y-1 py-1">
+                    <input
+                      aria-label={`勾选 ${row.label}`}
+                      type="checkbox"
+                      checked={selected.has(row.label)}
+                      onChange={() => toggle(row.label)}
+                      className="mt-1 h-4 w-4"
+                    />
+                    <span className="shrink-0 text-ink-500">
+                      {row.label}
+                      {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
+                    </span>
+                    <span className="min-w-0 flex-1 text-ink-900">{row.value}</span>
+                  </label>
                 </li>
               )
             })}
@@ -311,6 +337,12 @@ export default function VisitPackPage() {
 
       <p className="text-meta text-ink-600">{pack.sourceStatement}</p>
       <p className="text-meta text-ink-600">{pack.aiDisclosure}</p>
+
+      {/* 打印页脚：即使只勾选一个字段，纸面也要有样本数、最近上报与计算方式版本 */}
+      <footer className="print-only border-t border-line pt-1 text-meta text-ink-600">
+        样本数 {pack.printFooter.samples}｜最近上报 {pack.printFooter.lastUpdate}｜计算方式版本{' '}
+        {pack.printFooter.ruleVersion}
+      </footer>
     </main>
   )
 }

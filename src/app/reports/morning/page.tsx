@@ -57,14 +57,14 @@ export default function MorningPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           晨间摘要
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           完整报告
         </Link>
       </header>

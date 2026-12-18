@@ -20,6 +20,7 @@ import {
 export function DisclaimerOverlay() {
   const [open, setOpen] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const restoreRef = useRef<Element | null>(null)
 
   const close = useCallback(() => {
@@ -46,13 +47,39 @@ export function DisclaimerOverlay() {
     setOpen(true)
   }, [])
 
-  // 打开时聚焦「我知道了」，Esc 关闭（CD-05：浮层必须可键盘关闭）
+  // 打开时聚焦「我知道了」，Esc 关闭（CD-05：浮层必须可键盘关闭）；Tab 焦点留在浮层内
   useEffect(() => {
     if (!open) return
     restoreRef.current = document.activeElement
     closeRef.current?.focus()
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape') {
+        close()
+        return
+      }
+      if (event.key !== 'Tab') return
+      // 焦点陷阱：背景页面在浮层期间不可达（aria-modal 的可键盘兑现）
+      const root = dialogRef.current
+      if (!root) return
+      const nodes = Array.from(
+        root.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => !el.hasAttribute('disabled'))
+      if (nodes.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = nodes[0] as HTMLElement
+      const last = nodes[nodes.length - 1] as HTMLElement
+      const active = document.activeElement
+      if (event.shiftKey) {
+        if (active === first || !root.contains(active)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !root.contains(active)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
@@ -62,6 +89,7 @@ export function DisclaimerOverlay() {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-end bg-ink-900/50 p-4"
       role="dialog"
       aria-modal="true"

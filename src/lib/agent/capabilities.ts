@@ -32,6 +32,11 @@ export interface CapabilityItem {
   available: boolean
   /** 统一对话流入口（PRD：入口点击进入对话，不跳独立模块首页） */
   href: string
+  /**
+   * 主按钮标签（默认「去对话」）。落地不是对话答案而是具体页面时，
+   * 标签必须写实际动作，避免「去对话」却直达材料页的错位。
+   */
+  actionLabel?: string
   /** 已有独立落点时给次入口 */
   pageHref?: string
   /** 未开通时的替代路径 */
@@ -88,6 +93,8 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
       available: true,
       href: untreated ? '/chat?q=生成沟通材料' : '/chat?q=生成复诊材料',
       pageHref: '/reports/visit-pack',
+      // 该入口经对话直接落到材料页，标签按实际动作写「去准备…材料」
+      actionLabel: `去准备${material}`,
     },
     {
       id: 'lifestyle',

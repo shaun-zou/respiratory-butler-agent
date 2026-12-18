@@ -46,4 +46,38 @@ describe('复诊材料页错误边界与空值保护', () => {
     expect(boundary).toContain("label: '重试'")
     expect(boundary).toContain("label: '返回首页', href: '/'")
   })
+
+  it('慢网 12s 超时：预览请求中止后给重试/返回/转人工，不停在骨架', () => {
+    expect(PAGE).toContain("SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError")
+    expect(PAGE).toContain('const controller = new AbortController()')
+    expect(PAGE).toContain('signal: controller.signal')
+    expect(PAGE).toContain('isTimeoutError(e) ? SLOW_LOAD_NOTICE')
+    expect(PAGE).toContain('clearTimeout(timer)')
+  })
+
+  it('导出 POST 5xx 不透出服务端原文（如 boom），给可读错误与重试/转人工', () => {
+    expect(PAGE).toContain('if (res.status >= 500)')
+    expect(PAGE).toContain('导出没成功，可以重试；也可以去人工服务单，我们帮你整理。')
+    // 只透出业务校验文案（字符串），其余一律换成可读说明
+    expect(PAGE).toContain('typeof data.error === \'string\'')
+    // 导出请求同样有 12s 超时
+    const exportFn = PAGE.slice(PAGE.indexOf('const exportPack'))
+    expect(exportFn).toContain('signal: controller.signal')
+  })
+
+  it('打印页脚：样本数 / 最近上报 / 计算方式版本，且页面打印也显示版本', () => {
+    expect(PAGE).toContain('pack.printFooter.samples')
+    expect(PAGE).toContain('pack.printFooter.lastUpdate')
+    expect(PAGE).toContain('pack.printFooter.ruleVersion')
+    expect(PAGE).toContain('print-only border-t border-line pt-1')
+  })
+
+  it('打印版不输出「回首页」链接', () => {
+    // 定位「回首页」这个 Link 的开标签，确认已标 no-print（打印时整段隐藏）
+    const linkAt = PAGE.search(/<Link[^>]*no-print[^>]*>[\s\S]{0,40}回首页/)
+    expect(linkAt).toBeGreaterThan(-1)
+    const openTag = PAGE.slice(linkAt, PAGE.indexOf('>', linkAt) + 1)
+    expect(openTag).toContain('no-print')
+    expect(openTag).toContain('href="/"')
+  })
 })

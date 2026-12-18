@@ -81,14 +81,14 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/settings/profile" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           ← 设置
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           隐私与授权
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           首页
         </Link>
       </header>
@@ -159,7 +159,8 @@ export default function PrivacyPage() {
           <section className="rounded-card border border-action-700/40 bg-action-50 p-4">
             <h2 className="text-heading text-action-700">注销与删除</h2>
             <p className="mt-1 text-meta text-action-700">范围：{data.deleteScope}</p>
-            <label className="mt-2 flex items-start gap-2 text-meta text-action-700">
+            {/* 整行 label 作为可点区，保证 ≥44pt；小方块只负责视觉 */}
+            <label className="mt-2 flex min-h-touch items-start gap-2 text-meta text-action-700">
               <input
                 type="checkbox"
                 checked={confirmed}

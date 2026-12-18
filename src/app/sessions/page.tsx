@@ -56,14 +56,14 @@ export default function SessionsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/chat" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           ← 对话
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           会话管理
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
           首页
         </Link>
       </header>
@@ -109,7 +109,7 @@ export default function SessionsPage() {
                   <button
                     type="button"
                     onClick={() => void remove(s.sessionId)}
-                    className="min-h-touch shrink-0 rounded border border-action-700 px-2 text-meta text-action-700"
+                    className="min-h-touch min-w-touch shrink-0 rounded border border-action-700 px-2 text-meta text-action-700"
                   >
                     删除
                   </button>

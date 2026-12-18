@@ -55,8 +55,10 @@ describe('44pt 触控区', () => {
         expect(match, `${page} 有未补 44pt 的 Link`).toMatch(/className=\{/)
       }
     }
-    // 页内导航链接统一为 min-h-touch 行内点击区（其余页面走 AppBar，另行覆盖）
-    const navLinks = PAGES.filter((p) => src(p).includes('inline-flex min-h-touch items-center text-sm text-ink-500'))
+    // 页内导航链接统一为 min-h-touch + min-w-touch 行内点击区（其余页面走 AppBar，另行覆盖）
+    const navLinks = PAGES.filter((p) =>
+      src(p).includes('inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500'),
+    )
     expect(navLinks.length).toBeGreaterThanOrEqual(12)
   })
 
@@ -67,7 +69,46 @@ describe('44pt 触控区', () => {
     expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch items-center rounded border px-2')
     expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch cursor-pointer items-center')
     // 报告页的「依据 / 回首页」与晨间指标卡
-    expect(src('src/app/reports/page.tsx')).toContain('className="inline-flex min-h-touch items-center"')
+    expect(src('src/app/reports/page.tsx')).toContain('inline-flex min-h-touch min-w-touch items-center justify-center')
     expect(src('src/app/reports/morning/page.tsx')).toContain('flex min-h-touch flex-col justify-center')
+  })
+
+  it('复诊材料 42 个字段勾选框：整行 label 作为 44pt 可点区', () => {
+    const page = src('src/app/reports/visit-pack/page.tsx')
+    // 每行 label 包住 checkbox + 字段名 + 值，行高 ≥44pt
+    expect(page).toContain('flex min-h-touch cursor-pointer flex-wrap items-start')
+    expect(page).toContain('aria-label={`勾选 ${row.label}`}')
+    // 视觉小方块仍在 label 内（不靠放大方块，而是整行可点）
+    const labelAt = page.indexOf('flex min-h-touch cursor-pointer flex-wrap items-start')
+    const checkboxAt = page.indexOf('type="checkbox"')
+    expect(labelAt).toBeGreaterThan(-1)
+    expect(checkboxAt).toBeGreaterThan(labelAt)
+    // 打印态归还正常行高，避免 44pt 把材料撑到多页
+    const css = src('src/app/globals.css')
+    expect(css).toContain('label {')
+    expect(css).toContain('min-height: 0 !important')
+  })
+
+  it('资料页「修改 / 回滚」按钮宽度补到 44pt', () => {
+    const profile = src('src/app/settings/profile/page.tsx')
+    // 两个按钮都声明了 min-h-touch + min-w-touch（宽度不再只有 42px）
+    const withWidth = profile.match(/min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta/g) ?? []
+    expect(withWidth).toHaveLength(2)
+  })
+
+  it('回电输入与下拉高度补到 44pt', () => {
+    const handoff = src('src/app/handoff/page.tsx')
+    expect(handoff).toContain('inputMode="tel"')
+    expect(handoff).toContain('min-h-touch min-w-0 flex-1 rounded border border-line-strong px-2 text-sm')
+    expect(handoff).toContain('aria-label="回电时段"')
+    expect(handoff).toContain('min-h-touch rounded border border-line-strong px-2 text-sm')
+  })
+
+  it('隐私删除确认勾选框：整行 label 可点', () => {
+    const privacy = src('src/app/settings/privacy/page.tsx')
+    const labelAt = privacy.indexOf('mt-2 flex min-h-touch items-start gap-2')
+    const checkboxAt = privacy.indexOf('type="checkbox"', labelAt)
+    expect(labelAt).toBeGreaterThan(-1)
+    expect(checkboxAt).toBeGreaterThan(labelAt)
   })
 })
