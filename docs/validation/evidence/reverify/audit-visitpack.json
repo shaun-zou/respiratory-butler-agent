@@ -1,0 +1,57 @@
+{
+  "default": {
+    "checked": 38,
+    "total": 42,
+    "identityText": "身份信息（已脱敏）｜当前版本仅支持脱敏显示；全名将在隐私审核完成后开放。当前值 u-***al"
+  },
+  "pagePrint": {
+    "calls": 1
+  },
+  "printMedia": {
+    "shownCount": 38,
+    "hiddenCount": 4,
+    "shownSample": [
+      "统计区间2026-11-18 至 2026-12-17",
+      "有数据的夜晚数27 晚",
+      "最近上报2026-12-18 22:00",
+      "平均使用时长7 小时 16 分",
+      "使用达标情况27/27 晚达标（100%）"
+    ],
+    "hiddenSample": [
+      "身份信息已脱敏 u-***al",
+      "体重默认不勾选未提供",
+      "饮酒默认不勾选未提供",
+      "情绪默认不勾选未提供"
+    ],
+    "buttonsVisible": 0,
+    "inputsVisible": 0,
+    "bodyBg": "rgb(255, 255, 255)",
+    "color": "rgb(0, 0, 0)",
+    "footerVisible": true
+  },
+  "defaultPdf": {
+    "info": "Title:           呼吸健康私人管家\nCreator:         Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36\nProducer:        Skia/PDF m157\nCreationDate:    Fri Dec 18 16:08:31 2026 CST\nModDate:         Fri Dec 18 16:08:31 2026 CST\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           2\nEncrypted:       no\nPage size:       595.92 x 842.88 pts (A4)\nPage rot:        0\nFile size:       298370 bytes\nOptimized:       no\nPDF version:     1.4\n",
+    "text": "复诊材料 示例数据，待审核\n把这段时间的治疗情况整理给医生，复诊时带上。\n复诊材料打印版 · 示例数据，待审核 · 数据来源：设备数据，非诊断结论。\n\n使用概况\n\n统计区间2026-11-18 至 2026-12-17\n有数据的夜晚数27 晚\n最近上报2026-12-18 22:00\n平均使用时长7 小时 16 分\n使用达标情况27/27 晚达标（100%）\n设备SIM-100 / 固件 1.4.2\n\n指标趋势\n\n使用 7 小时 20 分｜AHI 3.8｜漏气 P95 19.5 L/min｜数据完整度 A\n2026-11-19使用 7 小时 25 分｜AHI 3.9｜漏气 P95 19.5 L/min｜数据完整度 A\n2026-11-20使用 7 小时 22 分｜AHI 4.4｜漏气 P95 18.5 L/min｜数据完整度 A\n2026-11-21使用 7 小时 22 分｜AHI 4｜漏气 P95 42.3 L/min｜数据完整度 A\n2026-11-22使用 7 小时 45 分｜AHI 4｜漏气 P95 19.4 L/min｜数据完整度 A\n2026-11-23使用 7 小时 25 分｜AHI 3.8｜漏气 P95 20.7 L/min｜数据完整度 A\n2026-11-24使用 4 小时 55 分｜AHI 3.8｜漏气 P95 19.4 L/min｜数据完整度 A\n2026-11-25使用 7 小时 25 分｜AHI 3.9｜漏气 P95 18.5 L/min｜数据完整度 A\n2026-11-26使用 7 小时 25 分｜AHI 4.2｜漏气 P95 20.7 L/min｜数据完整度 A\n2026-11-27使用 7 小时 28 分｜AHI 4.1｜漏气 P95 20.2 L/min｜数据完整度 A\n2026-11-28使用 7 小时 42 分｜AHI 4.1｜漏气 P95 17.8 L/min｜数据完整度 A\n2026-11-29使用 7 小时 50 分｜AHI 3.9｜漏气 P95 18.4 L/min｜数据完整度 A\n2026-11-30使用 7 小时 30 分｜AHI 3.8｜漏气 P95 20.7 L/min｜数据完整度 A\n2026-12-01使用 7 小时 20 分｜AHI 4｜漏气 P95 43.2 L/min｜数据完整度 A\n2026-12-02使用 7 小时 24 分｜AHI 4.1｜漏气 P95 18.8 L/min｜数据完整度 A\n2026-12-03使用 7 小时 26 分｜AHI 4.3｜漏气 P95 17.5 L/min｜数据完整度 A\n2026-12-04使用 1 小时 15 分｜AHI 无有效数据｜漏气 P95 无有效数据｜数据完整度 C\n2026-12-05使用 7 小时 26 分｜AHI 3.8｜漏气 P95 19.6 L/min｜数据完整度 A\n2026-12-06使用 7 小时 20 分｜AHI 4｜漏气 P95 18.9 L/min｜数据完整度 A\n2026-12-07使用 7 小时 27 分｜AHI 4.1｜漏气 P95 19.6 L/min｜数据完整度 A\n2026-12-08使用 7 小时 19 分｜AHI 无有效数据｜漏气 P95 无有效数据｜数据完整度 D\n2026-12-09使用 7 小时 18 分｜AHI 4｜漏气 P95 17.6 L/min｜数据完整度 A\n2026-12-10使用 7 小时 31 分｜AHI 4｜漏气 P95 43 L/min｜数据完整度 A\n2026-12-11使用 7 小时 27 分｜AHI 无有效数据｜漏气 P95 无有效数据｜数据完整度 D\n2026-12-12使用 4 小时 55 分｜AHI 4.2｜漏气 P95 17.2 L/min｜数据完整度 A\n2026-12-13使用 7 小时 38 分｜AHI 4.1｜漏气 P95 20.8 L/min｜数据完整度 A\n2026-12-14使用 7 小时 15 分｜AHI 3.8｜漏气 P95 18.5 L/min｜数据完整度 A\n2026-12-15使用 7 小时 20 分｜AHI 3.8｜漏气 P95 17.7 L/min｜数据完整度 A\n2026-12-16使用 7 小时 30 分｜AHI 3.8｜漏气 P95 18.1 L/min｜数据完整度 A\n2026-12-17使用 7 小时 28 分｜AHI 3.8｜漏气 P95 20.7 L/min｜数据完整度 A\n2026-11-18\n\n异常事件\n\n异常事件本区间未识别到异常事件\n\n回首页\n\n\f待咨询问题\n\n待咨询问题暂无\n\n主观记录（默认不勾选）\n数据来源：设备数据，非诊断结论。\n本材料由健康管理助手整理，属于健康管理信息，非医疗建议。\n\n\f"
+  },
+  "oneField": {
+    "checked": 1
+  },
+  "onePdf": {
+    "info": "Title:           呼吸健康私人管家\nCreator:         Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36\nProducer:        Skia/PDF m157\nCreationDate:    Fri Dec 18 16:08:33 2026 CST\nModDate:         Fri Dec 18 16:08:33 2026 CST\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       595.92 x 842.88 pts (A4)\nPage rot:        0\nFile size:       259303 bytes\nOptimized:       no\nPDF version:     1.4\n",
+    "text": "复诊材料 示例数据，待审核\n把这段时间的治疗情况整理给医生，复诊时带上。\n复诊材料打印版 · 示例数据，待审核 · 数据来源：设备数据，非诊断结论。\n\n使用概况\n\n统计区间2026-11-18 至 2026-12-17\n\n指标趋势\n异常事件\n待咨询问题\n主观记录（默认不勾选）\n数据来源：设备数据，非诊断结论。\n本材料由健康管理助手整理，属于健康管理信息，非医疗建议。\n\n回首页\n\n\f"
+  },
+  "printHtml": {
+    "url": "blob:http://127.0.0.1:3111/3625237a-31bf-4f42-85c9-5502f7332",
+    "text": "复诊材料\n\n生成时间 2026-12-18T08:08:33.815Z｜计算方式版本 v2｜示例数据，待审核｜版式 1–2 页模板 示例\n\n复诊日 2027-01-16\n\n使用概况\n\t统计区间\t2026-11-18 至 2026-12-17\n\n数据来源：设备数据，非诊断结论。\n\n本材料由健康管理助手整理，属于健康管理信息，非医疗建议。",
+    "html": "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>复诊材料</title><style>@page { size: A4; margin: 12mm; }body { font-family: system-ui, \"PingFang SC\", \"Microsoft YaHei\", sans-serif; color: #111; font-size: 11px; }h1 { font-size: 16px; margin: 0 0 2px; }h2 { font-size: 12px; margin: 8px 0 2px; }section { break-inside: avoid; }table { width: 100%; border-collapse: collapse; font-size: 10.5px; }td { border-bottom: 1px solid #e5e5e5; padding: 2px 4px; line-height: 1.25; vertical-align: top; }td.chk { width: 14px; } td.label { width: 26%; color: #555; }.meta { font-size: 9.5px; color: #555; margin: 1px 0; }.badge { display: inline-block; border: 1px solid #999; border-radius: 3px; padding: 0 4px; font-size: 9px; }.note { margin: 6px 0 0; font-size: 9.5px; }</style></head><body><h1>复诊材料</h1><p class=\"meta\">生成时间 2026-12-18T08:08:33.815Z｜计算方式版本 v2｜示例数据，待审核｜版式 1–2 页模板 <span class=\"badge\">示例</span></p><p class=\"meta\">复诊日 2027-01-16</p><section><h2>使用概况</h2><table><tbody><tr><td class=\"chk\"><input type=\"checkbox\" checked=\"\" disabled=\"\"></td><td class=\"label\">统计区间</td><td class=\"value\">2026-11-18 至 2026-12-17</td></tr></tbody></table></section><p class=\"note\">数据来源：设备数据，非诊断结论。</p><p class=\"note\">本材料由健康管理助手整理，属于健康管理信息，非医疗建议。</p></body></html>"
+  },
+  "printHtmlPdf": {
+    "info": "Title:           复诊材料\nCreator:         Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36\nProducer:        Skia/PDF m157\nCreationDate:    Fri Dec 18 16:08:34 2026 CST\nModDate:         Fri Dec 18 16:08:34 2026 CST\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       595.92 x 842.88 pts (A4)\nPage rot:        0\nFile size:       115750 bytes\nOptimized:       no\nPDF version:     1.4\n",
+    "text": "复诊材料\n\n生成时间 2026-12-18T08:08:33.815Z｜计算方式版本 v2｜示例数据，待审核｜版式 1–2 页模板 示例\n复诊日 2027-01-16\n\n使用概况\n\n统计区间\n\n2026-11-18 至 2026-12-17\n\n数据来源：设备数据，非诊断结论。\n本材料由健康管理助手整理，属于健康管理信息，非医疗建议。\n\n\f"
+  },
+  "jsonExport": {
+    "name": "visit-pack.json",
+    "path": "/tmp/playwright-artifacts-UtO83L/9e395de8-d0fd-4963-b995-376cfb8225c7",
+    "content": "{\n  \"title\": \"复诊材料\",\n  \"generatedAt\": \"2026-12-18T08:08:35.000Z\",\n  \"identity\": {\n    \"masked\": \"u-***al\"\n  },\n  \"ruleVersion\": \"v2\",\n  \"revisit\": {\n    \"date\": \"2027-01-16\",\n    \"estimated\": false,\n    \"confirmed\": true,\n    \"canPush\": true,\n    \"note\": \"已按明确的复诊日准备材料。\"\n  },\n  \"sections\": [\n    {\n      \"key\": \"overview\",\n      \"title\": \"使用概况\",\n      \"rows\": [\n        {\n          \"label\": \"统计区间\",\n          \"value\": \"2026-11-18 至 2026-12-17\",\n          \"selected\": true\n        }\n      ]\n    },\n    {\n      \"key\": \"trend\",\n      \"title\": \"指标趋势\",\n      \"rows\": []\n    },\n    {\n      \"key\": \"events\",\n      \"title\": \"异常事件\",\n      \"rows\": []\n    },\n    {\n      \"key\": \"questions\",\n      \"title\": \"待咨询问题\",\n      \"rows\": []\n    },\n    {\n      \"key\": \"subjective\",\n      \"title\": \"主观记录（默认不勾选）\",\n      \"rows\": []\n    }\n  ],\n  \"sourceStatement\": \"数据来源：设备数据，非诊断结论。\",\n  \"aiDisclosure\": \"本材料由健康管理助手整理，属于健康管理信息，非医疗建议。\"\n}"
+  }
+}

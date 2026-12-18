@@ -1,0 +1,204 @@
+{
+  "chat": {
+    "elapsed": 13007,
+    "body": "← 首页\n对话\n转人工\n先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情况请立即联系 120 或就近急诊\n我知道了\n完整说明\n\n这个浮层每天最多 1 次、每 7 天最多 2 次，与页面常驻的声明小字分开计数。\n\n我能做什么\n会话管理\n\n我是健康管理助手，不做诊断、不调参数。\n\n漏气怎么办\n\n网络有点慢，已停止等待。可以重试，或直接转人工。\n\n回答方式：简化示例数据，待审核\n\n重新描述\n转人工\n发送",
+    "buttons": [
+      {
+        "text": "我知道了",
+        "disabled": false
+      },
+      {
+        "text": "重新描述",
+        "disabled": false
+      },
+      {
+        "text": "发送",
+        "disabled": false
+      }
+    ],
+    "links": [
+      {
+        "text": "← 首页",
+        "href": "/"
+      },
+      {
+        "text": "转人工",
+        "href": "/handoff?sessionId=s-R5fivb"
+      },
+      {
+        "text": "完整说明",
+        "href": "/disclaimer"
+      },
+      {
+        "text": "我能做什么",
+        "href": "/capabilities"
+      },
+      {
+        "text": "会话管理",
+        "href": "/sessions"
+      },
+      {
+        "text": "转人工",
+        "href": "/handoff?sessionId=s-R5fivb"
+      }
+    ],
+    "busy": 0
+  },
+  "night": {
+    "elapsed": 13006,
+    "body": "← 首页\n夜间通道示例数据，待审核\n转人工\n\n夜间只做简短回答，不展开解释、不推课程；回答末尾固定一句就医提示。\n\n夜间可以做什么\n\n半夜不舒服时，说一句就行，比如「漏气」「憋闷」「口干」。\n\n连续 3 次答不上来会直接给「明早联系人工 / 就医」两个出口。\n\n网络有点慢，已停止等待。可以重试，或直接转人工。\n\n重新描述\n转人工\n漏气\n憋闷\n口干\n面罩压迫\n发送\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。",
+    "buttons": [
+      {
+        "text": "夜间可以做什么",
+        "disabled": false
+      },
+      {
+        "text": "重新描述",
+        "disabled": false
+      },
+      {
+        "text": "漏气",
+        "disabled": false
+      },
+      {
+        "text": "憋闷",
+        "disabled": false
+      },
+      {
+        "text": "口干",
+        "disabled": false
+      },
+      {
+        "text": "面罩压迫",
+        "disabled": false
+      },
+      {
+        "text": "发送",
+        "disabled": false
+      }
+    ],
+    "links": [
+      {
+        "text": "← 首页",
+        "href": "/"
+      },
+      {
+        "text": "转人工",
+        "href": "/handoff?sessionId=s-night-R5fivb"
+      },
+      {
+        "text": "转人工",
+        "href": "/handoff?sessionId=s-night-R5fivb"
+      }
+    ],
+    "busy": 0
+  },
+  "sessions": {
+    "elapsed": 13012,
+    "body": "← 对话\n会话管理示例数据，待审核\n首页\n\n网络有点慢，已停止等待。可以重试，或先去对话。\n\n重试\n去对话\n\n删除立即生效且不可恢复；人工服务单不会随会话删除，仍可在转人工页查看。\n\n继续对话",
+    "buttons": [
+      {
+        "text": "重试",
+        "disabled": false
+      }
+    ],
+    "links": [
+      {
+        "text": "← 对话",
+        "href": "/chat"
+      },
+      {
+        "text": "首页",
+        "href": "/"
+      },
+      {
+        "text": "去对话",
+        "href": "/chat"
+      },
+      {
+        "text": "继续对话",
+        "href": "/chat"
+      }
+    ],
+    "busy": 0
+  },
+  "messages": {
+    "elapsed": 13008,
+    "body": "← 首页\n消息中心示例数据，待审核\n设置\n\n网络有点慢，已停止等待。可以重试，或先看晨间摘要。\n\n重试\n看晨间摘要\n\n提醒历史只读；如需减少打扰，可在设置里调整频率或免打扰时段。",
+    "buttons": [
+      {
+        "text": "重试",
+        "disabled": false
+      }
+    ],
+    "links": [
+      {
+        "text": "← 首页",
+        "href": "/"
+      },
+      {
+        "text": "设置",
+        "href": "/settings/profile"
+      },
+      {
+        "text": "看晨间摘要",
+        "href": "/reports/morning"
+      }
+    ],
+    "busy": 0
+  },
+  "morning": {
+    "elapsed": 13007,
+    "body": "← 首页\n晨间摘要示例数据，待审核\n完整报告\n\n网络有点慢，已停止等待。可以重试，或先回首页。\n\n重试\n回首页\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+    "buttons": [
+      {
+        "text": "重试",
+        "disabled": false
+      }
+    ],
+    "links": [
+      {
+        "text": "← 首页",
+        "href": "/"
+      },
+      {
+        "text": "完整报告",
+        "href": "/reports"
+      },
+      {
+        "text": "回首页",
+        "href": "/"
+      }
+    ],
+    "busy": 0
+  },
+  "handoff": {
+    "elapsed": 13016,
+    "body": "← 首页\n转人工示例数据，待审核\n对话\n\n人工服务单草稿已由助手填好，提交前需要你确认；24 小时未确认会自动失效。\n\n新建设备问题服务单\n新建数据问题服务单\n刷新状态\n\n加载中…\n\n非服务时段可留言或预约回电；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。",
+    "buttons": [
+      {
+        "text": "新建设备问题服务单",
+        "disabled": false
+      },
+      {
+        "text": "新建数据问题服务单",
+        "disabled": false
+      },
+      {
+        "text": "刷新状态",
+        "disabled": false
+      }
+    ],
+    "links": [
+      {
+        "text": "← 首页",
+        "href": "/"
+      },
+      {
+        "text": "对话",
+        "href": "/chat"
+      }
+    ],
+    "busy": 0
+  }
+}
