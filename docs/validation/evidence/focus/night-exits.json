@@ -1,0 +1,47 @@
+{
+  "body": "← 首页\n夜间通道示例数据，待审核\n转人工\n\n夜间只做简短回答，不展开解释、不推课程；回答末尾固定一句就医提示。\n\n夜间可以做什么\n\n夜间简短时段 23:00–06:00\n\n漏气多数是面罩没有贴合。\n\n· 先把头带调到能塞进一根手指的松紧，重新戴一次。\n\n如持续不适请及时就医。\n\n重新描述\n转人工\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n漏气\n憋闷\n口干\n面罩压迫\n发送\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。",
+  "buttons": [
+    "夜间可以做什么",
+    "重新描述",
+    "漏气",
+    "憋闷",
+    "口干",
+    "面罩压迫",
+    "发送"
+  ],
+  "links": [
+    {
+      "text": "← 首页",
+      "href": "/"
+    },
+    {
+      "text": "转人工",
+      "href": "/handoff?sessionId=s-night-R5fivb"
+    },
+    {
+      "text": "转人工",
+      "href": "/handoff?sessionId=s-night-R5fivb&topic=urgent_symptom"
+    }
+  ],
+  "exits": [
+    {
+      "tag": "A",
+      "text": "转人工",
+      "href": "/handoff?sessionId=s-night-R5fivb"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "重新描述",
+      "href": null
+    },
+    {
+      "tag": "A",
+      "text": "转人工",
+      "href": "/handoff?sessionId=s-night-R5fivb&topic=urgent_symptom"
+    }
+  ],
+  "rephrase": {
+    "input": "漏气",
+    "posts": 0
+  }
+}

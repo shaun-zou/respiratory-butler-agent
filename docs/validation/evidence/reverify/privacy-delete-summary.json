@@ -1,0 +1,77 @@
+{
+  "sessions": {
+    "rowsBefore": 2,
+    "text": "← 对话\n会话管理示例数据，待审核\n首页\n\n口干\n\n2026/12/18 16:07:00 · 2 条消息 · 提示级别：LB-1\n\n会话编号 s-audit-del2\n\n删除\n\n这周趋势怎么样\n\n2026/12/18 16:07:00 · 4 条消息 · 提示级别：LB-1\n\n会话编号 s-audit-del1\n\n删除\n清空全部会话\n\n删除立即生效且不可恢复；人工服务单不会随会话删除，仍可在转人工页查看。\n\n继续对话",
+    "cancel": {
+      "dialogMsg": "删除后不可恢复，确认删除这段会话？",
+      "rowsAfter": 2,
+      "deletes": 0
+    },
+    "confirm": {
+      "dialogMsg": "删除后不可恢复，确认删除这段会话？",
+      "rowsAfter": 1,
+      "deletes": 1,
+      "notice": "已删除，上下文下一轮立即剔除。"
+    },
+    "ticketKept": {
+      "tickets": 1,
+      "id": "T-mxspg2zw-5drc"
+    }
+  },
+  "clearAll": {
+    "cancelRows": 1,
+    "deletes": 1,
+    "confirmRows": 0,
+    "empty": 1
+  },
+  "profile": {
+    "cancelPosts": 0,
+    "editingAfterCancel": 0,
+    "save": {
+      "posts": 1,
+      "notice": "已保存，旧版本保留可回滚。",
+      "rollbackEnabled": false
+    }
+  },
+  "privacyConsent": {
+    "before": [
+      "必需，不可关",
+      "已授权",
+      "已撤回",
+      "已撤回"
+    ],
+    "after": [
+      "必需，不可关",
+      "已撤回",
+      "已撤回",
+      "已撤回"
+    ],
+    "patches": 1,
+    "patchBody": "{\"key\":\"reminder_push\",\"granted\":false}",
+    "notice": "已撤回，依赖该授权的功能与分享链接立即失效。",
+    "restored": [
+      "必需，不可关",
+      "已撤回",
+      "已撤回",
+      "已授权"
+    ],
+    "coreDisabled": true
+  },
+  "accountDelete": {
+    "disabledBefore": true,
+    "checkbox": false,
+    "enabledAfter": true,
+    "body": "← 设置\n隐私与授权示例数据，待审核\n首页\n\n已删除本机数据。健康数据已全部删除，仅保留一条不含健康数据的注销留痕，用于阻止空库自动补种子。\n\n逐项授权\n\n设备数据读取\n\n读取呼吸机遥测，用于晨间摘要、报告与复诊材料。\n\n必需，不可关\n\n提醒与推送\n\n按提醒策略发送就绪提醒、周报与关怀消息。\n\n已授权\n\n第三方血氧 / 心率\n\n授权后才读取第三方设备数据；未授权不做任何后台读取。\n\n已撤回\n\n撤回后血氧联动关闭，已接入的第三方数据不再读取。\n\n家人共享摘要\n\n生成坚持记录分享卡给家人；撤回后已发出的链接立即失效。\n\n已撤回\n\n撤回后家人分享链接立即失效，家人视角不再可见。\n\n家人共享链接：未启用或已失效（当前 0 条）。\n\n数据导出\n\n范围：画像与设置、全部会话消息、近 30 夜治疗夜指标、转人工工单与判定留痕（不含设备原始波形）。\n\n当前含 0 条对话消息、0 张人工服务单、0 段设备记录。\n\n导出 JSON\n注销与删除\n\n范围：遥测原始段、治疗夜、基线、事件与提醒记录、对话消息、画像与授权、工单、埋点与判定留痕；删除后业务侧不可恢复，审计仅保留不含健康明细的最短留痕。\n\n我知道删除后不可恢复，确认删除本机账号数据。\n注销并删除数据\n\n删除立即生效，不做回收站；设备原始分段、派生夜指标与设备绑定会一并删除，仅保留一条不含健康数据的注销留痕。\n\n授权撤回立即生效；安全类提示与声明不会因撤回而关闭。",
+    "notice": "已删除本机数据。健康数据已全部删除，仅保留一条不含健康数据的注销留痕，用于阻止空库自动补种子。",
+    "after": {
+      "sessionsCount": 0,
+      "morningEmpty": true,
+      "handoffTickets": 0,
+      "privacyCounts": {
+        "messages": 0,
+        "handoffs": 0,
+        "segments": 0
+      }
+    }
+  }
+}

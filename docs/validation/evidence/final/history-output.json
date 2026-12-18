@@ -1,0 +1,26 @@
+{
+  "n": 2,
+  "info": [
+    {
+      "i": 0,
+      "buttons": 0,
+      "links": 0,
+      "spans": [
+        "照这个做",
+        "转人工"
+      ]
+    },
+    {
+      "i": 1,
+      "buttons": 1,
+      "links": 1,
+      "spans": []
+    }
+  ],
+  "before": 2,
+  "exists": 1,
+  "afterOld": 2,
+  "userCount": 2,
+  "latestExists": 1,
+  "latestUrl": "http://127.0.0.1:3111/reports/visit-pack?cohort=PB-2"
+}

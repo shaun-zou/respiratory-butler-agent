@@ -1,0 +1,120 @@
+{
+  "/chat?night=1": {
+    "path": "/chat?night=1",
+    "triggers": 1,
+    "panelsBefore": 0,
+    "panelsAfterOneClick": 1,
+    "triggersAfter": 1,
+    "requestsOnOpen": 0,
+    "panelsAfterSecondClick": 0,
+    "startAction": {
+      "panels": 0,
+      "requests": 0,
+      "focused": "继续问…"
+    },
+    "handoff": {
+      "requests": [
+        {
+          "url": "http://127.0.0.1:3111/api/handoff",
+          "method": "POST",
+          "type": "fetch"
+        },
+        {
+          "url": "http://127.0.0.1:3111/api/handoff?sessionId=s-R5fivb",
+          "method": "GET",
+          "type": "fetch"
+        }
+      ],
+      "url": "http://127.0.0.1:3111/handoff?sessionId=s-R5fivb&ticket=T-mxt5440h-cuxd",
+      "handoffPosts": 1
+    }
+  },
+  "/night": {
+    "path": "/night",
+    "triggers": 1,
+    "panelsBefore": 0,
+    "panelsAfterOneClick": 1,
+    "triggersAfter": 1,
+    "requestsOnOpen": 0,
+    "panelsAfterSecondClick": 0,
+    "startAction": {
+      "panels": 0,
+      "requests": 0,
+      "focused": "说一句就好…"
+    },
+    "handoff": {
+      "requests": [
+        {
+          "url": "http://127.0.0.1:3111/api/handoff?sessionId=s-night-R5fivb",
+          "method": "GET",
+          "type": "fetch"
+        }
+      ],
+      "url": "http://127.0.0.1:3111/handoff?sessionId=s-night-R5fivb&topic=night",
+      "handoffPosts": 0
+    }
+  },
+  "emptyCard": {
+    "cardCount": 1,
+    "autoFocus": {
+      "placeholder": "继续问…",
+      "tag": "INPUT",
+      "input": ""
+    },
+    "example": true,
+    "userBubbles": 0,
+    "panels": 0,
+    "requests": [],
+    "chatPosts": 0
+  },
+  "handoff": {
+    "h1": [
+      "人工服务示例数据，待审核"
+    ],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "人工服务示例数据，待审核"
+      }
+    ],
+    "body": "← 首页\n人工服务示例数据，待审核\n对话\n\n这个问题需要人工协助。当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 24 小时。\n\n人工服务单草稿已由助手填好，提交前需要你确认；24 小时未确认会自动失效。\n\n非服务时段：当前为非服务时段（每日 9:00–21:00），可先留言或预约回电，我们会在下一个服务时段回复；紧急情况请拨打 120。\n\n新建设备问题服务单\n新建数据问题服务单\n刷新状态\n\n人工服务单\n\n服务单 T-mxt54a9j-1e7t · 用户主动转人工 · 常规 · 2026/12/18 23:25:44\n\n待你确认\n排队提示\n确认后开始排队\n建议动作\n人工了解诉求并给出下一步\n查看已带过去的信息\n\n当前为非服务时段，只可留言或预约回电；下一个服务时段会有人跟进。紧急情况请拨打 120。\n\n不用\n留言（坐席会看到，不必重复描述）提交留言\n预约回电\n尽快\n今天下午\n今天晚上\n明天上午\n登记回电\n\n非服务时段可留言或预约回电；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。",
+    "buttons": [
+      "新建设备问题服务单",
+      "新建数据问题服务单",
+      "刷新状态",
+      "不用",
+      "提交留言",
+      "登记回电"
+    ],
+    "zhuanHeading": [],
+    "renwuCount": 2,
+    "zhuanCount": 1,
+    "confirmButtons": []
+  },
+  "history": {
+    "cards": 2,
+    "oldExists": 1,
+    "oldButtons": 0,
+    "oldLinks": 0,
+    "latestButtons": 2,
+    "latestLinks": 0,
+    "afterOldPosts": 2,
+    "oldDelta": 0,
+    "userCount": 2,
+    "latestExitExists": 1,
+    "latestAction": {
+      "input": "这周趋势怎么样",
+      "delta": 0,
+      "focus": "继续问…"
+    }
+  },
+  "nightExits": {
+    "rephrase": 1,
+    "handoff": 0,
+    "rephraseAction": {
+      "input": "漏气",
+      "focus": "说一句就好…",
+      "posts": 0
+    }
+  }
+}
