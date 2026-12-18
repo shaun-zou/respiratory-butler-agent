@@ -48,32 +48,27 @@ export interface NightEntriesProps {
   onSelect: (id: 'symptom' | 'handoff') => void
   triggerLabel?: string
   panelId: string
-  /** 触发按钮由外部提供时只渲染面板 */
-  hideTrigger?: boolean
 }
 
-/** 夜间安全入口 + 页内面板：不产生任何页面跳转 */
+/** 夜间安全入口 + 页内面板：不产生任何页面跳转；整页只允许一个实例（唯一入口） */
 export function NightEntries({
   open,
   onToggle,
   onSelect,
   triggerLabel = NIGHT_PANEL_TITLE,
   panelId,
-  hideTrigger = false,
 }: NightEntriesProps) {
   return (
     <div className="w-full">
-      {hideTrigger ? null : (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={onToggle}
-          className="inline-flex min-h-touch min-w-touch items-center justify-center rounded border border-night-line bg-night-surface px-3 text-meta text-night-text"
-        >
-          {triggerLabel}
-        </button>
-      )}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="inline-flex min-h-touch min-w-touch items-center justify-center rounded border border-night-line bg-night-surface px-3 text-meta text-night-text"
+      >
+        {triggerLabel}
+      </button>
       {open ? (
         <div
           id={panelId}

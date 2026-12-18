@@ -77,14 +77,53 @@ describe('夜间入口：页内面板，无死链', () => {
     const dayBlock = CHAT_SRC.slice(dayAt, dayAt + 400)
     expect(dayBlock).toContain('/capabilities')
     expect(dayBlock).toContain('/sessions')
-    // 夜间空态按钮改为打开面板，不是跳转
-    expect(CHAT_SRC).toContain("label: '夜间可以做什么', onClick: () => setNightPanelOpen(true)")
+    // 夜间空态按钮改为输入引导（输入引导）：只聚焦输入 + 一句示例，不发消息、不开面板
+    expect(CHAT_SRC).toContain("label: '直接说哪里不舒服', onClick: guideNightInput")
+    expect(CHAT_SRC).not.toContain("label: '夜间可以做什么', onClick: () => setNightPanelOpen(true)")
   })
 
   it('夜间页也提供「夜间可以做什么」入口，转人工带 topic=night', () => {
     expect(NIGHT_SRC).toContain('<NightEntries')
     expect(NIGHT_SRC).toContain('night-entries-page')
     expect(NIGHT_SRC).toContain('topic=night')
+  })
+})
+
+describe('夜间入口唯一：一次点击只开一个面板、只产生一次动作', () => {
+  const ENTRIES_SRC = readFileSync(join(process.cwd(), 'src/components/NightEntries.tsx'), 'utf8')
+
+  it('对话页只渲染一个 NightEntries，空态不再渲染第二份面板', () => {
+    expect(CHAT_SRC.match(/<NightEntries/g) ?? []).toHaveLength(1)
+    expect(CHAT_SRC).toContain('panelId="night-entries-header"')
+    expect(CHAT_SRC).not.toContain('night-entries-empty')
+  })
+
+  it('夜间页同样只有一个入口', () => {
+    expect(NIGHT_SRC.match(/<NightEntries/g) ?? []).toHaveLength(1)
+    expect(NIGHT_SRC).toContain('panelId="night-entries-page"')
+  })
+
+  it('组件不再提供只渲染面板的旁路，一个实例只产出一个面板', () => {
+    // 曾经 chat 页用 hideTrigger 再渲染一份面板，导致同页两个面板
+    expect(ENTRIES_SRC).not.toContain('hideTrigger')
+    expect(ENTRIES_SRC.match(/role="group"/g) ?? []).toHaveLength(1)
+    expect(ENTRIES_SRC.match(/aria-label=\{NIGHT_PANEL_TITLE\}/g) ?? []).toHaveLength(1)
+  })
+
+  it('空态按钮是输入引导：只聚焦输入并给一句示例，不发送、不调接口、不开面板', () => {
+    expect(CHAT_SRC).toContain('function guideNightInput()')
+    expect(CHAT_SRC).toContain('setInputExample(')
+    expect(CHAT_SRC).toContain('inputRef.current?.focus()')
+    const fn = CHAT_SRC.slice(
+      CHAT_SRC.indexOf('function guideNightInput()'),
+      CHAT_SRC.indexOf('function applyAdvice'),
+    )
+    expect(fn).not.toContain('send(')
+    expect(fn).not.toContain('fetch(')
+    expect(fn).not.toContain('setNightPanelOpen')
+    // 示例句会渲染到输入框上方，带「示例数据，待审核」标注
+    expect(CHAT_SRC).toContain('{inputExample}')
+    expect(CHAT_SRC).toContain('setInputExample(null)')
   })
 })
 

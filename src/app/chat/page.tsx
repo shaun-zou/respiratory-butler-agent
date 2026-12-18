@@ -74,6 +74,8 @@ function ChatInner() {
   const [nightPanelOpen, setNightPanelOpen] = useState(false)
   /** 「重新描述」提示：聚焦/回填输入，不产生一轮重复回答 */
   const [rephraseHint, setRephraseHint] = useState<string | null>(null)
+  /** 夜间空态「直接说哪里不舒服」：只给一句示例并聚焦，不发送、不调接口 */
+  const [inputExample, setInputExample] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const reactId = useId()
   const [sessionId, setSessionId] = useState(() => `s-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`)
@@ -168,6 +170,7 @@ function ChatInner() {
     if (!text.trim()) return
     if (nextCohort !== cohort) setCohort(nextCohort)
     setRephraseHint(null)
+    setInputExample(null)
     setTurns((t) => [...t, { role: 'user', text }])
     setInput('')
     setLoading(true)
@@ -260,6 +263,15 @@ function ChatInner() {
     setRephraseHint(
       '没关系，重新描述就行：是漏气、憋闷、口干、面罩不舒服，还是机器响/连不上？也可以直接转人工。',
     )
+    requestAnimationFrame(() => inputRef.current?.focus())
+  }
+
+  /**
+   * 夜间空态「直接说哪里不舒服」：输入引导，不是抽屉入口。
+   * 只聚焦输入框并给一句示例，不发消息、不调接口、不打开「夜间可以做什么」面板。
+   */
+  function guideNightInput() {
+    setInputExample('可以这样说：昨晚面罩一直漏气，醒来嗓子干。')
     requestAnimationFrame(() => inputRef.current?.focus())
   }
 
@@ -503,28 +515,12 @@ function ChatInner() {
               text="先说一句就行，或者看看我能做什么。"
               action={
                 nightMode
-                  ? { label: '夜间可以做什么', onClick: () => setNightPanelOpen(true) }
+                  ? // 输入引导：只聚焦输入并给一句示例，不打开任何面板
+                    { label: '直接说哪里不舒服', onClick: guideNightInput }
                   : { label: '看看你能做什么', href: '/capabilities' }
               }
               secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
             />
-            {nightMode && nightPanelOpen ? (
-              <NightEntries
-                open={nightPanelOpen}
-                panelId="night-entries-empty"
-                triggerLabel="夜间可以做什么"
-                hideTrigger
-                onToggle={() => setNightPanelOpen((v) => !v)}
-                onSelect={(id) => {
-                  setNightPanelOpen(false)
-                  if (id === 'handoff') {
-                    void openHandoff()
-                    return
-                  }
-                  requestAnimationFrame(() => inputRef.current?.focus())
-                }}
-              />
-            ) : null}
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -650,6 +646,13 @@ function ChatInner() {
         {stage ? <p className="text-sm text-ink-600">{stage}</p> : null}
         {loading && !stage && streamingText === null ? <p className="text-sm text-ink-600">生成中…</p> : null}
       </div>
+
+      {inputExample ? (
+        <p className="mt-2 text-meta text-ink-600">
+          {inputExample}
+          <PlaceholderBadge />
+        </p>
+      ) : null}
 
       {rephraseHint ? (
         <p className="mt-2 text-meta text-ink-600">

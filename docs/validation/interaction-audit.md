@@ -253,3 +253,47 @@ node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元�
 ```
 
 仍未覆盖（不计为通过，保持 BLOCKED）：**真实打印对话框的物理页数与分页位置**（现为「打印 HTML 估算 ≤2 页 + 打印态 DOM 高度 ≈1.64 页」）、12s 断网/5xx 注入的真实等待时长与提示、真实手指点击对 44pt 命中区的主观可用性、读屏软件朗读顺序。
+
+## 11. 用户反馈修复（第四轮：夜间入口重复 / 转人工标题重名）
+
+### 11.1 夜间入口重复（`/chat?night=1`）
+
+真实浏览器（CDP）量测确认了根因：`src/app/chat/page.tsx` **同时挂了两份 `<NightEntries>`**——顶栏黑色胶囊（`panelId="night-entries-header"`）与空态卡内的 `hideTrigger` 面板（`panelId="night-entries-empty"`），二者共用 `nightPanelOpen`，所以一次点击会同时展开两个面板；空态卡的主按钮又指向同一个 `setNightPanelOpen(true)`，于是同一页出现两个「夜间可以做什么」入口。
+
+修复：
+
+| 项 | 修复前 | 修复后 |
+|---|---|---|
+| 入口数量 | 2（黑色胶囊 + 空态卡蓝底按钮） | 1（只保留顶栏胶囊） |
+| 面板数量 | 2 个 `role="group"` 同开 | 1 个 |
+| 空态卡主按钮 | 「夜间可以做什么」→ 开面板 | 「直接说哪里不舒服」→ 只聚焦输入框 + 一句示例 |
+| 组件旁路 | `NightEntries` 有 `hideTrigger`（可再渲染一份面板） | 删除该 prop，一个实例只产出一个面板 |
+
+「直接说哪里不舒服」的定位是**输入引导**，与面板项「说说哪里不舒服 / 开始说」（夜间安全三件事）区分：点击后只在输入框上方给「可以这样说：昨晚面罩一直漏气，醒来嗓子干。」并聚焦输入，不发送消息、不调接口、不打开面板。示例句按既有规则标注「示例数据，待审核」。
+
+实测（390 宽，真实 Chrome）：
+
+```
+/chat?night=1 初始      triggers=1 panels=0
+点黑色入口后            triggers=1 panels=1  请求数=0
+点「直接说哪里不舒服」   triggers=1 panels=0  请求数=0  activeElement=INPUT  示例已显示
+/night 初始             triggers=1 panels=0
+```
+
+### 11.2 转人工页标题与动作重名（`/handoff`）
+
+页面 `<h1>`（AppBar 标题）与主按钮同名「转人工」，层级读起来是「转人工 / 转人工」。修复：
+
+- AppBar 标题改为「人工服务」（`<h1>人工服务`），正文不再出现第二个「转人工」标题；
+- 服务单卡片标题由主题标签（可能是「用户主动转人工」）改为中性的「人工服务单」，主题标签下沉到说明行：`服务单 {id} · {topicLabel} · 优先级 · 时间`；
+- 动作按钮仍保留「转人工」（`确认并转人工`）；返回「首页」与顶栏「对话」不变，避免与标题重复。
+
+实测：`h1=["人工服务"]`，正文 `font-medium` 标题只剩 `["人工服务单"]`。
+
+### 11.3 回归测试与门禁
+
+- `tests/ui/night-mode-usability.test.ts`：新增「夜间入口唯一」4 条（chat 只有 1 个 `<NightEntries>`、无 `night-entries-empty`；/night 也只有 1 个；组件无 `hideTrigger` 且只有 1 个 `role="group"`；输入引导不含 `send(`/`fetch(`/`setNightPanelOpen`，示例可清除）；旧断言「空态按钮打开面板」改为「空态按钮是输入引导」。
+- `tests/ui/handoff-heading.test.ts`（新增）：AppBar 标题含「人工服务」且不含「转人工」、正文标题为「人工服务单」、动作仍为「确认并转人工」、返回/顶栏动作不与标题重复。
+- 门禁：`npm test` 119 文件 / 1758 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 均通过。
+
+仍未覆盖：真实手指点击的观感、示例句是否被用户理解（需可用性测试）；面板展开后的真实滚动与遮挡仍以静态/SSR 断言为主。

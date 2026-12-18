@@ -211,7 +211,7 @@ function HandoffInner() {
       <AppBar
         title={
           <>
-            转人工
+            人工服务
             <PlaceholderBadge />
           </>
         }
@@ -336,15 +336,14 @@ function HandoffInner() {
         <section className="rounded-lg border border-line bg-surface p-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-medium">
-                {selected.topicLabel}
-                {selected.mergedCount > 0 ? (
-                  <span className="ml-1 text-meta text-ink-600">已合并 {selected.mergedCount} 次跟进</span>
-                ) : null}
-              </p>
+              {/* 页面标题是「人工服务」，正文卡片标题不再重复「转人工」动作名 */}
+              <p className="text-sm font-medium">人工服务单</p>
               <p className="text-meta text-ink-600">
-                服务单 {selected.id} · {PRIORITY_TEXT[selected.priority] ?? selected.priority} ·{' '}
-                {time(selected.createdAt)}
+                服务单 {selected.id} · {selected.topicLabel} ·{' '}
+                {PRIORITY_TEXT[selected.priority] ?? selected.priority} · {time(selected.createdAt)}
+                {selected.mergedCount > 0 ? (
+                  <span className="ml-1">已合并 {selected.mergedCount} 次跟进</span>
+                ) : null}
               </p>
             </div>
             <span className="rounded bg-surface-2 px-2 py-1 text-meta text-ink-700">
