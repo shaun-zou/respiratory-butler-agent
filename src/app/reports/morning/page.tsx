@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
@@ -9,6 +9,7 @@ import { disclaimerText } from '@/lib/guard/disclaimers'
 import { buildMorningView, type MorningView } from '@/lib/reports/morning-view'
 import type { MorningReportPayload } from '@/lib/reports/morning'
 import type { TraceBundle } from '@/lib/kb/evidence'
+import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 
 /**
  * PG-02 晨间摘要详情（FR-RPT-01/02/07/08/11，AA-4，AC-09）。
@@ -20,6 +21,7 @@ export default function MorningPage() {
   const [error, setError] = useState<string | null>(null)
   /** PG-25：溯源不齐全时本条结论不展示 */
   const [trace, setTrace] = useState<TraceBundle | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     fetch('/api/reports/trace?scope=morning')
@@ -28,38 +30,53 @@ export default function MorningPage() {
       .catch(() => setTrace(null))
   }, [])
 
-  useEffect(() => {
-    fetch('/api/reports/morning')
-      .then(async (res) => {
-        const data = await res.json()
-        if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : '加载失败')
-        if (data.empty) {
-          setEmpty(true)
-          return
-        }
-        setPayload(data as MorningReportPayload)
-      })
-      .catch(() => setError('这次没加载出来，可以稍后再试。'))
+  const load = useCallback(async () => {
+    setError(null)
+    setEmpty(false)
+    setPayload(null)
+    try {
+      const data = await fetchJson<MorningReportPayload & { empty?: boolean }>('/api/reports/morning')
+      if (data.empty) {
+        setEmpty(true)
+        return
+      }
+      setPayload(data)
+    } catch (e) {
+      setError(
+        isSlowLoad(e) ? '网络有点慢，已停止等待。可以重试，或先回首页。' : '这次没加载出来，可以稍后再试。',
+      )
+    }
   }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load, reloadKey])
 
   const view: MorningView | null = payload ? buildMorningView(payload) : null
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           晨间摘要
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="text-sm text-ink-500">
+        <Link href="/reports" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           完整报告
         </Link>
       </header>
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <StateBlock
+          kind="degraded"
+          text={error}
+          action={{ label: '重试', onClick: () => setReloadKey((k) => k + 1) }}
+          secondaryAction={{ label: '回首页', href: '/' }}
+        />
+      ) : null}
 
       {!payload && !error && !empty ? (
         <div className="space-y-3" aria-busy="true">
@@ -95,7 +112,11 @@ export default function MorningPage() {
               {view.metrics.map((metric) => {
                 const key = metric.label === '使用时长' ? 'usage' : metric.label === 'AHI' ? 'ahi' : 'leak'
                 return (
-                  <Link key={metric.label} href={`/reports/metric?m=${key}`} className="block">
+                  <Link
+                    key={metric.label}
+                    href={`/reports/metric?m=${key}`}
+                    className="flex min-h-touch flex-col justify-center"
+                  >
                     <p
                       className={`text-display font-semibold leading-tight ${
                         metric.available ? 'text-ink-900' : 'text-ink-600'
@@ -115,7 +136,7 @@ export default function MorningPage() {
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
               <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 依据不完整，这条结论先不展示。
-                <Link href="/reports/trace?scope=morning" className="ml-1 underline">
+                <Link href="/reports/trace?scope=morning" className="ml-1 inline-flex min-h-touch items-center underline">
                   查看依据
                 </Link>
               </p>

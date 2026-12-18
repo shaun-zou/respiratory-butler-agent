@@ -118,6 +118,35 @@ export function extractCssBlock(css: string, atRule: string): string | null {
   return null
 }
 
+/** 取出文件中的可点击元素开标签（跳过属性里的箭头函数与字符串） */
+function clickableTags(text: string): Array<{ tag: string; name: string }> {
+  const out: Array<{ tag: string; name: string }> = []
+  const re = /<(button|a|Link|summary)\b/g
+  let match: RegExpExecArray | null
+  while ((match = re.exec(text)) !== null) {
+    let i = match.index
+    let depth = 0
+    let quote: string | null = null
+    for (; i < text.length; i += 1) {
+      const ch = text[i]
+      if (quote !== null) {
+        if (ch === quote && text[i - 1] !== '\\') quote = null
+        continue
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch
+        continue
+      }
+      if (ch === '{') depth += 1
+      else if (ch === '}') depth -= 1
+      else if (ch === '>' && depth === 0) break
+    }
+    out.push({ tag: text.slice(match.index, i + 1), name: match[1] ?? '' })
+    re.lastIndex = i + 1
+  }
+  return out
+}
+
 export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
   const problems: string[] = []
   const files = sourceFiles(srcDir)
@@ -159,14 +188,28 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
     }
   }
 
-  // 3) 触控区：可点击元素所在文件必须声明 min-h-touch 令牌
-  const clickable = contents.filter((c) => /<(button|a)\b/.test(c.text) && /\.tsx$/.test(c.f))
-  const touchTargetOk = clickable.every((c) => c.text.includes('min-h-touch'))
-  if (!touchTargetOk) {
-    for (const c of clickable.filter((x) => !x.text.includes('min-h-touch'))) {
-      problems.push(`${c.f} 的可点击元素未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+  // 3) 触控区：每个可点击元素都必须声明 min-h-touch 令牌（≥44pt）
+  const clickable = contents.filter((c) => /<(button|a|Link|summary)\b/.test(c.text) && /\.tsx$/.test(c.f))
+  const touchIssues: string[] = []
+  for (const c of clickable) {
+    for (const { tag, name } of clickableTags(c.text)) {
+      const literal = tag.match(/className="([^"]*)"/)
+      if (literal) {
+        if (!/(^|\s)min-h-touch(\s|$)/.test(literal[1] ?? '')) {
+          touchIssues.push(`${c.f} 的可点击元素（${name}）未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+        }
+      } else if (/className=\{/.test(tag)) {
+        // 动态 class 表达式：要求文件内已声明 min-h-touch 令牌
+        if (!c.text.includes('min-h-touch')) {
+          touchIssues.push(`${c.f} 的可点击元素（${name}）未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+        }
+      } else {
+        touchIssues.push(`${c.f} 的可点击元素（${name}）没有 className，未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
+      }
     }
   }
+  const touchTargetOk = touchIssues.length === 0
+  problems.push(...touchIssues)
 
   // 4) 设计令牌：禁止 arbitrary px 字号与低对比度 slate 文字类
   const tokenIssues: string[] = []

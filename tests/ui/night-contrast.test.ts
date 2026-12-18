@@ -49,6 +49,17 @@ describe('日间首页不出现夜间入口', () => {
     expect(block).toContain('href="/night"')
     expect(block).toContain('夜间不舒服')
   })
+
+  it('/readiness 的夜间通道与首页同一门控', () => {
+    const readiness = src('src/app/readiness/page.tsx')
+    expect(readiness).toContain('const [nightNow, setNightNow] = useState(false)')
+    expect(readiness).toContain('setNightNow(isMinimalMode(new Date()))')
+    const at = readiness.indexOf('{nightNow ? (')
+    expect(at).toBeGreaterThan(0)
+    const block = readiness.slice(at, at + 400)
+    expect(block).toContain('href="/night"')
+    expect(block).toContain('夜间通道')
+  })
 })
 
 describe('夜间页/面板按钮使用夜间 token，无白底白字', () => {

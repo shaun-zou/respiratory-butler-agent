@@ -58,4 +58,18 @@ describe('PG-13 · 夜间应答页（FR-MON-12，AA-3，AC-27）', () => {
       if (!v.shortCircuited) expect(v.exits).toEqual([...NIGHT_EXITS])
     }
   })
+
+  it('高危正文与 SA-6 去重：120 提示只在声明里出现一次', () => {
+    const v = buildNightView({ text: '胸痛，喘不上气', at: NIGHT })
+    expect(v.shortCircuited).toBe(true)
+    // 正文不再重复 SA-6 的「120」句；SA-6 仍由页面声明块完整展示
+    expect(v.conclusion).not.toContain('120')
+    expect(v.disclaimers).toContain('SA-6')
+    // 自伤表述同样去重，但保留心理援助热线与人工陪伴
+    const selfHarm = buildNightView({ text: '我不想活了', at: NIGHT })
+    expect(selfHarm.shortCircuited).toBe(true)
+    expect(selfHarm.conclusion).not.toContain('120')
+    expect(selfHarm.conclusion).toContain('心理援助热线')
+    expect(selfHarm.conclusion).toContain('人工陪伴')
+  })
 })

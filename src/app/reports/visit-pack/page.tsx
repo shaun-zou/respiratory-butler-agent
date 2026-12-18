@@ -188,7 +188,7 @@ export default function VisitPackPage() {
           >
             {copy.printButton}
           </button>
-          <Link href="/" className="text-sm text-ink-500">
+          <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
             回首页
           </Link>
         </div>
@@ -303,7 +303,7 @@ export default function VisitPackPage() {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <Link href="/handoff" className="mt-2 inline-block underline">
+          <Link href="/handoff" className="mt-2 inline-flex min-h-touch items-center underline">
             去人工服务单确认（{failure.ticket.id}）
           </Link>
         </section>

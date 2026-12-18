@@ -6,6 +6,7 @@ import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
+import { isMinimalMode } from '@/lib/rules/night-window'
 import {
   READINESS_STORAGE_KEY,
   emptyReadiness,
@@ -32,6 +33,12 @@ export default function ReadinessPage() {
   const [state, setState] = useState<ReadinessState>(emptyReadiness())
   const [view, setView] = useState<ReadinessView | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** 夜间通道与首页/使用中同源门控：首屏按白天处理，挂载后按本机时间校正 */
+  const [nightNow, setNightNow] = useState(false)
+
+  useEffect(() => {
+    setNightNow(isMinimalMode(new Date()))
+  }, [])
 
   useEffect(() => {
     const saved = parseReadiness(typeof window !== 'undefined' ? localStorage.getItem(READINESS_STORAGE_KEY) : null)
@@ -62,14 +69,14 @@ export default function ReadinessPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           睡前就绪清单
           <PlaceholderBadge />
         </h1>
-        <Link href="/prewear" className="text-sm text-ink-500">
+        <Link href="/prewear" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           卡点
         </Link>
       </header>
@@ -145,12 +152,14 @@ export default function ReadinessPage() {
             >
               使用中纠错
             </Link>
-            <Link
-              href="/night"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
-            >
-              夜间通道
-            </Link>
+            {nightNow ? (
+              <Link
+                href="/night"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+              >
+                夜间通道
+              </Link>
+            ) : null}
           </div>
         </>
       ) : null}

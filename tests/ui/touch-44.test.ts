@@ -1,0 +1,73 @@
+/**
+ * 44pt 触控区（AC-20 / 设计规范 §8.2）。
+ *
+ * 按交互审计清单：按钮、卡片、开关、返回、更多菜单等可点击元素统一 ≥44pt；
+ * 静态门禁逐个元素检查，不再只看「文件里出现过 min-h-touch」。
+ */
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { checkA11y, MIN_TOUCH_PT } from '@/lib/acceptance/a11y'
+
+function src(path: string): string {
+  return readFileSync(join(process.cwd(), path), 'utf8')
+}
+
+/** 审计清单里 15 个页面的顶栏/返回/更多等入口 */
+const PAGES = [
+  'src/app/page.tsx',
+  'src/app/chat/page.tsx',
+  'src/app/night/page.tsx',
+  'src/app/handoff/page.tsx',
+  'src/app/setup/page.tsx',
+  'src/app/readiness/page.tsx',
+  'src/app/prewear/page.tsx',
+  'src/app/using/page.tsx',
+  'src/app/capabilities/page.tsx',
+  'src/app/sessions/page.tsx',
+  'src/app/messages/page.tsx',
+  'src/app/settings/profile/page.tsx',
+  'src/app/settings/privacy/page.tsx',
+  'src/app/reports/page.tsx',
+  'src/app/reports/morning/page.tsx',
+  'src/app/reports/metric/page.tsx',
+  'src/app/reports/trace/page.tsx',
+  'src/app/reports/visit-pack/page.tsx',
+  'src/app/disclaimer/page.tsx',
+  'src/app/disconnect/page.tsx',
+] as const
+
+describe('44pt 触控区', () => {
+  it('静态门禁：所有可点击元素都声明 min-h-touch', () => {
+    const result = checkA11y()
+    expect(MIN_TOUCH_PT).toBe(44)
+    expect(result.touchTargetOk).toBe(true)
+    expect(result.problems.filter((p) => p.includes('min-h-touch'))).toHaveLength(0)
+  })
+
+  it('页面顶栏的返回 / 首页 / 对话等文本链接都补到 44pt', () => {
+    for (const page of PAGES) {
+      const text = src(page)
+      for (const match of text.match(/<Link[\s\S]*?>/g) ?? []) {
+        if (match.includes('min-h-touch')) continue
+        // 允许动态 class 表达式，交由上面的逐元素门禁判定
+        expect(match, `${page} 有未补 44pt 的 Link`).toMatch(/className=\{/)
+      }
+    }
+    // 页内导航链接统一为 min-h-touch 行内点击区（其余页面走 AppBar，另行覆盖）
+    const navLinks = PAGES.filter((p) => src(p).includes('inline-flex min-h-touch items-center text-sm text-ink-500'))
+    expect(navLinks.length).toBeGreaterThanOrEqual(12)
+  })
+
+  it('小尺寸筛选按钮与折叠标题不再是 28pt 高', () => {
+    // 断网纠错页的日期筛选
+    expect(src('src/app/disconnect/page.tsx')).toContain('inline-flex min-h-touch items-center rounded border px-2 text-meta')
+    // 转人工页的工单切换与「查看已带过去的信息」
+    expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch items-center rounded border px-2')
+    expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch cursor-pointer items-center')
+    // 报告页的「依据 / 回首页」与晨间指标卡
+    expect(src('src/app/reports/page.tsx')).toContain('className="inline-flex min-h-touch items-center"')
+    expect(src('src/app/reports/morning/page.tsx')).toContain('flex min-h-touch flex-col justify-center')
+  })
+})

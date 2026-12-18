@@ -30,9 +30,13 @@ export default function ReportsPage() {
           周报
           <PlaceholderBadge />
         </h1>
-        <div className="flex gap-3 text-sm text-ink-500">
-          <Link href="/reports/trace?scope=weekly">依据</Link>
-          <Link href="/">回首页</Link>
+        <div className="flex flex-wrap gap-3 text-sm text-ink-500">
+          <Link href="/reports/trace?scope=weekly" className="inline-flex min-h-touch items-center">
+            依据
+          </Link>
+          <Link href="/" className="inline-flex min-h-touch items-center">
+            回首页
+          </Link>
         </div>
       </header>
 

@@ -77,14 +77,14 @@ export default function DisconnectPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           昨夜摘机
           <PlaceholderBadge />
         </h1>
-        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="text-sm text-ink-500">
+        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="inline-flex min-h-touch items-center text-sm text-ink-500">
           转人工
         </Link>
       </header>
@@ -105,7 +105,7 @@ export default function DisconnectPage() {
               key={d}
               type="button"
               onClick={() => void load(d)}
-              className={`rounded border px-2 py-1 text-meta ${
+              className={`inline-flex min-h-touch items-center rounded border px-2 text-meta ${
                 d === night ? 'border-brand-700 text-ink-900' : 'border-line text-ink-500'
               }`}
             >

@@ -15,6 +15,7 @@ import {
 } from '@/lib/scenarios/aa3-night'
 import { MINIMAL_END_HOUR, MINIMAL_START_HOUR, isMinimalMode } from '@/lib/rules/night-window'
 import { isNightGreeting } from '@/lib/chat/night-greeting'
+import { disclaimerText } from '@/lib/guard/disclaimers'
 
 export const NIGHT_WINDOW_LABEL = `夜间简短时段 ${MINIMAL_START_HOUR}:00–0${MINIMAL_END_HOUR}:00`
 
@@ -61,6 +62,26 @@ function twoExits(exits: readonly string[]): string[] {
   return list.slice(0, 2)
 }
 
+/**
+ * 高危正文去重（AC-27）。
+ *
+ * L0 首句与 SA-6 完全一致，而夜间页另有 SA-6 置顶块；正文里再留同一句，
+ * 会让「120」在一次回答里出现 2–3 次。这里删掉正文中的重复句与重复号码，
+ * 声明本身仍由 SA-6 完整展示，不缩短、不折叠。
+ */
+export function stripDuplicate120(text: string): string {
+  const sa6 = disclaimerText('SA-6')
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && line !== sa6)
+    .join('\n')
+    .replaceAll(sa6, '')
+    .replaceAll('，或直接拨打 120', '')
+    .replaceAll('或直接拨打 120', '')
+    .trim()
+}
+
 export function buildNightView(input: NightViewInput): NightView {
   const now = input.at ?? new Date()
   const realMinimal = isMinimalMode(now)
@@ -78,10 +99,12 @@ export function buildNightView(input: NightViewInput): NightView {
   const actions = result.advice.filter((a) => a !== NIGHT_FIXED_TAIL)
   // 问候已含 3 句（含 120 提示），不再追加固定就医句，保持 ≤3 句
   const tail = result.shortCircuited || isNightGreeting(input.text) ? null : NIGHT_FIXED_TAIL
+  // 高危跳过极简时，正文与 SA-6 去重，120 提示只保留页面上的 SA-6 一处
+  const conclusion = result.shortCircuited ? stripDuplicate120(result.conclusion) : result.conclusion
 
   return {
     text: result.text,
-    conclusion: result.conclusion,
+    conclusion,
     actions,
     tail,
     exits: twoExits(result.exits),

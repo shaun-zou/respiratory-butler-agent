@@ -9,6 +9,7 @@ import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { NightEntries } from '@/components/NightEntries'
 import { disclaimerText } from '@/lib/guard/disclaimers'
+import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError } from '@/lib/ui/fetch'
 import { isMedicalExit } from '@/lib/chat/medical-advice'
 import { NIGHT_MISS_LIMIT, type NightView } from '@/lib/scenarios/night-view'
 
@@ -42,6 +43,9 @@ export default function NightPage() {
     setRephraseHint(null)
     setLoading(true)
     setError(null)
+    // 慢网兜底：12s 未返回即中止，给「重新描述 / 转人工」出口
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), SLOW_LOAD_MS)
     try {
       const res = await fetch('/api/night/answer', {
         method: 'POST',
@@ -52,6 +56,7 @@ export default function NightPage() {
           previewNight: previewNight,
           consecutiveMisses: misses,
         }),
+        signal: controller.signal,
       })
       const data = await res.json()
       if (!res.ok) throw new Error('这次没生成好')
@@ -59,9 +64,12 @@ export default function NightPage() {
       setView(next)
       setMisses(next.circuitBroken ? misses : next.clarify !== null ? misses + 1 : 0)
       setInput('')
-    } catch {
-      setError('这次没生成好，可以再说一句，或直接转人工。')
+    } catch (e) {
+      setError(
+        isTimeoutError(e) ? SLOW_LOAD_NOTICE : '这次没生成好，可以再说一句，或直接转人工。',
+      )
     } finally {
+      clearTimeout(timer)
       setLoading(false)
     }
   }

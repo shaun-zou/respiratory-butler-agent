@@ -44,3 +44,11 @@ export async function fetchJson<T>(
 export function isSlowLoad(error: unknown): error is SlowLoadError {
   return error instanceof SlowLoadError
 }
+
+/** 统一弱网/超时文案：必须带下一步，不能无限等待 */
+export const SLOW_LOAD_NOTICE = '网络有点慢，已停止等待。可以重试，或直接转人工。'
+
+/** 请求被 AbortController 超时中止 */
+export function isTimeoutError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError'
+}

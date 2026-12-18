@@ -11,6 +11,7 @@ import { StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { refusalTrace } from '@/lib/guard/trace'
 import { timeLabel } from '@/lib/ui/clock'
+import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError } from '@/lib/ui/fetch'
 import { createAutoSendGate, shouldAutoSend } from '@/lib/chat/auto-send'
 import { APPLY_ADVICE_EXIT } from '@/lib/chat/apply-advice'
 import { NightEntries } from '@/components/NightEntries'
@@ -172,6 +173,9 @@ function ChatInner() {
     setLoading(true)
     setStage('已收到 · 正在查你的数据')
     setStreamingText(null)
+    // 慢网兜底：超过 SLOW_LOAD_MS 未完成即中止，不再无限等待
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), SLOW_LOAD_MS)
     try {
       const requestId = `${sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
       const res = await fetch('/api/chat', {
@@ -185,6 +189,7 @@ function ChatInner() {
           cohort: nextCohort,
           ...(action ? { action } : {}),
         }),
+        signal: controller.signal,
       })
       if (!res.ok) throw new Error('请求失败')
 
@@ -229,9 +234,17 @@ function ChatInner() {
           }
         }
       }
-    } catch {
-      setTurns((t) => [...t, { role: 'assistant', text: '这次没生成好，请重新描述。', degraded: 'LLM' }])
+    } catch (e) {
+      setTurns((t) => [
+        ...t,
+        {
+          role: 'assistant',
+          text: isTimeoutError(e) ? SLOW_LOAD_NOTICE : '这次没生成好，请重新描述。',
+          degraded: 'LLM',
+        },
+      ])
     } finally {
+      clearTimeout(timer)
       setLoading(false)
       setStage(null)
       setStreamingText(null)

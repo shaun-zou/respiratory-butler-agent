@@ -209,3 +209,18 @@
 
 仍未覆盖（不计为通过）：真实打印对话框的物理页数（现按同一套打印样式常量估算 ≤2 页）、真实浏览器 320px/1.5 倍字号像素级横向滚动、真实点击注销按钮（接口与真实写库已验证，页面按钮未做浏览器点击）。
 
+## 9. 独立测试报告修复记录 · 第二批（P2/P3）
+
+| 编号 | 问题 | 修复 | 回归测试（证据） |
+|---|---|---|---|
+| B2-6 | 44pt 触控区：审计清单里多页目标不足 44pt | 顶栏返回/首页/对话、报告页「依据/回首页」、指标卡、断网日期筛选、转人工工单切换与「查看已带过去的信息」等统一补 `min-h-touch`；静态门禁从「文件里出现过 min-h-touch」升级为逐元素检查（解析开标签时跳过箭头函数与字符串，避免误判） | `tests/ui/touch-44.test.ts`（3 条：逐元素门禁 `touchTargetOk`、20 页 Link 全覆盖、小按钮与折叠标题 44pt）；`npm run acceptance` 的 AC-20a 同步通过 |
+| B2-7 | 慢网超时：chat/night/sessions 13.5s 后仍无限等待 | 三个入口统一 `AbortController` + `SLOW_LOAD_MS=12s`；超时抛 `AbortError`，页面换 `SLOW_LOAD_NOTICE`（含重试/转人工出口）；会话页改用带超时的 `fetchJson` | `tests/ui/slow-net-retry.test.ts`（6 条：阈值与 AbortError 判定、chat/night 中止接线、会话页 fetchJson + 重试） |
+| B2-8 | 5xx：sessions/messages/morning 无重试；handoff 直接显示服务端 `boom` | 三个页面改用 `fetchJson`，错误态给「重试」与备用出口；handoff 的 GET/PATCH/POST 不再透出服务端原文，统一给可读说明 + 重试 + 回到对话 | 同上：messages/morning `fetchJson` + 重试断言；handoff 无 `d.error`、含可读错误与两个出口 |
+| B2-9 | `/readiness` 白天仍露出「夜间通道」 | 与首页/`/using` 同一门控：首屏按白天处理，挂载后用 `isMinimalMode(new Date())` 校正，非夜间不渲染 | `tests/ui/night-contrast.test.ts` 新增 1 条：门控变量、时段校正、`href="/night"` 在 `nightNow` 块内 |
+| B2-10 | 夜间高危回答重复 120 提示 2–3 次 | 新增 `stripDuplicate120`：高危正文去掉与 SA-6 重复的句子及「或直接拨打 120」从句；SA-6 仍由页面置顶声明完整展示（不缩短、不折叠），出口「拨打 120」保留 | `tests/scenarios/night-view.test.ts` 新增 1 条：胸痛/自伤两种高危 `conclusion` 不含 120，`disclaimers` 仍含 SA-6，自伤保留心理援助热线与人工陪伴 |
+
+第二批门禁：`npm test` 118 文件 / 1735 条通过；`npm run typecheck` 通过；`npm run acceptance` P0 门禁通过；`npm run build` 通过。
+
+仍未覆盖（不计为通过）：真实浏览器里 12s 断网/5xx 注入的实际等待与提示、真实点击 44pt 目标的命中区、夜间高危在真实设备上的视觉重复度（正文去重已由单测锁定）。
+
+

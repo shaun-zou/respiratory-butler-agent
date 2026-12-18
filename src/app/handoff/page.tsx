@@ -9,6 +9,7 @@ import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { HandoffTranscript } from '@/components/HandoffTranscript'
 import { StateBlock } from '@/components/cards'
+import { isSlowLoad } from '@/lib/ui/fetch'
 import type { ServiceWindowState } from '@/lib/handoff/service-window'
 
 interface SlaView {
@@ -109,10 +110,12 @@ function HandoffInner() {
 
   const load = useCallback(async () => {
     setLoading(true)
+    setError(null)
     try {
       const res = await fetch(`/api/handoff?sessionId=${encodeURIComponent(sessionId)}`)
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error ?? '加载失败')
+      const d = await res.json().catch(() => ({}))
+      // 5xx / 非 JSON 不直接把服务端原文摊给用户，统一给可读说明与出口
+      if (!res.ok) throw new Error('服务暂时不可用')
       const list = (d.tickets ?? []) as TicketView[]
       setTickets(list)
       setService((d.serviceWindow ?? null) as ServiceWindowState | null)
@@ -123,7 +126,11 @@ function HandoffInner() {
         await createDraft('user_request')
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : '加载失败')
+      setError(
+        isSlowLoad(e)
+          ? '网络有点慢，已停止等待。可以重试，或先在对话里继续。'
+          : '这次没加载出来，可以重试，或先在对话里继续。',
+      )
     } finally {
       setLoading(false)
     }
@@ -139,35 +146,43 @@ function HandoffInner() {
 
   async function patch(id: string, body: Record<string, unknown>, okText: string) {
     setError(null)
-    const res = await fetch(`/api/handoff/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    const d = await res.json()
-    if (!res.ok) {
-      setError(typeof d.error === 'string' ? d.error : '操作失败')
-      return
+    try {
+      const res = await fetch(`/api/handoff/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError('这一步没成功，可以重试；也可以先在对话里继续。')
+        return
+      }
+      replace(d.ticket as TicketView)
+      setNotice(okText)
+    } catch {
+      setError('这一步没成功，可以重试；也可以先在对话里继续。')
     }
-    replace(d.ticket as TicketView)
-    setNotice(okText)
   }
 
   async function createDraft(topic: string) {
     setError(null)
-    const res = await fetch('/api/handoff', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ sessionId, topic, trigger: 'user', priority: 'normal' }),
-    })
-    const d = await res.json()
-    if (!res.ok) {
-      setError(typeof d.error === 'string' ? d.error : '创建失败')
-      return
+    try {
+      const res = await fetch('/api/handoff', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId, topic, trigger: 'user', priority: 'normal' }),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError('这次没建成服务单，可以重试；也可以先在对话里继续。')
+        return
+      }
+      setTickets((list) => [d.ticket as TicketView, ...list])
+      setSelectedId((d.ticket as TicketView).id)
+      setNotice(d.notice)
+    } catch {
+      setError('这次没建成服务单，可以重试；也可以先在对话里继续。')
     }
-    setTickets((list) => [d.ticket as TicketView, ...list])
-    setSelectedId((d.ticket as TicketView).id)
-    setNotice(d.notice)
   }
 
   async function sendMessage(id: string) {
@@ -233,7 +248,24 @@ function HandoffInner() {
         <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {error ? (
-        <p className="rounded border border-action-700/40 bg-action-50 p-3 text-sm text-action-700">{error}</p>
+        <div className="rounded border border-action-700/40 bg-action-50 p-3 text-sm text-action-700">
+          <p>{error}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="min-h-touch rounded border border-action-700 px-3 text-sm text-action-700"
+            >
+              重试
+            </button>
+            <Link
+              href={`/chat?sessionId=${encodeURIComponent(sessionId)}`}
+              className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
+            >
+              回到对话
+            </Link>
+          </div>
+        </div>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -278,7 +310,7 @@ function HandoffInner() {
               key={t.id}
               type="button"
               onClick={() => setSelectedId(t.id)}
-              className={`rounded border px-2 py-1 ${
+              className={`inline-flex min-h-touch items-center rounded border px-2 ${
                 t.id === selected?.id ? 'border-brand-700 text-ink-900' : 'border-line text-ink-500'
               }`}
             >
@@ -330,7 +362,7 @@ function HandoffInner() {
           </dl>
 
           <details className="mt-2 text-meta text-ink-600">
-            <summary className="cursor-pointer">查看已带过去的信息</summary>
+            <summary className="inline-flex min-h-touch cursor-pointer items-center">查看已带过去的信息</summary>
             <HandoffTranscript contextSummary={selected.contextSummary} />
             <pre className="mt-1 whitespace-pre-wrap rounded bg-canvas p-2">
               {String(selected.contextSummary.readable ?? '暂无摘要')}

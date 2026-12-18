@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
+import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import type { MessageCenterView } from '@/lib/monitor/message-center'
 
 /** PG-27 消息中心（FR-MON-07/08/09；AC-11）：提醒历史与当日打扰预算余量。 */
@@ -11,32 +12,43 @@ export default function MessagesPage() {
   const [data, setData] = useState<(MessageCenterView & { settingsHref: string }) | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetch('/api/messages')
-      .then(async (res) => {
-        const d = await res.json()
-        if (!res.ok) throw new Error('加载失败')
-        setData(d as MessageCenterView & { settingsHref: string })
-      })
-      .catch(() => setError('这次没加载出来，可以稍后再试。'))
+  const load = useCallback(async () => {
+    setError(null)
+    try {
+      const d = await fetchJson<MessageCenterView & { settingsHref: string }>('/api/messages')
+      setData(d)
+    } catch (e) {
+      setError(isSlowLoad(e) ? '网络有点慢，已停止等待。可以重试，或先看晨间摘要。' : '这次没加载出来，可以稍后再试。')
+    }
   }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           消息中心
           <PlaceholderBadge />
         </h1>
-        <Link href="/settings/profile" className="text-sm text-ink-500">
+        <Link href="/settings/profile" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           设置
         </Link>
       </header>
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <StateBlock
+          kind="degraded"
+          text={error}
+          action={{ label: '重试', onClick: () => void load() }}
+          secondaryAction={{ label: '看晨间摘要', href: '/reports/morning' }}
+        />
+      ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
           <div className="h-16 animate-pulse rounded-card bg-surface-2" />

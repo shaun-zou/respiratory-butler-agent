@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
+import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import type { SessionSummary } from '@/lib/chat/sessions'
 
 /** PG-26 会话管理（FR-CHAT-09）：历史会话列表、删除、全部清空。 */
@@ -12,26 +13,26 @@ export default function SessionsPage() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  async function load() {
+  const load = useCallback(async () => {
+    setError(null)
     try {
-      const res = await fetch('/api/sessions')
-      const d = await res.json()
-      if (!res.ok) throw new Error('加载失败')
-      setSessions(d.sessions as SessionSummary[])
-    } catch {
-      setError('这次没加载出来，可以稍后再试。')
+      const d = await fetchJson<{ sessions: SessionSummary[] }>('/api/sessions')
+      setSessions(d.sessions)
+    } catch (e) {
+      setError(isSlowLoad(e) ? '网络有点慢，已停止等待。可以重试，或先去对话。' : '这次没加载出来，可以稍后再试。')
     }
-  }
+  }, [])
 
   useEffect(() => {
     void load()
-  }, [])
+  }, [load])
 
   async function remove(sessionId: string) {
     if (!window.confirm('删除后不可恢复，确认删除这段会话？')) return
     setError(null)
-    const res = await fetch(`/api/sessions?sessionId=${encodeURIComponent(sessionId)}`, { method: 'DELETE' })
-    if (!res.ok) {
+    try {
+      await fetchJson(`/api/sessions?sessionId=${encodeURIComponent(sessionId)}`, { method: 'DELETE' })
+    } catch {
       setError('删除失败，可以再试一次。')
       return
     }
@@ -42,8 +43,9 @@ export default function SessionsPage() {
   async function clearAll() {
     if (!window.confirm('清空全部会话消息？删除后不可恢复。')) return
     setError(null)
-    const res = await fetch('/api/sessions?all=1', { method: 'DELETE' })
-    if (!res.ok) {
+    try {
+      await fetchJson('/api/sessions?all=1', { method: 'DELETE' })
+    } catch {
       setError('清空失败，可以再试一次。')
       return
     }
@@ -54,19 +56,26 @@ export default function SessionsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/chat" className="text-sm text-ink-500">
+        <Link href="/chat" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           ← 对话
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           会话管理
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch items-center text-sm text-ink-500">
           首页
         </Link>
       </header>
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <StateBlock
+          kind="degraded"
+          text={error}
+          action={{ label: '重试', onClick: () => void load() }}
+          secondaryAction={{ label: '去对话', href: '/chat' }}
+        />
+      ) : null}
       {notice ? (
         <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
