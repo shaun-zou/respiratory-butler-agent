@@ -12,6 +12,7 @@ import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
 import { useCohortBootstrap } from '@/components/CohortBootstrap'
 import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
+import { persistCohortChoice } from '@/lib/setup/cohort-client'
 import { DEMO_LAPSE_SESSION_ID } from '@/lib/setup/demo-lapse'
 import { QUICK_ASKS } from '@/lib/chat/quick-asks'
 import { isMinimalMode } from '@/lib/rules/night-window'
@@ -94,6 +95,7 @@ function HomeInner() {
   const entry = resolveHomeEntry({
     param: params.get('cohort'),
     cookie: choice,
+    persistedCohort: bootstrap.persistedCohort,
     deviceBound: bootstrap.deviceBound,
     deviceAgeDays: bootstrap.deviceAgeDays,
     demoLapse,
@@ -187,17 +189,19 @@ function HomeInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /** 选「有」：持久化后继续配对；未完成配对前不进入 PB-3 */
-  function chooseHasDevice() {
+  /** 选「有」：cookie + users.cohort 持久化后继续配对；未完成配对前不进入 PB-3 */
+  async function chooseHasDevice() {
     writeChoiceCookie('has')
     setChoice('has')
+    await persistCohortChoice('has')
     router.push('/setup')
   }
 
-  /** 选「没有」：持久化后进入 PB-3 首页，不显示设备待办 */
-  function chooseNoDevice() {
+  /** 选「没有」：cookie + users.cohort 持久化后进入 PB-3 首页，不显示设备待办 */
+  async function chooseNoDevice() {
     writeChoiceCookie('none')
     setChoice('none')
+    await persistCohortChoice('none')
     // 演示强制入口带 ?firstRun=1，选择后清掉参数以免再次弹门
     if (forceFirstRun) router.replace('/')
     else router.refresh()

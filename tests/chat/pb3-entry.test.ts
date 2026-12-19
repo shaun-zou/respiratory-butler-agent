@@ -54,6 +54,18 @@ describe('入口卡：只进对话，不自动发消息', () => {
 })
 
 describe('进入后展示话题选择，点选才发送且只发一次', () => {
+  it('落地 0 消息、0 请求：空 q 在自动发送前返回', () => {
+    // 初始消息列表为空，自动发送被 isConcreteQuestion 拦截后才可能调用 send
+    expect(CHAT).toContain('const [turns, setTurns] = useState<ChatTurn[]>([])')
+    const autoBlock = CHAT.slice(
+      CHAT.indexOf('if (!isConcreteQuestion(initial)) return'),
+      CHAT.indexOf('void send(initial)'),
+    )
+    expect(autoBlock.length).toBeGreaterThan(0)
+    expect(autoBlock).not.toContain('fetch(')
+    expect(autoBlock).not.toContain('void send(')
+  })
+
   it('PB-3 空态渲染话题卡（含原问法），不是直接发送', () => {
     expect(PB3_TOPICS.length).toBeGreaterThanOrEqual(3)
     expect(PB3_TOPICS).toContain(PB3_PROMPT)

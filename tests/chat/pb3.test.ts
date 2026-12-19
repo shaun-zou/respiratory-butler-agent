@@ -82,7 +82,10 @@ describe('对话 cohort：URL 读取、默认 PB-2、透传 /api/chat', () => {
 
   it('对话页从查询参数读 cohort 并随每次请求发送', () => {
     const chat = app('chat/page.tsx')
-    expect(chat).toContain("parseCohort(params.get('cohort'))")
+    // 显式参数优先，缺省按 cookie / users.cohort 兜底（AC-33 跨页不丢）
+    expect(chat).toContain('resolveCohortFallback({')
+    expect(chat).toContain("param: params.get('cohort')")
+    expect(chat).toContain('persisted: bootstrap.persistedCohort')
     expect(chat).toContain('cohort: nextCohort')
   })
 

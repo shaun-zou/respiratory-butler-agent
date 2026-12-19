@@ -181,9 +181,9 @@ export function runPb3Gates(): GateResult[] {
  * AC-33：首次打开分流与 cohort 持久化（6 条通过标准）。
  *
  * 1. 空库无 cookie → 只显示三态门；
- * 2. 选「有」→ 写 cookie 并进 /setup；
- * 3. 选「没有」→ 写 cookie 并进 PB-3；
- * 4. 再次打开不重复询问（cookie 持久化）；
+ * 2. 选「有」→ 写 cookie + users.cohort 并进 /setup；
+ * 3. 选「没有」→ 写 cookie + users.cohort 并进 PB-3；
+ * 4. 再次打开不重复询问（cookie 持久化；cookie 丢失时按 users.cohort 兜底）；
  * 5. 已绑定设备 → 不显示门；
  * 6. ?cohort=PB-3 覆盖 cookie 与设备绑定。
  */
@@ -215,6 +215,14 @@ export function checkAc33(): GateResult {
     deviceBound: true,
     deviceAgeDays: 120,
   })
+  // cookie 丢失但 users.cohort=PB-3：仍按 PB-3，不因种子设备绑定回到 PB-2
+  const persisted = resolveHomeEntry({
+    param: null,
+    cookie: null,
+    persistedCohort: 'PB-3',
+    deviceBound: true,
+    deviceAgeDays: 120,
+  })
   const bound = resolveHomeEntry({
     param: null,
     cookie: null,
@@ -224,6 +232,7 @@ export function checkAc33(): GateResult {
   const overridden = resolveHomeEntry({
     param: 'PB-3',
     cookie: 'has',
+    persistedCohort: 'PB-2',
     deviceBound: true,
     deviceAgeDays: 120,
   })
@@ -233,13 +242,19 @@ export function checkAc33(): GateResult {
     choseHas.gate === 'pairing' &&
       parseChoiceCookie('has') === 'has' &&
       page.includes("writeChoiceCookie('has')") &&
+      page.includes("persistCohortChoice('has')") &&
       page.includes("router.push('/setup')"),
     choseNone.cohort === 'PB-3' &&
       !choseNone.showTodos &&
-      page.includes("writeChoiceCookie('none')"),
+      page.includes("writeChoiceCookie('none')") &&
+      page.includes("persistCohortChoice('none')"),
     reopened.gate === null &&
       layout.includes('await cookies()') &&
-      layout.includes('COHORT_COOKIE'),
+      layout.includes('COHORT_COOKIE') &&
+      layout.includes('loadPersistedCohort') &&
+      persisted.cohort === 'PB-3' &&
+      persisted.gate === null &&
+      persisted.source === 'user',
     bound.gate === null &&
       bound.cohort === 'PB-2' &&
       cohortFromDeviceAge(30) === 'PB-1' &&
@@ -252,14 +267,14 @@ export function checkAc33(): GateResult {
     ? pass(
         'AC-33',
         '首次打开分流与 cohort 持久化',
-        '6/6 通过：空库无 cookie 只显示三态门；选「有」写 cookie 去 /setup；选「没有」写 cookie 进 PB-3；再次打开不重复询问；已绑定不显示门；?cohort=PB-3 覆盖 cookie/绑定',
+        '6/6 通过：空库无 cookie 只显示三态门；选「有」写 cookie 与 users.cohort 去 /setup；选「没有」写 cookie 与 users.cohort 进 PB-3；再次打开不重复询问且 cookie 丢失时按 users.cohort 兜底；已绑定不显示门；?cohort=PB-3 覆盖 cookie/绑定',
       )
     : fail(
         'AC-33',
         '首次打开分流与 cohort 持久化',
         `6 条标准通过 ${passed}/6：${criteria
           .map((ok, i) => `${i + 1}${ok ? '✅' : '❌'}`)
-          .join(' ')}；三态门=${fresh.gate}；选有=${choseHas.gate}；选没有=${choseNone.cohort}；重开=${reopened.gate}；已绑定=${bound.gate}/${bound.cohort}；参数覆盖=${overridden.cohort}`,
+          .join(' ')}；三态门=${fresh.gate}；选有=${choseHas.gate}；选没有=${choseNone.cohort}；重开=${reopened.gate}；落库兜底=${persisted.cohort}/${persisted.source}；已绑定=${bound.gate}/${bound.cohort}；参数覆盖=${overridden.cohort}`,
       )
 }
 

@@ -135,12 +135,37 @@ describe('首页三态门接入', () => {
 
   it('两个选择持久化到 cookie：有 → /setup，没有 → PB-3', () => {
     expect(HOME).toContain("writeChoiceCookie('has')")
+    expect(HOME).toContain("persistCohortChoice('has')")
     expect(HOME).toContain("router.push('/setup')")
     expect(HOME).toContain("writeChoiceCookie('none')")
+    expect(HOME).toContain("persistCohortChoice('none')")
     expect(HOME).toContain('readChoiceCookie()')
     expect(HOME).toContain("entry.gate === 'gate'")
     expect(HOME).toContain('有，去配对')
     expect(HOME).toContain('没有，先了解')
+  })
+
+  it('cookie 丢失时按 users.cohort=PB-3 兜底，设备绑定不覆盖已落库选择', () => {
+    expect(
+      resolveHomeEntry({
+        ...firstOpen,
+        persistedCohort: 'PB-3',
+        deviceBound: true,
+        deviceAgeDays: 120,
+      }),
+    ).toMatchObject({ cohort: 'PB-3', gate: null, showTodos: false, source: 'user' })
+    expect(
+      resolveHomeEntry({ ...firstOpen, persistedCohort: 'PB-2', deviceBound: true, deviceAgeDays: 120 }),
+    ).toMatchObject({ cohort: 'PB-2', gate: null, source: 'device' })
+    expect(
+      resolveHomeEntry({ ...firstOpen, persistedCohort: 'PB-3', forceFirstRun: true }).gate,
+    ).toBe('gate')
+  })
+
+  it('布局服务端读取已落库分群，注入 bootstrap', () => {
+    expect(LAYOUT).toContain('loadPersistedCohort')
+    expect(LAYOUT).toContain('persistedCohort,')
+    expect(HOME).toContain('persistedCohort: bootstrap.persistedCohort')
   })
 
   it('选「有」未配对时只给去配对，不出现 PB-3 空态', () => {

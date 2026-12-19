@@ -23,10 +23,11 @@ import {
   PB3_QUICK_ASK_LABEL,
   PB3_TOPICS,
   isConcreteQuestion,
-  parseCohort,
   resolveExitAction,
   shouldShowSelfCheckNote,
 } from '@/lib/chat/pb3'
+import { useCohortBootstrap } from '@/components/CohortBootstrap'
+import { readChoiceCookie, resolveCohortFallback } from '@/lib/setup/first-run'
 import type { Cohort } from '@/lib/tracking/events'
 
 interface HandoffView {
@@ -59,9 +60,16 @@ interface ChatTurn {
 function ChatInner() {
   const params = useSearchParams()
   const router = useRouter()
+  const bootstrap = useCohortBootstrap()
   const initial = params.get('q') ?? ''
-  /** cohort 由 URL 透传，缺省仍为 PB-2；AR-24 的「先聊聊」会切到 PB-3 */
-  const [cohort, setCohort] = useState<Cohort>(() => parseCohort(params.get('cohort')))
+  /** 显式参数 > 首次选择 cookie > 已落库 users.cohort > PB-2；AR-24 的「先聊聊」会切到 PB-3 */
+  const [cohort, setCohort] = useState<Cohort>(() =>
+    resolveCohortFallback({
+      param: params.get('cohort'),
+      cookie: readChoiceCookie(),
+      persisted: bootstrap.persistedCohort,
+    }),
+  )
   const [input, setInput] = useState(initial)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [loading, setLoading] = useState(false)
