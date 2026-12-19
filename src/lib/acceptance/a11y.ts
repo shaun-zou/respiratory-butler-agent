@@ -63,6 +63,9 @@ export const FORBIDDEN_LAYOUT_CLASSES = ['min-h-screen', 'truncate', 'whitespace
 /** 最小触控尺寸（pt） */
 export const MIN_TOUCH_PT = 44
 
+/** 满足最小触控高度的类：min-h-touch（44pt）或 min-h-input（56pt，输入区统一高度） */
+const TOUCH_HEIGHT_CLASS = /(^|\s)min-h-(touch|input)(\s|$)/
+
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
@@ -206,7 +209,7 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
       const literal = tag.match(/className="([^"]*)"/)
       if (literal) {
         const cls = literal[1] ?? ''
-        if (!/(^|\s)min-h-touch(\s|$)/.test(cls)) {
+        if (!TOUCH_HEIGHT_CLASS.test(cls)) {
           touchIssues.push(`${c.f} 的可点击元素（${name}）未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
         }
         // 44×44：短文本（≤3 字）且没有左右内边距时，宽度会不足 44pt，必须显式 min-w-touch
@@ -245,7 +248,7 @@ export function checkA11y(srcDir = join(process.cwd(), 'src')): A11yCheck {
         continue
       }
       if (literal) {
-        if (!/(^|\s)min-h-touch(\s|$)/.test(literal[1] ?? '')) {
+        if (!TOUCH_HEIGHT_CLASS.test(literal[1] ?? '')) {
           touchIssues.push(`${c.f} 的输入/下拉控件未声明 min-h-touch（≥${MIN_TOUCH_PT}pt）`)
         }
       } else if (/className=\{/.test(tag)) {

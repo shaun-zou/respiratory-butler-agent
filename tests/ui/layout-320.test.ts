@@ -31,7 +31,7 @@ describe('320 宽 + 1.5 倍字号：输入行可伸缩', () => {
     for (const tag of inputs) {
       if (/\bflex-1\b/.test(tag)) expect(tag).toContain('min-w-0')
     }
-    expect(CHAT).toContain('min-h-touch shrink-0 rounded-lg bg-brand-700')
+    expect(CHAT).toContain('min-h-input shrink-0 rounded-lg bg-brand-700')
   })
 
   it('夜间页输入行同样可伸缩，发送按钮固定触控宽度', () => {
@@ -39,7 +39,12 @@ describe('320 宽 + 1.5 倍字号：输入行可伸缩', () => {
     for (const tag of inputTags(NIGHT)) {
       if (/\bflex-1\b/.test(tag)) expect(tag).toContain('min-w-0')
     }
-    expect(NIGHT).toContain('min-h-touch shrink-0 rounded-lg bg-brand-700')
+    expect(NIGHT).toContain('min-h-input shrink-0 rounded-lg bg-brand-700')
+  })
+
+  it('对话与夜间输入区统一 56pt（min-h-input）', () => {
+    expect(CHAT).toContain('className="min-h-input min-w-0 flex-1 rounded-lg')
+    expect(NIGHT).toContain('className="min-h-input min-w-0 flex-1 rounded-lg')
   })
 
   it('对话气泡允许断词，长文本不撑破 320 宽度', () => {

@@ -1,14 +1,15 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Disclaimer } from '@/components/Disclaimer'
 import { StateBlock } from '@/components/cards'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
-import { AppBar, AppBarAction } from '@/components/AppBar'
+import { AppBar } from '@/components/AppBar'
 import { NightEntries } from '@/components/NightEntries'
 import { disclaimerText } from '@/lib/guard/disclaimers'
+import { timeLabel } from '@/lib/ui/clock'
 import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError } from '@/lib/ui/fetch'
 import { isMedicalExit } from '@/lib/chat/medical-advice'
 import { NIGHT_MISS_LIMIT, type NightView } from '@/lib/scenarios/night-view'
@@ -33,8 +34,14 @@ export default function NightPage() {
   /** 「夜间可以做什么」页内面板与「重新描述」五类提示 */
   const [panelOpen, setPanelOpen] = useState(false)
   const [rephraseHint, setRephraseHint] = useState<string | null>(null)
+  /** 夜间顶栏时间：挂载后取本机时间，避免服务端与客户端水合不一致 */
+  const [nowLabel, setNowLabel] = useState<string | null>(null)
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setNowLabel(timeLabel(new Date()))
+  }, [])
 
   async function send(text: string, previewNight = preview) {
     if (!text.trim()) return
@@ -101,21 +108,8 @@ export default function NightPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 bg-night-bg px-4 py-6 text-night-text">
-      <AppBar
-        title={
-          <>
-            夜间通道
-            <PlaceholderBadge />
-          </>
-        }
-        backHref="/"
-        backLabel="首页"
-        right={
-          <AppBarAction href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} label="转人工">
-            转人工
-          </AppBarAction>
-        }
-      />
+      {/* 夜间顶栏：night 变体只显示「夜间 + 时间」，不再给会被守卫 302 的「返回首页」 */}
+      <AppBar title="夜间通道" night timeLabel={nowLabel ?? undefined} />
 
       <p className="text-meta text-night-muted">
         夜间只做简短回答，不展开解释、不推课程；回答末尾固定一句就医提示。
@@ -313,16 +307,24 @@ export default function NightPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="说一句就好…"
-          className="min-h-touch min-w-0 flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-text placeholder:text-night-muted"
+          className="min-h-input min-w-0 flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-text placeholder:text-night-muted"
         />
         <button
           type="submit"
           disabled={loading}
-          className="min-h-touch shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
+          className="min-h-input shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
         >
           {loading ? '…' : '发送'}
         </button>
       </form>
+
+      {/* 明确出口：夜间页没有返回，页尾固定「回到对话」，避免看似可回实际 302 */}
+      <Link
+        href="/chat?night=1"
+        className="inline-flex min-h-touch min-w-touch items-center justify-center self-start rounded border border-night-line bg-night-surface px-4 text-sm text-night-text"
+      >
+        回到对话 ›
+      </Link>
 
       <Disclaimer tone="night" text={disclaimerText('SA-1')} />
     </main>

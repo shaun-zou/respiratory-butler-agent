@@ -473,7 +473,7 @@ function ChatInner() {
 
   return (
     <main
-      className={`mx-auto flex min-h-dvh max-w-md flex-col px-4 py-4${nightMode ? ' night-theme' : ''}`}
+      className={`mx-auto flex h-dvh min-h-dvh max-w-md flex-col px-4 py-4${nightMode ? ' night-theme' : ''}`}
     >
       <AppBar
         title="对话"
@@ -495,6 +495,11 @@ function ChatInner() {
           现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。
         </p>
       ) : null}
+
+      {/* SA-1 常驻：移出 role="log" 滚动区，消息再多也不随对话滚走（方案 §4.4） */}
+      <div className="mt-2 shrink-0">
+        <Disclaimer text={disclaimerText('SA-1', { short: true })} />
+      </div>
 
       <div className="mt-2 flex justify-end gap-3">
         {nightMode ? (
@@ -531,12 +536,11 @@ function ChatInner() {
       </div>
 
       <div
-        className="mt-1 min-w-0 flex-1 space-y-3 overflow-y-auto"
+        className="mt-1 min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto"
         role="log"
         aria-live="polite"
         aria-label="对话消息"
       >
-        <Disclaimer text={disclaimerText('SA-1', { short: true })} />
         {turns.length === 0 && !loading && !stage && !streamingText ? (
           <>
             <StateBlock
@@ -596,7 +600,10 @@ function ChatInner() {
         {turns.map((t, i) =>
           t.role === 'user' ? (
             <div key={i} className="flex justify-end">
-              <p className="min-w-0 max-w-[80%] break-words rounded-lg bg-ink-900 px-3 py-2 text-sm text-white">{t.text}</p>
+              {/* 用户气泡不再用纯黑反白：浅底 + 深字，降低视觉抢眼（方案 §4.4） */}
+              <p className="min-w-0 max-w-[80%] break-words rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink-900">
+                {t.text}
+              </p>
             </div>
           ) : (
             <div key={i} className="space-y-2">
@@ -734,9 +741,9 @@ function ChatInner() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="继续问…"
-          className="min-h-touch min-w-0 flex-1 rounded-lg border border-line-strong px-3 text-sm"
+          className="min-h-input min-w-0 flex-1 rounded-lg border border-line-strong px-3 text-sm"
         />
-        <button type="submit" className="min-h-touch shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white">
+        <button type="submit" className="min-h-input shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white">
           发送
         </button>
       </form>
