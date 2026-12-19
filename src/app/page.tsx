@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { SummaryCard, StateBlock, Section } from '@/components/cards'
+import { Icon } from '@/components/Icon'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morning'
 import { Disclaimer } from '@/components/Disclaimer'
@@ -236,16 +237,16 @@ function HomeInner() {
           <Link
             href="/messages"
             aria-label="消息中心"
-            className="inline-flex min-h-touch min-w-touch items-center justify-center text-body-sm text-ink-600"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
           >
-            🔔
+            <Icon name="bell" />
           </Link>
           <Link
             href="/settings/profile"
             aria-label="设置"
-            className="inline-flex min-h-touch min-w-touch items-center justify-center text-body-sm text-ink-600"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
           >
-            ⚙
+            <Icon name="gear" />
           </Link>
         </div>
       </header>
@@ -258,14 +259,14 @@ function HomeInner() {
           <button
             type="button"
             onClick={chooseHasDevice}
-            className="min-h-touch rounded-control bg-brand-700 px-4 py-3 text-body-sm font-medium text-white"
+            className="min-h-touch rounded-control bg-brand-700 px-4 py-3 text-body-sm font-medium text-white transition-colors duration-[120ms] active:bg-brand-800"
           >
             有，去配对
           </button>
           <button
             type="button"
             onClick={chooseNoDevice}
-            className="min-h-touch rounded-control border border-line-strong px-4 py-3 text-body-sm text-ink-700"
+            className="min-h-touch rounded-control border border-line-strong px-4 py-3 text-body-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
           >
             没有，先了解
           </button>
@@ -350,7 +351,7 @@ function HomeInner() {
               <Link
                 key={option}
                 href={`/chat?q=${encodeURIComponent(option)}`}
-                className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
+                className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
               >
                 {option}
               </Link>
@@ -361,7 +362,7 @@ function HomeInner() {
                   ? `/handoff?sessionId=${demoLapse ? DEMO_LAPSE_SESSION_ID : 's-local'}`
                   : '/handoff'
               }
-              className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-600"
+              className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
             >
               找人工同事
             </Link>
@@ -390,7 +391,7 @@ function HomeInner() {
                 </span>
                 <Link
                   href={todo.href}
-                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-700"
+                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   {todo.action}
                 </Link>
@@ -400,11 +401,11 @@ function HomeInner() {
           <div className="mt-2 flex flex-wrap gap-2">
             {/* 白天不出现夜间入口，避免把日间用户带进夜间通道 */}
             {nightNow ? (
-              <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
+              <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm transition-colors duration-[120ms] active:bg-surface-2">
                 夜间不舒服
               </Link>
             ) : null}
-            <Link href="/setup" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm">
+            <Link href="/setup" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm transition-colors duration-[120ms] active:bg-surface-2">
               配对与自检
             </Link>
           </div>
@@ -419,7 +420,7 @@ function HomeInner() {
                 <Link
                   key={q.prompt}
                   href={`/chat?q=${encodeURIComponent(q.prompt)}`}
-                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
+                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   {q.label}
                   {q.note ? (
@@ -429,7 +430,7 @@ function HomeInner() {
               ))}
           <Link
             href={PB3_QUICK_ASK_HREF}
-            className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
+            className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
           >
             {PB3_QUICK_ASK_LABEL}
           </Link>
@@ -443,7 +444,7 @@ function HomeInner() {
               <li key={c.label}>
                 <Link
                   href={c.href}
-                  className="flex min-h-touch flex-col justify-center rounded border border-line-strong px-2 py-2 text-sm"
+                  className="flex min-h-touch flex-col justify-center rounded border border-line-strong px-2 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   <span className="text-ink-900">{c.label}</span>
                   <span className="text-meta text-ink-600">{c.status}</span>
@@ -471,7 +472,7 @@ function HomeInner() {
         />
         <button
           type="submit"
-          className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-body-sm font-medium text-white"
+          className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-body-sm font-medium text-white transition-colors duration-[120ms] active:bg-brand-800"
         >
           发送
         </button>

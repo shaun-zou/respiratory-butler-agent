@@ -72,12 +72,15 @@ describe('复诊材料页错误边界与空值保护', () => {
     expect(PAGE).toContain('print-only border-t border-line pt-1')
   })
 
-  it('打印版不输出「回首页」链接', () => {
-    // 定位「回首页」这个 Link 的开标签，确认已标 no-print（打印时整段隐藏）
-    const linkAt = PAGE.search(/<Link[^>]*no-print[^>]*>[\s\S]{0,40}回首页/)
-    expect(linkAt).toBeGreaterThan(-1)
-    const openTag = PAGE.slice(linkAt, PAGE.indexOf('>', linkAt) + 1)
-    expect(openTag).toContain('no-print')
-    expect(openTag).toContain('href="/"')
+  it('打印版不输出顶栏返回链接', () => {
+    // 统一 AppBar 后，返回「首页」在顶栏内；整段顶栏标 no-print，打印时隐藏
+    const appBarAt = PAGE.indexOf('<AppBar')
+    expect(appBarAt).toBeGreaterThan(-1)
+    const wrapperAt = PAGE.lastIndexOf('<div className="no-print">', appBarAt)
+    expect(wrapperAt).toBeGreaterThan(-1)
+    const appBarTag = PAGE.slice(appBarAt, PAGE.indexOf('/>', appBarAt))
+    expect(appBarTag).toContain('backHref="/"')
+    expect(appBarTag).toContain('backLabel="首页"')
+    expect(PAGE.slice(wrapperAt, appBarAt)).toContain('no-print')
   })
 })

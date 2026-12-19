@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { parseVisitPackPreview, type VisitPackPreviewState } from '@/lib/scenarios/visit-pack'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
+import { AppBar } from '@/components/AppBar'
+import { Icon } from '@/components/Icon'
 import { SLOW_LOAD_MS, SLOW_LOAD_NOTICE, isTimeoutError } from '@/lib/ui/fetch'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
 
@@ -198,26 +200,52 @@ export default function VisitPackPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-ink-900">
-          {copy.pageTitle}
-          <PlaceholderBadge />
-        </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
-          >
-            {copy.printButton}
-          </button>
-          <Link href="/" className="no-print inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
-            回首页
-          </Link>
-        </div>
-      </header>
+      <div className="no-print">
+        <AppBar
+          title={copy.pageTitle}
+          backHref="/"
+          backLabel="首页"
+          right={
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label={copy.printButton}
+              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
+            >
+              <Icon name="print" />
+            </button>
+          }
+        />
+      </div>
 
-      <p className="text-sm text-ink-600">{copy.subtitle}</p>
+      <p className="text-sm text-ink-600">
+        {copy.subtitle}
+        <PlaceholderBadge />
+      </p>
+
+      {/* 屏幕端 A4 预览骨架：只提示纸面版式，不参与打印与导出 */}
+      <section className="no-print rounded-card border border-line bg-surface p-3" aria-label="A4 打印预览">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-heading text-ink-900">打印预览</h2>
+          <span className="text-meta text-ink-600">A4 · 16mm · 黑白</span>
+        </div>
+        <div className="mx-auto mt-3 w-full max-w-[210mm] rounded-sm border border-line-strong bg-white p-4 shadow-card">
+          <div className="h-3 w-2/3 rounded bg-surface-2" />
+          <div className="mt-1.5 h-2 w-1/3 rounded bg-surface-2" />
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="h-8 rounded bg-surface-2" />
+            <div className="h-8 rounded bg-surface-2" />
+            <div className="h-8 rounded bg-surface-2" />
+          </div>
+          <div className="mt-4 space-y-1.5">
+            <div className="h-2 w-full rounded bg-surface-2" />
+            <div className="h-2 w-full rounded bg-surface-2" />
+            <div className="h-2 w-5/6 rounded bg-surface-2" />
+            <div className="h-2 w-4/6 rounded bg-surface-2" />
+          </div>
+        </div>
+        <p className="mt-2 text-meta text-ink-600">打印时只保留已勾选字段，隐藏按钮与未选项。</p>
+      </section>
 
       <p className="print-only text-meta text-ink-600">{copy.printHeader}</p>
 
@@ -274,7 +302,7 @@ export default function VisitPackPage() {
                       type="checkbox"
                       checked={selected.has(row.label)}
                       onChange={() => toggle(row.label)}
-                      className="mt-1 h-4 w-4"
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
                     />
                     <span className="shrink-0 text-ink-500">
                       {row.label}
