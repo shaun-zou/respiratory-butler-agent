@@ -17,6 +17,7 @@ import { and, eq } from 'drizzle-orm'
 import type { Db } from '@/lib/db/client'
 import { devices, telemetrySegments, users } from '@/lib/db/schema'
 import { assessQuality } from '@/lib/rules/quality'
+import { capabilitiesForModel } from '@/lib/telemetry/capability-matrix'
 import { sortSegments } from '@/lib/telemetry/ingest'
 import { UNSUPPORTED, type TelemetrySegment } from '@/lib/telemetry/fields'
 import type { DataQuality } from '@/lib/types'
@@ -68,7 +69,7 @@ async function ensureImportDevice(db: Db, device: ImportDevice): Promise<string>
       deviceSn: device.sn,
       model: device.model,
       firmware: device.firmware,
-      capabilities: { leak: true, spo2: true, position: true, pressure: true },
+      capabilities: capabilitiesForModel(device.model),
     })
   }
   return userId

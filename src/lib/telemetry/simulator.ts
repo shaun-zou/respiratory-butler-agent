@@ -6,6 +6,7 @@
  */
 
 import { resolveNight } from '@/lib/rules/night'
+import { applyCapabilityMask } from '@/lib/telemetry/capability-matrix'
 import {
   PARSE_ERROR,
   UNSUPPORTED,
@@ -129,7 +130,8 @@ function makeSegment(
     ingestedAt: new Date(spec.end.getTime() + 30 * 60 * 1000),
     ...overrides,
   }
-  return seg
+  // 机型能力矩阵（DR-02）：不支持的能力一律 unsupported，不用 0 冒充
+  return applyCapabilityMask(seg, recipe.model ?? seg.model)
 }
 
 /**
