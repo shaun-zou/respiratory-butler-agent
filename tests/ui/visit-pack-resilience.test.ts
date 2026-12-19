@@ -55,9 +55,14 @@ describe('复诊材料页错误边界与空值保护', () => {
     expect(PAGE).toContain('clearTimeout(timer)')
   })
 
-  it('导出 POST 5xx 不透出服务端原文（如 boom），给可读错误与重试/转人工', () => {
+  it('导出 POST 5xx 不透出服务端原文（如 boom），给可读错误与重试/转人工/返回', () => {
     expect(PAGE).toContain('if (res.status >= 500)')
-    expect(PAGE).toContain('导出没成功，可以重试；也可以去人工服务单，我们帮你整理。')
+    expect(PAGE).toContain('导出没成功，可以重试；也可以转人工，我们帮你整理。')
+    // 不再承诺已生成工单，避免文案里有入口但页面无链接的死链
+    expect(PAGE).not.toContain('也可以去人工服务单')
+    expect(PAGE).toContain('重试导出')
+    expect(PAGE).toContain("href=\"/handoff\"")
+    expect(PAGE).toContain('返回首页')
     // 只透出业务校验文案（字符串），其余一律换成可读说明
     expect(PAGE).toContain('typeof data.error === \'string\'')
     // 导出请求同样有 12s 超时

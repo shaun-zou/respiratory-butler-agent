@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { parseVisitPackPreview, type VisitPackPreviewState } from '@/lib/scenarios/visit-pack'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
@@ -16,6 +16,11 @@ interface ExportFailure {
   fallback: string[]
   notice: string
   ticket: { id: string; status: string; topic: string; priority: string }
+}
+
+/** 导出失败（5xx / 超时 / 网络）时的可读兜底，必须带重试、转人工与返回出口 */
+interface ExportIssue {
+  text: string
 }
 
 /** 页面文案分支：显式 cohort > 演示 cookie（none=未就诊 / has=已治疗）> 未知中性 */
@@ -41,6 +46,9 @@ export default function VisitPackPage() {
   const [confirmed, setConfirmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failure, setFailure] = useState<ExportFailure | null>(null)
+  const [exportIssue, setExportIssue] = useState<ExportIssue | null>(null)
+  /** 重试沿用上一次导出格式，避免「打印版」失败后重试成 JSON */
+  const lastFormat = useRef<'json' | 'html'>('json')
 
   const load = useCallback(async () => {
     const c = resolveCohort()
@@ -86,8 +94,10 @@ export default function VisitPackPage() {
   }
 
   const exportPack = async (format: 'json' | 'html', simulateFailure = false) => {
+    lastFormat.current = format
     setMessage(null)
     setFailure(null)
+    setExportIssue(null)
     let data: {
       ok?: boolean
       content?: string
@@ -117,23 +127,19 @@ export default function VisitPackPage() {
           reason: simulateFailure ? '导出或分享失败' : undefined,
         }),
       })
-      // 5xx 不把服务端原文（如 boom）摊给用户，统一给可读错误 + 重试/转人工
+      // 5xx 不把服务端原文（如 boom）摊给用户；不承诺已创建记录，只给可达的转人工入口
       if (res.status >= 500) {
-        setMessage('导出没成功，可以重试；也可以去人工服务单，我们帮你整理。')
+        setExportIssue({ text: '导出没成功，可以重试；也可以转人工，我们帮你整理。' })
         return
       }
       data = (await res.json().catch(() => ({}))) as typeof data
     } catch (e) {
-      // 网络或渲染异常也走兜底：生成人工服务单并给替代路径
-      if (!simulateFailure) {
-        await exportPack(format, true)
-        return
-      }
-      setMessage(
-        isTimeoutError(e)
-          ? '导出等太久了，已停止等待。可以重试；也可以去人工服务单，我们帮你整理。'
-          : '导出没成功，请稍后重试；也可以去人工服务单，我们帮你整理。',
-      )
+      // 超时或网络异常直接给可达出口，不再二次请求兜底，避免 12s 等成 24s
+      setExportIssue({
+        text: isTimeoutError(e)
+          ? '导出等太久了，已停止等待。可以重试，也可以转人工。'
+          : '导出没成功，请稍后重试；也可以转人工，我们帮你整理。',
+      })
       return
     } finally {
       clearTimeout(timer)
@@ -347,6 +353,36 @@ export default function VisitPackPage() {
       <p className="no-print text-meta text-ink-600">{copy.exportHint}</p>
 
       {message ? <p className="no-print text-sm text-ink-700">{message}</p> : null}
+
+      {exportIssue ? (
+        <section
+          role="status"
+          className="no-print rounded-card border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700"
+        >
+          <p>{exportIssue.text}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void exportPack(lastFormat.current)}
+              className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-50"
+            >
+              重试导出
+            </button>
+            <Link
+              href="/handoff"
+              className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-50"
+            >
+              转人工
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-50"
+            >
+              返回首页
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {failure ? (
         <section className="no-print rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
