@@ -1,0 +1,5 @@
+/ -> 307 http://localhost:3000/chat?night=1
+/reports/morning -> 307 http://localhost:3000/chat?night=1
+/reports/metric?m=ahi -> 307 http://localhost:3000/chat?night=1
+/chat -> 200 
+/night -> 200 

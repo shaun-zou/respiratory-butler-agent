@@ -1,0 +1,198 @@
+[
+  {
+    "name": "home-390 三指标（值/名/单位/基线）",
+    "detail": [
+      [
+        "7:39",
+        "使用时长",
+        "（时:分）",
+        "绝对标准 4:00"
+      ],
+      [
+        "4",
+        "AHI",
+        "（次/小时）",
+        "绝对标准 10"
+      ],
+      [
+        "20",
+        "漏气",
+        "（L/min）",
+        "绝对标准 24 L/min"
+      ]
+    ]
+  },
+  {
+    "name": "home-390 横向溢出",
+    "detail": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "name": "morning-390 三指标（值/名/单位/基线）",
+    "detail": [
+      [
+        "7:39",
+        "使用时长 ›",
+        "（时:分）",
+        "绝对标准 4:00"
+      ],
+      [
+        "4",
+        "AHI ›",
+        "（次/小时）",
+        "绝对标准 10"
+      ],
+      [
+        "20",
+        "漏气 ›",
+        "（L/min）",
+        "绝对标准 24 L/min"
+      ]
+    ]
+  },
+  {
+    "name": "morning-390 依据入口位置",
+    "detail": {
+      "linkText": "这条结论的依据 · 3 条可引用 ›",
+      "linkTop": 258,
+      "conclusionTop": 234,
+      "caliberTop": 575
+    }
+  },
+  {
+    "name": "morning-390 横向溢出",
+    "detail": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "name": "morning-320 横向溢出",
+    "detail": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  {
+    "name": "morning-320 三指标列宽",
+    "detail": [
+      123,
+      123,
+      123
+    ]
+  },
+  {
+    "name": "morning-390-150 横向溢出",
+    "detail": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "name": "morning-390-150 三指标列宽",
+    "detail": [
+      292,
+      292,
+      292
+    ]
+  },
+  {
+    "name": "metric-390 默认 7 晚",
+    "detail": {
+      "rows": 7,
+      "expanded": "false",
+      "unitLine": "AHI（次/小时）",
+      "baselineLine": "个体基线 10（绝对标准）"
+    }
+  },
+  {
+    "name": "metric-390 展开后",
+    "detail": {
+      "rows": 14,
+      "expanded": "true",
+      "btnText": "收起更早 7 晚"
+    }
+  },
+  {
+    "name": "metric-390 横向溢出",
+    "detail": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "name": "chat-390 SA-1",
+    "detail": {
+      "inLog": false,
+      "top": 56,
+      "visible": true
+    }
+  },
+  {
+    "name": "chat-390 输入区高度",
+    "detail": {
+      "inputH": 56,
+      "sendH": 56
+    }
+  },
+  {
+    "name": "chat-390 用户气泡计算样式",
+    "detail": {
+      "bg": "rgb(242, 244, 247)",
+      "color": "rgb(16, 24, 40)",
+      "border": "rgb(228, 231, 236)"
+    }
+  },
+  {
+    "name": "chat-390 SA-1 滚动后位置",
+    "detail": {
+      "before": 56,
+      "after": 56,
+      "scrollTop": 0
+    }
+  },
+  {
+    "name": "chat-390 横向溢出",
+    "detail": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "name": "chat-320-150 横向溢出",
+    "detail": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  },
+  {
+    "name": "night-390 顶栏与出口",
+    "detail": {
+      "headerText": "夜间01:37",
+      "headerLinks": [],
+      "backHomeCount": 0,
+      "backToChat": {
+        "text": "回到对话 ›",
+        "href": "/chat?night=1"
+      },
+      "inputH": 56,
+      "sendH": 56
+    }
+  },
+  {
+    "name": "night-390 横向溢出",
+    "detail": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "name": "night-320-150 横向溢出",
+    "detail": {
+      "scrollWidth": 320,
+      "clientWidth": 320
+    }
+  }
+]
