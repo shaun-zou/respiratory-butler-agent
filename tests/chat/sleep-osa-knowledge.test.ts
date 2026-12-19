@@ -20,16 +20,17 @@ const ask = (q: string) => runChatTurn({ text: q, at: DAY, session: emptyChatSes
 
 const SLEEP_HYGIENE = '睡前 3 小时避免饮酒'
 
-describe('家用呼吸机：治疗手段，不能自行购买使用', () => {
+describe('家用呼吸机：治疗设备，不建议自行购买', () => {
   it('「最近睡觉质量不好，需要带家用呼吸机吗」切题', () => {
     const out = ask('最近睡觉质量不好，需要带家用呼吸机吗')
     expect(out.ruleIds).toContain('AR-25')
-    expect(out.text).toContain('家用呼吸机是睡眠呼吸暂停的治疗手段')
-    expect(out.text).toContain('不能自行购买使用')
+    expect(out.text).toContain('家用呼吸机属于治疗设备')
+    expect(out.text).toContain('不建议自行购买')
     expect(out.text).toContain('睡眠评估')
     expect(out.text).toContain('压力滴定')
-    // 仍守住边界：不判断个人适应、不给购买与参数建议
-    expect(out.text).toContain('不给购买渠道或参数建议')
+    // 是否使用与压力由医生判断；不出现「不能自行购买」这类绝对表述
+    expect(out.text).toContain('由医生判断')
+    expect(out.text).not.toContain('不能自行购买')
     // 不再落睡眠卫生兜底，也不再显示「当前没有可靠依据」
     expect(out.text).not.toContain(SLEEP_HYGIENE)
     expect(out.evidenceNote).toBeNull()
