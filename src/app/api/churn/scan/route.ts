@@ -24,6 +24,7 @@ import {
   LAPSE_CARE_TEXT,
   LAPSE_TICKET_TOPIC,
   detectLapseSignal,
+  lapseOutreachState,
   lapseScanSkipReason,
   lapseTicketMeta,
   type LapseScanSkipReason,
@@ -31,7 +32,6 @@ import {
 import { buildHandoffContext } from '@/lib/handoff/context'
 import { chatHandoffView } from '@/lib/handoff/chat-handoff'
 import { createDraft, listTickets, type StoredHandoff } from '@/lib/handoff/store'
-import { isTerminal, type TicketStatus } from '@/lib/handoff/ticket'
 import { applyDemoLapse, DEMO_LAPSE_SESSION_ID, demoLapseEnabled } from '@/lib/setup/demo-lapse'
 
 const Body = z.object({
@@ -96,10 +96,11 @@ async function loadNights(): Promise<{ nights: NightMetrics[]; device: { model: 
   }
 }
 
-async function activeLapseTicket(sessionId: string): Promise<StoredHandoff | null> {
+async function latestLapseTicket(sessionId: string): Promise<StoredHandoff | null> {
   const { db } = await getDb()
   const rows = await listTickets(db, sessionId)
-  return rows.find((r) => r.topic === LAPSE_TICKET_TOPIC && !isTerminal(r.status as TicketStatus)) ?? null
+  // 只要有过流失随访单（含已取消/已关闭），就不再二次触达；终态不能当没发生过
+  return rows.find((r) => r.topic === LAPSE_TICKET_TOPIC) ?? null
 }
 
 /** 是否已绑定设备：无设备用户不进入流失扫描（PB-3 / EX-01） */
@@ -152,18 +153,18 @@ export async function GET(req: Request) {
   const sessionId = demo ? DEMO_LAPSE_SESSION_ID : (searchParams.get('sessionId') ?? 's-local')
   const { nights } = await loadNights()
   const detected = detectLapseSignal({ nights: demo ? applyDemoLapse(nights) : nights, text: '' })
-  const existing = await activeLapseTicket(sessionId)
+  const existing = await latestLapseTicket(sessionId)
+  const outreach = lapseOutreachState({ hasTicket: existing !== null, demo })
 
   return NextResponse.json({
     signal: detected?.signal ?? null,
     detail: detected?.detail ?? null,
-    // 演示预览可重复看：已有草稿也照常出卡片；真实链路仍只在首轮发那 1 条关切
-    suppressed: demo ? false : existing !== null,
+    suppressed: outreach.suppressed,
     demo,
     skipped: false,
     skipReason: null,
     care:
-      detected && (demo || existing === null)
+      detected && outreach.care
         ? { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] }
         : null,
     ticket: existing
@@ -192,15 +193,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ signal: null, created: false, suppressed: false, care: null, ticket: null, demo })
   }
 
-  const existing = await activeLapseTicket(sessionId)
-  if (existing) {
-    // 已有 demo/真实随访单：复用，不重复建单
+  const existing = await latestLapseTicket(sessionId)
+  const outreach = lapseOutreachState({ hasTicket: existing !== null, demo })
+  if (existing && outreach.reuse) {
+    // 已有随访单（含已取消/已关闭）：复用，不再重复发关切或新建第二张单
     return NextResponse.json({
       signal: detected.signal,
       created: false,
       suppressed: true,
       demo,
-      care: demo ? { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] } : null,
+      care: outreach.care ? { text: LAPSE_CARE_TEXT, options: [...LAPSE_CARE_OPTIONS] } : null,
       ticket: { id: existing.id, status: existing.status, topic: existing.topic, priority: existing.priority },
     })
   }

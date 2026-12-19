@@ -95,6 +95,23 @@ describe('D-04 · 工单落库与状态机', () => {
     ])
   })
 
+  it('重复确认是幂等的：不重复写 submitted/queued 留痕', async () => {
+    const { ticket } = await createDraft(db, {
+      sessionId: 's-store',
+      topic: 'device_fault',
+      trigger: 'rule',
+      priority: 'high',
+      context: context(),
+      at: AT,
+    })
+    const first = await confirmTicket(db, ticket.id, AT)
+    const second = await confirmTicket(db, ticket.id, new Date(AT.getTime() + 60000))
+    expect(second.status).toBe('queued')
+    expect(second.confirmedAt?.toISOString()).toBe(first.confirmedAt?.toISOString())
+    expect(second.statusHistory.filter((h) => h.status === 'submitted')).toHaveLength(1)
+    expect(second.statusHistory.filter((h) => h.status === 'queued')).toHaveLength(1)
+  })
+
   it('取消后不能再确认，取消是终态', async () => {
     const { ticket } = await createDraft(db, {
       sessionId: 's-store',

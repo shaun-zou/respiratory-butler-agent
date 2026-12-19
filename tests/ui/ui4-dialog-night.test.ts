@@ -163,7 +163,7 @@ describe('PG-18 转人工承接（§5.3.5/§10.4，AC-15/AC-29）', () => {
 
   it('显示服务时段与非服务时段兜底', () => {
     expect(page).toMatch(/service\.open/)
-    expect(page).toContain('当前为非服务时段，只可留言或预约回电')
+    expect(page).toContain('当前为非服务时段，可先留言、预约回电，或查看自助材料')
   })
 
   it('上下文自动携带，不让用户重述', () => {

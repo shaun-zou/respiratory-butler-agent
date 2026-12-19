@@ -69,20 +69,20 @@ describe('夜间转人工：服务端判定 + 精简版式', () => {
     expect(DAY_BLOCK.match(/disclaimerText\('SA-5'/g) ?? []).toHaveLength(1)
   })
 
-  it('保留 确认转人工 主行动 + 120/返回备选 + 已带过去的关键信息', () => {
-    expect(NIGHT_BLOCK).toContain('确认并转人工')
+  it('夜间非服务时段走三选一兜底，120/返回仍在', () => {
+    expect(NIGHT_BLOCK).toContain('!service.canTransfer')
+    expect(NIGHT_BLOCK).toContain('当前为非服务时段，可以先选一个，不用一直等')
+    expect(NIGHT_BLOCK).toContain('提交留言')
+    expect(NIGHT_BLOCK).toContain('登记回电')
+    expect(NIGHT_BLOCK).toContain('查看自助材料')
     expect(NIGHT_BLOCK).toContain('tel:120')
     expect(NIGHT_BLOCK).toContain('拨打 120')
     expect(NIGHT_BLOCK).toContain('返回对话')
     expect(NIGHT_BLOCK).toContain('已带上近')
-    // 主行动不被非服务时段条件收起（API 允许确认草稿）
-    expect(NIGHT_BLOCK).not.toContain('canTransfer')
   })
 
   it('删掉白天才需要的冗长说明与操作', () => {
     for (const copy of [
-      '提交留言',
-      '登记回电',
       '排队提示',
       '建议动作',
       '查看已带过去的信息',

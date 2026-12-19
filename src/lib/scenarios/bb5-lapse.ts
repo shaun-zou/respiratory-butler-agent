@@ -52,6 +52,24 @@ export const LAPSE_SECOND_ROUND_TEXT = '这次已经记下来了，也转给人�
 /** 用户明确拒绝沟通：只保留工单内部流转，不触达 */
 export const LAPSE_DECLINE_TEXT = '明白，不再打扰。你的情况已经记录，人工同事会按服务流程跟你联系。'
 
+/**
+ * 同一会话的触达决策（AC-30）。
+ *
+ * 只要有过流失随访单（含已取消/已关闭/已失效），就不再发第二条关切、不再新建；
+ * 演示预览例外：可重复看卡片，但始终复用同一张 demo 单。
+ */
+export function lapseOutreachState(input: { hasTicket: boolean; demo: boolean }): {
+  care: boolean
+  suppressed: boolean
+  reuse: boolean
+} {
+  return {
+    care: input.demo || !input.hasTicket,
+    suppressed: !input.demo && input.hasTicket,
+    reuse: input.hasTicket,
+  }
+}
+
 const DECLINE_RE = /不想戴|不想用|想退机|退机|戴不下去|坚持不下去|坚持不了|不想坚持/
 const CONTACT_DECLINE_RE = /别联系我|不要联系我|别烦我|不想沟通|不要打扰|别再发/
 

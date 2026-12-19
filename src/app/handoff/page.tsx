@@ -82,6 +82,39 @@ function ctxNumber(ctx: Record<string, unknown>, key: string): number {
   return Array.isArray(v) ? v.length : 0
 }
 
+/** FR-CHAT-07 异常分支：排队超时/非服务时段给「留言 / 预约回电 / 自助材料」三选一 */
+function FallbackChoices({ nonService }: { nonService: boolean }) {
+  return (
+    <div className="mt-3 rounded border border-watch-700/50 bg-watch-50 p-3 text-sm text-watch-700">
+      <p>
+        {nonService
+          ? '当前为非服务时段，可以先选一个，不用一直等：'
+          : '当前排队较长，可以先选一个，不用一直等：'}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <a
+          href="#handoff-message"
+          className="inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3"
+        >
+          留言
+        </a>
+        <a
+          href="#handoff-phone"
+          className="inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3"
+        >
+          预约回电
+        </a>
+        <Link
+          href="/reports/visit-pack"
+          className="inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3"
+        >
+          查看自助材料
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 function HandoffInner() {
   const params = useSearchParams()
   const initialTicketId = params.get('ticket')
@@ -216,6 +249,8 @@ function HandoffInner() {
   const fromChat = Boolean(initialTicketId)
   const chatHref = `/chat?sessionId=${encodeURIComponent(sessionId)}&night=1`
   const nightsCount = ctxNumber(selected?.contextSummary ?? {}, 'recentNights')
+  const nonService = service !== null && !service.canTransfer
+  const needsFallback = Boolean(selected && active && (nonService || selected.sla.fallback))
 
   // 夜间精简版：一处非服务时段说明 + 已带过去的关键信息 + 确认主行动 + 120/返回备选
   if (night) {
@@ -252,6 +287,12 @@ function HandoffInner() {
               >
                 返回对话
               </Link>
+              <Link
+                href="/reports/visit-pack"
+                className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
+              >
+                查看自助材料
+              </Link>
             </div>
           </div>
         ) : null}
@@ -277,18 +318,92 @@ function HandoffInner() {
               服务单 {selected.id} · {STATUS_TEXT[selected.status] ?? selected.status}
             </p>
             {selected.status === 'pending_confirm' ? (
-              <button
-                type="button"
-                onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
-                className="min-h-touch w-full rounded bg-brand-700 px-3 text-sm text-white"
-              >
-                确认并转人工
-              </button>
+              service && !service.canTransfer ? (
+                <p className="rounded border border-watch-700/50 bg-watch-50 p-2 text-meta text-watch-700">
+                  当前为非服务时段，提交前可先留言或预约回电；下一个服务时段会有人跟进。
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
+                  className="min-h-touch w-full rounded bg-brand-700 px-3 text-sm text-white"
+                >
+                  确认并转人工
+                </button>
+              )
             ) : (
               <p className="text-sm text-ink-700">
                 已{STATUS_TEXT[selected.status] ?? selected.status}，有人接手后会在这里更新。
               </p>
             )}
+
+            {needsFallback ? (
+              <div className="rounded border border-watch-700/50 bg-watch-50 p-3 text-sm text-watch-700">
+                <p>当前为非服务时段，可以先选一个，不用一直等：</p>
+                <div className="mt-2 space-y-2">
+                  <div>
+                    <label className="text-meta" htmlFor="night-handoff-message">
+                      留言
+                    </label>
+                    <textarea
+                      id="night-handoff-message"
+                      value={message}
+                      maxLength={1000}
+                      onChange={(e) => setMessage(e.target.value)}
+                      className="mt-1 min-h-[56px] w-full rounded border border-line-strong p-2 text-sm"
+                      placeholder="例如：希望明天上午联系"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void sendMessage(selected.id)}
+                      className="mt-1 min-h-touch rounded border border-watch-700/50 px-3"
+                    >
+                      提交留言
+                    </button>
+                  </div>
+                  <div>
+                    <label className="text-meta" htmlFor="night-handoff-phone">
+                      预约回电
+                    </label>
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        id="night-handoff-phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        inputMode="tel"
+                        maxLength={11}
+                        className="min-h-touch min-w-0 flex-1 rounded border border-line-strong px-2 text-sm"
+                        placeholder="11 位手机号"
+                      />
+                      <select
+                        value={callbackWindow}
+                        onChange={(e) => setCallbackWindow(e.target.value)}
+                        aria-label="回电时段"
+                        className="min-h-touch rounded border border-line-strong px-2 text-sm"
+                      >
+                        <option value="尽快">尽快</option>
+                        <option value="今天下午">今天下午</option>
+                        <option value="今天晚上">今天晚上</option>
+                        <option value="明天上午">明天上午</option>
+                      </select>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void sendCallback(selected.id)}
+                      className="mt-1 min-h-touch rounded border border-watch-700/50 px-3"
+                    >
+                      登记回电
+                    </button>
+                  </div>
+                  <Link
+                    href="/reports/visit-pack"
+                    className="inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3"
+                  >
+                    查看自助材料
+                  </Link>
+                </div>
+              </div>
+            ) : null}
           </>
         ) : !loading ? (
           <p className="text-sm text-ink-600">还没有人工服务单，可以先回对话说「转人工」。</p>
@@ -371,6 +486,12 @@ function HandoffInner() {
               className="inline-flex min-h-touch min-w-touch items-center justify-center rounded border border-action-700 px-3 text-sm text-action-700"
             >
               返回首页
+            </Link>
+            <Link
+              href="/reports/visit-pack"
+              className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
+            >
+              查看自助材料
             </Link>
           </div>
         </div>
@@ -480,7 +601,7 @@ function HandoffInner() {
             <div className="mt-3">
               {service && !service.canTransfer ? (
                 <p className="rounded border border-watch-700/50 bg-watch-50 p-2 text-meta text-watch-700">
-                  当前为非服务时段，只可留言或预约回电；下一个服务时段会有人跟进。紧急情况请拨打 120。
+                  当前为非服务时段，可先留言、预约回电，或查看自助材料；下一个服务时段会有人跟进。紧急情况请拨打 120。
                 </p>
               ) : (
                 <button
@@ -500,6 +621,8 @@ function HandoffInner() {
               </button>
             </div>
           ) : null}
+
+          {needsFallback ? <FallbackChoices nonService={nonService} /> : null}
 
           {active ? (
             <>
@@ -610,7 +733,7 @@ function HandoffInner() {
       ) : null}
 
       <p className="text-meta text-ink-600">
-        非服务时段可留言或预约回电；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。
+        非服务时段可留言、预约回电或查看自助材料；紧急情况请直接拨打 120。当前为演示环境，服务单状态与坐席操作为示例。
       </p>
     </main>
   )
