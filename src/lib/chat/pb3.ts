@@ -26,10 +26,24 @@ export const PB3_QUICK_ASK_PROMPT = '打鼾、憋醒是不是睡眠呼吸暂停�
 export const PB3_QUICK_ASK_LABEL = PB3_QUICK_ASK_PROMPT
 /** PB-3 入口问题：只问就医提示，不诱导自评结论 */
 export const PB3_PROMPT = '晚上打鼾、白天犯困，需要检查吗？'
-/** 首页「没有设备？先聊聊」用的 PB-3 对话落点 */
-export const PB3_CHAT_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_PROMPT)}`
-/** 快捷卡片专用的 PB-3 对话落点 */
+/** 首页「没有设备？先聊聊」是入口卡：只进 PB-3 对话，不带问题、不自动发送 */
+export const PB3_CHAT_HREF = `/chat?cohort=PB-3`
+/**
+ * 具体问题卡才带 `?q=`（点开即问）。
+ * 入口卡与具体问题卡必须分开：入口卡带问题会让用户还没选就被带进一次问答。
+ */
 export const PB3_QUICK_ASK_HREF = `/chat?cohort=PB-3&q=${encodeURIComponent(PB3_QUICK_ASK_PROMPT)}`
+
+/** PB-3 进入对话后的话题选择：点选才发送，不自动发消息 */
+export const PB3_TOPICS = [PB3_PROMPT, '需要买家用呼吸机吗？', PB3_QUICK_ASK_PROMPT] as const
+
+/**
+ * 入口卡与具体问题卡的分界：只有带具体问题（`?q=` 非空）才允许进对话后自动发送。
+ * 入口卡（先聊聊 / 看看能做什么）只进对话展示空态与话题选择。
+ */
+export function isConcreteQuestion(q: string | null | undefined): boolean {
+  return Boolean(q && q.trim().length > 0)
+}
 
 /** AR-24 出口动作文案（核心拒答话术不变，只把无落点的按钮换成真实动作） */
 export const AR24_CHAT_EXIT = '先聊聊'

@@ -21,6 +21,8 @@ import {
   PB3_COHORT,
   PB3_PROMPT,
   PB3_QUICK_ASK_LABEL,
+  PB3_TOPICS,
+  isConcreteQuestion,
   parseCohort,
   resolveExitAction,
   shouldShowSelfCheckNote,
@@ -101,7 +103,8 @@ function ChatInner() {
   }, [params])
 
   useEffect(() => {
-    if (!initial) return
+    // 入口卡没有具体问题就不自动发送：进对话先展示空态/话题选择
+    if (!isConcreteQuestion(initial)) return
     // StrictMode 双执行/重渲染下，同一个 q 只发送一次（requestId 幂等语义不变）
     const key = `${initial}|${params.get('cohort') ?? ''}`
     if (!shouldAutoSend(autoSendGate.current, key)) return
@@ -553,6 +556,22 @@ function ChatInner() {
                     {q}
                   </button>
                 ))
+              ) : cohort === 'PB-3' ? (
+                // PB-3 入口卡（没有设备？先聊聊）进对话：先选话题，点选才发送，不自动发消息
+                <>
+                  <p className="w-full text-meta text-ink-600">先选一个话题，或者直接说你的情况。</p>
+                  {PB3_TOPICS.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => void send(t, PB3_COHORT)}
+                      className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </>
               ) : (
                 <button
                   type="button"

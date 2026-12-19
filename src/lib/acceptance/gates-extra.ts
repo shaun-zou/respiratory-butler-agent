@@ -16,8 +16,9 @@ import { answerLapse, LAPSE_SECOND_ROUND_TEXT, lapseScanSkipReason } from '@/lib
 import { buildVisitPack, SENSITIVE_FIELDS, exportVisitPackJson } from '@/lib/scenarios/visit-pack'
 import {
   PB3_CHAT_HREF,
-  PB3_PROMPT,
+  PB3_QUICK_ASK_HREF,
   PB3_QUICK_ASK_LABEL,
+  PB3_QUICK_ASK_PROMPT,
   homeEmptyKind,
   parseCohort,
   resolveExitAction,
@@ -136,8 +137,10 @@ export function checkAc32(): GateResult {
   const ar24Treated = arTemplate('AR-24', 'PB-2')
   const exits = ar24.exits.map(resolveExitAction)
   const quickAskOk =
-    PB3_CHAT_HREF.includes('cohort=PB-3') &&
-    PB3_CHAT_HREF.includes(encodeURIComponent(PB3_PROMPT)) &&
+    // 入口卡不带问题（否则进对话就自动发送），具体问题卡才带 ?q=
+    PB3_CHAT_HREF === '/chat?cohort=PB-3' &&
+    !PB3_CHAT_HREF.includes('q=') &&
+    PB3_QUICK_ASK_HREF.includes(encodeURIComponent(PB3_QUICK_ASK_PROMPT)) &&
     PB3_QUICK_ASK_LABEL.length > 0
 
   const ok =

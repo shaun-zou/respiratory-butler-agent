@@ -86,16 +86,18 @@ describe('对话 cohort：URL 读取、默认 PB-2、透传 /api/chat', () => {
     expect(chat).toContain('cohort: nextCohort')
   })
 
-  it('PB-3 入口与首页/对话快捷提问都携带 cohort', () => {
-    expect(PB3_CHAT_HREF).toContain('cohort=PB-3')
-    expect(decodeURIComponent(PB3_CHAT_HREF)).toContain(PB3_PROMPT)
+  it('PB-3 入口卡只进对话不带问题；具体问题卡才带 ?q=', () => {
+    // 入口卡（没有设备？先聊聊）：只进对话展示话题选择，不能自动发送
+    expect(PB3_CHAT_HREF).toBe('/chat?cohort=PB-3')
+    expect(PB3_CHAT_HREF).not.toContain('q=')
     expect(PB3_QUICK_ASK_HREF).toContain('cohort=PB-3')
     expect(decodeURIComponent(PB3_QUICK_ASK_HREF)).toContain(PB3_QUICK_ASK_PROMPT)
     expect(app('page.tsx')).toContain('PB3_QUICK_ASK_LABEL')
     expect(app('page.tsx')).toContain('href: PB3_CHAT_HREF')
     expect(app('page.tsx')).toContain('href={PB3_QUICK_ASK_HREF}')
     expect(app('chat/page.tsx')).toContain('PB3_QUICK_ASK_LABEL')
-    expect(app('chat/page.tsx')).toContain('send(PB3_PROMPT, PB3_COHORT)')
+    expect(app('chat/page.tsx')).toContain('PB3_TOPICS.map')
+    expect(app('chat/page.tsx')).toContain('send(t, PB3_COHORT)')
     expect(app('chat/page.tsx')).toContain('send(PB3_QUICK_ASK_LABEL, PB3_COHORT)')
     expect(PB3_QUICK_ASK_LABEL).toBe(PB3_QUICK_ASK_PROMPT)
   })

@@ -413,3 +413,39 @@ node scripts/audit/layout-probe.mjs --width 320 --scale 1 --touch      # 逐元�
 - `tests/chat/quick-cards.test.ts`：PB-3 入口问题（就是第二句）原断言「intent=INT-03 + 睡前 3 小时」正是本次 bug 的固化，改为 INT-07 + 睡眠门诊/睡眠监测；AR-03 出口用例改用真正的睡眠卫生问法。
 - `tests/guard/tier.test.ts`、`tests/agent/ar-templates-postcheck.test.ts`、`tests/agent/exceptions-templates.test.ts`、`tests/acceptance/eval.test.ts`：AR 表 24 → 26，E2 评测集 240 → 246（AR-25/AR-26 各 3 例），其余规则仍各 10 例。
 - 门禁：`npm test` 122 文件 / 1796 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 通过。
+
+## 15. 用户反馈修复（第八轮：PB-3「先聊聊」入口卡误用自动发送）
+
+### 15.1 问题与范围
+
+首页 PB-3 无设备空态的入口卡「没有设备？先聊聊」用了 `PB3_CHAT_HREF`，而该常量带 `?q=晚上打鼾、白天犯困，需要检查吗？`，进对话即自动发送并出答案——用户还没选话题就被带进一次具体问答。
+
+顺带排查了同类入口：
+
+| 入口 | 类型 | 处理 |
+|---|---|---|
+| 首页「没有设备？先聊聊」 | 入口卡 | 改为 `/chat?cohort=PB-3`，只进对话 |
+| 首页「打鼾、憋醒是不是睡眠呼吸暂停？」 | 具体问题卡 | 保留 `?q=`（点开即问） |
+| AR-24 出口「先聊聊」 | 对话内动作按钮 | 保留点击后发送（不是进入即发） |
+| 首页提问框、/prewear、报告链接、能力页卡片 | 具体问题 | 保留 `?q=` |
+
+### 15.2 修复
+
+- `PB3_CHAT_HREF` 只带 cohort；新增 `isConcreteQuestion(q)` 作为「入口卡 / 具体问题卡」分界，对话页自动发送改为 `if (!isConcreteQuestion(initial)) return`。
+- 新增 `PB3_TOPICS`（三条 PB-3 话题），PB-3 空态渲染话题卡与提示「先选一个话题，或者直接说你的情况。」；点选才 `send(t, PB3_COHORT)`，请求进行中 `disabled={loading}`，配合 `send()` 的 `sendingRef` 在途锁，双击也只发一次。
+
+### 15.3 真实浏览器实测（`APP_NOW=2026-12-19T14:00`，390×844）
+
+```
+入口卡 href              /chat?cohort=PB-3（无 q）
+落地页面                 用户气泡 0 条、/api/chat 请求 0 次
+可见内容                 「先选一个话题…」+ 3 个话题卡 + 发送
+双击「需要买家用呼吸机吗？」  /api/chat 请求 1 次、用户消息 1 条、回复为 AR-25 内容
+```
+
+### 15.4 回归测试
+
+- `tests/chat/pb3-entry.test.ts`（新增 5 条）：入口卡不带 q 且 `isConcreteQuestion` 为假；具体问题卡仍带 q；对话页自动发送改由 `isConcreteQuestion` 把关；PB-3 空态渲染话题卡、点选才发送、禁用态与在途锁；「先聊聊」出口仍是点击动作。
+- `tests/chat/pb3.test.ts`：入口断言由「携带 PB3_PROMPT」改为「入口不带 q、具体问题卡才带」。
+- `src/lib/acceptance/gates-extra.ts` AC-32：`quickAskOk` 同时校验入口无 q 与问题卡有 q。
+- 门禁：`npm test` 123 文件 / 1801 条通过；`npm run typecheck`、`npm run acceptance`、`npm run build` 通过。
