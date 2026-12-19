@@ -39,7 +39,21 @@ export async function POST(req: Request) {
   }
 
   const { format, content, dryRun } = parsed.data
-  const result = parseTelemetryFile(content, format as ImportFormat)
+  let result: ReturnType<typeof parseTelemetryFile>
+  try {
+    result = parseTelemetryFile(content, format as ImportFormat)
+  } catch (err) {
+    // 厂商导出整体不可解析（非法 JSON、缺 CSV 表头等）也按校验失败处理，不抛 500
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'validation_failed',
+        errors: [{ row: 0, code: 'PARSE_FAILED', message: err instanceof Error ? err.message : '文件无法解析' }],
+        unavailableCells: 0,
+      },
+      { status: 422 },
+    )
+  }
 
   if (result.errors.length > 0) {
     return NextResponse.json(

@@ -70,6 +70,14 @@ describe('POST /api/telemetry/ingest', () => {
     expect(body.errors[0].code).toBe('INVALID_NUMBER')
   })
 
+  it('整份文件不可解析（非法 JSON）返回 422 而非 500', async () => {
+    const res = await ingest(req({ format: 'json', content: 'not-json', dryRun: true }))
+    expect(res.status).toBe(422)
+    const body = await res.json()
+    expect(body.error).toBe('validation_failed')
+    expect(body.errors[0].code).toBe('PARSE_FAILED')
+  })
+
   it('缺少 format/content 返回 400', async () => {
     expect((await ingest(req({ format: 'json' }))).status).toBe(400)
   })

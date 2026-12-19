@@ -3,7 +3,7 @@
  *
  * 全部为模拟数据，用于回归「真实形状」接入链路：
  * - 六类异常夹具：DQ-C / DQ-D / 补传冲突 / 样本不足 / 时钟漂移 / 幂等重复；
- * - 100 夜验收集：99 夜在 07:00 前入库且为 DQ-A，1 夜迟到且为 DQ-D，
+ * - 同一治疗夜 100 台设备验收集：99 台在 07:00 前入库且为 DQ-A，1 台迟到且为 DQ-D，
  *   用于验证「可得率 ≥95%、DQ-A 占比 ≥98%」两条可计算口径。
  *
  * 夹具只描述数据与期望，不直接写库；落库由 telemetry-import / API 负责。
@@ -198,25 +198,22 @@ export function summarizeReadiness(nights: ReadinessNight[]): ReadinessSummary {
 }
 
 /**
- * 100 夜验收集：模拟真实接入的「正常批量 + 1 条迟到 DQ-D」。
- * 99/100 在 07:00 前入库，99/100 为 DQ-A，两条门槛均达标。
+ * 同一治疗夜 100 台设备的接入验收集：99 台在 07:00 前入库且为 DQ-A，
+ * 1 台迟到且为 DQ-D，两条门槛均达标。
  */
 export function buildAcceptanceNights(count = 100): ReadinessNight[] {
   const out: ReadinessNight[] = []
-  const base = new Date('2026-01-01T12:00:00+08:00')
+  const nightDate = '2026-06-30'
   for (let i = 0; i < count; i += 1) {
-    const d = new Date(base)
-    d.setDate(d.getDate() + i)
-    const nightDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     const late = i === count - 1
     const segs = simulateNight({
       kind: late ? 'dirty' : 'normal',
       nightDate,
-      deviceSn: 'SIM-ACCEPT-001',
+      deviceSn: `SIM-ACCEPT-${String(i + 1).padStart(3, '0')}`,
       model: 'SIM-100',
       seed: 2000 + i,
     })
-    // 正常夜统一在次日 06:10 入库；最后一条在 08:30 迟到
+    // 正常设备统一在次日 06:10 入库；最后一台在 08:30 迟到
     const ingestedAt = new Date(`${nightDate}T${late ? '08:30' : '06:10'}:00+08:00`)
     ingestedAt.setDate(ingestedAt.getDate() + 1)
     out.push({ nightDate, quality: assessQuality(segs).quality, ingestedAt })

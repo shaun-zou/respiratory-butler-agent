@@ -100,7 +100,7 @@ export default function DataStatusPage() {
                 </div>
               </dl>
               <p className="mt-2 break-words text-meta text-ink-500">
-                门槛：可得率 ≥{pct(data.targets.availability)}，DQ-A ≥{pct(data.targets.dqA)}；验收集为模拟接入批次。
+                门槛：可得率 ≥{pct(data.targets.availability)}，DQ-A ≥{pct(data.targets.dqA)}；验收集为同一治疗夜 100 台模拟设备。
               </p>
             </section>
 

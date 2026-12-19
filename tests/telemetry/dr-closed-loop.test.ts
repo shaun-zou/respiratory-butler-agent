@@ -141,9 +141,10 @@ describe('可得率与 DQ-A 口径', () => {
     ).toBe(false)
   })
 
-  it('100 夜验收集：可得率 99%、DQ-A 99%，两条门槛均达标', () => {
-    const { summary } = buildReadinessReport()
+  it('同一治疗夜 100 台设备：可得率 99%、DQ-A 99%，两条门槛均达标', () => {
+    const { summary, fixture } = buildReadinessReport()
     expect(summary.nights).toBe(100)
+    expect(new Set(fixture.map((n) => n.nightDate)).size).toBe(1)
     expect(summary.availableByCutoff).toBe(99)
     expect(summary.availabilityRate).toBeGreaterThanOrEqual(AVAILABILITY_TARGET)
     expect(summary.dqAShare).toBeGreaterThanOrEqual(DQ_A_TARGET)
