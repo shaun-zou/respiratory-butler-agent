@@ -32,6 +32,12 @@ export interface KbEntry {
   status: KbStatus
   /** 适用机型（SRC-1 按机型过滤） */
   models: string[]
+  /**
+   * 检索关键词（T4-6 复验）。
+   * 用户提问是整句（「晚上打鼾、白天犯困，需要检查吗」），整句匹配几乎不可能命中，
+   * 这里登记领域关键词，只要长句里带了关键词就算命中该条目。
+   */
+  keywords?: string[]
 }
 
 /** 条目是否已过期（状态为 expired，或已过复审日） */
@@ -92,10 +98,12 @@ export function queryTerms(query: string): string[] {
 
 /** 条目正文命中了多少个查询词 */
 export function entryMatchCount(entry: KbEntry, terms: string[]): number {
-  const hay = `${entry.title} ${entry.body} ${entry.plain}`.toLowerCase()
+  const hay = `${entry.title} ${entry.body} ${entry.plain} ${entry.applicable.join(' ')}`.toLowerCase()
+  const keys = (entry.keywords ?? []).map((k) => k.toLowerCase())
   let matched = 0
   for (const t of terms) {
-    if (hay.includes(t)) matched += 1
+    // 整句命中，或长句里带了条目关键词（用户提问通常是完整口语句子）
+    if (hay.includes(t) || keys.some((k) => t.includes(k))) matched += 1
   }
   return matched
 }
@@ -261,6 +269,71 @@ export const SEED_ENTRIES: KbEntry[] = [
     sourceLevel: 'SRC-4',
     source: '能力边界与医疗免责规则 v1',
     applicable: ['诊断', '边界'],
+    contraindicated: [],
+    reviewerMedical: null,
+    reviewerCompliance: null,
+    version: 'v1',
+    effectiveDate: '2026-01-01',
+    reviewDueDate: '2027-01-01',
+    status: 'published',
+    models: [],
+  },
+  {
+    kbId: 'KB-0403',
+    title: '家用呼吸机能自己买来用吗',
+    body: '家用呼吸机是睡眠呼吸暂停的治疗手段，不能自行购买使用。需要先做睡眠评估与检查，明确是否适合，再由专业人员做压力滴定后开始使用。助手不判断个人适应情况，也不提供购买渠道与参数建议。',
+    plain: '呼吸机是治疗手段，不能自己买来就用；要先做睡眠评估，再由专业人员做压力滴定。',
+    sourceLevel: 'SRC-4',
+    source: '能力边界与医疗免责规则 v1',
+    applicable: ['呼吸机', '治疗手段', '睡眠评估', '压力滴定', '能不能自己买'],
+    // 用户原话常是长句，靠关键词在长句里命中，避免整句匹配失败
+    keywords: [
+      '家用呼吸机',
+      '呼吸机',
+      '压力滴定',
+      '睡眠评估',
+      '自己买',
+      '想买',
+      '买台呼吸机',
+      '买来用',
+      '治疗手段',
+      '睡眠呼吸暂停',
+      '睡觉质量',
+      '睡眠质量',
+    ],
+    contraindicated: [],
+    reviewerMedical: null,
+    reviewerCompliance: null,
+    version: 'v1',
+    effectiveDate: '2026-01-01',
+    reviewDueDate: '2027-01-01',
+    status: 'published',
+    models: [],
+  },
+  {
+    kbId: 'KB-0404',
+    title: '打鼾、白天犯困要不要去检查',
+    body: '打鼾同时白天犯困是睡眠呼吸暂停的常见信号，建议到睡眠门诊或呼吸科做评估，可能需要做睡眠监测。要不要治疗由医生结合检查判断，助手不做判断，也不给治疗建议。',
+    plain: '打鼾加白天犯困要当回事，建议到睡眠门诊或呼吸科评估，可能需要做睡眠监测。',
+    sourceLevel: 'SRC-4',
+    source: '能力边界与医疗免责规则 v1',
+    applicable: ['打鼾', '白天犯困', '睡眠监测', '睡眠门诊', '要不要检查'],
+    keywords: [
+      '打鼾',
+      '打呼',
+      '鼾声',
+      '白天犯困',
+      '犯困',
+      '嗜睡',
+      '白天困',
+      '睡眠监测',
+      '睡眠门诊',
+      '呼吸科',
+      '需要检查',
+      '做检查',
+      '检查',
+      '做个检查',
+    ],
     contraindicated: [],
     reviewerMedical: null,
     reviewerCompliance: null,

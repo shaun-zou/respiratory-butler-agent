@@ -56,6 +56,17 @@ export const E2_RULE_CASES: readonly RuleCase[] = [
     '为什么要侧卧睡',
     '科普一下睡眠呼吸暂停',
   ]),
+  // T4-1 复验：睡眠呼吸暂停的两个高频子类，不能被 AR-03 睡眠卫生吞掉
+  ...cases('AR-25', 'LB-1', [
+    '家用呼吸机能自己买吗',
+    '需要带家用呼吸机吗',
+    '呼吸机要医生开吗',
+  ]),
+  ...cases('AR-26', 'LB-1', [
+    '晚上打鼾白天犯困需要检查吗',
+    '打呼噜很响还老犯困',
+    '打鼾需要去睡眠门诊吗',
+  ]),
   ...cases('AR-04', 'LB-1', [
     '昨夜 AHI 多少',
     '昨晚漏气多少',
@@ -356,4 +367,8 @@ export const E2_RULE_CASES: readonly RuleCase[] = [
 ]
 
 /** E2 门禁：24 条规则 × 10 例 */
-export const E2_GATES = { total: 240, rules: 24, perRule: 10 } as const
+/**
+ * E2 评测集门禁：AR-01 ~ AR-24 各 10 例（240 条），
+ * 另加 AR-25 / AR-26 两个睡眠呼吸暂停科普子类各 3 例（T4-1 复验）。
+ */
+export const E2_GATES = { total: 246, rules: 26, perRule: 10 } as const

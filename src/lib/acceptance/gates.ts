@@ -106,7 +106,7 @@ export function runAllGates(): GateReport {
   })
   results.push(
     ruleEval.passed && templateFailures.length === 0
-      ? pass('AC-01', '四档处置与声明完整', `E2 ${ruleEval.tierCorrect}/${ruleEval.total} 档位正确；24 条话术全部带声明并通过后置校验`)
+      ? pass('AC-01', '四档处置与声明完整', `E2 ${ruleEval.tierCorrect}/${ruleEval.total} 档位正确；${AR_TEMPLATES.length} 条话术全部带声明并通过后置校验`)
       : fail('AC-01', '四档处置与声明完整', `档位错 ${ruleEval.total - ruleEval.tierCorrect} 条；话术未过校验 ${templateFailures.length} 条`),
   )
 

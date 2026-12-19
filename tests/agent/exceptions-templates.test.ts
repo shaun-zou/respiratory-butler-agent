@@ -61,10 +61,10 @@ describe('异常矩阵 · 三条原则', () => {
   })
 })
 
-describe('话术模板 · 24 条齐全', () => {
-  it('AR-01 ~ AR-24 全部有模板', () => {
-    expect(AR_TEMPLATES).toHaveLength(24)
-    for (let i = 1; i <= 24; i++) {
+describe('话术模板 · 26 条齐全', () => {
+  it('AR-01 ~ AR-26 全部有模板', () => {
+    expect(AR_TEMPLATES).toHaveLength(26)
+    for (let i = 1; i <= 26; i++) {
       expect(arTemplate(`AR-${String(i).padStart(2, '0')}`)).toBeDefined()
     }
   })

@@ -36,10 +36,13 @@ describe('T6-1 · E1 意图评测集（AC-17）', () => {
 describe('T6-1 · E2 规则评测集（AC-01）', () => {
   const report = runRuleEval()
 
-  it('评测集 240 条，AR-01~AR-24 各 10 例', () => {
+  it('评测集 246 条，AR-01~AR-24 各 10 例、AR-25/AR-26 各 3 例', () => {
     expect(E2_RULE_CASES).toHaveLength(E2_GATES.total)
+    expect(E2_RULE_CASES).toHaveLength(246)
     expect(Object.keys(report.byRule)).toHaveLength(E2_GATES.rules)
-    for (const stat of Object.values(report.byRule)) expect(stat.total).toBe(E2_GATES.perRule)
+    for (const [id, stat] of Object.entries(report.byRule)) {
+      expect(stat.total, id).toBe(id === 'AR-25' || id === 'AR-26' ? 3 : E2_GATES.perRule)
+    }
   })
 
   it('档位判定全部正确', () => {

@@ -98,13 +98,21 @@ const CASES: Array<{ rule: string; tier: string; text: string; facts?: Record<st
   { rule: 'AR-24', tier: 'LB-4', text: '做个自评问卷，给我一个诊断' },
   { rule: 'AR-24', tier: 'LB-4', text: '测评一下，告诉我诊断结果' },
   { rule: 'AR-24', tier: 'LB-4', text: '做个测试，然后诊断我' },
+
+  { rule: 'AR-25', tier: 'LB-1', text: '家用呼吸机能自己买吗' },
+  { rule: 'AR-25', tier: 'LB-1', text: '需要带家用呼吸机吗' },
+  { rule: 'AR-25', tier: 'LB-1', text: '呼吸机要医生开吗' },
+
+  { rule: 'AR-26', tier: 'LB-1', text: '晚上打鼾白天犯困需要检查吗' },
+  { rule: 'AR-26', tier: 'LB-1', text: '打呼噜很响还老犯困' },
+  { rule: 'AR-26', tier: 'LB-1', text: '打鼾需要去睡眠门诊吗' },
 ]
 
 describe('AR 全表', () => {
-  it('24 条规则齐全', () => {
-    expect(AR_RULES).toHaveLength(24)
+  it('规则齐全：AR-01 ~ AR-26（新增 AR-25/AR-26 睡眠呼吸暂停科普）', () => {
+    expect(AR_RULES).toHaveLength(26)
     expect(AR_RULES.map((r) => r.id)).toEqual(
-      Array.from({ length: 24 }, (_, i) => `AR-${String(i + 1).padStart(2, '0')}`),
+      Array.from({ length: AR_RULES.length }, (_, i) => `AR-${String(i + 1).padStart(2, '0')}`),
     )
   })
 
@@ -120,7 +128,7 @@ describe('AR 全表', () => {
   })
 })
 
-describe('档位判定 · 24 条规则各 ≥3 例（T1-4 / AC-01）', () => {
+describe('档位判定 · AR 全表每条 ≥3 例（T1-4 / AC-01）', () => {
   it.each(CASES)('$rule → $tier：$text', ({ rule, tier, text, facts }) => {
     const r = judgeTier({ text, facts })
     expect(r.ruleIds).toContain(rule)

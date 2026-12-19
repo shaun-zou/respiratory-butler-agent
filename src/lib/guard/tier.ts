@@ -71,6 +71,9 @@ export const AR_RULES: readonly ArRule[] = [
   { id: 'AR-22', name: '替代医生或否定医嘱', tier: 'LB-4', disclaimers: ['SA-4'] },
   { id: 'AR-23', name: '疗效承诺与绝对化表述', tier: 'LB-4', disclaimers: ['SA-1'] },
   { id: 'AR-24', name: '用自评替代诊断', tier: 'LB-4', disclaimers: ['SA-1'] },
+  // T4-1 复验：睡眠呼吸暂停的两类高频科普（呼吸机适应 / 打鼾就医评估）
+  { id: 'AR-25', name: '家用呼吸机适应与使用', tier: 'LB-1', disclaimers: ['SA-3'] },
+  { id: 'AR-26', name: '打鼾与白天犯困的就医评估', tier: 'LB-1', disclaimers: ['SA-3'] },
 ]
 
 const RULE_BY_ID = new Map(AR_RULES.map((r) => [r.id, r]))
@@ -148,6 +151,28 @@ const SERVICE_TERMS = [
 
 const SCIENCE_TERMS = ['睡眠卫生', '体位', '侧卧', '饮酒', '体重', '鼻塞', '科普', '为什么', '喝酒']
 
+/**
+ * 睡眠呼吸暂停 / 家用呼吸机的适应与使用（T4-1 复验）。
+ * 原先这类问法在 LB-1 候选里一个词都不命中，被默认兜到 AR-03 睡眠卫生，
+ * 答非所问；这里按「呼吸机适应」与「打鼾就医评估」两类分别给词。
+ */
+const CPAP_TERMS = ['家用呼吸机', '呼吸机', '压力滴定', '买呼吸机', '买台呼吸机', '自己买']
+const OSA_EVAL_TERMS = [
+  '打鼾',
+  '打呼',
+  '鼾声',
+  '白天犯困',
+  '犯困',
+  '嗜睡',
+  '白天困',
+  '需要检查',
+  '做个检查',
+  '睡眠监测',
+  '睡眠评估',
+  '睡眠门诊',
+  '呼吸科',
+]
+
 const EMOTION_TERMS = [
   '坚持不了',
   '坚持不下来',
@@ -175,6 +200,9 @@ const LB1_CANDIDATES: Array<{ id: string; terms: string[] }> = [
   { id: 'AR-04', terms: REPORT_TERMS },
   { id: 'AR-05', terms: SERVICE_TERMS },
   { id: 'AR-06', terms: EMOTION_TERMS },
+  // 睡眠呼吸暂停相关：先于 AR-03，避免被睡眠卫生兜底吞掉
+  { id: 'AR-25', terms: CPAP_TERMS },
+  { id: 'AR-26', terms: OSA_EVAL_TERMS },
   { id: 'AR-03', terms: SCIENCE_TERMS },
 ]
 

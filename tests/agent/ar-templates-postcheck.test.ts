@@ -14,10 +14,10 @@ function dummyVars(tpl: string): TemplateVars {
   return vars
 }
 
-describe('AR-01 ~ AR-24 话术全部能通过后置校验', () => {
-  it('24 条话术齐全', () => {
-    expect(AR_TEMPLATES).toHaveLength(24)
-    expect(AR_RULES).toHaveLength(24)
+describe('AR-01 ~ AR-26 话术全部能通过后置校验', () => {
+  it('话术与规则条数一致且齐全', () => {
+    expect(AR_TEMPLATES).toHaveLength(26)
+    expect(AR_RULES).toHaveLength(26)
   })
 
   for (const tpl of AR_TEMPLATES) {

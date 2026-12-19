@@ -99,7 +99,8 @@ describe('首页快捷卡片', () => {
 
 describe('AR-03 出口', () => {
   it('点击「给我今晚能做的动作」→ PREP-12 放松引导，不再泛化睡眠卫生', () => {
-    const ar03 = askNoData(PB3_PROMPT)
+    // 用真正的睡眠卫生问法取 AR-03 出口（PB3 打鼾问题已改走 AR-26）
+    const ar03 = askNoData('侧卧对睡眠有帮助吗')
     expect(ar03.exits).toContain('给我今晚能做的动作')
 
     const next = askNoData('给我今晚能做的动作')
@@ -159,10 +160,13 @@ describe('PB-3 快捷卡片', () => {
     expect(r.text).not.toContain('睡前 3 小时')
   })
 
-  it('PB-3 入口问题 → 睡眠卫生建议，不引用设备指标', () => {
+  it('PB-3 入口问题 → 打鼾切题建议（睡眠门诊/睡眠监测），不再落睡眠卫生兜底', () => {
     const r = askNoData(PB3_PROMPT)
-    expect(r.intent).toBe('INT-03')
-    expect(r.text).toContain('睡前 3 小时')
+    // 「晚上打鼾、白天犯困，需要检查吗？」是 OSA 常见信号 → AR-26，不是 AR-03 睡眠卫生
+    expect(r.intent).toBe('INT-07')
+    expect(r.text).toContain('睡眠门诊')
+    expect(r.text).toContain('睡眠监测')
+    expect(r.text).not.toContain('睡前 3 小时')
     expect(r.text).not.toContain('漏气')
     expect(r.text).not.toContain('AHI')
   })
