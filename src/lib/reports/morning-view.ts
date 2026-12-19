@@ -12,6 +12,8 @@ import { missingMetricText, type MorningBranch, type MorningMetricRow } from '@/
 import type { MorningReportPayload } from '@/lib/reports/morning'
 
 export interface MorningMetricView {
+  /** 指标键：页面据此补单位行与基线对照，不重算数值 */
+  key: 'usage' | 'ahi' | 'leak'
   label: string
   /** 缺失时按数据质量显示「无有效数据 / 未上报」，绝不填 0 */
   value: string
@@ -57,6 +59,7 @@ function emptyAction(branch: MorningBranch): MorningActionView {
 function metricViews(payload: MorningReportPayload): MorningMetricView[] {
   const missing = missingMetricText(payload.branch)
   return payload.metrics.map((row: MorningMetricRow) => ({
+    key: row.key,
     label: row.label,
     value: row.available && row.value !== null ? row.value : missing,
     available: row.available,

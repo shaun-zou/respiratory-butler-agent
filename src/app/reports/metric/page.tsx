@@ -9,6 +9,7 @@ import { Section, StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { formatUsage } from '@/lib/rules/metrics'
 import { METRIC_KEYS, isMetricKey, type MetricDetailView, type MetricKey } from '@/lib/reports/metric-detail'
+import { METRIC_UNIT_LABEL, compactMetricValue } from '@/lib/reports/baseline-client'
 
 const LABEL: Record<MetricKey, string> = { usage: '使用时长', ahi: 'AHI', leak: '漏气' }
 
@@ -27,6 +28,8 @@ function MetricInner() {
   const [detail, setDetail] = useState<MetricDetailView | null>(null)
   const [empty, setEmpty] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** 近 14 晚明细默认只展示最近 7 晚，按需展开更早 7 晚（方案 §4.3/§5.3） */
+  const [showEarlier, setShowEarlier] = useState(false)
 
   const load = useCallback(async () => {
     setError(null)
@@ -49,6 +52,17 @@ function MetricInner() {
   useEffect(() => {
     void load()
   }, [load])
+
+  // 切换指标时收起更早的夜晚，保持“首屏 7 晚”一致
+  useEffect(() => {
+    setShowEarlier(false)
+  }, [metric])
+
+  // 最近 7 晚在前；展开后补更早 7 晚，不做无限滚动
+  const orderedPoints = detail ? [...detail.points].reverse() : []
+  const visiblePoints = showEarlier ? orderedPoints : orderedPoints.slice(0, 7)
+  // 当前值按「数值 + 单位行」拆分展示（7 小时 39 分 → 7:39），与单位行一致
+  const currentText = detail?.current ? compactMetricValue(detail.metric, detail.current) : null
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
@@ -103,11 +117,20 @@ function MetricInner() {
       {detail ? (
         <>
           <section className="rounded-card border border-line bg-surface p-4">
-            <p className="text-meta text-ink-600">{detail.label} · 最近一夜</p>
-            <p className={`mt-1 text-display font-semibold leading-tight ${detail.current ? 'text-ink-900' : 'text-ink-600'}`}>
-              {detail.current ?? '无有效数据'}
+            <p className="text-meta text-ink-600">最近一夜</p>
+            <p className={`mt-1 text-display font-semibold leading-tight ${currentText ? 'text-ink-900' : 'text-ink-600'}`}>
+              {currentText ?? '无有效数据'}
+            </p>
+            <p className="mt-1 text-meta text-ink-600">
+              {detail.label}
+              {METRIC_UNIT_LABEL[detail.metric]}
             </p>
             <p className="mt-2 text-sm text-ink-900">{detail.trend.text}</p>
+            {/* 基线对照紧跟当前值：数值来自规则引擎，前端只排版（AC-23） */}
+            <p className="mt-1 text-sm text-ink-700">
+              个体基线 {baselineText(detail.metric, detail.baseline.p50)}
+              {detail.baseline.isAbsoluteFallback ? '（绝对标准）' : ''}
+            </p>
             <p className="mt-1 text-meta text-ink-600">
               参考最近 {detail.points.length} 晚 · 有 {detail.sampleNights} 晚数据可用
             </p>
@@ -174,7 +197,7 @@ function MetricInner() {
 
           <Section title="最近两周记录" desc="数据完整为 ✓，数据偏少为 !">
             <ul className="space-y-1 text-sm">
-              {detail.points.map((point) => (
+              {visiblePoints.map((point) => (
                 <li key={point.nightDate} className="flex items-center justify-between gap-2">
                   <span className="text-ink-500">{point.nightDate}</span>
                   <span className={point.value === null ? 'text-ink-600' : 'text-ink-900'}>
@@ -184,6 +207,16 @@ function MetricInner() {
                 </li>
               ))}
             </ul>
+            {orderedPoints.length > 7 ? (
+              <button
+                type="button"
+                aria-expanded={showEarlier}
+                onClick={() => setShowEarlier((v) => !v)}
+                className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+              >
+                {showEarlier ? '收起更早 7 晚' : '显示更早 7 晚'}
+              </button>
+            ) : null}
             <p className="mt-1 text-meta text-ink-600">
               ✓ 数据完整 · ! 数据偏少 · — 暂无数据（不按 0 计算）
             </p>

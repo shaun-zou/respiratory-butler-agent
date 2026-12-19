@@ -10,6 +10,13 @@ import { missingMetricText, type MorningBranch } from '@/lib/scenarios/aa4-morni
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
+import {
+  baselineLabel,
+  compactMetricValue,
+  fetchBaselines,
+  METRIC_UNIT_LABEL,
+  type BaselineMap,
+} from '@/lib/reports/baseline-client'
 import { READINESS_STORAGE_KEY, parseReadiness, readinessView } from '@/lib/prep/readiness'
 import { useCohortBootstrap } from '@/components/CohortBootstrap'
 import { resolveHomeEntry, readChoiceCookie, writeChoiceCookie } from '@/lib/setup/first-run'
@@ -106,6 +113,8 @@ function HomeInner() {
   /** PB-3 = 无设备关注者：不取数、不显示「昨夜未使用」、不参与流失扫描（EX-01） */
   const noDevice = isNoDeviceCohort(cohort)
   const [report, setReport] = useState<MorningReport | null>(null)
+  /** 三指标基线对照：只读既有指标接口，失败时隐藏对照行，不影响摘要卡 */
+  const [baselines, setBaselines] = useState<BaselineMap>({})
   const [error, setError] = useState<string | null>(null)
   const [churn, setChurn] = useState<ChurnState | null>(null)
   const [greeting, setGreeting] = useState('你好')
@@ -182,6 +191,18 @@ function HomeInner() {
     setDateLabel(`${now.getMonth() + 1}月${now.getDate()}日 ${'日一二三四五六'[now.getDay()]}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noDevice, cohort, entry.gate, demoLapse])
+
+  // 摘要卡出来后补三指标基线对照；失败只隐藏对照行（不改接口、不重算指标）
+  useEffect(() => {
+    if (!report) return
+    let alive = true
+    void fetchBaselines().then((map) => {
+      if (alive) setBaselines(map)
+    })
+    return () => {
+      alive = false
+    }
+  }, [report])
 
   // 客户端导航会复用旧 layout，返回首页时以浏览器 cookie 兜底，避免再次出现三态门
   useEffect(() => {
@@ -312,9 +333,24 @@ function HomeInner() {
           title={`昨夜 · ${report.nightDate}`}
           isPlaceholder={report.isPlaceholder}
           metrics={[
-            { label: '使用', value: report.usage ?? missingMetricText(report.branch) },
-            { label: 'AHI', value: report.ahi ?? missingMetricText(report.branch) },
-            { label: '漏气', value: report.leakP95 ?? missingMetricText(report.branch) },
+            {
+              label: '使用时长',
+              value: compactMetricValue('usage', report.usage ?? missingMetricText(report.branch)),
+              unit: METRIC_UNIT_LABEL.usage,
+              baseline: baselineLabel('usage', baselines.usage),
+            },
+            {
+              label: 'AHI',
+              value: compactMetricValue('ahi', report.ahi ?? missingMetricText(report.branch)),
+              unit: METRIC_UNIT_LABEL.ahi,
+              baseline: baselineLabel('ahi', baselines.ahi),
+            },
+            {
+              label: '漏气',
+              value: compactMetricValue('leak', report.leakP95 ?? missingMetricText(report.branch)),
+              unit: METRIC_UNIT_LABEL.leak,
+              baseline: baselineLabel('leak', baselines.leak),
+            },
           ]}
           conclusion={
             report.branch === 'normal'
@@ -334,7 +370,7 @@ function HomeInner() {
         /* 摘要卡骨架：静态块，300ms 内出现（§6.1/§9.4） */
         <div className="rounded-card border border-line bg-surface p-4" aria-busy="true" aria-label="正在读取昨夜数据">
           <div className="h-5 w-1/2 animate-pulse rounded bg-surface-2" />
-          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
             <div className="h-9 animate-pulse rounded bg-surface-2" />
             <div className="h-9 animate-pulse rounded bg-surface-2" />
             <div className="h-9 animate-pulse rounded bg-surface-2" />

@@ -10,6 +10,13 @@ import { buildMorningView, type MorningView } from '@/lib/reports/morning-view'
 import type { MorningReportPayload } from '@/lib/reports/morning'
 import type { TraceBundle } from '@/lib/kb/evidence'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
+import {
+  baselineLabel,
+  compactMetricValue,
+  fetchBaselines,
+  METRIC_UNIT_LABEL,
+  type BaselineMap,
+} from '@/lib/reports/baseline-client'
 
 /**
  * PG-02 晨间摘要详情（FR-RPT-01/02/07/08/11，AA-4，AC-09）。
@@ -22,6 +29,8 @@ export default function MorningPage() {
   /** PG-25：溯源不齐全时本条结论不展示 */
   const [trace, setTrace] = useState<TraceBundle | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  /** 三指标基线对照：只读既有指标接口，失败时隐藏对照行 */
+  const [baselines, setBaselines] = useState<BaselineMap>({})
 
   useEffect(() => {
     fetch('/api/reports/trace?scope=morning')
@@ -51,6 +60,18 @@ export default function MorningPage() {
   useEffect(() => {
     void load()
   }, [load, reloadKey])
+
+  // 报表出来后补三指标基线对照；失败只隐藏对照行（不改接口、不重算指标）
+  useEffect(() => {
+    if (!payload) return
+    let alive = true
+    void fetchBaselines().then((map) => {
+      if (alive) setBaselines(map)
+    })
+    return () => {
+      alive = false
+    }
+  }, [payload])
 
   const view: MorningView | null = payload ? buildMorningView(payload) : null
 
@@ -108,13 +129,13 @@ export default function MorningPage() {
               ) : null}
             </div>
 
-            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
+            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
               {view.metrics.map((metric) => {
-                const key = metric.label === '使用时长' ? 'usage' : metric.label === 'AHI' ? 'ahi' : 'leak'
+                const baseline = baselineLabel(metric.key, baselines[metric.key])
                 return (
                   <Link
                     key={metric.label}
-                    href={`/reports/metric?m=${key}`}
+                    href={`/reports/metric?m=${metric.key}`}
                     className="flex min-h-touch flex-col justify-center"
                   >
                     <p
@@ -122,16 +143,28 @@ export default function MorningPage() {
                         metric.available ? 'text-ink-900' : 'text-ink-600'
                       }`}
                     >
-                      {metric.value}
+                      {compactMetricValue(metric.key, metric.value)}
                     </p>
+                    {/* 指标名与单位分两行，三列高度一致（方案 §4.2） */}
                     <p className="text-meta text-ink-600">{metric.label} ›</p>
+                    <p className="text-meta text-ink-600">{METRIC_UNIT_LABEL[metric.key]}</p>
+                    {baseline ? <p className="text-meta text-ink-600">{baseline}</p> : null}
                   </Link>
                 )
               })}
             </div>
 
             {view.conclusion && (trace === null || trace.conclusionAllowed) ? (
-              <p className="mt-3 text-sm font-medium text-ink-900">{view.conclusion}</p>
+              <div className="mt-3">
+                <p className="text-sm font-medium text-ink-900">{view.conclusion}</p>
+                {/* 依据入口紧跟结论，拇指自然区可达（方案 §4.2） */}
+                <Link
+                  href="/reports/trace?scope=morning"
+                  className="mt-1 inline-flex min-h-touch items-center text-meta text-ink-600 underline"
+                >
+                  这条结论的依据{trace ? ` · ${trace.refs.length} 条可引用` : ''} ›
+                </Link>
+              </div>
             ) : null}
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
               <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
@@ -196,10 +229,6 @@ export default function MorningPage() {
               最近更新 {payload?.lastUpdate ?? '未上报'} · 计算方式 {view.ruleVersion}
             </p>
             <p className="text-meta text-ink-600">{payload?.trace.caliberNote}</p>
-            <Link href="/reports/trace?scope=morning" className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700">
-              查看依据
-              {trace ? ` · ${trace.refs.length > 0 ? `${trace.refs.length} 条可引用依据` : '暂无可引用依据'}` : ''}
-            </Link>
           </Section>
 
           <div className="flex gap-2">

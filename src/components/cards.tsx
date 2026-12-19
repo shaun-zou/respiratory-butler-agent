@@ -23,7 +23,8 @@ export function SummaryCard({
   gradeLabel,
 }: {
   title: string
-  metrics: Array<{ label: string; value: string }>
+  /** 指标名与单位分两行；baseline 为规则引擎给出的基线/绝对标准对照（可选，读取失败时不显示） */
+  metrics: Array<{ label: string; value: string; unit?: string; baseline?: string | null }>
   conclusion: string
   primaryAction: string
   onPrimary?: () => void
@@ -45,11 +46,13 @@ export function SummaryCard({
       </div>
 
       {/* auto-fit：系统字号 1.5 倍 / 320 宽时自动 2+1 或单列，不横向滚动（§8.2） */}
-      <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
+      <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
         {metrics.map((m) => (
           <div key={m.label}>
             <p className="text-display tabular-nums text-ink-900">{m.value}</p>
             <p className="text-meta text-ink-600">{m.label}</p>
+            {m.unit ? <p className="text-meta text-ink-600">{m.unit}</p> : null}
+            {m.baseline ? <p className="text-meta text-ink-600">{m.baseline}</p> : null}
           </div>
         ))}
       </div>
