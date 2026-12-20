@@ -53,6 +53,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/start.sh ./scripts/start.sh
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/wait-for-db.mjs ./scripts/wait-for-db.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/migrate.mjs ./scripts/migrate.mjs
+# LA-4 Docker 复测脚本：容器内无宿主机 Node 时用 `docker compose exec app node scripts/verify/la4-docker.mjs`
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/verify/la4-docker.mjs ./scripts/verify/la4-docker.mjs
 # 非 root 运行：脚本去 CRLF、补执行位；standalone 运行期需要可写的 .next/cache
 RUN sed -i 's/\r$//' scripts/start.sh scripts/wait-for-db.mjs scripts/migrate.mjs \
   && chmod +x scripts/start.sh \

@@ -15,6 +15,7 @@
     "seed": "tsx scripts/seed.ts",
     "import:telemetry": "tsx scripts/import-telemetry.ts",
     "verify:pg": "tsx scripts/verify-postgres.ts",
+    "verify:la4": "node scripts/verify/la4-docker.mjs",
     "smoke": "tsx scripts/smoke-flows.ts",
     "staging:dry-run": "tsx scripts/staging-dry-run.ts",
     "acceptance": "tsx scripts/acceptance-report.ts",
