@@ -43,6 +43,12 @@ export default function NightPage() {
     setNowLabel(timeLabel(new Date()))
   }, [])
 
+  // 整页夜间底色：body 同步换深，滚动到边界也不露白（与对话/转人工夜间一致）
+  useEffect(() => {
+    document.body.classList.add('night-backdrop')
+    return () => document.body.classList.remove('night-backdrop')
+  }, [])
+
   async function send(text: string, previewNight = preview) {
     if (!text.trim()) return
     setLastQuestion(text)
@@ -154,12 +160,15 @@ export default function NightPage() {
       ) : null}
 
       {error ? (
-        <StateBlock
-          kind="degraded"
-          text={error}
-          action={{ label: '重新描述', onClick: rephrase }}
-          secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
-        />
+        /* 夜间错误态用夜间 token，不能再落一块浅色 watch 卡片 */
+        <div className="night-theme">
+          <StateBlock
+            kind="night"
+            text={error}
+            action={{ label: '重新描述', onClick: rephrase }}
+            secondaryAction={{ label: '转人工', href: `/handoff?sessionId=${encodeURIComponent(sessionId)}` }}
+          />
+        </div>
       ) : null}
 
       {view ? (

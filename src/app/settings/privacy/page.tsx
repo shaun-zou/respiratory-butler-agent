@@ -81,12 +81,8 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            隐私与授权
-            <PlaceholderBadge />
-          </>
-        }
+        title="隐私与授权"
+        badge={<PlaceholderBadge />}
         backHref="/settings/profile"
         backLabel="设置"
         right={

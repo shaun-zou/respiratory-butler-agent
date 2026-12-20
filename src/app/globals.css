@@ -100,7 +100,20 @@
   /* 焦点环统一：2px brand-700 + 2px offset（AC-20 禁止 outline: none） */
   :focus-visible {
     outline: 2px solid var(--color-brand-700);
+    outline-color: var(--color-brand-700);
     outline-offset: 2px;
+  }
+
+  /*
+   * 实心主按钮用内环：2px offset 会在按钮与焦点环之间露出一圈底色（白边）。
+   * 收到按钮内侧后仍是 2px brand-700，颜色不变。
+   */
+  button.bg-brand-700:focus-visible,
+  a.bg-brand-700:focus-visible,
+  button.bg-action-700:focus-visible,
+  a.bg-action-700:focus-visible {
+    outline-offset: -2px;
+    outline-color: var(--color-brand-700);
   }
 
   /* 数字用等宽数字，读数不跳动 */
@@ -188,10 +201,41 @@
   border-color: var(--color-night-danger);
 }
 
+/* 日间焦点环颜色：独立于 base 层声明，避免 shorthand 颜色被组件工具类重置 */
+:focus-visible {
+  outline-color: var(--color-brand-700);
+}
+
+/*
+ * 实心主按钮的 outline-color 预置为 token 色：transition-colors 也包含
+ * outline-color，若从 currentColor 起跳，聚焦瞬间会闪一下按钮文字色（白/深）。
+ */
+button.bg-brand-700,
+a.bg-brand-700,
+button.bg-action-700,
+a.bg-action-700 {
+  outline-color: var(--color-brand-700);
+}
+
+main.bg-night-bg button.bg-brand-700,
+body.night-backdrop button.bg-brand-700,
+main.bg-night-bg a.bg-brand-700,
+body.night-backdrop a.bg-brand-700 {
+  outline-color: var(--color-night-brand);
+}
+
 /* 夜间焦点环：夜间底上用 night-brand，2px + 2px offset 仍可见（§5.1） */
 .night-theme :focus-visible,
-main.bg-night-bg :focus-visible {
+main.bg-night-bg :focus-visible,
+body.night-backdrop :focus-visible {
   outline-color: var(--color-night-brand);
+}
+
+/* 夜间实心主按钮：内环同样用 night-brand，不落回 currentColor */
+main.bg-night-bg button.bg-brand-700:focus-visible,
+body.night-backdrop button.bg-brand-700:focus-visible {
+  outline-color: var(--color-night-brand);
+  outline-offset: -2px;
 }
 
 /* 夜间主题下浅色控件的按压态换成夜间描边色，避免按下瞬间闪白 */

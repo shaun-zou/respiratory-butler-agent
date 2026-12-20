@@ -11,7 +11,10 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { AppBar } from '@/components/AppBar'
 import { DEFAULT_THRESHOLDS } from '@/lib/rules/thresholds'
 
 function page(path: string): string {
@@ -61,7 +64,8 @@ describe('E2-1 · 顶栏统一 AppBar', () => {
   it('返回与右侧动作由 AppBar 统一保证 44pt，标题可换行', () => {
     const appBar = component('AppBar.tsx')
     expect((appBar.match(/min-h-touch min-w-touch/g) ?? []).length).toBeGreaterThanOrEqual(2)
-    expect(appBar).toMatch(/min-w-0 flex-1 break-words/)
+    expect(appBar).toContain('min-w-0 flex-1')
+    expect(appBar).toContain('break-words')
   })
 
   it('睡前页不再用「卡点」，改用用户语言的动作名', () => {
@@ -151,5 +155,79 @@ describe('E2-2 · 复诊材料 A4 预览', () => {
     expect(VISIT).toContain('max-w-[210mm]')
     expect(VISIT).toContain('A4 · 16mm · 黑白')
     expect(VISIT).toContain('打印时只保留已勾选字段')
+  })
+})
+
+describe('E2 复核 · AppBar 两行上限与徽标外置', () => {
+  it('顶栏最高 96px，标题最多两行省略，徽标不放在 h1 内', () => {
+    const appBar = component('AppBar.tsx')
+    expect(appBar).toContain('max-h-[96px]')
+    expect(appBar).toContain('line-clamp-2')
+    expect(appBar).toContain('badge')
+    const out = renderToStaticMarkup(
+      createElement(AppBar, {
+        title: '晨间摘要',
+        badge: createElement('span', null, '示例数据，待审核'),
+        backHref: '/',
+        backLabel: '首页',
+      }),
+    )
+    // 徽标在 h1 之外：h1 只含标题
+    expect(out).toMatch(/<h1[^>]*>晨间摘要<\/h1>/)
+    expect(out.indexOf('示例数据，待审核')).toBeGreaterThan(out.indexOf('</h1>'))
+    expect(out).toContain('max-h-[96px]')
+    expect(out).toContain('line-clamp-2')
+  })
+
+  it('所有 AppBar 页面的徽标走 badge 属性，不再塞进 title 片段', () => {
+    for (const p of APPBAR_PAGES) {
+      const src = page(p)
+      const appBars = src.match(/<AppBar[\s\S]*?\n\s*\/>/g) ?? []
+      expect(appBars.length, `${p} 缺少 AppBar`).toBeGreaterThan(0)
+      for (const block of appBars) {
+        expect(block, `${p} 的 AppBar title 片段仍含徽标`).not.toMatch(
+          /title=\{[\s\S]{0,160}<PlaceholderBadge/,
+        )
+        // 顶栏内出现徽标就必须走 badge 属性（visit-pack 的徽标在副标题，不在顶栏）
+        if (block.includes('PlaceholderBadge')) {
+          expect(block, `${p} 未使用 badge 属性`).toContain('badge={<PlaceholderBadge />}')
+        }
+      }
+    }
+  })
+
+  it('夜间 AppBar 保留可见文本，同时补 sr-only h1', () => {
+    const out = renderToStaticMarkup(
+      createElement(AppBar, { title: '夜间通道', night: true, timeLabel: '02:30' }),
+    )
+    expect(out).toMatch(/<h1[^>]*sr-only[^>]*>夜间通道<\/h1>/)
+    expect(out).toContain('夜间')
+    expect(out).toContain('02:30')
+  })
+})
+
+describe('E2 复核 · 夜间与打印的 P2', () => {
+  it('/night body 同步 night-backdrop，错误态用夜间 token', () => {
+    const night = page('night/page.tsx')
+    expect(night).toContain("document.body.classList.add('night-backdrop')")
+    expect(night).toContain("document.body.classList.remove('night-backdrop')")
+    expect(night).toContain('kind="night"')
+    expect(night).toContain('<div className="night-theme">')
+    expect(night).not.toContain('kind="degraded"')
+  })
+
+  it('复诊材料打印时整组未勾选则连分组标题一起隐藏', () => {
+    expect(VISIT).toContain('emptyForPrint')
+    expect(VISIT).toMatch(/emptyForPrint \? ' print-hide'/)
+  })
+
+  it('焦点环颜色走 token，夜间换 night-brand，实心主按钮用内环', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8')
+    expect(css).toContain('outline: 2px solid var(--color-brand-700)')
+    expect(css).toContain('outline-offset: 2px')
+    expect(css).toContain('button.bg-brand-700:focus-visible')
+    expect(css).toContain('outline-offset: -2px')
+    expect(css).toContain('body.night-backdrop :focus-visible')
+    expect(css).toContain('var(--color-night-brand)')
   })
 })

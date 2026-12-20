@@ -335,41 +335,47 @@ export default function VisitPackPage() {
         </div>
       </section>
 
-      {pack.sections.map((section) => (
-        <section
-          key={section.key}
-          className={`rounded-card border border-line bg-surface p-4${section.key === 'trend' ? ' print-trend' : ''}`}
-        >
-          <h2 className="text-heading text-ink-900">{section.title}</h2>
-          <ul className="mt-2 space-y-2">
-            {section.rows.map((row) => {
-              const sensitive = pack.sensitiveFields.includes(row.label)
-              return (
-                <li
-                  key={`${section.key}-${row.label}`}
-                  className={`text-sm${selected.has(row.label) ? '' : ' print-hide'}`}
-                >
-                  {/* 整行 label 是可点区（≥44pt），小方块只做视觉勾选指示 */}
-                  <label className="flex min-h-touch cursor-pointer flex-wrap items-start gap-x-2 gap-y-1 py-1">
-                    <input
-                      aria-label={`勾选 ${row.label}`}
-                      type="checkbox"
-                      checked={selected.has(row.label)}
-                      onChange={() => toggle(row.label)}
-                      className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
-                    />
-                    <span className="shrink-0 text-ink-600">
-                      {row.label}
-                      {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
-                    </span>
-                    <span className="min-w-0 flex-1 text-ink-900">{row.value}</span>
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
+      {pack.sections.map((section) => {
+        // 整组都没勾选时，打印连分组标题一起隐藏，避免纸面出现空板块
+        const emptyForPrint = section.rows.every((row) => !selected.has(row.label))
+        return (
+          <section
+            key={section.key}
+            className={`rounded-card border border-line bg-surface p-4${section.key === 'trend' ? ' print-trend' : ''}${
+              emptyForPrint ? ' print-hide' : ''
+            }`}
+          >
+            <h2 className="text-heading text-ink-900">{section.title}</h2>
+            <ul className="mt-2 space-y-2">
+              {section.rows.map((row) => {
+                const sensitive = pack.sensitiveFields.includes(row.label)
+                return (
+                  <li
+                    key={`${section.key}-${row.label}`}
+                    className={`text-sm${selected.has(row.label) ? '' : ' print-hide'}`}
+                  >
+                    {/* 整行 label 是可点区（≥44pt），小方块只做视觉勾选指示 */}
+                    <label className="flex min-h-touch cursor-pointer flex-wrap items-start gap-x-2 gap-y-1 py-1">
+                      <input
+                        aria-label={`勾选 ${row.label}`}
+                        type="checkbox"
+                        checked={selected.has(row.label)}
+                        onChange={() => toggle(row.label)}
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
+                      />
+                      <span className="shrink-0 text-ink-600">
+                        {row.label}
+                        {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
+                      </span>
+                      <span className="min-w-0 flex-1 text-ink-900">{row.value}</span>
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
 
       <p className="no-print text-meta text-ink-600">已勾选 {selected.size} / {allRows.length} 项字段</p>
 

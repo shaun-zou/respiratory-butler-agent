@@ -75,12 +75,8 @@ export default function ReadinessPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            睡前就绪清单
-            <PlaceholderBadge />
-          </>
-        }
+        title="睡前就绪清单"
+        badge={<PlaceholderBadge />}
         backHref="/"
         backLabel="首页"
         right={

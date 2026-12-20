@@ -58,7 +58,9 @@ describe('320 宽 + 1.5 倍字号：顶栏与卡片换行', () => {
     expect(CAPABILITIES).toContain('<AppBar')
     expect(CAPABILITIES).not.toContain('<header')
     // 返回/首页/对话动作由 AppBar 统一提供 44pt 触控区与可换行标题
-    expect(src('src/components/AppBar.tsx')).toMatch(/min-w-0 flex-1 break-words/)
+    expect(src('src/components/AppBar.tsx')).toContain('min-w-0 flex-1')
+    expect(src('src/components/AppBar.tsx')).toContain('break-words')
+    expect(src('src/components/AppBar.tsx')).toContain('max-h-[96px]')
     const appBar = src('src/components/AppBar.tsx')
     expect(appBar).toContain('min-h-touch min-w-touch')
     // 标题与右侧动作不设固定宽度，320 宽下由标题断词吸收

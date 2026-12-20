@@ -57,12 +57,8 @@ export default function SessionsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            会话管理
-            <PlaceholderBadge />
-          </>
-        }
+        title="会话管理"
+        badge={<PlaceholderBadge />}
         backHref="/chat"
         backLabel="对话"
         right={

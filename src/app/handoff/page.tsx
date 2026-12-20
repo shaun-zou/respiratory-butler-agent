@@ -257,12 +257,8 @@ function HandoffInner() {
     return (
       <main className="night-theme mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6">
         <AppBar
-          title={
-            <>
-              人工服务
-              <PlaceholderBadge />
-            </>
-          }
+          title="人工服务"
+          badge={<PlaceholderBadge />}
           backHref={chatHref}
           backLabel="对话"
         />
@@ -430,12 +426,8 @@ function HandoffInner() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            人工服务
-            <PlaceholderBadge />
-          </>
-        }
+        title="人工服务"
+        badge={<PlaceholderBadge />}
         backHref="/"
         backLabel="首页"
         right={<AppBarAction href="/chat" label="对话">对话</AppBarAction>}

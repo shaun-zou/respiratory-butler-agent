@@ -68,12 +68,8 @@ function MetricInner() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            指标详情
-            <PlaceholderBadge />
-          </>
-        }
+        title="指标详情"
+        badge={<PlaceholderBadge />}
         backHref="/reports/morning"
         backLabel="晨间摘要"
         right={

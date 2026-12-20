@@ -89,9 +89,12 @@ describe('20 页容器：min-h-dvh + 单列边距（§9.2）', () => {
     }
   })
 
-  it('顶栏标题可换行（AppBar）', () => {
+  it('顶栏标题可换行且最多两行（AppBar）', () => {
     const src = component('AppBar.tsx')
-    expect(src).toMatch(/min-w-0 flex-1 break-words/)
+    expect(src).toContain('min-w-0 flex-1')
+    expect(src).toContain('break-words')
+    expect(src).toContain('line-clamp-2')
+    expect(src).toContain('max-h-[96px]')
   })
 })
 

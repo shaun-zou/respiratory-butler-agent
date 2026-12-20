@@ -84,12 +84,8 @@ export default function ProfileSettingsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            方案与画像
-            <PlaceholderBadge />
-          </>
-        }
+        title="方案与画像"
+        badge={<PlaceholderBadge />}
         backHref="/"
         backLabel="首页"
         right={

@@ -79,12 +79,8 @@ export default function MorningPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <AppBar
-        title={
-          <>
-            晨间摘要
-            <PlaceholderBadge />
-          </>
-        }
+        title="晨间摘要"
+        badge={<PlaceholderBadge />}
         backHref="/"
         backLabel="首页"
         right={
