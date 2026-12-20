@@ -1,0 +1,7524 @@
+{
+  "meta": {
+    "chrome": "Chrome/157.0.8103.38",
+    "protocol": "1.3",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+    "startedAt": "2026-12-20T06:15:27.586Z",
+    "base": "http://127.0.0.1:3000"
+  },
+  "finishedAt": "2026-12-20T06:17:43.133Z",
+  "focus": [
+    {
+      "label": "日间 /messages「调整提醒策略」",
+      "slug": "day-messages-primary",
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "url": "/messages",
+      "found": true,
+      "tabSequence": [
+        {
+          "tag": "A",
+          "text": "← 首页",
+          "aria": "首页",
+          "focusVisible": true,
+          "rect": {
+            "x": 32,
+            "y": 26,
+            "w": 45.890625,
+            "h": 44
+          }
+        },
+        {
+          "tag": "A",
+          "text": "设置",
+          "aria": "设置",
+          "focusVisible": true,
+          "rect": {
+            "x": 314,
+            "y": 26,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "tag": "A",
+          "text": "调整提醒策略与免打扰",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 33,
+            "y": 258.390625,
+            "w": 166,
+            "h": 44
+          }
+        },
+        {
+          "tag": "A",
+          "text": "调整提醒策略",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 29,
+            "y": 398.390625,
+            "w": 116,
+            "h": 44
+          }
+        }
+      ],
+      "style": {
+        "tag": "A",
+        "text": "调整提醒策略",
+        "outline": "rgb(11, 107, 119) solid 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(11, 107, 119)",
+        "boxShadow": "none",
+        "beforeShadow": "none",
+        "afterShadow": "none",
+        "backgroundColor": "rgb(11, 107, 119)",
+        "borderRadius": "8px",
+        "transitionDuration": "0.12s",
+        "focusVisible": true,
+        "rect": {
+          "x": 29,
+          "y": 398.390625,
+          "w": 116,
+          "h": 44
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "dpr": 1,
+        "fontScale": "16px"
+      },
+      "screenshot": {
+        "viewport": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/day-messages-primary-390-viewport.png",
+        "element": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/day-messages-primary-390-element.png",
+        "clip": {
+          "x": 9,
+          "y": 378.390625,
+          "width": 156,
+          "height": 84,
+          "scale": 1
+        }
+      },
+      "pixels": {
+        "image": {
+          "width": 156,
+          "height": 84,
+          "y": 42
+        },
+        "runs": [
+          {
+            "label": "canvas",
+            "x": 0,
+            "len": 7,
+            "rgb": [
+              246,
+              247,
+              249
+            ]
+          },
+          {
+            "label": "line",
+            "x": 7,
+            "len": 1,
+            "rgb": [
+              228,
+              231,
+              236
+            ]
+          },
+          {
+            "label": "white",
+            "x": 8,
+            "len": 8,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 18,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(133,181,187)",
+            "x": 38,
+            "len": 1,
+            "rgb": [
+              133,
+              181,
+              187
+            ]
+          },
+          {
+            "label": "rgb(168,203,207)",
+            "x": 39,
+            "len": 1,
+            "rgb": [
+              168,
+              203,
+              207
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 40,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(186,213,216)",
+            "x": 41,
+            "len": 1,
+            "rgb": [
+              186,
+              213,
+              216
+            ]
+          },
+          {
+            "label": "rgb(89,154,162)",
+            "x": 42,
+            "len": 1,
+            "rgb": [
+              89,
+              154,
+              162
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 43,
+            "len": 5,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 48,
+            "len": 1,
+            "rgb": [
+              242,
+              247,
+              248
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 49,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(44,127,137)",
+            "x": 50,
+            "len": 1,
+            "rgb": [
+              44,
+              127,
+              137
+            ]
+          },
+          {
+            "label": "rgb(190,216,219)",
+            "x": 51,
+            "len": 1,
+            "rgb": [
+              190,
+              216,
+              219
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 52,
+            "len": 1,
+            "rgb": [
+              34,
+              121,
+              132
+            ]
+          },
+          {
+            "label": "rgb(103,163,170)",
+            "x": 53,
+            "len": 1,
+            "rgb": [
+              103,
+              163,
+              170
+            ]
+          },
+          {
+            "label": "rgb(118,172,178)",
+            "x": 54,
+            "len": 1,
+            "rgb": [
+              118,
+              172,
+              178
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 55,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 57,
+            "len": 2,
+            "rgb": [
+              218,
+              233,
+              235
+            ]
+          },
+          {
+            "label": "rgb(68,141,151)",
+            "x": 59,
+            "len": 1,
+            "rgb": [
+              68,
+              141,
+              151
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 60,
+            "len": 1,
+            "rgb": [
+              12,
+              108,
+              120
+            ]
+          },
+          {
+            "label": "rgb(145,189,194)",
+            "x": 61,
+            "len": 1,
+            "rgb": [
+              145,
+              189,
+              194
+            ]
+          },
+          {
+            "label": "canvas",
+            "x": 62,
+            "len": 1,
+            "rgb": [
+              248,
+              251,
+              251
+            ]
+          },
+          {
+            "label": "rgb(77,147,156)",
+            "x": 63,
+            "len": 1,
+            "rgb": [
+              77,
+              147,
+              156
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 64,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 66,
+            "len": 1,
+            "rgb": [
+              207,
+              226,
+              228
+            ]
+          },
+          {
+            "label": "rgb(198,221,223)",
+            "x": 67,
+            "len": 1,
+            "rgb": [
+              198,
+              221,
+              223
+            ]
+          },
+          {
+            "label": "rgb(187,214,217)",
+            "x": 68,
+            "len": 1,
+            "rgb": [
+              187,
+              214,
+              217
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 69,
+            "len": 1,
+            "rgb": [
+              235,
+              243,
+              244
+            ]
+          },
+          {
+            "label": "white",
+            "x": 70,
+            "len": 7,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(57,135,145)",
+            "x": 77,
+            "len": 1,
+            "rgb": [
+              57,
+              135,
+              145
+            ]
+          },
+          {
+            "label": "rgb(44,127,137)",
+            "x": 78,
+            "len": 1,
+            "rgb": [
+              44,
+              127,
+              137
+            ]
+          },
+          {
+            "label": "line",
+            "x": 79,
+            "len": 2,
+            "rgb": [
+              212,
+              229,
+              231
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 81,
+            "len": 1,
+            "rgb": [
+              14,
+              109,
+              121
+            ]
+          },
+          {
+            "label": "line",
+            "x": 82,
+            "len": 2,
+            "rgb": [
+              227,
+              238,
+              239
+            ]
+          },
+          {
+            "label": "rgb(134,182,188)",
+            "x": 84,
+            "len": 1,
+            "rgb": [
+              134,
+              182,
+              188
+            ]
+          },
+          {
+            "label": "line",
+            "x": 85,
+            "len": 3,
+            "rgb": [
+              224,
+              236,
+              238
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 88,
+            "len": 1,
+            "rgb": [
+              233,
+              242,
+              243
+            ]
+          },
+          {
+            "label": "line",
+            "x": 89,
+            "len": 2,
+            "rgb": [
+              203,
+              223,
+              226
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 91,
+            "len": 3,
+            "rgb": [
+              33,
+              120,
+              131
+            ]
+          },
+          {
+            "label": "white",
+            "x": 94,
+            "len": 10,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(75,145,154)",
+            "x": 104,
+            "len": 1,
+            "rgb": [
+              75,
+              145,
+              154
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 105,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 107,
+            "len": 1,
+            "rgb": [
+              219,
+              233,
+              235
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 108,
+            "len": 1,
+            "rgb": [
+              18,
+              111,
+              123
+            ]
+          },
+          {
+            "label": "rgb(196,219,222)",
+            "x": 109,
+            "len": 1,
+            "rgb": [
+              196,
+              219,
+              222
+            ]
+          },
+          {
+            "label": "rgb(57,135,145)",
+            "x": 110,
+            "len": 1,
+            "rgb": [
+              57,
+              135,
+              145
+            ]
+          },
+          {
+            "label": "rgb(196,219,222)",
+            "x": 111,
+            "len": 1,
+            "rgb": [
+              196,
+              219,
+              222
+            ]
+          },
+          {
+            "label": "rgb(113,169,176)",
+            "x": 112,
+            "len": 1,
+            "rgb": [
+              113,
+              169,
+              176
+            ]
+          },
+          {
+            "label": "rgb(199,221,224)",
+            "x": 113,
+            "len": 1,
+            "rgb": [
+              199,
+              221,
+              224
+            ]
+          },
+          {
+            "label": "rgb(144,188,193)",
+            "x": 114,
+            "len": 1,
+            "rgb": [
+              144,
+              188,
+              193
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 115,
+            "len": 1,
+            "rgb": [
+              14,
+              109,
+              121
+            ]
+          },
+          {
+            "label": "rgb(70,143,152)",
+            "x": 116,
+            "len": 1,
+            "rgb": [
+              70,
+              143,
+              152
+            ]
+          },
+          {
+            "label": "rgb(166,201,205)",
+            "x": 117,
+            "len": 1,
+            "rgb": [
+              166,
+              201,
+              205
+            ]
+          },
+          {
+            "label": "rgb(97,159,167)",
+            "x": 118,
+            "len": 1,
+            "rgb": [
+              97,
+              159,
+              167
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 119,
+            "len": 17,
+            "rgb": [
+              12,
+              108,
+              120
+            ]
+          },
+          {
+            "label": "white",
+            "x": 136,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 138,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 140,
+            "len": 4,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "line",
+            "x": 144,
+            "len": 1,
+            "rgb": [
+              208,
+              213,
+              221
+            ]
+          },
+          {
+            "label": "white",
+            "x": 145,
+            "len": 11,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          }
+        ],
+        "points": {
+          "outer": {
+            "x": 13,
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "label": "white"
+          },
+          "ring": {
+            "x": 17,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "gap": {
+            "x": 19,
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "label": "white"
+          },
+          "inner1": {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner2": {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner3": {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        },
+        "innerStrip": [
+          {
+            "x": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 23,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 25,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 26,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        ],
+        "whiteInner": false,
+        "ringWidth": 2,
+        "ringRgb": [
+          11,
+          107,
+          119
+        ],
+        "gapRuns": [
+          {
+            "label": "brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 18,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "foundByTab": true,
+        "focusVisible": true,
+        "outlineStyleSolid": true,
+        "outlineWidth2": true,
+        "outlineOffset2": true,
+        "outlineColorExpected": true,
+        "noInsetShadow": true,
+        "ringWidth2px": true,
+        "noWhiteInner": true,
+        "innerFillIsBrand": true
+      },
+      "pass": true
+    },
+    {
+      "label": "夜间 /night「发送」",
+      "slug": "night-send",
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "url": "/night",
+      "found": true,
+      "tabSequence": [
+        {
+          "tag": "BUTTON",
+          "text": "夜间可以做什么",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 16,
+            "y": 132,
+            "w": 110.015625,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "漏气",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 16,
+            "y": 310,
+            "w": 54,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "憋闷",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 78,
+            "y": 310,
+            "w": 54,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "口干",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 140,
+            "y": 310,
+            "w": 54,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "面罩压迫",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 202,
+            "y": 310,
+            "w": 82,
+            "h": 44
+          }
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 16,
+            "y": 648,
+            "w": 290,
+            "h": 56
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "发送",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 314,
+            "y": 648,
+            "w": 60,
+            "h": 56
+          }
+        }
+      ],
+      "style": {
+        "tag": "BUTTON",
+        "text": "发送",
+        "outline": "rgb(125, 211, 252) solid 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(125, 211, 252)",
+        "boxShadow": "none",
+        "beforeShadow": "none",
+        "afterShadow": "none",
+        "backgroundColor": "rgb(11, 107, 119)",
+        "borderRadius": "8px",
+        "transitionDuration": "0.12s",
+        "focusVisible": true,
+        "rect": {
+          "x": 314,
+          "y": 648,
+          "w": 60,
+          "h": 56
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "dpr": 1,
+        "fontScale": "16px"
+      },
+      "screenshot": {
+        "viewport": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/night-send-390-viewport.png",
+        "element": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/night-send-390-element.png",
+        "clip": {
+          "x": 294,
+          "y": 628,
+          "width": 100,
+          "height": 96,
+          "scale": 1
+        }
+      },
+      "pixels": {
+        "image": {
+          "width": 100,
+          "height": 96,
+          "y": 48
+        },
+        "runs": [
+          {
+            "label": "night-surface",
+            "x": 0,
+            "len": 11,
+            "rgb": [
+              19,
+              28,
+              46
+            ]
+          },
+          {
+            "label": "rgb(38,50,74)",
+            "x": 11,
+            "len": 1,
+            "rgb": [
+              38,
+              50,
+              74
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 12,
+            "len": 4,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "night-brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 40,
+            "len": 1,
+            "rgb": [
+              207,
+              226,
+              228
+            ]
+          },
+          {
+            "label": "white",
+            "x": 41,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(82,150,159)",
+            "x": 42,
+            "len": 1,
+            "rgb": [
+              82,
+              150,
+              159
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 43,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 46,
+            "len": 1,
+            "rgb": [
+              227,
+              238,
+              239
+            ]
+          },
+          {
+            "label": "rgb(95,158,166)",
+            "x": 47,
+            "len": 1,
+            "rgb": [
+              95,
+              158,
+              166
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 48,
+            "len": 4,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(158,196,201)",
+            "x": 52,
+            "len": 1,
+            "rgb": [
+              158,
+              196,
+              201
+            ]
+          },
+          {
+            "label": "rgb(140,185,191)",
+            "x": 53,
+            "len": 1,
+            "rgb": [
+              140,
+              185,
+              191
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 54,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(43,126,137)",
+            "x": 57,
+            "len": 1,
+            "rgb": [
+              43,
+              126,
+              137
+            ]
+          },
+          {
+            "label": "white",
+            "x": 58,
+            "len": 1,
+            "rgb": [
+              252,
+              253,
+              253
+            ]
+          },
+          {
+            "label": "rgb(177,208,212)",
+            "x": 59,
+            "len": 1,
+            "rgb": [
+              177,
+              208,
+              212
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 60,
+            "len": 20,
+            "rgb": [
+              12,
+              108,
+              120
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 80,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "night-brand",
+            "x": 82,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 84,
+            "len": 16,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          }
+        ],
+        "points": {
+          "outer": {
+            "x": 13,
+            "rgb": [
+              11,
+              18,
+              32
+            ],
+            "label": "night-bg"
+          },
+          "ring": {
+            "x": 17,
+            "rgb": [
+              125,
+              211,
+              252
+            ],
+            "label": "night-brand"
+          },
+          "gap": {
+            "x": 19,
+            "rgb": [
+              11,
+              18,
+              32
+            ],
+            "label": "night-bg"
+          },
+          "inner1": {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner2": {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner3": {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        },
+        "innerStrip": [
+          {
+            "x": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 23,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 25,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 26,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        ],
+        "whiteInner": false,
+        "ringWidth": 2,
+        "ringRgb": [
+          125,
+          211,
+          252
+        ],
+        "gapRuns": [
+          {
+            "label": "night-brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "foundByTab": true,
+        "focusVisible": true,
+        "outlineStyleSolid": true,
+        "outlineWidth2": true,
+        "outlineOffset2": true,
+        "outlineColorExpected": true,
+        "noInsetShadow": true,
+        "ringWidth2px": true,
+        "noWhiteInner": true,
+        "innerFillIsBrand": true
+      },
+      "pass": true
+    },
+    {
+      "label": "日间 /messages「调整提醒策略」",
+      "slug": "day-messages-primary",
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "url": "/messages",
+      "found": true,
+      "tabSequence": [
+        {
+          "tag": "A",
+          "text": "← 首页",
+          "aria": "首页",
+          "focusVisible": true,
+          "rect": {
+            "x": 32,
+            "y": 26,
+            "w": 45.890625,
+            "h": 44
+          }
+        },
+        {
+          "tag": "A",
+          "text": "设置",
+          "aria": "设置",
+          "focusVisible": true,
+          "rect": {
+            "x": 244,
+            "y": 26,
+            "w": 44,
+            "h": 44
+          }
+        },
+        {
+          "tag": "A",
+          "text": "调整提醒策略与免打扰",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 33,
+            "y": 276.390625,
+            "w": 166,
+            "h": 44
+          }
+        },
+        {
+          "tag": "A",
+          "text": "调整提醒策略",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 29,
+            "y": 416.390625,
+            "w": 116,
+            "h": 44
+          }
+        }
+      ],
+      "style": {
+        "tag": "A",
+        "text": "调整提醒策略",
+        "outline": "rgb(11, 107, 119) solid 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(11, 107, 119)",
+        "boxShadow": "none",
+        "beforeShadow": "none",
+        "afterShadow": "none",
+        "backgroundColor": "rgb(11, 107, 119)",
+        "borderRadius": "8px",
+        "transitionDuration": "0.12s",
+        "focusVisible": true,
+        "rect": {
+          "x": 29,
+          "y": 416.390625,
+          "w": 116,
+          "h": 44
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "dpr": 1,
+        "fontScale": "16px"
+      },
+      "screenshot": {
+        "viewport": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/day-messages-primary-320-viewport.png",
+        "element": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/day-messages-primary-320-element.png",
+        "clip": {
+          "x": 9,
+          "y": 396.390625,
+          "width": 156,
+          "height": 84,
+          "scale": 1
+        }
+      },
+      "pixels": {
+        "image": {
+          "width": 156,
+          "height": 84,
+          "y": 42
+        },
+        "runs": [
+          {
+            "label": "canvas",
+            "x": 0,
+            "len": 7,
+            "rgb": [
+              246,
+              247,
+              249
+            ]
+          },
+          {
+            "label": "line",
+            "x": 7,
+            "len": 1,
+            "rgb": [
+              228,
+              231,
+              236
+            ]
+          },
+          {
+            "label": "white",
+            "x": 8,
+            "len": 8,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 18,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(133,181,187)",
+            "x": 38,
+            "len": 1,
+            "rgb": [
+              133,
+              181,
+              187
+            ]
+          },
+          {
+            "label": "rgb(168,203,207)",
+            "x": 39,
+            "len": 1,
+            "rgb": [
+              168,
+              203,
+              207
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 40,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(186,213,216)",
+            "x": 41,
+            "len": 1,
+            "rgb": [
+              186,
+              213,
+              216
+            ]
+          },
+          {
+            "label": "rgb(89,154,162)",
+            "x": 42,
+            "len": 1,
+            "rgb": [
+              89,
+              154,
+              162
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 43,
+            "len": 5,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 48,
+            "len": 1,
+            "rgb": [
+              242,
+              247,
+              248
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 49,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(44,127,137)",
+            "x": 50,
+            "len": 1,
+            "rgb": [
+              44,
+              127,
+              137
+            ]
+          },
+          {
+            "label": "rgb(190,216,219)",
+            "x": 51,
+            "len": 1,
+            "rgb": [
+              190,
+              216,
+              219
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 52,
+            "len": 1,
+            "rgb": [
+              34,
+              121,
+              132
+            ]
+          },
+          {
+            "label": "rgb(103,163,170)",
+            "x": 53,
+            "len": 1,
+            "rgb": [
+              103,
+              163,
+              170
+            ]
+          },
+          {
+            "label": "rgb(118,172,178)",
+            "x": 54,
+            "len": 1,
+            "rgb": [
+              118,
+              172,
+              178
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 55,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 57,
+            "len": 2,
+            "rgb": [
+              218,
+              233,
+              235
+            ]
+          },
+          {
+            "label": "rgb(68,141,151)",
+            "x": 59,
+            "len": 1,
+            "rgb": [
+              68,
+              141,
+              151
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 60,
+            "len": 1,
+            "rgb": [
+              12,
+              108,
+              120
+            ]
+          },
+          {
+            "label": "rgb(145,189,194)",
+            "x": 61,
+            "len": 1,
+            "rgb": [
+              145,
+              189,
+              194
+            ]
+          },
+          {
+            "label": "canvas",
+            "x": 62,
+            "len": 1,
+            "rgb": [
+              248,
+              251,
+              251
+            ]
+          },
+          {
+            "label": "rgb(77,147,156)",
+            "x": 63,
+            "len": 1,
+            "rgb": [
+              77,
+              147,
+              156
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 64,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 66,
+            "len": 1,
+            "rgb": [
+              207,
+              226,
+              228
+            ]
+          },
+          {
+            "label": "rgb(198,221,223)",
+            "x": 67,
+            "len": 1,
+            "rgb": [
+              198,
+              221,
+              223
+            ]
+          },
+          {
+            "label": "rgb(187,214,217)",
+            "x": 68,
+            "len": 1,
+            "rgb": [
+              187,
+              214,
+              217
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 69,
+            "len": 1,
+            "rgb": [
+              235,
+              243,
+              244
+            ]
+          },
+          {
+            "label": "white",
+            "x": 70,
+            "len": 7,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(57,135,145)",
+            "x": 77,
+            "len": 1,
+            "rgb": [
+              57,
+              135,
+              145
+            ]
+          },
+          {
+            "label": "rgb(44,127,137)",
+            "x": 78,
+            "len": 1,
+            "rgb": [
+              44,
+              127,
+              137
+            ]
+          },
+          {
+            "label": "line",
+            "x": 79,
+            "len": 2,
+            "rgb": [
+              212,
+              229,
+              231
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 81,
+            "len": 1,
+            "rgb": [
+              14,
+              109,
+              121
+            ]
+          },
+          {
+            "label": "line",
+            "x": 82,
+            "len": 2,
+            "rgb": [
+              227,
+              238,
+              239
+            ]
+          },
+          {
+            "label": "rgb(134,182,188)",
+            "x": 84,
+            "len": 1,
+            "rgb": [
+              134,
+              182,
+              188
+            ]
+          },
+          {
+            "label": "line",
+            "x": 85,
+            "len": 3,
+            "rgb": [
+              224,
+              236,
+              238
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 88,
+            "len": 1,
+            "rgb": [
+              233,
+              242,
+              243
+            ]
+          },
+          {
+            "label": "line",
+            "x": 89,
+            "len": 2,
+            "rgb": [
+              203,
+              223,
+              226
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 91,
+            "len": 3,
+            "rgb": [
+              33,
+              120,
+              131
+            ]
+          },
+          {
+            "label": "white",
+            "x": 94,
+            "len": 10,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(75,145,154)",
+            "x": 104,
+            "len": 1,
+            "rgb": [
+              75,
+              145,
+              154
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 105,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 107,
+            "len": 1,
+            "rgb": [
+              219,
+              233,
+              235
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 108,
+            "len": 1,
+            "rgb": [
+              18,
+              111,
+              123
+            ]
+          },
+          {
+            "label": "rgb(196,219,222)",
+            "x": 109,
+            "len": 1,
+            "rgb": [
+              196,
+              219,
+              222
+            ]
+          },
+          {
+            "label": "rgb(57,135,145)",
+            "x": 110,
+            "len": 1,
+            "rgb": [
+              57,
+              135,
+              145
+            ]
+          },
+          {
+            "label": "rgb(196,219,222)",
+            "x": 111,
+            "len": 1,
+            "rgb": [
+              196,
+              219,
+              222
+            ]
+          },
+          {
+            "label": "rgb(113,169,176)",
+            "x": 112,
+            "len": 1,
+            "rgb": [
+              113,
+              169,
+              176
+            ]
+          },
+          {
+            "label": "rgb(199,221,224)",
+            "x": 113,
+            "len": 1,
+            "rgb": [
+              199,
+              221,
+              224
+            ]
+          },
+          {
+            "label": "rgb(144,188,193)",
+            "x": 114,
+            "len": 1,
+            "rgb": [
+              144,
+              188,
+              193
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 115,
+            "len": 1,
+            "rgb": [
+              14,
+              109,
+              121
+            ]
+          },
+          {
+            "label": "rgb(70,143,152)",
+            "x": 116,
+            "len": 1,
+            "rgb": [
+              70,
+              143,
+              152
+            ]
+          },
+          {
+            "label": "rgb(166,201,205)",
+            "x": 117,
+            "len": 1,
+            "rgb": [
+              166,
+              201,
+              205
+            ]
+          },
+          {
+            "label": "rgb(97,159,167)",
+            "x": 118,
+            "len": 1,
+            "rgb": [
+              97,
+              159,
+              167
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 119,
+            "len": 17,
+            "rgb": [
+              12,
+              108,
+              120
+            ]
+          },
+          {
+            "label": "white",
+            "x": 136,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 138,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 140,
+            "len": 4,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "line",
+            "x": 144,
+            "len": 1,
+            "rgb": [
+              208,
+              213,
+              221
+            ]
+          },
+          {
+            "label": "white",
+            "x": 145,
+            "len": 11,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          }
+        ],
+        "points": {
+          "outer": {
+            "x": 13,
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "label": "white"
+          },
+          "ring": {
+            "x": 17,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "gap": {
+            "x": 19,
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "label": "white"
+          },
+          "inner1": {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner2": {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner3": {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        },
+        "innerStrip": [
+          {
+            "x": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 23,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 25,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 26,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        ],
+        "whiteInner": false,
+        "ringWidth": 2,
+        "ringRgb": [
+          11,
+          107,
+          119
+        ],
+        "gapRuns": [
+          {
+            "label": "brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 18,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "foundByTab": true,
+        "focusVisible": true,
+        "outlineStyleSolid": true,
+        "outlineWidth2": true,
+        "outlineOffset2": true,
+        "outlineColorExpected": true,
+        "noInsetShadow": true,
+        "ringWidth2px": true,
+        "noWhiteInner": true,
+        "innerFillIsBrand": true
+      },
+      "pass": true
+    },
+    {
+      "label": "夜间 /night「发送」",
+      "slug": "night-send",
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "url": "/night",
+      "found": true,
+      "tabSequence": [
+        {
+          "tag": "BUTTON",
+          "text": "夜间可以做什么",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 16,
+            "y": 132,
+            "w": 110.015625,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "漏气",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 16,
+            "y": 310,
+            "w": 54,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "憋闷",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 78,
+            "y": 310,
+            "w": 54,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "口干",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 140,
+            "y": 310,
+            "w": 54,
+            "h": 44
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "面罩压迫",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 202,
+            "y": 310,
+            "w": 82,
+            "h": 44
+          }
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 16,
+            "y": 372,
+            "w": 220,
+            "h": 56
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "发送",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 244,
+            "y": 372,
+            "w": 60,
+            "h": 56
+          }
+        }
+      ],
+      "style": {
+        "tag": "BUTTON",
+        "text": "发送",
+        "outline": "rgb(125, 211, 252) solid 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(125, 211, 252)",
+        "boxShadow": "none",
+        "beforeShadow": "none",
+        "afterShadow": "none",
+        "backgroundColor": "rgb(11, 107, 119)",
+        "borderRadius": "8px",
+        "transitionDuration": "0.12s",
+        "focusVisible": true,
+        "rect": {
+          "x": 244,
+          "y": 372,
+          "w": 60,
+          "h": 56
+        },
+        "scroll": {
+          "x": 0,
+          "y": 0
+        },
+        "dpr": 1,
+        "fontScale": "16px"
+      },
+      "screenshot": {
+        "viewport": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/night-send-320-viewport.png",
+        "element": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/night-send-320-element.png",
+        "clip": {
+          "x": 224,
+          "y": 352,
+          "width": 100,
+          "height": 96,
+          "scale": 1
+        }
+      },
+      "pixels": {
+        "image": {
+          "width": 100,
+          "height": 96,
+          "y": 48
+        },
+        "runs": [
+          {
+            "label": "night-surface",
+            "x": 0,
+            "len": 11,
+            "rgb": [
+              19,
+              28,
+              46
+            ]
+          },
+          {
+            "label": "rgb(38,50,74)",
+            "x": 11,
+            "len": 1,
+            "rgb": [
+              38,
+              50,
+              74
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 12,
+            "len": 4,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "night-brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 40,
+            "len": 1,
+            "rgb": [
+              207,
+              226,
+              228
+            ]
+          },
+          {
+            "label": "white",
+            "x": 41,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(82,150,159)",
+            "x": 42,
+            "len": 1,
+            "rgb": [
+              82,
+              150,
+              159
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 43,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "line",
+            "x": 46,
+            "len": 1,
+            "rgb": [
+              227,
+              238,
+              239
+            ]
+          },
+          {
+            "label": "rgb(95,158,166)",
+            "x": 47,
+            "len": 1,
+            "rgb": [
+              95,
+              158,
+              166
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 48,
+            "len": 4,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(158,196,201)",
+            "x": 52,
+            "len": 1,
+            "rgb": [
+              158,
+              196,
+              201
+            ]
+          },
+          {
+            "label": "rgb(140,185,191)",
+            "x": 53,
+            "len": 1,
+            "rgb": [
+              140,
+              185,
+              191
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 54,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(43,126,137)",
+            "x": 57,
+            "len": 1,
+            "rgb": [
+              43,
+              126,
+              137
+            ]
+          },
+          {
+            "label": "white",
+            "x": 58,
+            "len": 1,
+            "rgb": [
+              252,
+              253,
+              253
+            ]
+          },
+          {
+            "label": "rgb(177,208,212)",
+            "x": 59,
+            "len": 1,
+            "rgb": [
+              177,
+              208,
+              212
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 60,
+            "len": 20,
+            "rgb": [
+              12,
+              108,
+              120
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 80,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "night-brand",
+            "x": 82,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 84,
+            "len": 16,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          }
+        ],
+        "points": {
+          "outer": {
+            "x": 13,
+            "rgb": [
+              11,
+              18,
+              32
+            ],
+            "label": "night-bg"
+          },
+          "ring": {
+            "x": 17,
+            "rgb": [
+              125,
+              211,
+              252
+            ],
+            "label": "night-brand"
+          },
+          "gap": {
+            "x": 19,
+            "rgb": [
+              11,
+              18,
+              32
+            ],
+            "label": "night-bg"
+          },
+          "inner1": {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner2": {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner3": {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        },
+        "innerStrip": [
+          {
+            "x": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 23,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 25,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 26,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        ],
+        "whiteInner": false,
+        "ringWidth": 2,
+        "ringRgb": [
+          125,
+          211,
+          252
+        ],
+        "gapRuns": [
+          {
+            "label": "night-brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "foundByTab": true,
+        "focusVisible": true,
+        "outlineStyleSolid": true,
+        "outlineWidth2": true,
+        "outlineOffset2": true,
+        "outlineColorExpected": true,
+        "noInsetShadow": true,
+        "ringWidth2px": true,
+        "noWhiteInner": true,
+        "innerFillIsBrand": true
+      },
+      "pass": true
+    },
+    {
+      "label": "日间 /messages「调整提醒策略」",
+      "slug": "day-messages-primary",
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "url": "/messages",
+      "found": true,
+      "tabSequence": [
+        {
+          "tag": "A",
+          "text": "← 首页",
+          "aria": "首页",
+          "focusVisible": true,
+          "rect": {
+            "x": 48,
+            "y": 39,
+            "w": 68.84375,
+            "h": 66
+          }
+        },
+        {
+          "tag": "A",
+          "text": "设置",
+          "aria": "设置",
+          "focusVisible": true,
+          "rect": {
+            "x": 276,
+            "y": 39,
+            "w": 66,
+            "h": 66
+          }
+        },
+        {
+          "tag": "A",
+          "text": "调整提醒策略与免打扰",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 49,
+            "y": 461.1875,
+            "w": 248,
+            "h": 66
+          }
+        },
+        {
+          "tag": "A",
+          "text": "调整提醒策略",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 43,
+            "y": 670.1875,
+            "w": 174,
+            "h": 66
+          }
+        }
+      ],
+      "style": {
+        "tag": "A",
+        "text": "调整提醒策略",
+        "outline": "rgb(11, 107, 119) solid 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(11, 107, 119)",
+        "boxShadow": "none",
+        "beforeShadow": "none",
+        "afterShadow": "none",
+        "backgroundColor": "rgb(11, 107, 119)",
+        "borderRadius": "12px",
+        "transitionDuration": "0.12s",
+        "focusVisible": true,
+        "rect": {
+          "x": 43,
+          "y": 567.1875,
+          "w": 174,
+          "h": 66
+        },
+        "scroll": {
+          "x": 0,
+          "y": 103
+        },
+        "dpr": 1,
+        "fontScale": "24px"
+      },
+      "screenshot": {
+        "viewport": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/day-messages-primary-390-f150-viewport.png",
+        "element": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/day-messages-primary-390-f150-element.png",
+        "clip": {
+          "x": 23,
+          "y": 650.1875,
+          "width": 214,
+          "height": 106,
+          "scale": 1
+        }
+      },
+      "pixels": {
+        "image": {
+          "width": 214,
+          "height": 106,
+          "y": 53
+        },
+        "runs": [
+          {
+            "label": "canvas",
+            "x": 0,
+            "len": 1,
+            "rgb": [
+              246,
+              247,
+              249
+            ]
+          },
+          {
+            "label": "line",
+            "x": 1,
+            "len": 1,
+            "rgb": [
+              228,
+              231,
+              236
+            ]
+          },
+          {
+            "label": "white",
+            "x": 2,
+            "len": 14,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(57,135,145)",
+            "x": 47,
+            "len": 1,
+            "rgb": [
+              57,
+              135,
+              145
+            ]
+          },
+          {
+            "label": "white",
+            "x": 48,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(122,174,181)",
+            "x": 49,
+            "len": 1,
+            "rgb": [
+              122,
+              174,
+              181
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 50,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 52,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(117,171,178)",
+            "x": 53,
+            "len": 1,
+            "rgb": [
+              117,
+              171,
+              178
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 54,
+            "len": 8,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 62,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(122,174,181)",
+            "x": 63,
+            "len": 1,
+            "rgb": [
+              122,
+              174,
+              181
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 64,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(187,214,217)",
+            "x": 66,
+            "len": 1,
+            "rgb": [
+              187,
+              214,
+              217
+            ]
+          },
+          {
+            "label": "rgb(166,201,206)",
+            "x": 67,
+            "len": 1,
+            "rgb": [
+              166,
+              201,
+              206
+            ]
+          },
+          {
+            "label": "rgb(44,127,137)",
+            "x": 68,
+            "len": 1,
+            "rgb": [
+              44,
+              127,
+              137
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 69,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(140,185,191)",
+            "x": 70,
+            "len": 1,
+            "rgb": [
+              140,
+              185,
+              191
+            ]
+          },
+          {
+            "label": "rgb(162,198,203)",
+            "x": 71,
+            "len": 1,
+            "rgb": [
+              162,
+              198,
+              203
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 72,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(67,141,150)",
+            "x": 75,
+            "len": 1,
+            "rgb": [
+              67,
+              141,
+              150
+            ]
+          },
+          {
+            "label": "line",
+            "x": 76,
+            "len": 1,
+            "rgb": [
+              230,
+              240,
+              241
+            ]
+          },
+          {
+            "label": "rgb(170,204,208)",
+            "x": 77,
+            "len": 1,
+            "rgb": [
+              170,
+              204,
+              208
+            ]
+          },
+          {
+            "label": "rgb(78,148,156)",
+            "x": 78,
+            "len": 1,
+            "rgb": [
+              78,
+              148,
+              156
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 79,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(123,175,182)",
+            "x": 82,
+            "len": 1,
+            "rgb": [
+              123,
+              175,
+              182
+            ]
+          },
+          {
+            "label": "line",
+            "x": 83,
+            "len": 1,
+            "rgb": [
+              228,
+              239,
+              240
+            ]
+          },
+          {
+            "label": "rgb(197,220,223)",
+            "x": 84,
+            "len": 1,
+            "rgb": [
+              197,
+              220,
+              223
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 85,
+            "len": 2,
+            "rgb": [
+              18,
+              111,
+              123
+            ]
+          },
+          {
+            "label": "rgb(47,129,139)",
+            "x": 87,
+            "len": 1,
+            "rgb": [
+              47,
+              129,
+              139
+            ]
+          },
+          {
+            "label": "rgb(134,182,188)",
+            "x": 88,
+            "len": 1,
+            "rgb": [
+              134,
+              182,
+              188
+            ]
+          },
+          {
+            "label": "line",
+            "x": 89,
+            "len": 1,
+            "rgb": [
+              227,
+              238,
+              239
+            ]
+          },
+          {
+            "label": "white",
+            "x": 90,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "line",
+            "x": 92,
+            "len": 1,
+            "rgb": [
+              217,
+              232,
+              234
+            ]
+          },
+          {
+            "label": "rgb(72,144,153)",
+            "x": 93,
+            "len": 1,
+            "rgb": [
+              72,
+              144,
+              153
+            ]
+          },
+          {
+            "label": "rgb(87,153,161)",
+            "x": 94,
+            "len": 4,
+            "rgb": [
+              87,
+              153,
+              161
+            ]
+          },
+          {
+            "label": "rgb(127,178,184)",
+            "x": 98,
+            "len": 1,
+            "rgb": [
+              127,
+              178,
+              184
+            ]
+          },
+          {
+            "label": "white",
+            "x": 99,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(135,182,188)",
+            "x": 100,
+            "len": 1,
+            "rgb": [
+              135,
+              182,
+              188
+            ]
+          },
+          {
+            "label": "rgb(87,153,161)",
+            "x": 101,
+            "len": 4,
+            "rgb": [
+              87,
+              153,
+              161
+            ]
+          },
+          {
+            "label": "rgb(67,141,150)",
+            "x": 105,
+            "len": 1,
+            "rgb": [
+              67,
+              141,
+              150
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 106,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(179,209,213)",
+            "x": 108,
+            "len": 1,
+            "rgb": [
+              179,
+              209,
+              213
+            ]
+          },
+          {
+            "label": "line",
+            "x": 109,
+            "len": 2,
+            "rgb": [
+              211,
+              229,
+              231
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 111,
+            "len": 2,
+            "rgb": [
+              34,
+              121,
+              132
+            ]
+          },
+          {
+            "label": "line",
+            "x": 113,
+            "len": 1,
+            "rgb": [
+              220,
+              234,
+              236
+            ]
+          },
+          {
+            "label": "white",
+            "x": 114,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(182,211,214)",
+            "x": 116,
+            "len": 1,
+            "rgb": [
+              182,
+              211,
+              214
+            ]
+          },
+          {
+            "label": "rgb(60,137,146)",
+            "x": 117,
+            "len": 1,
+            "rgb": [
+              60,
+              137,
+              146
+            ]
+          },
+          {
+            "label": "white",
+            "x": 118,
+            "len": 8,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(172,205,209)",
+            "x": 126,
+            "len": 1,
+            "rgb": [
+              172,
+              205,
+              209
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 127,
+            "len": 4,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 131,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "line",
+            "x": 132,
+            "len": 1,
+            "rgb": [
+              210,
+              228,
+              230
+            ]
+          },
+          {
+            "label": "rgb(147,190,195)",
+            "x": 133,
+            "len": 4,
+            "rgb": [
+              147,
+              190,
+              195
+            ]
+          },
+          {
+            "label": "rgb(175,207,211)",
+            "x": 137,
+            "len": 1,
+            "rgb": [
+              175,
+              207,
+              211
+            ]
+          },
+          {
+            "label": "white",
+            "x": 138,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(196,219,222)",
+            "x": 139,
+            "len": 1,
+            "rgb": [
+              196,
+              219,
+              222
+            ]
+          },
+          {
+            "label": "rgb(147,190,195)",
+            "x": 140,
+            "len": 4,
+            "rgb": [
+              147,
+              190,
+              195
+            ]
+          },
+          {
+            "label": "rgb(182,211,214)",
+            "x": 144,
+            "len": 1,
+            "rgb": [
+              182,
+              211,
+              214
+            ]
+          },
+          {
+            "label": "white",
+            "x": 145,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(99,160,168)",
+            "x": 146,
+            "len": 1,
+            "rgb": [
+              99,
+              160,
+              168
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 147,
+            "len": 3,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(125,176,183)",
+            "x": 150,
+            "len": 1,
+            "rgb": [
+              125,
+              176,
+              183
+            ]
+          },
+          {
+            "label": "line",
+            "x": 151,
+            "len": 1,
+            "rgb": [
+              219,
+              233,
+              235
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 152,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(150,191,197)",
+            "x": 153,
+            "len": 1,
+            "rgb": [
+              150,
+              191,
+              197
+            ]
+          },
+          {
+            "label": "rgb(165,200,205)",
+            "x": 154,
+            "len": 1,
+            "rgb": [
+              165,
+              200,
+              205
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 155,
+            "len": 1,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(192,217,220)",
+            "x": 156,
+            "len": 1,
+            "rgb": [
+              192,
+              217,
+              220
+            ]
+          },
+          {
+            "label": "rgb(162,198,203)",
+            "x": 157,
+            "len": 1,
+            "rgb": [
+              162,
+              198,
+              203
+            ]
+          },
+          {
+            "label": "rgb(100,161,169)",
+            "x": 158,
+            "len": 1,
+            "rgb": [
+              100,
+              161,
+              169
+            ]
+          },
+          {
+            "label": "line",
+            "x": 159,
+            "len": 1,
+            "rgb": [
+              225,
+              237,
+              238
+            ]
+          },
+          {
+            "label": "white",
+            "x": 160,
+            "len": 1,
+            "rgb": [
+              252,
+              253,
+              253
+            ]
+          },
+          {
+            "label": "rgb(143,187,192)",
+            "x": 161,
+            "len": 1,
+            "rgb": [
+              143,
+              187,
+              192
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 162,
+            "len": 3,
+            "rgb": [
+              14,
+              109,
+              121
+            ]
+          },
+          {
+            "label": "rgb(106,165,172)",
+            "x": 165,
+            "len": 1,
+            "rgb": [
+              106,
+              165,
+              172
+            ]
+          },
+          {
+            "label": "surface2",
+            "x": 166,
+            "len": 1,
+            "rgb": [
+              241,
+              247,
+              247
+            ]
+          },
+          {
+            "label": "white",
+            "x": 167,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(181,210,214)",
+            "x": 168,
+            "len": 1,
+            "rgb": [
+              181,
+              210,
+              214
+            ]
+          },
+          {
+            "label": "rgb(50,130,140)",
+            "x": 169,
+            "len": 1,
+            "rgb": [
+              50,
+              130,
+              140
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 170,
+            "len": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 194,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 196,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 198,
+            "len": 16,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          }
+        ],
+        "points": {
+          "outer": {
+            "x": 13,
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "label": "white"
+          },
+          "ring": {
+            "x": 17,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "gap": {
+            "x": 19,
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "label": "white"
+          },
+          "inner1": {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner2": {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner3": {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        },
+        "innerStrip": [
+          {
+            "x": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 23,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 25,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 26,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        ],
+        "whiteInner": false,
+        "ringWidth": 2,
+        "ringRgb": [
+          11,
+          107,
+          119
+        ],
+        "gapRuns": [
+          {
+            "label": "brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "white",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "foundByTab": true,
+        "focusVisible": true,
+        "outlineStyleSolid": true,
+        "outlineWidth2": true,
+        "outlineOffset2": true,
+        "outlineColorExpected": true,
+        "noInsetShadow": true,
+        "ringWidth2px": true,
+        "noWhiteInner": true,
+        "innerFillIsBrand": true
+      },
+      "pass": true
+    },
+    {
+      "label": "夜间 /night「发送」",
+      "slug": "night-send",
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "url": "/night",
+      "found": true,
+      "tabSequence": [
+        {
+          "tag": "BUTTON",
+          "text": "夜间可以做什么",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 24,
+            "y": 198,
+            "w": 164,
+            "h": 66
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "漏气",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 24,
+            "y": 464,
+            "w": 80,
+            "h": 66
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "憋闷",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 116,
+            "y": 464,
+            "w": 80,
+            "h": 66
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "口干",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 208,
+            "y": 464,
+            "w": 80,
+            "h": 66
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "面罩压迫",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 24,
+            "y": 542,
+            "w": 122,
+            "h": 66
+          }
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 24,
+            "y": 626,
+            "w": 240,
+            "h": 84
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "发送",
+          "aria": null,
+          "focusVisible": true,
+          "rect": {
+            "x": 276,
+            "y": 626,
+            "w": 90,
+            "h": 84
+          }
+        }
+      ],
+      "style": {
+        "tag": "BUTTON",
+        "text": "发送",
+        "outline": "rgb(125, 211, 252) solid 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(125, 211, 252)",
+        "boxShadow": "none",
+        "beforeShadow": "none",
+        "afterShadow": "none",
+        "backgroundColor": "rgb(11, 107, 119)",
+        "borderRadius": "12px",
+        "transitionDuration": "0.12s",
+        "focusVisible": true,
+        "rect": {
+          "x": 276,
+          "y": 520,
+          "w": 90,
+          "h": 84
+        },
+        "scroll": {
+          "x": 0,
+          "y": 106
+        },
+        "dpr": 1,
+        "fontScale": "24px"
+      },
+      "screenshot": {
+        "viewport": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/night-send-390-f150-viewport.png",
+        "element": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/focus/night-send-390-f150-element.png",
+        "clip": {
+          "x": 256,
+          "y": 606,
+          "width": 130,
+          "height": 124,
+          "scale": 1
+        }
+      },
+      "pixels": {
+        "image": {
+          "width": 130,
+          "height": 124,
+          "y": 62
+        },
+        "runs": [
+          {
+            "label": "night-surface",
+            "x": 0,
+            "len": 7,
+            "rgb": [
+              19,
+              28,
+              46
+            ]
+          },
+          {
+            "label": "rgb(38,50,74)",
+            "x": 7,
+            "len": 1,
+            "rgb": [
+              38,
+              50,
+              74
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 8,
+            "len": 8,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "night-brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 30,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(195,219,222)",
+            "x": 50,
+            "len": 1,
+            "rgb": [
+              195,
+              219,
+              222
+            ]
+          },
+          {
+            "label": "white",
+            "x": 51,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(85,152,160)",
+            "x": 53,
+            "len": 1,
+            "rgb": [
+              85,
+              152,
+              160
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 54,
+            "len": 5,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(192,217,220)",
+            "x": 59,
+            "len": 1,
+            "rgb": [
+              192,
+              217,
+              220
+            ]
+          },
+          {
+            "label": "white",
+            "x": 60,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(62,138,147)",
+            "x": 61,
+            "len": 1,
+            "rgb": [
+              62,
+              138,
+              147
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 62,
+            "len": 6,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(102,162,170)",
+            "x": 68,
+            "len": 1,
+            "rgb": [
+              102,
+              162,
+              170
+            ]
+          },
+          {
+            "label": "white",
+            "x": 69,
+            "len": 1,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(75,145,154)",
+            "x": 70,
+            "len": 1,
+            "rgb": [
+              75,
+              145,
+              154
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 71,
+            "len": 5,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          },
+          {
+            "label": "rgb(76,146,155)",
+            "x": 76,
+            "len": 1,
+            "rgb": [
+              76,
+              146,
+              155
+            ]
+          },
+          {
+            "label": "white",
+            "x": 77,
+            "len": 2,
+            "rgb": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "label": "rgb(189,215,218)",
+            "x": 79,
+            "len": 1,
+            "rgb": [
+              189,
+              215,
+              218
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 80,
+            "len": 30,
+            "rgb": [
+              16,
+              110,
+              122
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 110,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "night-brand",
+            "x": 112,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 114,
+            "len": 16,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          }
+        ],
+        "points": {
+          "outer": {
+            "x": 13,
+            "rgb": [
+              11,
+              18,
+              32
+            ],
+            "label": "night-bg"
+          },
+          "ring": {
+            "x": 17,
+            "rgb": [
+              125,
+              211,
+              252
+            ],
+            "label": "night-brand"
+          },
+          "gap": {
+            "x": 19,
+            "rgb": [
+              11,
+              18,
+              32
+            ],
+            "label": "night-bg"
+          },
+          "inner1": {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner2": {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          "inner3": {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        },
+        "innerStrip": [
+          {
+            "x": 20,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 21,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 22,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 23,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 24,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 25,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 26,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          },
+          {
+            "x": 27,
+            "rgb": [
+              11,
+              107,
+              119
+            ],
+            "label": "brand"
+          }
+        ],
+        "whiteInner": false,
+        "ringWidth": 2,
+        "ringRgb": [
+          125,
+          211,
+          252
+        ],
+        "gapRuns": [
+          {
+            "label": "night-brand",
+            "x": 16,
+            "len": 2,
+            "rgb": [
+              125,
+              211,
+              252
+            ]
+          },
+          {
+            "label": "night-bg",
+            "x": 18,
+            "len": 2,
+            "rgb": [
+              11,
+              18,
+              32
+            ]
+          },
+          {
+            "label": "brand",
+            "x": 20,
+            "len": 30,
+            "rgb": [
+              11,
+              107,
+              119
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "foundByTab": true,
+        "focusVisible": true,
+        "outlineStyleSolid": true,
+        "outlineWidth2": true,
+        "outlineOffset2": true,
+        "outlineColorExpected": true,
+        "noInsetShadow": true,
+        "ringWidth2px": true,
+        "noWhiteInner": true,
+        "innerFillIsBrand": true
+      },
+      "pass": true
+    }
+  ],
+  "appbar": [
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "reports",
+      "url": "/reports",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "周报",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "reports-morning",
+      "url": "/reports/morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "晨间摘要",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "reports-metric",
+      "url": "/reports/metric?m=ahi",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "指标详情",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "reports-trace",
+      "url": "/reports/trace?scope=morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "依据",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "reports-visit-pack",
+      "url": "/reports/visit-pack",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "就诊材料",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 49,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "messages",
+      "url": "/messages",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "消息中心",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "sessions",
+      "url": "/sessions",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "会话管理",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "capabilities",
+      "url": "/capabilities",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "我能做什么",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "readiness",
+      "url": "/readiness",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "睡前就绪清单",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "settings-profile",
+      "url": "/settings/profile",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "方案与画像",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "settings-privacy",
+      "url": "/settings/privacy",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "隐私与授权",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "prewear",
+      "url": "/prewear",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "佩戴前卡点",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "disconnect",
+      "url": "/disconnect",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "昨夜摘机",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "setup",
+      "url": "/setup",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "配对与自检",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390",
+        "w": 390,
+        "h": 844,
+        "font": 16
+      },
+      "page": "disclaimer",
+      "url": "/disclaimer",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "免责与能力边界",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 358,
+        "fontSize": "16px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "reports",
+      "url": "/reports",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "周报",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "reports-morning",
+      "url": "/reports/morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "晨间摘要",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "reports-metric",
+      "url": "/reports/metric?m=ahi",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "指标详情",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "reports-trace",
+      "url": "/reports/trace?scope=morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "依据",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "reports-visit-pack",
+      "url": "/reports/visit-pack",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "就诊材料",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 49,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "messages",
+      "url": "/messages",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "消息中心",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "sessions",
+      "url": "/sessions",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "会话管理",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "capabilities",
+      "url": "/capabilities",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "我能做什么",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "readiness",
+      "url": "/readiness",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "睡前就绪清单",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "settings-profile",
+      "url": "/settings/profile",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "方案与画像",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "settings-privacy",
+      "url": "/settings/privacy",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "隐私与授权",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "prewear",
+      "url": "/prewear",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "佩戴前卡点",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "disconnect",
+      "url": "/disconnect",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "昨夜摘机",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "setup",
+      "url": "/setup",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "配对与自检",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "320",
+        "w": 320,
+        "h": 568,
+        "font": 16
+      },
+      "page": "disclaimer",
+      "url": "/disclaimer",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "免责与能力边界",
+        "h1Visible": true,
+        "h1Height": 20,
+        "h1FontSize": "16px",
+        "h1LineHeight": "20px",
+        "lines": 1,
+        "lineTops": [
+          39
+        ],
+        "headerHeight": 73,
+        "headerWidth": 288,
+        "fontSize": "16px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": null
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "reports",
+      "url": "/reports",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "周报",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/reports.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "reports-morning",
+      "url": "/reports/morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "晨间摘要",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/reports-morning.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "reports-metric",
+      "url": "/reports/metric?m=ahi",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "指标详情",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/reports-metric.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "reports-trace",
+      "url": "/reports/trace?scope=morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "依据",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/reports-trace.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "reports-visit-pack",
+      "url": "/reports/visit-pack",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "就诊材料",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 73,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/reports-visit-pack.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "messages",
+      "url": "/messages",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "消息中心",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/messages.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "sessions",
+      "url": "/sessions",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "会话管理",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/sessions.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "capabilities",
+      "url": "/capabilities",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "我能做什么",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/capabilities.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "readiness",
+      "url": "/readiness",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "睡前就绪清单",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/readiness.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "settings-profile",
+      "url": "/settings/profile",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "方案与画像",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/settings-profile.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "settings-privacy",
+      "url": "/settings/privacy",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "隐私与授权",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/settings-privacy.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "prewear",
+      "url": "/prewear",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "佩戴前卡点",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/prewear.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "disconnect",
+      "url": "/disconnect",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "昨夜摘机",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/disconnect.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "setup",
+      "url": "/setup",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "配对与自检",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/setup.png"
+    },
+    {
+      "mode": {
+        "label": "390-f150",
+        "w": 390,
+        "h": 844,
+        "font": 24
+      },
+      "page": "disclaimer",
+      "url": "/disclaimer",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "免责与能力边界",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 342,
+        "fontSize": "24px",
+        "docScrollWidth": 390,
+        "docClientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "mainScrollWidth": 390,
+        "mainClientWidth": 390,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/390-f150/disclaimer.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "reports",
+      "url": "/reports",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "周报",
+        "h1Visible": true,
+        "h1Height": 30,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 1,
+        "lineTops": [
+          58
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/reports.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "reports-morning",
+      "url": "/reports/morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "晨间摘要",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 4,
+        "lineTops": [
+          43,
+          73,
+          103,
+          133
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/reports-morning.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "reports-metric",
+      "url": "/reports/metric?m=ahi",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "指标详情",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 4,
+        "lineTops": [
+          43,
+          73,
+          103,
+          133
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/reports-metric.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "reports-trace",
+      "url": "/reports/trace?scope=morning",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "依据",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/reports-trace.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "reports-visit-pack",
+      "url": "/reports/visit-pack",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "就诊材料",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 73,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 325,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 325,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 325,
+        "mainClientWidth": 320,
+        "overflowX": true,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": true
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": false
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/reports-visit-pack.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "messages",
+      "url": "/messages",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "消息中心",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/messages.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "sessions",
+      "url": "/sessions",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "会话管理",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/sessions.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "capabilities",
+      "url": "/capabilities",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "我能做什么",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 3,
+        "lineTops": [
+          43,
+          73,
+          103
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/capabilities.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "readiness",
+      "url": "/readiness",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "睡前就绪清单",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 3,
+        "lineTops": [
+          43,
+          73,
+          103
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/readiness.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "settings-profile",
+      "url": "/settings/profile",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "方案与画像",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 3,
+        "lineTops": [
+          43,
+          73,
+          103
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/settings-profile.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "settings-privacy",
+      "url": "/settings/privacy",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "隐私与授权",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 3,
+        "lineTops": [
+          43,
+          73,
+          103
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/settings-privacy.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "prewear",
+      "url": "/prewear",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "佩戴前卡点",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 3,
+        "lineTops": [
+          43,
+          73,
+          103
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/prewear.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "disconnect",
+      "url": "/disconnect",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "昨夜摘机",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 2,
+        "lineTops": [
+          43,
+          73
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": true,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/disconnect.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "setup",
+      "url": "/setup",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "配对与自检",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 3,
+        "lineTops": [
+          43,
+          73,
+          103
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/setup.png"
+    },
+    {
+      "mode": {
+        "label": "320-f150",
+        "w": 320,
+        "h": 568,
+        "font": 24
+      },
+      "page": "disclaimer",
+      "url": "/disclaimer",
+      "measurement": {
+        "h1Count": 1,
+        "h1Text": "免责与能力边界",
+        "h1Visible": true,
+        "h1Height": 60,
+        "h1FontSize": "24px",
+        "h1LineHeight": "30px",
+        "lines": 7,
+        "lineTops": [
+          43,
+          73,
+          103,
+          133,
+          163,
+          193,
+          223
+        ],
+        "headerHeight": 96,
+        "headerWidth": 272,
+        "fontSize": "24px",
+        "docScrollWidth": 320,
+        "docClientWidth": 320,
+        "bodyScrollWidth": 320,
+        "bodyClientWidth": 320,
+        "mainScrollWidth": 320,
+        "mainClientWidth": 320,
+        "overflowX": false,
+        "badgeExists": true,
+        "badgeInH1": false,
+        "badgeOutside": true,
+        "rootHasHorizontalScrollbar": false
+      },
+      "checks": {
+        "singleH1": true,
+        "headerMax96": true,
+        "maxTwoLines": false,
+        "badgeOutsideH1": true,
+        "noHorizontalOverflow": true
+      },
+      "pass": false,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/appbar/320-f150/disclaimer.png"
+    }
+  ],
+  "regression": {
+    "messages": {
+      "budgetLabel": "今日提醒已用 0 次，剩余 2 次，共 2 次",
+      "segmentCount": 2,
+      "textHas2": true,
+      "primary": {
+        "tag": "A",
+        "rect": {
+          "w": 174,
+          "h": 66
+        },
+        "bg": "rgb(11, 107, 119)",
+        "minHeight": "66px",
+        "transition": "0.12s"
+      },
+      "card": {
+        "borderRadius": "15px",
+        "boxShadow": "none"
+      },
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/regress/messages-390-f150.png"
+    },
+    "night": {
+      "bodyNightBackdrop": true,
+      "mainBg": "rgb(11, 18, 32)",
+      "mainColor": "rgb(230, 234, 242)",
+      "headerLinks": [],
+      "hasExit": true,
+      "exitRect": {
+        "w": 98.5625,
+        "h": 44
+      },
+      "h1Count": 1,
+      "h1Text": "夜间通道",
+      "h1SrOnly": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/regress/night-390.png"
+    },
+    "handoff": {
+      "switcherCount": 3,
+      "currentTextHasCurrent": true,
+      "currentBorderLeft": "2px",
+      "currentBorderColor": "rgb(11, 107, 119)",
+      "currentRect": {
+        "w": 342,
+        "h": 66
+      },
+      "demoDetailsExists": false,
+      "demoDetailsOpen": null,
+      "demoSummaryRect": null,
+      "noOverflow": true,
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/regress/handoff-390-f150.png"
+    },
+    "visitPack": {
+      "screen": {
+        "previewExists": true,
+        "previewNoPrint": true,
+        "previewText": true,
+        "maxWidth": "793.701px",
+        "previewWidth": 358,
+        "docOverflow": false
+      },
+      "screenshot": "/workspace/respiratory-butler-agent-br7r1hkk/verification/review-e2-f4bc25b/screenshots/regress/visit-pack-390.png",
+      "print": {
+        "previewDisplay": "none",
+        "firstNoPrintDisplay": "none",
+        "visibleButtons": 0
+      }
+    }
+  }
+}

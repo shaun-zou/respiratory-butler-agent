@@ -1,0 +1,964 @@
+{
+  "chrome": "Chrome/157.0.8103.38",
+  "pages320f150": [
+    {
+      "slug": "reports",
+      "url": "/reports",
+      "h1Text": "周报",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 48,
+      "h1Height": 30,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 1,
+      "rangeRects": 1,
+      "rangeLines": [
+        {
+          "top": 58,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "周报",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "依据",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "reports-morning",
+      "url": "/reports/morning",
+      "h1Text": "晨间摘要",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 47.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 5,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        },
+        {
+          "top": 133,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "晨间摘要",
+          "x": 128.8,
+          "w": 47.2
+        },
+        {
+          "tag": "DIV",
+          "text": "完整报告",
+          "x": 188,
+          "w": 84
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "reports-metric",
+      "url": "/reports/metric?m=ahi",
+      "h1Text": "指标详情",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 23.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 5,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        },
+        {
+          "top": 133,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 晨间摘要",
+          "x": 48,
+          "w": 110.8
+        },
+        {
+          "tag": "DIV",
+          "text": "指标详情",
+          "x": 170.8,
+          "w": 23.2
+        },
+        {
+          "tag": "DIV",
+          "text": "周报",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "reports-trace",
+      "url": "/reports/trace?scope=morning",
+      "h1Text": "依据",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 23.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 2,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 晨间摘要",
+          "x": 48,
+          "w": 110.8
+        },
+        {
+          "tag": "DIV",
+          "text": "依据",
+          "x": 170.8,
+          "w": 23.2
+        },
+        {
+          "tag": "DIV",
+          "text": "首页",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "reports-visit-pack",
+      "url": "/reports/visit-pack",
+      "h1Text": "就诊材料",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 2,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 73,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "就诊材料",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 325,
+      "docClientWidth": 320,
+      "overflow": true
+    },
+    {
+      "slug": "messages",
+      "url": "/messages",
+      "h1Text": "消息中心",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 2,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "消息中心",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "设置",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "sessions",
+      "url": "/sessions",
+      "h1Text": "会话管理",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 2,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 对话",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "会话管理",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "首页",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "capabilities",
+      "url": "/capabilities",
+      "h1Text": "我能做什么",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 4,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 对话",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "我能做什么",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "首页",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "readiness",
+      "url": "/readiness",
+      "h1Text": "睡前就绪清单",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 4,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "睡前就绪清单",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "不舒服",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "settings-profile",
+      "url": "/settings/profile",
+      "h1Text": "方案与画像",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 4,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "方案与画像",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "隐私",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "settings-privacy",
+      "url": "/settings/privacy",
+      "h1Text": "隐私与授权",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 4,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 设置",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "隐私与授权",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "首页",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "prewear",
+      "url": "/prewear",
+      "h1Text": "佩戴前卡点",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 4,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "佩戴前卡点",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "转人工",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "disconnect",
+      "url": "/disconnect",
+      "h1Text": "昨夜摘机",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 2,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "昨夜摘机",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "转人工",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "setup",
+      "url": "/setup",
+      "h1Text": "配对与自检",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 65.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 4,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 首页",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "配对与自检",
+          "x": 128.8,
+          "w": 65.2
+        },
+        {
+          "tag": "DIV",
+          "text": "转人工",
+          "x": 206,
+          "w": 66
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    },
+    {
+      "slug": "disclaimer",
+      "url": "/disclaimer",
+      "h1Text": "免责与能力边界",
+      "fontSize": "24px",
+      "h1FontSize": "24px",
+      "h1Width": 47.2,
+      "h1Height": 60,
+      "lineHeight": 30,
+      "webkitLineClamp": "2",
+      "visibleLines": 2,
+      "rangeRects": 8,
+      "rangeLines": [
+        {
+          "top": 43,
+          "rects": 1
+        },
+        {
+          "top": 73,
+          "rects": 2
+        },
+        {
+          "top": 103,
+          "rects": 1
+        },
+        {
+          "top": 133,
+          "rects": 1
+        },
+        {
+          "top": 163,
+          "rects": 1
+        },
+        {
+          "top": 193,
+          "rects": 1
+        },
+        {
+          "top": 223,
+          "rects": 1
+        }
+      ],
+      "headerHeight": 96,
+      "headerWidth": 272,
+      "rowKids": [
+        {
+          "tag": "DIV",
+          "text": "← 对话",
+          "x": 48,
+          "w": 68.8
+        },
+        {
+          "tag": "DIV",
+          "text": "免责与能力边界",
+          "x": 128.8,
+          "w": 47.2
+        },
+        {
+          "tag": "DIV",
+          "text": "功能说明",
+          "x": 188,
+          "w": 84
+        }
+      ],
+      "docScrollWidth": 320,
+      "docClientWidth": 320,
+      "overflow": false
+    }
+  ],
+  "visitOverflow": {
+    "vw": 320,
+    "deScrollWidth": 325,
+    "bodyScrollWidth": 325,
+    "bad": [
+      {
+        "tag": "MAIN",
+        "cls": "mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6",
+        "text": "← 首页 就诊材料 把这段时间的设备记录和症状整理给医生；日期还没定也可以先导出。示例数据，待审核 ",
+        "x": 0,
+        "right": 320,
+        "w": 320,
+        "scrollW": 325,
+        "clientW": 320,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "DIV",
+        "cls": "mt-3 space-y-3",
+        "text": "使用概况 记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上",
+        "x": 68,
+        "right": 252,
+        "w": 184,
+        "scrollW": 202,
+        "clientW": 184,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "text": "使用概况 记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上",
+        "x": 68,
+        "right": 252,
+        "w": 184,
+        "scrollW": 202,
+        "clientW": 184,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "UL",
+        "cls": "mt-1 space-y-1",
+        "text": "记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上传 202",
+        "x": 68,
+        "right": 252,
+        "w": 184,
+        "scrollW": 202,
+        "clientW": 184,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "LI",
+        "cls": "flex flex-wrap gap-x-2 text-meta",
+        "text": "使用达标情况 27/27 晚达标（100%）",
+        "x": 68,
+        "right": 252,
+        "w": 184,
+        "scrollW": 202,
+        "clientW": 184,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "min-w-0 flex-1",
+        "text": "27/27 晚达标（100%）",
+        "x": 188,
+        "right": 252,
+        "w": 64,
+        "scrollW": 82,
+        "clientW": 64,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "rounded-card border border-line bg-surface p-4",
+        "text": "使用概况 记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上",
+        "x": 24,
+        "right": 296,
+        "w": 272,
+        "scrollW": 300,
+        "clientW": 270,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "UL",
+        "cls": "mt-2 space-y-2",
+        "text": "记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上传 202",
+        "x": 49,
+        "right": 271,
+        "w": 222,
+        "scrollW": 276,
+        "clientW": 222,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "LI",
+        "cls": "text-sm",
+        "text": "有数据的夜晚数 27 晚",
+        "x": 49,
+        "right": 271,
+        "w": 222,
+        "scrollW": 224,
+        "clientW": 222,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "LABEL",
+        "cls": "flex min-h-touch cursor-pointer flex-wrap items-start gap-x-2 gap-y-1 py-1",
+        "text": "有数据的夜晚数 27 晚",
+        "x": 49,
+        "right": 271,
+        "w": 222,
+        "scrollW": 224,
+        "clientW": 222,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "min-w-0 flex-1 text-ink-900",
+        "text": "27 晚",
+        "x": 250,
+        "right": 271,
+        "w": 21,
+        "scrollW": 23,
+        "clientW": 21,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "LI",
+        "cls": "text-sm",
+        "text": "使用达标情况 27/27 晚达标（100%）",
+        "x": 49,
+        "right": 271,
+        "w": 222,
+        "scrollW": 276,
+        "clientW": 222,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "LABEL",
+        "cls": "flex min-h-touch cursor-pointer flex-wrap items-start gap-x-2 gap-y-1 py-1",
+        "text": "使用达标情况 27/27 晚达标（100%）",
+        "x": 49,
+        "right": 271,
+        "w": 222,
+        "scrollW": 276,
+        "clientW": 222,
+        "overflowX": "visible",
+        "pos": "static"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "min-w-0 flex-1 text-ink-900",
+        "text": "27/27 晚达标（100%）",
+        "x": 229,
+        "right": 271,
+        "w": 42,
+        "scrollW": 96,
+        "clientW": 42,
+        "overflowX": "visible",
+        "pos": "static"
+      }
+    ]
+  },
+  "handoff": {
+    "confirmClicked": false,
+    "detailsExists": true,
+    "detailsOpen": false,
+    "summaryHeight": 66,
+    "inFoldButtonsVisible": 1,
+    "currentText": "当前T-mxvgf4nh-7zsv · 设备故障"
+  }
+}
