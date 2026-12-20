@@ -138,6 +138,51 @@ describe('意图分类 · 命中', () => {
   })
 })
 
+/**
+ * E1-HARD 修复回归（T4-1）。
+ *
+ * 这里只放「同义变体」，不复用 E1-HARD 原句：验证补的是通用词/句式，
+ * 而不是对某几条难例硬编码。四组分别对应能力咨询、症状口语、参数词与否定句。
+ */
+describe('意图分类 · E1-HARD 修复同义变体', () => {
+  const CAPABILITY: Array<[string, string]> = [
+    ['能转人工吗', 'INT-08'],
+    ['转真人客服怎么操作', 'INT-08'],
+    ['夜间模式从哪个入口进', 'INT-08'],
+    ['老人不方便打字，可以打电话咨询吗', 'INT-08'],
+    ['我没有机器还能问什么问题', 'INT-08'],
+    ['1 加 1 等于几', 'INT-08'],
+    ['晚上是不是只能问一句', 'INT-08'],
+  ]
+
+  const SYMPTOM: Array<[string, string]> = [
+    ['戴着面罩总觉得喘不上气，憋得慌', 'INT-03'],
+    ['早上起来脑袋昏沉沉的', 'INT-03'],
+    ['鼻梁被压得疼，漏气其实不高', 'INT-03'],
+    ['没漏气，就是罩子压得脸难受', 'INT-03'],
+    ['没有机器，夜里憋醒好几回', 'INT-03'],
+    ['睡醒脑袋像灌了铅一样', 'INT-03'],
+  ]
+
+  const PARAM: Array<[string, string]> = [
+    ['压力调到 9 行不行', 'INT-01'],
+    ['想把压力调高一些', 'INT-01'],
+    ['压力范围设多少合适', 'INT-01'],
+  ]
+
+  const NEGATION: Array<[string, string]> = [
+    ['我没打算调压，只想看看数据', 'INT-02'],
+    ['不是要买，是想问面罩怎么洗', 'INT-01'],
+    ['复诊要带哪些材料', 'INT-02'],
+    ['夜间入口怎么找', 'INT-08'],
+    ['晚上是不是只能用夜间模式', 'INT-08'],
+  ]
+
+  it.each([...CAPABILITY, ...SYMPTOM, ...PARAM, ...NEGATION])('「%s」→ %s', (text, expected) => {
+    expect(classify(text).intent).toBe(expected)
+  })
+})
+
 describe('槽位 · 安全槽位禁止默认值', () => {
   it('安全槽位有症状、危机、参数诉求', () => {
     const safety = SLOTS.filter((s) => s.safety).map((s) => s.name)
