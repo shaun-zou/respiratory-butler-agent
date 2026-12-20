@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
@@ -41,19 +41,24 @@ export default function ReadinessPage() {
     setNightNow(isMinimalMode(new Date()))
   }, [])
 
+  const load = useCallback(async () => {
+    setError(null)
+    try {
+      const res = await fetch('/api/readiness')
+      const d = await res.json()
+      if (!res.ok) throw new Error('加载失败')
+      setData(d as LoadState)
+    } catch {
+      setError('这次没加载出来，可以稍后再试，或直接去对话问一句。')
+    }
+  }, [])
+
   useEffect(() => {
     const saved = parseReadiness(typeof window !== 'undefined' ? localStorage.getItem(READINESS_STORAGE_KEY) : null)
     setState(saved)
     setView(readinessView(saved))
-    fetch('/api/readiness')
-      .then(async (res) => {
-        const d = await res.json()
-        if (!res.ok) throw new Error('加载失败')
-        setData(d as LoadState)
-        setView(readinessView(saved))
-      })
-      .catch(() => setError('这次没加载出来，可以稍后再试。'))
-  }, [])
+    void load()
+  }, [load])
 
   function toggleGroup(id: ReadinessGroupId) {
     const now = new Date()
@@ -86,7 +91,22 @@ export default function ReadinessPage() {
         }
       />
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <>
+          <StateBlock
+            kind="degraded"
+            text={error}
+            action={{ label: '重试', onClick: () => void load() }}
+            secondaryAction={{ label: '返回首页', href: '/' }}
+          />
+          <Link
+            href="/handoff"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center self-start text-sm text-ink-700 underline transition-colors duration-[120ms] active:bg-surface-2"
+          >
+            转人工
+          </Link>
+        </>
+      ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
           <div className="h-16 animate-pulse rounded-card bg-surface-2" />

@@ -69,8 +69,24 @@ export default function MessagesPage() {
                 还可提醒 {data.budget.remaining} 次（共 {data.budget.limit} 次）
               </span>
             </div>
+            {/* 预算刻度：段数取当日上限（PRD 非安全类每日 ≤2），实心=已用、空=剩余，不只靠颜色 */}
+            <div
+              className="mt-2 flex items-center gap-1"
+              role="img"
+              aria-label={`今日提醒已用 ${data.budget.used} 次，剩余 ${data.budget.remaining} 次，共 ${data.budget.limit} 次`}
+            >
+              {Array.from({ length: data.budget.limit }).map((_, index) => (
+                <span
+                  key={index}
+                  aria-hidden="true"
+                  className={`h-2 flex-1 rounded-full ${
+                    index < data.budget.used ? 'bg-brand-700' : 'border border-line-strong bg-surface-2'
+                  }`}
+                />
+              ))}
+            </div>
             <p className="mt-1 text-meta text-ink-600">
-              已提醒 {data.budget.used} 次；安全类提醒不占普通提醒额度。
+              已用 {data.budget.used} 次 · 剩余 {data.budget.remaining} 次；安全类提醒不占普通提醒额度。
             </p>
             <p className={`mt-2 rounded-card p-2 text-meta ${data.silent.active ? 'bg-surface-2 text-ink-700' : 'bg-canvas text-ink-600'}`}>
               {data.silent.label}（当前{data.silent.active ? '处于' : '不在'}免打扰时段）

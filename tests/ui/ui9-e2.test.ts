@@ -1,9 +1,11 @@
 /**
- * UI 审计剩余项收口 E2-1（布局与可读性）。
+ * UI 审计剩余项收口 E2（E2-1 布局与可读性 / E2-2 状态与预览）。
  *
- * 静态断言两件事：
+ * 只做静态断言，锁定四件事：
  * 1) 报告/列表/设置等页面顶栏统一 AppBar，不再自造 h1；
- * 2) 转人工工单选中态不只靠颜色（竖线 + 「当前」文字），睡前页「卡点」改用户语言。
+ * 2) 转人工工单选中态不只靠颜色（竖线 + 「当前」文字），睡前页「卡点」改用户语言；
+ * 3) 能力说明/睡前清单/设置-画像错误态给重试、返回与转人工出口；
+ * 4) 消息预算刻度、转人工演示控件折叠、复诊材料 A4 预览为真实字段。
  * 不改阈值、判定语义与话术口径。
  */
 
@@ -40,6 +42,10 @@ const APPBAR_PAGES = [
 
 const HANDOFF = page('handoff/page.tsx')
 const READINESS = page('readiness/page.tsx')
+const CAPABILITIES = page('capabilities/page.tsx')
+const PROFILE = page('settings/profile/page.tsx')
+const MESSAGES = page('messages/page.tsx')
+const VISIT = page('reports/visit-pack/page.tsx')
 
 describe('E2-1 · 顶栏统一 AppBar', () => {
   it('报告/列表/设置等页面都用 AppBar，不再自造 header 与 h1', () => {
@@ -73,5 +79,65 @@ describe('E2-1 · 转人工工单切换选中态', () => {
     expect(HANDOFF).toContain('当前')
     // 工单切换仍是 44pt 触控行
     expect(HANDOFF).toContain('inline-flex min-h-touch items-center rounded-control border px-2')
+  })
+})
+
+describe('E2-2 · 错误态出口', () => {
+  it('能力说明、睡前清单、设置-画像都给重试 / 返回 / 转人工', () => {
+    for (const [name, src] of [
+      ['capabilities', CAPABILITIES],
+      ['readiness', READINESS],
+      ['settings/profile', PROFILE],
+    ] as const) {
+      expect(src, `${name} 错误态缺少重试`).toContain("action={{ label: '重试'")
+      expect(src, `${name} 错误态缺少返回出口`).toMatch(/label: '返回(首页|对话)'/)
+      expect(src, `${name} 错误态缺少转人工出口`).toContain('href="/handoff"')
+    }
+  })
+})
+
+describe('E2-2 · 转人工演示控件折叠', () => {
+  it('「当前演示环境（模拟坐席动作）」收进 details，默认不露出按钮', () => {
+    const summaryAt = HANDOFF.indexOf('当前演示环境（模拟坐席动作）')
+    const detailsAt = HANDOFF.lastIndexOf('<details', summaryAt)
+    expect(summaryAt).toBeGreaterThan(-1)
+    expect(detailsAt).toBeGreaterThan(-1)
+    // 演示按钮在折叠区内部
+    expect(HANDOFF.indexOf('坐席接起', summaryAt)).toBeGreaterThan(summaryAt)
+    // summary 本身仍是 44pt 可点区
+    expect(HANDOFF).toContain('inline-flex min-h-touch cursor-pointer items-center text-meta')
+  })
+})
+
+describe('E2-2 · 消息中心预算刻度', () => {
+  it('预算按当日上限渲染刻度，并给已用 / 剩余文字与可读标签', () => {
+    expect(MESSAGES).toContain('Array.from({ length: data.budget.limit })')
+    expect(MESSAGES).toContain('已用 {data.budget.used} 次 · 剩余 {data.budget.remaining} 次')
+    expect(MESSAGES).toContain('role="img"')
+    expect(MESSAGES).toContain('aria-label={`今日提醒已用 ${data.budget.used} 次')
+    // 原有「还可提醒」口径保留，不改成只靠图形
+    expect(MESSAGES).toContain('还可提醒 {data.budget.remaining} 次（共 {data.budget.limit} 次）')
+  })
+})
+
+describe('E2-2 · 复诊材料 A4 预览', () => {
+  it('预览用真实字段而非骨架，顺序与打印版一致', () => {
+    // 与打印版同一过滤口径：只保留有勾选字段的分组
+    expect(VISIT).toContain('printedSections')
+    expect(VISIT).toContain('pack.sections')
+    expect(VISIT).toContain('pack.identity.masked')
+    expect(VISIT).toContain('pack.sourceStatement')
+    expect(VISIT).toContain('pack.aiDisclosure')
+    expect(VISIT).toContain('pack.printFooter.samples')
+    // 骨架占位已删除
+    expect(VISIT).not.toContain('h-3 w-2/3 rounded-control bg-surface-2')
+  })
+
+  it('预览仍标 no-print 且维持 A4 宽度提示', () => {
+    const preview = VISIT.slice(VISIT.indexOf('aria-label="A4 打印预览"') - 200)
+    expect(preview).toContain('no-print')
+    expect(VISIT).toContain('max-w-[210mm]')
+    expect(VISIT).toContain('A4 · 16mm · 黑白')
+    expect(VISIT).toContain('打印时只保留已勾选字段')
   })
 })

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
@@ -98,7 +99,22 @@ export default function ProfileSettingsPage() {
         }
       />
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <>
+          <StateBlock
+            kind="degraded"
+            text={error}
+            action={{ label: '重试', onClick: () => void load() }}
+            secondaryAction={{ label: '返回首页', href: '/' }}
+          />
+          <Link
+            href="/handoff"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center self-start text-sm text-ink-700 underline transition-colors duration-[120ms] active:bg-surface-2"
+          >
+            转人工
+          </Link>
+        </>
+      ) : null}
       {notice ? (
         <p className="rounded-card border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}

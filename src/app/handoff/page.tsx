@@ -713,27 +713,32 @@ function HandoffInner() {
           ) : null}
 
           {active && selected.status !== 'pending_confirm' ? (
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
-              <span className="w-full text-meta text-ink-600">当前演示环境（模拟坐席动作）：</span>
-              {selected.status === 'queued' ? (
-                <button
-                  type="button"
-                  onClick={() => void patch(selected.id, { action: 'advance', status: 'processing' }, '坐席已接起。')}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
-                >
-                  坐席接起
-                </button>
-              ) : null}
-              {selected.status === 'processing' ? (
-                <button
-                  type="button"
-                  onClick={() => void patch(selected.id, { action: 'advance', status: 'resolved' }, '服务单已解决。')}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
-                >
-                  标记已解决
-                </button>
-              ) : null}
-            </div>
+            <details className="mt-3 border-t border-line pt-3">
+              {/* 演示控件与正式操作分开：默认收起，避免被当成真实坐席动作 */}
+              <summary className="inline-flex min-h-touch cursor-pointer items-center text-meta text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
+                当前演示环境（模拟坐席动作）
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {selected.status === 'queued' ? (
+                  <button
+                    type="button"
+                    onClick={() => void patch(selected.id, { action: 'advance', status: 'processing' }, '坐席已接起。')}
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
+                  >
+                    坐席接起
+                  </button>
+                ) : null}
+                {selected.status === 'processing' ? (
+                  <button
+                    type="button"
+                    onClick={() => void patch(selected.id, { action: 'advance', status: 'resolved' }, '服务单已解决。')}
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
+                  >
+                    标记已解决
+                  </button>
+                ) : null}
+              </div>
+            </details>
           ) : null}
         </section>
       ) : null}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
@@ -12,17 +12,23 @@ export default function CapabilitiesPage() {
   const [items, setItems] = useState<CapabilityItem[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const load = useCallback(async () => {
+    setError(null)
     const param = new URLSearchParams(window.location.search).get('cohort')
     const cohort = param === 'PB-1' || param === 'PB-2' || param === 'PB-3' ? param : 'unknown'
-    fetch(`/api/capabilities?cohort=${cohort}`)
-      .then(async (res) => {
-        const data = await res.json()
-        if (!res.ok) throw new Error('加载失败')
-        setItems(data.items as CapabilityItem[])
-      })
-      .catch(() => setError('这次没加载出来，可以稍后再试。'))
+    try {
+      const res = await fetch(`/api/capabilities?cohort=${cohort}`)
+      const data = await res.json()
+      if (!res.ok) throw new Error('加载失败')
+      setItems(data.items as CapabilityItem[])
+    } catch {
+      setError('这次没加载出来，可以稍后再试，或先回对话问一句。')
+    }
   }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md min-w-0 flex-col gap-4 px-4 py-6">
@@ -42,7 +48,22 @@ export default function CapabilitiesPage() {
         }
       />
 
-      {error ? <StateBlock kind="degraded" text={error} /> : null}
+      {error ? (
+        <>
+          <StateBlock
+            kind="degraded"
+            text={error}
+            action={{ label: '重试', onClick: () => void load() }}
+            secondaryAction={{ label: '返回对话', href: '/chat' }}
+          />
+          <Link
+            href="/handoff"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center self-start text-sm text-ink-700 underline transition-colors duration-[120ms] active:bg-surface-2"
+          >
+            转人工
+          </Link>
+        </>
+      ) : null}
       {!items && !error ? (
         <div className="space-y-2" aria-busy="true">
           <div className="h-20 animate-pulse rounded-card bg-surface-2" />

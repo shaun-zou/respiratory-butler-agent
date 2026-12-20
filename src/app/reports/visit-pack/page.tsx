@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { parseVisitPackPreview, type VisitPackPreviewState } from '@/lib/scenarios/visit-pack'
+import {
+  IDENTITY_FIELD,
+  parseVisitPackPreview,
+  type VisitPackPreviewState,
+} from '@/lib/scenarios/visit-pack'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { AppBar } from '@/components/AppBar'
@@ -83,6 +87,17 @@ export default function VisitPackPage() {
   }, [load, reloadKey])
 
   const allRows = useMemo(() => state?.pack?.sections.flatMap((s) => s.rows) ?? [], [state])
+  /** 预览与打印版同一口径：只保留有勾选字段的分组，身份字段勾选后才出现脱敏用户行 */
+  const printedSections = useMemo(
+    () =>
+      state?.pack?.sections
+        .map((section) => ({ ...section, rows: section.rows.filter((row) => selected.has(row.label)) }))
+        .filter((section) => section.rows.length > 0) ?? [],
+    [state, selected],
+  )
+  const identitySelected = printedSections.some((section) =>
+    section.rows.some((row) => row.label === IDENTITY_FIELD),
+  )
 
   const toggle = (label: string) => {
     setSelected((prev) => {
@@ -229,26 +244,59 @@ export default function VisitPackPage() {
         <PlaceholderBadge />
       </p>
 
-      {/* 屏幕端 A4 预览骨架：只提示纸面版式，不参与打印与导出 */}
+      {/* 屏幕端 A4 预览：字段、顺序与打印版一致，只展示已勾选内容；不参与打印与导出 */}
       <section className="no-print rounded-card border border-line bg-surface p-3" aria-label="A4 打印预览">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-heading text-ink-900">打印预览</h2>
           <span className="text-meta text-ink-600">A4 · 16mm · 黑白</span>
         </div>
-        <div className="mx-auto mt-3 w-full max-w-[210mm] rounded-card border border-line-strong bg-white p-4">
-          <div className="h-3 w-2/3 rounded-control bg-surface-2" />
-          <div className="mt-1.5 h-2 w-1/3 rounded-control bg-surface-2" />
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="h-8 rounded-control bg-surface-2" />
-            <div className="h-8 rounded-control bg-surface-2" />
-            <div className="h-8 rounded-control bg-surface-2" />
-          </div>
-          <div className="mt-4 space-y-1.5">
-            <div className="h-2 w-full rounded-control bg-surface-2" />
-            <div className="h-2 w-full rounded-control bg-surface-2" />
-            <div className="h-2 w-5/6 rounded-control bg-surface-2" />
-            <div className="h-2 w-4/6 rounded-control bg-surface-2" />
-          </div>
+        <div className="mx-auto mt-3 w-full max-w-[210mm] rounded-card border border-line-strong bg-white p-4 text-ink-900">
+          <p className="text-heading font-semibold">
+            {pack.title}
+            <PlaceholderBadge />
+          </p>
+          <p className="mt-1 text-meta text-ink-600">
+            {identitySelected ? `用户 ${pack.identity.masked}｜` : ''}生成时间 {pack.generatedAt}｜计算方式版本{' '}
+            {pack.ruleVersion}｜示例数据，待审核｜版式 {pack.layout.text}
+            {pack.layout.badge ? `（${pack.layout.badge}）` : ''}
+          </p>
+          {pack.revisit.date ? (
+            <p className="mt-1 text-meta text-ink-600">
+              {copy.headerDateLabel} {pack.revisit.date}
+              {pack.revisit.estimated
+                ? `（${copy.estimateNote}，${pack.revisit.confirmed ? '已确认' : '待确认'}）`
+                : ''}
+            </p>
+          ) : null}
+
+          {printedSections.length === 0 ? (
+            <p className="mt-3 text-meta text-ink-600">还没有勾选字段，先在下文勾选要带到门诊的材料。</p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {printedSections.map((section) => (
+                <div key={section.key}>
+                  <p className="text-meta font-medium text-ink-700">{section.title}</p>
+                  <ul className="mt-1 space-y-1">
+                    {section.rows
+                      .filter((row) => selected.has(row.label))
+                      .map((row) => (
+                        <li key={`${section.key}-${row.label}`} className="flex flex-wrap gap-x-2 text-meta">
+                          <span className="shrink-0 text-ink-600">{row.label}</span>
+                          <span className="min-w-0 flex-1">{row.value}</span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <p className="mt-3 text-meta text-ink-600">{pack.sourceStatement}</p>
+          <p className="mt-1 text-meta text-ink-600">{pack.aiDisclosure}</p>
+          <p className="mt-2 border-t border-line pt-1 text-meta text-ink-600">
+            样本数 {pack.printFooter.samples}｜最近上报 {pack.printFooter.lastUpdate}｜计算方式版本{' '}
+            {pack.printFooter.ruleVersion}
+          </p>
         </div>
         <p className="mt-2 text-meta text-ink-600">打印时只保留已勾选字段，隐藏按钮与未选项。</p>
       </section>
