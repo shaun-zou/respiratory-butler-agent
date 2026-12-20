@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { sql } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
 import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
+import { SEED_DEVICE_SN, SEED_MODEL, SEED_USER_ID, ensureSeeded } from '@/lib/db/seed'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import {
@@ -11,6 +11,16 @@ import {
   sampleNightsOf,
 } from '@/lib/scenarios/aa4-morning'
 import { buildMorningReportPayload } from '@/lib/reports/morning'
+import {
+  applySpo2LinkRecord,
+  loadSpo2LinkHistory,
+  recordSpo2Link,
+} from '@/lib/reports/spo2-link-store'
+import { buildSpo2LinkEvents } from '@/lib/tracking/spo2-link-events'
+import { persistTrackingEvents } from '@/lib/tracking/store'
+import type { CommonProps } from '@/lib/tracking/events'
+import { APP_VERSION } from '@/lib/version'
+import { resolveNow } from '@/lib/ui/clock'
 import type { TelemetrySegment } from '@/lib/telemetry/fields'
 import { parseSpo2Samples, toMaybeNumber } from '@/lib/telemetry/fields'
 
@@ -65,16 +75,18 @@ function toSegment(
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const nightDate = searchParams.get('night')
+  // BE-02：真实设备序列号。多设备家庭按设备隔离，缺省仍取种子设备。
+  const deviceSn = searchParams.get('device') ?? SEED_DEVICE_SN
 
   const { db } = await getDb()
 
   // P1-2（RE-02 收口）：先取近 14 夜日期，再按夜界裁剪段行；无 spo2 样本的夜不解析 jsonb。
   const dateRows = nightDate
     ? await db.execute(
-        sql`select distinct night_date from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false and night_date <= ${nightDate} order by night_date desc limit ${MORNING_SAMPLE_WINDOW_NIGHTS}`,
+        sql`select distinct night_date from telemetry_segments where device_sn = ${deviceSn} and is_nap = false and night_date <= ${nightDate} order by night_date desc limit ${MORNING_SAMPLE_WINDOW_NIGHTS}`,
       )
     : await db.execute(
-        sql`select distinct night_date from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false order by night_date desc limit ${MORNING_SAMPLE_WINDOW_NIGHTS}`,
+        sql`select distinct night_date from telemetry_segments where device_sn = ${deviceSn} and is_nap = false order by night_date desc limit ${MORNING_SAMPLE_WINDOW_NIGHTS}`,
       )
 
   const windowDates = dateRows.rows.map((r) => String((r as { night_date: string }).night_date))
@@ -87,7 +99,7 @@ export async function GET(req: Request) {
   // 取数：目标夜 + 近 14 天窗口（FR-RPT-05），指标全部由治疗夜口径计算
   const minDate = windowDates[windowDates.length - 1] ?? target
   const rows = await db.execute(
-    sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false and night_date >= ${minDate} and night_date <= ${target}`,
+    sql`select * from telemetry_segments where device_sn = ${deviceSn} and is_nap = false and night_date >= ${minDate} and night_date <= ${target}`,
   )
   const allSegments = rows.rows.map((r) => {
     const record = r as Record<string, unknown>
@@ -99,21 +111,73 @@ export async function GET(req: Request) {
 
   const sampleNights = sampleNightsOf(windowDates.map((d) => computeNightMetrics(d, allSegments)))
 
+  // 时间口径与夜间守卫一致：APP_NOW 可固定，便于晨间/夜间的确定性验证
+  const at = resolveNow()
+  // BE-02：同一设备同一治疗夜 24h 内已触达的联动记录，交给 RE-02 去重
+  let spo2LinkHistory: Awaited<ReturnType<typeof loadSpo2LinkHistory>> = []
+  try {
+    spo2LinkHistory = await loadSpo2LinkHistory(db, { deviceSn, nightDate: target, at })
+  } catch {
+    // 历史读不到时按「未联动过」处理，不阻塞摘要（AC-21 不断供）
+    spo2LinkHistory = []
+  }
+
   const summary = buildMorningSummary({
     nightDate: target,
     metrics,
     sampleNights,
     ruleVersion: defaultRegistry.ruleVersion,
-    at: new Date(),
+    at,
+    deviceSn,
+    spo2LinkHistory,
   })
+
+  // BE-02：联动结果落库（键 = deviceSn|治疗夜|spo2_low，24h 窗口），重复请求不再触达/埋点
+  let record: Awaited<ReturnType<typeof recordSpo2Link>> | null = null
+  if (summary.spo2Link) {
+    try {
+      record = await recordSpo2Link(db, {
+        decision: summary.spo2Link,
+        deviceSn,
+        userId: SEED_USER_ID,
+        nightDate: target,
+        at,
+      })
+    } catch {
+      record = null
+    }
+  }
+  const decision = summary.spo2Link && record ? applySpo2LinkRecord(summary.spo2Link, record) : summary.spo2Link
+
+  if (decision && record) {
+    const common: CommonProps = {
+      user_id: SEED_USER_ID,
+      cohort: 'PB-2',
+      session_id: 's-morning',
+      app_version: APP_VERSION,
+      os: 'web',
+      device_model: targetSegments[0]?.model ?? SEED_MODEL,
+      ts_client: at.getTime(),
+      ts_server: Date.now(),
+    }
+    try {
+      await persistTrackingEvents(
+        db,
+        buildSpo2LinkEvents({ common, decision, record, quality: summary.quality, nightDate: target }),
+      )
+    } catch {
+      // 埋点失败不影响摘要返回（AC-21 不断供）
+    }
+  }
 
   const lastUpdate = targetSegments.map((s) => s.ingestedAt.getTime()).sort((a, b) => b - a)[0]
 
   return NextResponse.json(
     buildMorningReportPayload(
-      summary,
+      decision === summary.spo2Link ? summary : { ...summary, spo2Link: decision },
       lastUpdate ? new Date(lastUpdate).toISOString().slice(11, 16) : null,
       sampleNights,
+      record,
     ),
   )
 }

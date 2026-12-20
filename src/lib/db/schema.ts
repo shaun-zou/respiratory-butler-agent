@@ -8,6 +8,7 @@
 import {
   boolean,
   doublePrecision,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -274,6 +275,45 @@ export const trackingEvents = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex('tracking_events_dedupe').on(t.dedupeKey)],
+)
+
+/**
+ * BE-02 血氧联动落库（M2-1；AR-09 夜间不穿透）。
+ *
+ * 用途：跨请求去重与次日置顶留痕。去重键固定为 `deviceSn|治疗夜|spo2_low`，
+ * 同一键在 24h 窗口内只触达 1 次；夜间命中只落库（delivered=false）。
+ * 既有 `events` / `alert_deliveries` 缺设备序列号与去重键，无法满足多设备隔离，故单列本表。
+ */
+export const spo2LinkRecords = pgTable(
+  'spo2_link_records',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** 真实设备序列号：多设备家庭按设备隔离，不使用占位 local */
+    deviceSn: text('device_sn').notNull(),
+    nightDate: text('night_date').notNull(),
+    /** deviceSn|治疗夜|spo2_low */
+    dedupeKey: text('dedupe_key').notNull(),
+    /** 命中规则：AR-09 */
+    ruleId: text('rule_id').notNull(),
+    /** LA-3（AR-09 M1 定稿档位） */
+    alertLevel: text('alert_level').notNull(),
+    /** morning_digest / day_chat / night_record_only */
+    surface: text('surface').notNull(),
+    /** linked / night_record_only */
+    status: text('status').notNull(),
+    /** 是否真的触达；夜间只落库为 false（不新增推送） */
+    delivered: boolean('delivered').notNull(),
+    /** 累计低氧分钟（AR-09 模板变量） */
+    minutes: integer('minutes').notNull(),
+    /** 判定时刻：24h 去重窗口以此为准 */
+    decidedAt: timestamp('decided_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('spo2_link_key_decided').on(t.dedupeKey, t.decidedAt),
+    index('spo2_link_device_night').on(t.deviceSn, t.nightDate),
+  ],
 )
 
 export const auditLogs = pgTable('audit_logs', {

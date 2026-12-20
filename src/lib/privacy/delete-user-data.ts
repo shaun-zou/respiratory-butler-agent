@@ -21,6 +21,7 @@ import {
   nights,
   profile,
   sessions,
+  spo2LinkRecords,
   telemetrySegments,
   trackingEvents,
   userConsents,
@@ -54,6 +55,8 @@ export async function deleteAllUserData(db: Db): Promise<DeleteResult> {
   await db.delete(trackingEvents)
   await db.delete(alertDeliveries)
   await db.delete(events)
+  // BE-02：血氧联动落库含治疗夜与低氧分钟，注销时一并清除
+  await db.delete(spo2LinkRecords)
   await db.delete(nights)
   await db.delete(baselines)
   await db.delete(telemetrySegments)

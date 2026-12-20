@@ -68,7 +68,8 @@ function checkPersistedQuality(segments: TelemetrySegment[]): QualityReason[] {
   const out: QualityReason[] = []
   for (const s of segments) {
     const persisted = s.persistedQuality
-    if (persisted !== 'C' && persisted !== 'D') continue
+    // B 也沿用：读取侧未加载全部依据时，落库 B 不得被现场字段抬回 A（只降不升）
+    if (persisted !== 'B' && persisted !== 'C' && persisted !== 'D') continue
     const codes = (s.persistedQualityReasons ?? []).map((r) => r.code)
     const suffix = codes.length > 0 ? `（${[...new Set(codes)].join('、')}）` : ''
     out.push({

@@ -19,6 +19,9 @@ import { buildChatTurnEvents, type EntrySource } from '@/lib/tracking/chat-event
 import { shouldLoadDeviceData } from '@/lib/chat/pb3'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import type { CommonProps } from '@/lib/tracking/events'
+import { buildSpo2LinkEvents } from '@/lib/tracking/spo2-link-events'
+import { loadSpo2LinkHistory, recordSpo2Link } from '@/lib/reports/spo2-link-store'
+import { resolveNow } from '@/lib/ui/clock'
 import { APP_VERSION } from '@/lib/version'
 
 const Body = z.object({
@@ -136,6 +139,8 @@ async function loadChatData(): Promise<ChatData | null> {
       lastUpdate: lastUpdate ? new Date(lastUpdate).toISOString().slice(11, 16) : null,
       deviceModel,
       deviceFirmware,
+      // BE-02：真实设备序列号，血氧联动去重键按设备隔离
+      deviceSn: segments[0]?.deviceSn ?? SEED_DEVICE_SN,
       sampleNights: nights.filter((n) => n.quality === 'A' || n.quality === 'B').length,
       spo2LowMinutes: metrics.spo2LowMinutes,
     }
@@ -266,6 +271,22 @@ export async function POST(req: Request) {
   const sessionWithTier: ChatSessionState = b.sessionTier
     ? { ...session, tier: escalateTier(session.tier, b.sessionTier) }
     : session
+  // BE-02：时间口径与守卫一致；同一设备同一治疗夜 24h 内已触达的血氧联动记录参与去重
+  const at = resolveNow()
+  let spo2LinkHistory: Awaited<ReturnType<typeof loadSpo2LinkHistory>> = []
+  if (needsDeviceData && data?.deviceSn) {
+    try {
+      const { db } = await getDb()
+      spo2LinkHistory = await loadSpo2LinkHistory(db, {
+        deviceSn: data.deviceSn,
+        nightDate: data.nightDate,
+        at,
+      })
+    } catch {
+      // 去重历史读不到时按「未联动过」处理，不阻塞作答（AC-21 不断供）
+      spo2LinkHistory = []
+    }
+  }
   const out = runChatTurn({
     text: b.text,
     sessionId: b.sessionId,
@@ -276,6 +297,8 @@ export async function POST(req: Request) {
     modelAvailable: timedOut ? false : b.modelAvailable,
     cohort: b.cohort,
     data,
+    at,
+    spo2LinkHistory,
     action: b.action ?? null,
   })
   setChatSession(b.sessionId, out.session)
@@ -318,6 +341,32 @@ export async function POST(req: Request) {
     clarifyRound: out.session.clarifyRounds,
     ruleVersion: defaultRegistry.ruleVersion,
   })
+  // BE-02：日间对话命中 AR-09 时落库（键 = deviceSn|治疗夜|spo2_low）；重复请求不再触达/埋点
+  let spo2LinkRecord: Awaited<ReturnType<typeof recordSpo2Link>> | null = null
+  if (out.spo2Link?.status === 'linked' && out.ruleIds.includes('AR-09') && data?.deviceSn) {
+    try {
+      const { db } = await getDb()
+      spo2LinkRecord = await recordSpo2Link(db, {
+        decision: out.spo2Link,
+        deviceSn: data.deviceSn,
+        userId: b.userId,
+        nightDate: data.nightDate,
+        at,
+      })
+      events.push(
+        ...buildSpo2LinkEvents({
+          common,
+          decision: out.spo2Link,
+          record: spo2LinkRecord,
+          quality: data.metrics?.quality ?? null,
+          nightDate: data.nightDate,
+        }),
+      )
+    } catch {
+      // 落库失败不改变回答；下一次请求重新判定（AC-21 不断供）
+      spo2LinkRecord = null
+    }
+  }
   if (timedOut) {
     events.push({ name: 'model_timeout', common, props: { timeout_ms: STREAM_TIMEOUT_MS } })
   }
@@ -381,6 +430,9 @@ export async function POST(req: Request) {
     firstTokenMs,
     validTurnIndex: persistence.turnIndex,
     timedOut,
+    /** BE-02：血氧联动判定与落库结果（跨请求去重证据） */
+    spo2Link: out.spo2Link ?? null,
+    spo2LinkRecord,
     persistence: {
       messages: persistence.ok,
       audit: persistence.auditWritten,

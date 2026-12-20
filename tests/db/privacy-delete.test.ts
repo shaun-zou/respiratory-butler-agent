@@ -18,7 +18,7 @@ import {
   seedDatabase,
 } from '@/lib/db/seed'
 import { deleteAllUserData } from '@/lib/privacy/delete-user-data'
-import { auditLogs, nights } from '@/lib/db/schema'
+import { auditLogs, nights, spo2LinkRecords } from '@/lib/db/schema'
 
 let db: Db
 let close: () => Promise<void>
@@ -52,6 +52,20 @@ beforeAll(async () => {
       computedRuleVersion: 'v2',
     })),
   )
+  // BE-02 血氧联动落库同样属于该用户的健康数据，注销时必须清除
+  await db.insert(spo2LinkRecords).values({
+    userId: SEED_USER_ID,
+    deviceSn: SEED_DEVICE_SN,
+    nightDate: SEED_PLAN.at(-1)!.nightDate,
+    dedupeKey: `${SEED_DEVICE_SN}|${SEED_PLAN.at(-1)!.nightDate}|spo2_low`,
+    ruleId: 'AR-09',
+    alertLevel: 'LA-3',
+    surface: 'morning_digest',
+    status: 'linked',
+    delivered: true,
+    minutes: 14,
+    decidedAt: new Date(),
+  })
 })
 
 afterAll(async () => {
@@ -72,6 +86,7 @@ describe('注销删除彻底性（DP-03 / PG-20）', () => {
     expect(await count('devices')).toBe(0)
     expect(await count('messages')).toBe(0)
     expect(await count('handoffs')).toBe(0)
+    expect(await count('spo2_link_records')).toBe(0)
     expect(result.deleted.telemetry_segments).toBeGreaterThan(0)
     expect(result.keptAuditTombstone).toBe(true)
   })

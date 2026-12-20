@@ -5,12 +5,44 @@
 import { GRADE_LABEL, type ConclusionGrade, type DataQuality } from '@/lib/types'
 import type { GradeReason } from '@/lib/rules/grade'
 import type { Spo2LinkDecision } from '@/lib/rules/spo2-link'
+import type { Spo2LinkRecordOutcome } from '@/lib/reports/spo2-link-store'
 import type {
   MorningBranch,
   MorningMetricRow,
   MorningSummary,
   MorningTrace,
 } from '@/lib/scenarios/aa4-morning'
+
+/**
+ * 次日摘要置顶展示位（FE-02 消费）。
+ *
+ * 只做站内强标记：AR-09 夜间不穿透（M0 定稿），不新增推送通道。
+ */
+export interface Spo2LinkPlacement {
+  /** 置顶槽位：晨间摘要首屏 */
+  slot: 'morning_top'
+  /** 置顶顺序，0 为最前 */
+  order: number
+  /** 站内强标记 */
+  strongMark: boolean
+  channel: 'in_app'
+  /** 本轮不新增推送 */
+  push: false
+}
+
+/** 晨间摘要里的联动载荷：RE-02 判定 + 置顶展示位 + 本次落库结果 */
+export interface Spo2LinkPayload extends Spo2LinkDecision {
+  placement: Spo2LinkPlacement | null
+  /** 跨请求去重证据；纯函数构造（未落库）时为 null */
+  record: Spo2LinkRecordOutcome | null
+}
+
+/** 只有真正联动到次日摘要时才置顶；夜间只落库/去重不置顶 */
+export function spo2LinkPlacement(decision: Spo2LinkDecision | null): Spo2LinkPlacement | null {
+  if (decision === null || decision.deliver !== true) return null
+  if (decision.surface !== 'morning_digest') return null
+  return { slot: 'morning_top', order: 0, strongMark: true, channel: 'in_app', push: false }
+}
 
 export interface MorningReportPayload {
   nightDate: string
@@ -33,7 +65,7 @@ export interface MorningReportPayload {
   lines: string[]
   metrics: MorningMetricRow[]
   /** RE-02 血氧日间联动判定（BE-02 次日置顶与埋点消费）；无判定时为 null */
-  spo2Link: Spo2LinkDecision | null
+  spo2Link: Spo2LinkPayload | null
   trace: MorningTrace
   isPlaceholder: true
 }
@@ -42,6 +74,7 @@ export function buildMorningReportPayload(
   summary: MorningSummary,
   lastUpdate: string | null,
   sampleNights: number,
+  record: Spo2LinkRecordOutcome | null = null,
 ): MorningReportPayload {
   const row = (key: string) => summary.metrics.find((r) => r.key === key)
   const value = (key: string) => {
@@ -71,7 +104,13 @@ export function buildMorningReportPayload(
     followUps: summary.followUps,
     lines: summary.lines,
     metrics: summary.metrics,
-    spo2Link: summary.spo2Link,
+    spo2Link: summary.spo2Link
+      ? {
+          ...summary.spo2Link,
+          placement: spo2LinkPlacement(summary.spo2Link),
+          record,
+        }
+      : null,
     trace: { ...summary.trace, sampleNights },
     isPlaceholder: true,
   }

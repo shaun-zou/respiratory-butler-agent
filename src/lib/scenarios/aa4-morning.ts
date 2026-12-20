@@ -13,7 +13,7 @@ import { assessSilence, type SilenceResult } from '@/lib/rules/silence'
 import type { Baseline } from '@/lib/rules/baseline'
 import type { Maybe } from '@/lib/telemetry/fields'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
-import { decideSpo2Link, type Spo2LinkDecision } from '@/lib/rules/spo2-link'
+import { decideSpo2Link, type Spo2LinkDecision, type Spo2LinkHistoryEntry } from '@/lib/rules/spo2-link'
 
 export type MorningBranch = 'normal' | 'data_missing' | 'not_used' | 'device_offline' | 'not_reported'
 
@@ -32,6 +32,10 @@ export interface MorningInput {
   spo2LowMinutes?: Maybe<number>
   /** 摘要生成时刻：用于 RE-02 区分夜间只落库与日间联动；缺省不出联动结论 */
   at?: Date
+  /** BE-02：真实设备序列号（去重键与多设备隔离）；缺省按本地单设备处理 */
+  deviceSn?: string | null
+  /** BE-02：同一设备同一治疗夜已触达的联动记录（跨请求去重） */
+  spo2LinkHistory?: readonly Spo2LinkHistoryEntry[]
   ahiBaseline?: Baseline | null
   leakBaseline?: Baseline | null
   consecutiveHighAhiNights?: number
@@ -203,6 +207,8 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
         spo2LowMinutes,
         at: input.at,
         channel: 'morning_digest',
+        deviceSn: input.deviceSn ?? null,
+        history: input.spo2LinkHistory,
         thresholds: th,
       })
     : null

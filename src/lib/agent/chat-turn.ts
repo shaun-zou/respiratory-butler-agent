@@ -67,7 +67,7 @@ import { isNightGreeting } from '@/lib/chat/night-greeting'
 import type { FactField } from '@/lib/guard/postcheck'
 import { arTemplate, renderTemplate, type TemplateVars } from '@/lib/agent/templates'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
-import { decideSpo2Link, SPO2_LINK_RULE_ID, type Spo2LinkDecision } from '@/lib/rules/spo2-link'
+import { decideSpo2Link, SPO2_LINK_RULE_ID, type Spo2LinkDecision, type Spo2LinkHistoryEntry } from '@/lib/rules/spo2-link'
 
 /** 取数结果：由 API 层从只读数据源装配，纯函数测试可直接注入 */
 export interface ChatData {
@@ -78,6 +78,8 @@ export interface ChatData {
   lastUpdate?: string | null
   deviceModel?: string | null
   deviceFirmware?: string | null
+  /** BE-02：真实设备序列号（血氧联动去重键与多设备隔离） */
+  deviceSn?: string | null
   /** 有效样本晚数（A/B 级） */
   sampleNights?: number
   /** DATA-02 血氧低氧分钟；unsupported / parse_error / null 均不参与判定 */
@@ -140,6 +142,8 @@ export interface ChatTurnInput {
   modelAvailable?: boolean
   at?: Date
   data?: ChatData | null
+  /** BE-02：同一设备同一治疗夜 24h 内已触达的联动记录（跨请求去重） */
+  spo2LinkHistory?: readonly Spo2LinkHistoryEntry[]
   /** 语义动作：出口「照这个做」带动作标识，跳过意图分类，直接按上一条建议确认 */
   action?:
     | { type: 'apply_advice'; adviceId?: string | null }
@@ -190,6 +194,8 @@ export interface ChatTurnOutput {
   evidenceNote?: string | null
   /** 无召回原因（只用于埋点 kb_no_hit） */
   evidenceNoHitReason?: string | null
+  /** BE-02：本轮 RE-02 联动判定（供接口层落库与埋点；未取数时为 null/缺省） */
+  spo2Link?: Spo2LinkDecision | null
   /** 写回后的会话状态 */
   session: ChatSessionState
 }
@@ -586,6 +592,7 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
 
   const guard = routeGuards(input.text)
   // RE-02：日间对话按 88% / 12 分钟联动；夜间由既有 AA-3 通道承接，不在此提前触达
+  // BE-02：去重键用真实设备序列号，并传入 24h 内已触达记录，同一治疗夜不重复联动
   const spo2Link: Spo2LinkDecision | null =
     input.data?.metrics != null
       ? decideSpo2Link({
@@ -593,6 +600,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
           spo2LowMinutes: input.data.spo2LowMinutes ?? input.data.metrics.spo2LowMinutes ?? null,
           at,
           channel: 'day_chat',
+          deviceSn: input.data.deviceSn ?? null,
+          history: input.spo2LinkHistory,
           acuteSymptom: guard.urgent,
         })
       : null
@@ -967,6 +976,8 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
         steps,
         lapse: lapseMeta,
         relax: relaxMeta,
+        // BE-02：把本轮联动判定交给接口层落库（纯函数本身不写库）
+        spo2Link: spo2Link ?? null,
         // 记下这轮建议，供出口「照这个做」按 id 取回并复述（不重写原话）
         adviceInfo:
           result.advice.length > 0

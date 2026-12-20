@@ -75,6 +75,25 @@ describe('样本级解析失败的 DQ 结论', () => {
     const stillD = assessQuality(withPersisted(sampleParseErrorNight(), 'A'))
     expect(stillD.quality).toBe('D')
   })
+
+  it('落库 B 也沿用（不只 C/D），现场 A 不被抬高', () => {
+    const assessment = assessQuality(withPersisted(withoutSamples(cleanNight()), 'B'))
+    expect(assessment.quality).toBe('B')
+    const persisted = assessment.reasons.find((r) => r.code === 'PERSISTED_QUALITY')
+    expect(persisted?.severity).toBe('B')
+  })
+
+  it('落库 B 不阻挡现场降级：现场算得出 D 时仍为 D', () => {
+    expect(assessQuality(withPersisted(sampleParseErrorNight(), 'B')).quality).toBe('D')
+  })
+
+  it('落库 A 不产生 PERSISTED_QUALITY，不代表可以升档', () => {
+    const clean = assessQuality(withPersisted(withoutSamples(cleanNight()), 'A'))
+    expect(clean.reasons.some((r) => r.code === 'PERSISTED_QUALITY')).toBe(false)
+
+    const dirty = assessQuality(withPersisted(sampleParseErrorNight(), 'A'))
+    expect(dirty.quality).toBe('D')
+  })
 })
 
 describe('sampleNights 不因读取收敛而虚高（AC-23 口径）', () => {
@@ -92,6 +111,12 @@ describe('sampleNights 不因读取收敛而虚高（AC-23 口径）', () => {
     const a = computeNightMetrics(NIGHT, withPersisted(withoutSamples(cleanNight()), 'A'))
     expect(a.quality).toBe('A')
     expect(sampleNightsOf([a])).toBe(1)
+  })
+
+  it('落库 B 的夜仍计入样本晚数，不因读取收敛被抬回 A', () => {
+    const b = computeNightMetrics(NIGHT, withPersisted(withoutSamples(cleanNight()), 'B'))
+    expect(b.quality).toBe('B')
+    expect(sampleNightsOf([b])).toBe(1)
   })
 
   it('同一组夜：混入落库 D 后样本晚数只减不增', () => {

@@ -36,6 +36,13 @@
       "when": 1797330000000,
       "tag": "0004_spo2_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797335000000,
+      "tag": "0005_spo2_link_records",
+      "breakpoints": true
     }
   ]
 }
