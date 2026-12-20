@@ -45,6 +45,7 @@ export async function deleteAllUserData(db: Db): Promise<DeleteResult> {
     devices: await count(db, 'devices'),
     messages: await count(db, 'messages'),
     handoffs: await count(db, 'handoffs'),
+    spo2_link_records: await count(db, 'spo2_link_records'),
   }
 
   // 先删派生/子表，再删设备与原始段，最后删画像与授权

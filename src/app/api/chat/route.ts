@@ -20,7 +20,7 @@ import { shouldLoadDeviceData } from '@/lib/chat/pb3'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import type { CommonProps } from '@/lib/tracking/events'
 import { buildSpo2LinkEvents } from '@/lib/tracking/spo2-link-events'
-import { loadSpo2LinkHistory, recordSpo2Link } from '@/lib/reports/spo2-link-store'
+import { loadSpo2LinkHistory, recordSpo2Link, shouldRecordChatSpo2Link } from '@/lib/reports/spo2-link-store'
 import { resolveNow } from '@/lib/ui/clock'
 import { APP_VERSION } from '@/lib/version'
 
@@ -341,13 +341,13 @@ export async function POST(req: Request) {
     clarifyRound: out.session.clarifyRounds,
     ruleVersion: defaultRegistry.ruleVersion,
   })
-  // BE-02：日间对话命中 AR-09 时落库（键 = deviceSn|治疗夜|spo2_low）；重复请求不再触达/埋点
+  // BE-02：日间命中 AR-09 或夜间命中（只落库）都要落库；重复请求不再触达/埋点
   let spo2LinkRecord: Awaited<ReturnType<typeof recordSpo2Link>> | null = null
-  if (out.spo2Link?.status === 'linked' && out.ruleIds.includes('AR-09') && data?.deviceSn) {
+  if (shouldRecordChatSpo2Link(out.spo2Link, out.ruleIds) && data?.deviceSn) {
     try {
       const { db } = await getDb()
       spo2LinkRecord = await recordSpo2Link(db, {
-        decision: out.spo2Link,
+        decision: out.spo2Link!,
         deviceSn: data.deviceSn,
         userId: b.userId,
         nightDate: data.nightDate,
@@ -356,7 +356,7 @@ export async function POST(req: Request) {
       events.push(
         ...buildSpo2LinkEvents({
           common,
-          decision: out.spo2Link,
+          decision: out.spo2Link!,
           record: spo2LinkRecord,
           quality: data.metrics?.quality ?? null,
           nightDate: data.nightDate,

@@ -37,10 +37,19 @@ export interface Spo2LinkPayload extends Spo2LinkDecision {
   record: Spo2LinkRecordOutcome | null
 }
 
-/** 只有真正联动到次日摘要时才置顶；夜间只落库/去重不置顶 */
-export function spo2LinkPlacement(decision: Spo2LinkDecision | null): Spo2LinkPlacement | null {
-  if (decision === null || decision.deliver !== true) return null
-  if (decision.surface !== 'morning_digest') return null
+/**
+ * 次日摘要置顶展示位：本次联动成立时置顶；
+ * 同一治疗夜重复打开（duplicate）且此前已触达过时仍保留卡片，避免刷新后消失。
+ */
+export function spo2LinkPlacement(
+  decision: Spo2LinkDecision | null,
+  record: Spo2LinkRecordOutcome | null = null,
+): Spo2LinkPlacement | null {
+  if (decision === null) return null
+  const visible =
+    (decision.deliver === true && decision.surface === 'morning_digest') ||
+    (decision.status === 'duplicate' && record?.delivered === true)
+  if (!visible) return null
   return { slot: 'morning_top', order: 0, strongMark: true, channel: 'in_app', push: false }
 }
 
@@ -107,7 +116,7 @@ export function buildMorningReportPayload(
     spo2Link: summary.spo2Link
       ? {
           ...summary.spo2Link,
-          placement: spo2LinkPlacement(summary.spo2Link),
+          placement: spo2LinkPlacement(summary.spo2Link, record),
           record,
         }
       : null,

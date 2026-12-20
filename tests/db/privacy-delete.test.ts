@@ -87,6 +87,7 @@ describe('注销删除彻底性（DP-03 / PG-20）', () => {
     expect(await count('messages')).toBe(0)
     expect(await count('handoffs')).toBe(0)
     expect(await count('spo2_link_records')).toBe(0)
+    expect(result.deleted.spo2_link_records).toBe(1)
     expect(result.deleted.telemetry_segments).toBeGreaterThan(0)
     expect(result.keptAuditTombstone).toBe(true)
   })

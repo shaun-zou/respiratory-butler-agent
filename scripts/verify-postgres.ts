@@ -17,6 +17,9 @@ import { rmSync } from 'node:fs'
 import { sql } from 'drizzle-orm'
 import { createDb } from '@/lib/db/client'
 import { seedDatabase } from '@/lib/db/seed'
+import { spo2LinkRecords } from '@/lib/db/schema'
+import { decideSpo2Link } from '@/lib/rules/spo2-link'
+import { recordSpo2Link } from '@/lib/reports/spo2-link-store'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -135,6 +138,35 @@ async function main(): Promise<void> {
         }
         assert(blocked, `重复段未被唯一索引拦截：${message || '插入成功'}`)
         return 'seg_idem 唯一索引生效'
+      })
+      await run('BE-02 并发去重：两条独立连接同键只落 1 行', async () => {
+        const at = new Date()
+        at.setHours(10, 0, 0, 0)
+        const nightDate = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`
+        const decision = decideSpo2Link({
+          nightDate,
+          spo2LowMinutes: 14,
+          at,
+          channel: 'morning_digest',
+          deviceSn: 'PG-VERIFY',
+        })
+        const input = { decision, deviceSn: 'PG-VERIFY', userId: 'u-verify', nightDate, at }
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const [a, b] = await Promise.all([
+            recordSpo2Link(db, input),
+            recordSpo2Link(another.db, input),
+          ])
+          const recorded = [a, b].filter((r) => r.recorded).length
+          assert(recorded === 1, `并发落库成功次数应为 1，实际 ${recorded}`)
+          const rows = await db.select().from(spo2LinkRecords)
+          const mine = rows.filter((r) => r.dedupeKey === decision.dedupeKey)
+          assert(mine.length === 1, `并发后同键行数应为 1，实际 ${mine.length}`)
+          assert(mine[0]?.delivered === true, '并发落库后应为已触达')
+          return `两条连接并发：同键 1 行，recorded=1 次`
+        } finally {
+          await another.client.close()
+        }
       })
     } finally {
       await client.close()

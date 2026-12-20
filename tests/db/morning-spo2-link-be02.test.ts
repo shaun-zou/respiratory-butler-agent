@@ -55,10 +55,15 @@ afterAll(async () => {
   rmSync(dataDir, { recursive: true, force: true })
 })
 
-async function fetchMorning(night?: string, device?: string): Promise<MorningReportPayload> {
+async function fetchMorning(
+  night?: string,
+  device?: string,
+  extra: Record<string, string> = {},
+): Promise<MorningReportPayload> {
   const params = new URLSearchParams()
   if (night) params.set('night', night)
   if (device) params.set('device', device)
+  for (const [k, v] of Object.entries(extra)) params.set(k, v)
   const qs = params.toString()
   const res = await morningGet(new Request(`http://localhost/api/reports/morning${qs ? `?${qs}` : ''}`))
   expect(res.status).toBe(200)
@@ -125,8 +130,9 @@ describe('跨请求去重 · 夜间只落库 · 次日置顶', () => {
     expect(morning.spo2Link?.record).toMatchObject({ action: 'inserted', delivered: true })
 
     const afterMorning = await linkRows()
-    expect(afterMorning).toHaveLength(2)
-    expect(afterMorning.filter((r) => r.delivered)).toHaveLength(1)
+    // 唯一键：夜间只落库的那一行升级为已触达，表内仍只有 1 行
+    expect(afterMorning).toHaveLength(1)
+    expect(afterMorning[0]).toMatchObject({ delivered: true, status: 'linked', surface: 'morning_digest' })
 
     const delivered = await trackingRows('mon_alert_delivered')
     expect(delivered).toHaveLength(1)
@@ -141,13 +147,21 @@ describe('跨请求去重 · 夜间只落库 · 次日置顶', () => {
     expect(JSON.stringify(delivered[0]?.props)).not.toContain('"push"')
     expect(await trackingRows('mon_event_fired')).toHaveLength(1)
 
-    // 4) 日间重复请求：duplicate，不重复触达/埋点
+    // 4) 日间重复请求：duplicate，不重复触达/埋点，但卡片仍在（P2-5 重复展示口径）
     const morningAgain = await fetchMorning(HYPOXIA_DATE)
     expect(morningAgain.spo2Link?.status).toBe('duplicate')
-    expect(morningAgain.spo2Link?.placement).toBeNull()
-    expect(morningAgain.spo2Link?.record).toMatchObject({ duplicate: true, recorded: false })
-    expect(await linkRows()).toHaveLength(2)
+    expect(morningAgain.spo2Link?.deliver).toBe(false)
+    expect(morningAgain.spo2Link?.placement).toEqual({
+      slot: 'morning_top',
+      order: 0,
+      strongMark: true,
+      channel: 'in_app',
+      push: false,
+    })
+    expect(morningAgain.spo2Link?.record).toMatchObject({ duplicate: true, recorded: false, delivered: true })
+    expect(await linkRows()).toHaveLength(1)
     expect(await trackingRows('mon_alert_delivered')).toHaveLength(1)
+    expect(await trackingRows('mon_event_fired')).toHaveLength(1)
   })
 
   it('未达阈值的正常夜不落库、不置顶、不出血氧结论', async () => {
@@ -202,5 +216,69 @@ describe('多设备家庭按设备隔离', () => {
       sql`select count(*)::int as n from spo2_link_records where dedupe_key like 'local|%'`,
     )
     expect(Number((keyCount.rows[0] as { n: number }).n)).toBe(0)
+  })
+})
+
+describe('并发同键请求（P1 唯一索引兜底）', () => {
+  it('Promise.all 同夜并发：表只 1 行，mon_alert_delivered 只 +1，两张卡片都可见', async () => {
+    const { db } = await getRuntimeDb()
+    await db.delete(spo2LinkRecords).where(eq(spo2LinkRecords.nightDate, HYPOXIA_DATE))
+    // 用不同的判定时刻，避免与前面用例的埋点幂等键（含 ts_client）相撞
+    process.env.APP_NOW = `${TODAY}T11:15:00`
+    const beforeDelivered = (await trackingRows('mon_alert_delivered')).length
+
+    const [a, b] = await Promise.all([fetchMorning(HYPOXIA_DATE), fetchMorning(HYPOXIA_DATE)])
+    const statuses = [a.spo2Link?.status, b.spo2Link?.status].sort()
+    // 一个请求真正触达，另一个落库层判 duplicate（不重复触达）
+    expect(statuses).toEqual(['duplicate', 'linked'])
+    expect([a.spo2Link?.record, b.spo2Link?.record].filter((r) => r?.recorded === true)).toHaveLength(1)
+    // 重复展示口径：两个响应都带置顶卡片
+    expect(a.spo2Link?.placement?.slot).toBe('morning_top')
+    expect(b.spo2Link?.placement?.slot).toBe('morning_top')
+
+    const rows = (await linkRows()).filter((r) => r.nightDate === HYPOXIA_DATE)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.delivered).toBe(true)
+    expect((await trackingRows('mon_alert_delivered')).length).toBe(beforeDelivered + 1)
+  })
+})
+
+describe('埋点身份维度（P2-5）', () => {
+  it('按请求 user/cohort/session 记录，不把 PB-3 记成 PB-2', async () => {
+    const { db } = await getRuntimeDb()
+    await db.delete(spo2LinkRecords).where(eq(spo2LinkRecords.nightDate, HYPOXIA_DATE))
+    await db.delete(trackingEvents).where(eq(trackingEvents.eventName, 'mon_alert_delivered'))
+    process.env.APP_NOW = DAY_NOW
+
+    const body = await fetchMorning(HYPOXIA_DATE, undefined, {
+      user: 'u-seed-1',
+      cohort: 'PB-3',
+      session: 's-test',
+    })
+    expect(body.spo2Link?.status).toBe('linked')
+
+    const rows = await trackingRows('mon_alert_delivered')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.common).toMatchObject({
+      user_id: 'u-seed-1',
+      cohort: 'PB-3',
+      session_id: 's-test',
+    })
+  })
+
+  it('未传参数时 cohort 取库内值、session 显式登记为 s-unspecified', async () => {
+    const { db } = await getRuntimeDb()
+    await db.delete(spo2LinkRecords).where(eq(spo2LinkRecords.nightDate, HYPOXIA_DATE))
+    await db.delete(trackingEvents).where(eq(trackingEvents.eventName, 'mon_alert_delivered'))
+    process.env.APP_NOW = DAY_NOW
+
+    await fetchMorning(HYPOXIA_DATE)
+    const rows = await trackingRows('mon_alert_delivered')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.common).toMatchObject({
+      user_id: 'u-seed-1',
+      cohort: 'PB-2',
+      session_id: 's-unspecified',
+    })
   })
 })

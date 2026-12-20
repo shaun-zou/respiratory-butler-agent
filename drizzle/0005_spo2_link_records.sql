@@ -15,5 +15,5 @@ CREATE TABLE "spo2_link_records" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE INDEX "spo2_link_key_decided" ON "spo2_link_records" USING btree ("dedupe_key","decided_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "spo2_link_dedupe" ON "spo2_link_records" USING btree ("dedupe_key");--> statement-breakpoint
 CREATE INDEX "spo2_link_device_night" ON "spo2_link_records" USING btree ("device_sn","night_date");

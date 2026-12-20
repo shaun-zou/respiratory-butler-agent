@@ -121,16 +121,28 @@ describe('日间联动落库（真实 deviceSn / 24h 窗口）', () => {
     })
     expect(outcome.duplicate).toBe(true)
     expect(outcome.recorded).toBe(false)
+    // 回读保留「已触达」事实，供摘要卡片继续展示
+    expect(outcome.delivered).toBe(true)
     expect(await db.select().from(spo2LinkRecords)).toHaveLength(1)
   })
 
-  it('并发式重复提交（未先读 history）也只落一条', async () => {
+  it('串行重复提交（未先读 history）也只落一条', async () => {
     const first = await record(linked())
     const second = await record(linked())
     expect(first.action).toBe('inserted')
     expect(second.action).toBe('duplicate')
     expect(second.duplicate).toBe(true)
     expect(await db.select().from(spo2LinkRecords)).toHaveLength(1)
+  })
+
+  it('并发同键提交（Promise.all）：唯一索引兜底，只 1 行且只有 1 次 recorded', async () => {
+    const outcomes = await Promise.all([record(linked()), record(linked())])
+    expect(outcomes.filter((o) => o.recorded)).toHaveLength(1)
+    expect(outcomes.filter((o) => o.duplicate)).toHaveLength(1)
+
+    const rows = await db.select().from(spo2LinkRecords)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.delivered).toBe(true)
   })
 })
 
@@ -271,6 +283,7 @@ describe('夜间只落库（不触达、不阻挡次日置顶）', () => {
       at: new Date(NIGHT_TIME.getTime() + 5 * 60000),
     })
     expect(again.duplicate).toBe(true)
+    expect(again.delivered).toBe(false)
 
     const outward = applySpo2LinkRecord(nightDecision, again)
     expect(outward.status).toBe('duplicate')
@@ -279,6 +292,44 @@ describe('夜间只落库（不触达、不阻挡次日置顶）', () => {
     expect(outward.minutes).toBe(14)
     expect(outward.ruleId).toBe('AR-09')
     expect(await db.select().from(spo2LinkRecords)).toHaveLength(1)
+  })
+
+  it('夜间行次日升级为已触达：同一键仍只 1 行，卡片可用', async () => {
+    const nightDecision = decideSpo2Link({
+      nightDate: NIGHT,
+      spo2LowMinutes: 14,
+      at: NIGHT_TIME,
+      channel: 'morning_digest',
+      deviceSn: DEVICE,
+    })
+    const nightOutcome = await recordSpo2Link(db, {
+      decision: nightDecision,
+      deviceSn: DEVICE,
+      userId: 'u-test',
+      nightDate: NIGHT,
+      at: NIGHT_TIME,
+    })
+    expect(nightOutcome.delivered).toBe(false)
+
+    const morningDecision = decideSpo2Link({
+      nightDate: NIGHT,
+      spo2LowMinutes: 14,
+      at: DAY,
+      channel: 'morning_digest',
+      deviceSn: DEVICE,
+    })
+    const promoted = await recordSpo2Link(db, {
+      decision: morningDecision,
+      deviceSn: DEVICE,
+      userId: 'u-test',
+      nightDate: NIGHT,
+      at: DAY,
+    })
+    expect(promoted).toMatchObject({ recorded: true, delivered: true, duplicate: false })
+
+    const rows = await db.select().from(spo2LinkRecords)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ status: 'linked', delivered: true, surface: 'morning_digest' })
   })
 })
 

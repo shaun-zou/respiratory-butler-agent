@@ -18,6 +18,7 @@ import {
 } from '@/lib/reports/spo2-link-store'
 import { buildSpo2LinkEvents } from '@/lib/tracking/spo2-link-events'
 import { persistTrackingEvents } from '@/lib/tracking/store'
+import { resolveTrackingIdentity } from '@/lib/tracking/identity'
 import type { CommonProps } from '@/lib/tracking/events'
 import { APP_VERSION } from '@/lib/version'
 import { resolveNow } from '@/lib/ui/clock'
@@ -132,14 +133,22 @@ export async function GET(req: Request) {
     spo2LinkHistory,
   })
 
-  // BE-02：联动结果落库（键 = deviceSn|治疗夜|spo2_low，24h 窗口），重复请求不再触达/埋点
+  // 埋点与落库身份：按请求用户 / 库内 cohort 取，不硬编码种子用户与 PB-2
+  const identity = await resolveTrackingIdentity(db, {
+    userId: searchParams.get('user') ?? searchParams.get('userId'),
+    cohort: searchParams.get('cohort'),
+    sessionId: searchParams.get('session') ?? searchParams.get('sessionId'),
+    deviceSn,
+  })
+
+  // BE-02：联动结果落库（键 = deviceSn|治疗夜|spo2_low 唯一），重复/并发请求不再触达/埋点
   let record: Awaited<ReturnType<typeof recordSpo2Link>> | null = null
   if (summary.spo2Link) {
     try {
       record = await recordSpo2Link(db, {
         decision: summary.spo2Link,
         deviceSn,
-        userId: SEED_USER_ID,
+        userId: identity?.userId ?? SEED_USER_ID,
         nightDate: target,
         at,
       })
@@ -149,11 +158,11 @@ export async function GET(req: Request) {
   }
   const decision = summary.spo2Link && record ? applySpo2LinkRecord(summary.spo2Link, record) : summary.spo2Link
 
-  if (decision && record) {
+  if (decision && record && identity !== null) {
     const common: CommonProps = {
-      user_id: SEED_USER_ID,
-      cohort: 'PB-2',
-      session_id: 's-morning',
+      user_id: identity.userId,
+      cohort: identity.cohort,
+      session_id: identity.sessionId,
       app_version: APP_VERSION,
       os: 'web',
       device_model: targetSegments[0]?.model ?? SEED_MODEL,

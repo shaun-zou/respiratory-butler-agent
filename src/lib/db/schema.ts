@@ -280,8 +280,9 @@ export const trackingEvents = pgTable(
 /**
  * BE-02 血氧联动落库（M2-1；AR-09 夜间不穿透）。
  *
- * 用途：跨请求去重与次日置顶留痕。去重键固定为 `deviceSn|治疗夜|spo2_low`，
- * 同一键在 24h 窗口内只触达 1 次；夜间命中只落库（delivered=false）。
+ * 用途：跨请求去重与次日置顶留痕。去重键固定为 `deviceSn|治疗夜|spo2_low` 且唯一，
+ * 同一键只保留 1 行；24h 窗口内的重复请求不触达，夜间命中只落库（delivered=false），
+ * 次日置顶时把同一行升级为 delivered=true。
  * 既有 `events` / `alert_deliveries` 缺设备序列号与去重键，无法满足多设备隔离，故单列本表。
  */
 export const spo2LinkRecords = pgTable(
@@ -311,7 +312,8 @@ export const spo2LinkRecords = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    index('spo2_link_key_decided').on(t.dedupeKey, t.decidedAt),
+    // 同一治疗夜同一设备只允许 1 行：并发请求由唯一索引兜底（BE-02 P1）
+    uniqueIndex('spo2_link_dedupe').on(t.dedupeKey),
     index('spo2_link_device_night').on(t.deviceSn, t.nightDate),
   ],
 )
