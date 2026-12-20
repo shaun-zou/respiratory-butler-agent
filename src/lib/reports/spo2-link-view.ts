@@ -21,15 +21,16 @@ export const SPO2_LINK_CARD_TITLE = '昨夜血氧提醒'
 export const SPO2_LINK_CARD_NOTE = '仅站内提醒，不新增推送'
 
 /**
- * AR-09 台账出口 → 现有落点（出口 0 死链）：
- * - 就医指引：走既有「就医」语义通道（服务端固定 SA-6 + 120/转人工），不新建页面；
- * - 转人工：进既有模拟坐席台。
- * 标签直接取 AR-09 模板的 exits，避免与话术台账分叉。
+ * 出口只保留「转人工」。
+ *
+ * 不挂「就医指引 → /chat?q=就医」：该问句会命中既有 `medical_advice` 语义动作，
+ * 返回 SA-6 的「立即联系 120 或就近急诊」，与 AR-09 的「尽快到呼吸科就诊」层级冲突；
+ * 对话侧要出 AR-09 还要求 `spo2Link=linked`，而摘要触达后同夜已是 duplicate，
+ * 链接无法稳定复现 AR-09，宁可去掉也不保留会把用户误导到急诊的路径。
+ * 卡片正文仍完整展示 AR-09 的「尽快到呼吸科就诊」，就医层级由正文承担。
  */
-const EXIT_HREF: Record<string, string> = {
-  就医指引: `/chat?q=${encodeURIComponent('就医')}`,
-  转人工: '/handoff',
-}
+const HANDOFF_LABEL = '转人工'
+const HANDOFF_HREF = '/handoff'
 
 export interface Spo2LinkCardView {
   /** 卡片标题（站内强标记） */
@@ -81,9 +82,9 @@ export function buildSpo2LinkCard(
     headline: renderTemplate(template.template, { spo2_minutes: minutes }),
     note: SPO2_LINK_CARD_NOTE,
     disclaimer: disclaimerText('SA-3', { short: true }),
-    exits: template.exits.flatMap((label) => {
-      const href = EXIT_HREF[label]
-      return href ? [{ label, href }] : []
-    }),
+    // 只在 AR-09 台账确实列了「转人工」时才给出口，避免 UI 与话术台账分叉
+    exits: template.exits.includes(HANDOFF_LABEL)
+      ? [{ label: HANDOFF_LABEL, href: HANDOFF_HREF }]
+      : [],
   }
 }

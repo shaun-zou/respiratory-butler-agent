@@ -1,0 +1,21 @@
+{
+  "说明": "同一治疗夜 2026-12-17 多轮打开晨间摘要（首次 linked，之后 duplicate 但卡片保留）并点击卡片「转人工」后的落库与埋点事实：血氧联动仍只有 1 行、只触达 1 次；点击只产生 1 张待确认的人工服务单草稿",
+  "spo2_link_records": [
+    {
+      "dedupe_key": "SIM-001|2026-12-17|spo2_low",
+      "status": "linked",
+      "delivered": true,
+      "surface": "morning_digest",
+      "minutes": 14
+    }
+  ],
+  "tracking_events": [{ "event_name": "mon_alert_delivered", "n": 1 }],
+  "handoffs": [
+    {
+      "id": "T-mxw8g1ii-pfnj",
+      "status": "pending_confirm",
+      "topic": "user_request",
+      "trigger": "user"
+    }
+  ]
+}

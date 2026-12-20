@@ -101,18 +101,25 @@ describe('FE-02 置顶卡 · 有卡', () => {
     expect(view?.disclaimer).toBe(disclaimerText('SA-3', { short: true }))
   })
 
-  it('出口沿用 AR-09 台账且落点存在（0 死链）', () => {
+  it('出口只保留「转人工」，不挂会把 AR-09 误导成急诊的就医指引', () => {
     const ar09 = AR_TEMPLATES.find((t) => t.id === 'AR-09')
+    // 台账里仍有「就医指引」，但对话侧该问句会落到 SA-6（120/急诊），与 AR-09 层级冲突，
+    // 且摘要触达后同夜为 duplicate，对话无法稳定复现 AR-09，因此本轮不挂该出口。
+    expect(ar09?.exits).toContain('转人工')
     const view = buildSpo2LinkCard(link())
-    expect(view?.exits.map((e) => e.label)).toEqual(ar09?.exits)
-    expect(view?.exits).toEqual([
-      { label: '就医指引', href: `/chat?q=${encodeURIComponent('就医')}` },
-      { label: '转人工', href: '/handoff' },
-    ])
+    expect(view?.exits).toEqual([{ label: '转人工', href: '/handoff' }])
+    expect(view?.exits.some((e) => e.label === '就医指引')).toBe(false)
     for (const exit of view?.exits ?? []) {
       expect(exit.href.startsWith('/')).toBe(true)
+      expect(exit.href).not.toContain('chat?q=')
       expect(exit.href).not.toContain('undefined')
     }
+  })
+
+  it('正文保留 AR-09 的呼吸科建议，不出现急诊话术', () => {
+    const view = buildSpo2LinkCard(link())
+    expect(view?.headline).toContain('呼吸科就诊')
+    expect(JSON.stringify(view)).not.toMatch(/120|急诊|SA-6/)
   })
 })
 
@@ -249,16 +256,20 @@ describe('FE-02 置顶卡 · 组件渲染（无障碍与不抢主线）', () => 
   const view = buildSpo2LinkCard(link())!
   const html = renderToStaticMarkup(createElement(Spo2LinkCard, { view }))
 
-  it('渲染 AR-09 事实句、SA-3 与两个出口', () => {
+  it('渲染 AR-09 事实句、SA-3 与唯一出口「转人工」', () => {
     expect(html).toContain('昨夜血氧有 18 分钟低于 88%')
+    expect(html).toContain('呼吸科就诊')
     expect(html).toContain(disclaimerText('SA-3', { short: true }))
-    expect(html).toContain(`href="${`/chat?q=${encodeURIComponent('就医')}`}"`)
     expect(html).toContain('href="/handoff"')
     expect(html).toContain('aria-label="昨夜血氧提醒"')
+    // 不保留会把呼吸科建议误导成急诊（SA-6 / 120）的出口
+    expect(html).not.toContain('就医指引')
+    expect(html).not.toContain('/chat?q=')
+    expect(html).not.toMatch(/拨打 120|急诊|立即联系/)
   })
 
   it('可点元素 ≥44pt（min-h-touch），焦点态沿用全局 :focus-visible', () => {
-    expect((html.match(/min-h-touch/g) ?? []).length).toBe(2)
+    expect((html.match(/min-h-touch/g) ?? []).length).toBe(1)
     const source = readFileSync(join(process.cwd(), 'src/components/Spo2LinkCard.tsx'), 'utf8')
     expect(source).not.toContain('outline-none')
     expect(source).not.toContain('focus:outline')
