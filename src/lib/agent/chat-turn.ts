@@ -65,8 +65,9 @@ import {
 import { deviceClarifyTurn, isBareDeviceQuestion } from '@/lib/chat/device-clarify'
 import { isNightGreeting } from '@/lib/chat/night-greeting'
 import type { FactField } from '@/lib/guard/postcheck'
-import type { TemplateVars } from '@/lib/agent/templates'
+import { arTemplate, renderTemplate, type TemplateVars } from '@/lib/agent/templates'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
+import { decideSpo2Link, SPO2_LINK_RULE_ID, type Spo2LinkDecision } from '@/lib/rules/spo2-link'
 
 /** 取数结果：由 API 层从只读数据源装配，纯函数测试可直接注入 */
 export interface ChatData {
@@ -424,6 +425,7 @@ function runMorningScenario(data: ChatData, at: Date): ScenarioResult {
     sampleNights: data.sampleNights,
     spo2LowMinutes: data.spo2LowMinutes,
     ruleVersion: ruleVersion(),
+    at,
   })
   const facts: FactField[] = summary.metrics
     .filter((r) => r.available && r.value !== null)
@@ -437,6 +439,41 @@ function runMorningScenario(data: ChatData, at: Date): ScenarioResult {
     ruleIds: ['AR-04'],
     body: summary.lines.join('\n'),
     facts,
+    disclaimerContext: {
+      window: data.nightDate,
+      nights: data.sampleNights ?? 1,
+      last_update: data.lastUpdate ?? undefined,
+    },
+    short: isMinimalMode(at),
+  })
+}
+
+/** 用户本轮是否在问血氧（只有明确指向血氧时才走 RE-02 日间联动） */
+function mentionsSpo2(text: string): boolean {
+  return text.includes('血氧') || text.toLowerCase().includes('spo2')
+}
+
+/**
+ * RE-02：日间对话的血氧联动回答。
+ *
+ * 话术沿用既有 AR-09 模板（LB-2 + SA-3），不新增分度或诊断式结论；
+ * 只在 RE-02 判定为日间联动成立（linked）时由调用方进入。
+ */
+function runSpo2LinkScenario(
+  minutes: number,
+  data: ChatData,
+  at: Date,
+): ScenarioResult {
+  const tpl = arTemplate(SPO2_LINK_RULE_ID)
+  const body = renderTemplate(tpl.template, { spo2_minutes: minutes })
+
+  return finalizeScenario({
+    scenario: 'AA-4',
+    conclusion: body,
+    exits: tpl.exits,
+    ruleIds: [tpl.id],
+    body,
+    facts: [{ key: 'spo2LowMinutes', labels: ['血氧'], value: minutes }],
     disclaimerContext: {
       window: data.nightDate,
       nights: data.sampleNights ?? 1,
@@ -548,6 +585,17 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
   }
 
   const guard = routeGuards(input.text)
+  // RE-02：日间对话按 88% / 12 分钟联动；夜间由既有 AA-3 通道承接，不在此提前触达
+  const spo2Link: Spo2LinkDecision | null =
+    input.data?.metrics != null
+      ? decideSpo2Link({
+          nightDate: input.data.nightDate,
+          spo2LowMinutes: input.data.spo2LowMinutes ?? input.data.metrics.spo2LowMinutes ?? null,
+          at,
+          channel: 'day_chat',
+          acuteSymptom: guard.urgent,
+        })
+      : null
   // 语义动作优先于意图分类：出口「照这个做」按上一条建议直接确认，不再当成新问题澄清
   if (input.action?.type === 'apply_advice') {
     const applied = findAdvice(prev.advices, input.action.adviceId)
@@ -895,7 +943,11 @@ export function runChatTurn(input: ChatTurnInput): ChatTurnOutput {
                   clarifyRounds: prev.clarifyRounds,
                 })
               : scenario === 'AA-4'
-                ? runMorningScenario(input.data!, at)
+                ? spo2Link?.status === 'linked' &&
+                  spo2Link.minutes !== null &&
+                  mentionsSpo2(input.text)
+                  ? runSpo2LinkScenario(spo2Link.minutes, input.data!, at)
+                  : runMorningScenario(input.data!, at)
                 : runWeeklyScenario(input.data!, at)
     }
 

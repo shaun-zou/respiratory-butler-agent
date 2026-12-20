@@ -65,7 +65,10 @@ async function getDb() {
   return dbPromise
 }
 
-function toSegment(r: Record<string, unknown>): TelemetrySegment {
+function toSegment(
+  r: Record<string, unknown>,
+  opts: { parseSpo2?: boolean } = {},
+): TelemetrySegment {
   return {
     deviceSn: String(r.device_sn),
     model: String(r.model),
@@ -84,7 +87,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
-    spo2Samples: parseSpo2Samples(r.spo2_samples),
+    spo2Samples: opts.parseSpo2 === false ? undefined : parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),
@@ -99,18 +102,25 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
 async function loadChatData(): Promise<ChatData | null> {
   try {
     const { db } = await getDb()
-    const rows = await db.execute(
-      sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false`,
+    // P1-2（RE-02 收口）：只取近 7 夜日期，再按夜界裁剪段行；仅最新夜解析低氧原始样本
+    const dateRows = await db.execute(
+      sql`select distinct night_date from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false order by night_date desc limit 7`,
     )
-    const segments = rows.rows.map((r) => toSegment(r as Record<string, unknown>))
-    if (segments.length === 0) return null
-
-    const dates = [...new Set(segments.map((s) => s.nightDate))].sort((a, b) => b.localeCompare(a))
+    const dates = dateRows.rows.map((r) => String((r as { night_date: string }).night_date))
     const latest = dates[0]
     if (!latest) return null
 
+    const minDate = dates[dates.length - 1] ?? latest
+    const rows = await db.execute(
+      sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false and night_date >= ${minDate}`,
+    )
+    const segments = rows.rows.map((r) => {
+      const record = r as Record<string, unknown>
+      return toSegment(record, { parseSpo2: String(record.night_date) === latest })
+    })
+
     const metrics = computeNightMetrics(latest, segments)
-    const nights = dates.slice(0, 7).map((d) => computeNightMetrics(d, segments))
+    const nights = dates.map((d) => computeNightMetrics(d, segments))
     const lastUpdate = segments.map((s) => s.ingestedAt.getTime()).sort((a, b) => b - a)[0]
     const deviceModel = segments[0]?.model ?? null
     const deviceFirmware = segments[0]?.firmware ?? null
@@ -123,6 +133,7 @@ async function loadChatData(): Promise<ChatData | null> {
       deviceModel,
       deviceFirmware,
       sampleNights: nights.filter((n) => n.quality === 'A' || n.quality === 'B').length,
+      spo2LowMinutes: metrics.spo2LowMinutes,
     }
   } catch {
     return null

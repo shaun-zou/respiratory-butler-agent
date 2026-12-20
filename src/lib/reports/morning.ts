@@ -4,6 +4,7 @@
  */
 import { GRADE_LABEL, type ConclusionGrade, type DataQuality } from '@/lib/types'
 import type { GradeReason } from '@/lib/rules/grade'
+import type { Spo2LinkDecision } from '@/lib/rules/spo2-link'
 import type {
   MorningBranch,
   MorningMetricRow,
@@ -31,6 +32,8 @@ export interface MorningReportPayload {
   followUps: string[]
   lines: string[]
   metrics: MorningMetricRow[]
+  /** RE-02 血氧日间联动判定（BE-02 次日置顶与埋点消费）；无判定时为 null */
+  spo2Link: Spo2LinkDecision | null
   trace: MorningTrace
   isPlaceholder: true
 }
@@ -68,6 +71,7 @@ export function buildMorningReportPayload(
     followUps: summary.followUps,
     lines: summary.lines,
     metrics: summary.metrics,
+    spo2Link: summary.spo2Link,
     trace: { ...summary.trace, sampleNights },
     isPlaceholder: true,
   }

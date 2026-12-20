@@ -64,6 +64,7 @@ function payload(over: Partial<MorningReportPayload> = {}): MorningReportPayload
       { key: 'ahi', label: 'AHI', value: '4', available: true, field: 'ahi' },
       { key: 'leak', label: '漏气', value: '20 L/min', available: true, field: 'leakP95' },
     ],
+    spo2Link: null,
     trace: {
       fields: ['usageMinutes', 'ahi', 'leakP95'],
       range: { from: '2026-12-06', to: '2026-12-19' },

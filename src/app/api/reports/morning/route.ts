@@ -25,7 +25,10 @@ async function getDb() {
   return dbPromise
 }
 
-function toSegment(r: Record<string, unknown>): TelemetrySegment {
+function toSegment(
+  r: Record<string, unknown>,
+  opts: { parseSpo2?: boolean } = {},
+): TelemetrySegment {
   return {
     deviceSn: String(r.device_sn),
     model: String(r.model),
@@ -44,7 +47,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
-    spo2Samples: parseSpo2Samples(r.spo2_samples),
+    spo2Samples: opts.parseSpo2 === false ? undefined : parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),
@@ -61,30 +64,35 @@ export async function GET(req: Request) {
 
   const { db } = await getDb()
 
-  const target =
-    nightDate ??
-    ((
-      await db.execute(
-        sql`select night_date from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false group by night_date order by night_date desc limit 1`,
+  // P1-2（RE-02 收口）：先取近 14 夜日期，再按夜界裁剪段行；无 spo2 样本的夜不解析 jsonb。
+  const dateRows = nightDate
+    ? await db.execute(
+        sql`select distinct night_date from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false and night_date <= ${nightDate} order by night_date desc limit ${MORNING_SAMPLE_WINDOW_NIGHTS}`,
       )
-    ).rows[0] as { night_date: string } | undefined)?.night_date
+    : await db.execute(
+        sql`select distinct night_date from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false order by night_date desc limit ${MORNING_SAMPLE_WINDOW_NIGHTS}`,
+      )
+
+  const windowDates = dateRows.rows.map((r) => String((r as { night_date: string }).night_date))
+  const target = nightDate ?? windowDates[0]
 
   if (!target) {
     return NextResponse.json({ empty: true })
   }
 
   // 取数：目标夜 + 近 14 天窗口（FR-RPT-05），指标全部由治疗夜口径计算
+  const minDate = windowDates[windowDates.length - 1] ?? target
   const rows = await db.execute(
-    sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false`,
+    sql`select * from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false and night_date >= ${minDate} and night_date <= ${target}`,
   )
-  const allSegments = rows.rows.map((r) => toSegment(r as Record<string, unknown>))
+  const allSegments = rows.rows.map((r) => {
+    const record = r as Record<string, unknown>
+    // 只有目标夜需要低氧分钟；窗口内其余夜只参与质量/样本晚数统计
+    return toSegment(record, { parseSpo2: String(record.night_date) === target })
+  })
   const targetSegments = allSegments.filter((s) => s.nightDate === target)
   const metrics = computeNightMetrics(target, allSegments)
 
-  const windowDates = [...new Set(allSegments.map((s) => s.nightDate))]
-    .filter((d) => d <= target)
-    .sort((a, b) => b.localeCompare(a))
-    .slice(0, MORNING_SAMPLE_WINDOW_NIGHTS)
   const sampleNights = sampleNightsOf(windowDates.map((d) => computeNightMetrics(d, allSegments)))
 
   const summary = buildMorningSummary({
@@ -92,6 +100,7 @@ export async function GET(req: Request) {
     metrics,
     sampleNights,
     ruleVersion: defaultRegistry.ruleVersion,
+    at: new Date(),
   })
 
   const lastUpdate = targetSegments.map((s) => s.ingestedAt.getTime()).sort((a, b) => b - a)[0]

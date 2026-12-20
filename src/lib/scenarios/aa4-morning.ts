@@ -13,6 +13,7 @@ import { assessSilence, type SilenceResult } from '@/lib/rules/silence'
 import type { Baseline } from '@/lib/rules/baseline'
 import type { Maybe } from '@/lib/telemetry/fields'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
+import { decideSpo2Link, type Spo2LinkDecision } from '@/lib/rules/spo2-link'
 
 export type MorningBranch = 'normal' | 'data_missing' | 'not_used' | 'device_offline' | 'not_reported'
 
@@ -29,6 +30,8 @@ export interface MorningInput {
   gapOver30min?: boolean
   /** 仅测试/场景注入用；正常链路由 metrics.spo2LowMinutes 提供（DATA-02） */
   spo2LowMinutes?: Maybe<number>
+  /** 摘要生成时刻：用于 RE-02 区分夜间只落库与日间联动；缺省不出联动结论 */
+  at?: Date
   ahiBaseline?: Baseline | null
   leakBaseline?: Baseline | null
   consecutiveHighAhiNights?: number
@@ -75,6 +78,8 @@ export interface MorningSummary {
   reasons: GradeReason[]
   quality: DataQuality | null
   silence: SilenceResult | null
+  /** RE-02 血氧日间联动判定；未传 at 或数据被静默时为 null */
+  spo2Link: Spo2LinkDecision | null
   trace: MorningTrace
   ruleVersion: string
 }
@@ -159,6 +164,7 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
       reasons: [],
       quality,
       silence,
+      spo2Link: null,
       trace,
       ruleVersion,
     }
@@ -188,12 +194,25 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
     },
   ]
 
+  const spo2LowMinutes = input.spo2LowMinutes ?? m!.spo2LowMinutes ?? null
+
+  // RE-02：次日摘要按 88% / 12 分钟联动；夜间请求只落库，缺数据不出结论
+  const spo2Link: Spo2LinkDecision | null = input.at
+    ? decideSpo2Link({
+        nightDate: input.nightDate,
+        spo2LowMinutes,
+        at: input.at,
+        channel: 'morning_digest',
+        thresholds: th,
+      })
+    : null
+
   const graded = gradeNight({
     usageMinutes: m!.usageMinutes,
     adherenceOk: m!.adherenceOk,
     ahi: m!.ahi,
     leakP95: m!.leakP95,
-    spo2LowMinutes: input.spo2LowMinutes ?? m!.spo2LowMinutes ?? null,
+    spo2LowMinutes,
     quality: m!.quality,
     ahiBaseline: input.ahiBaseline,
     leakBaseline: input.leakBaseline,
@@ -238,6 +257,7 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
     reasons: graded.reasons,
     quality,
     silence: null,
+    spo2Link,
     trace: {
       ...trace,
       fields: rows.filter((r) => r.available).map((r) => r.field),
