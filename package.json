@@ -18,6 +18,7 @@
     "smoke": "tsx scripts/smoke-flows.ts",
     "staging:dry-run": "tsx scripts/staging-dry-run.ts",
     "acceptance": "tsx scripts/acceptance-report.ts",
+    "gray:sim": "tsx scripts/gray-sim.ts",
     "eval:freeze:write": "tsx scripts/eval-freeze.ts --write",
     "eval:freeze:check": "tsx scripts/eval-freeze.ts --check",
     "eval:e1-hard": "tsx scripts/e1-hard-report.ts",
