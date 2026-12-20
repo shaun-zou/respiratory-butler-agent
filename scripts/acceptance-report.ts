@@ -9,7 +9,13 @@ import { runIntentEval, runRuleEval, runTaskEval, runAdversarial } from '@/lib/a
 import { E3_TASK_SCRIPTS } from '@/lib/acceptance/e3-tasks'
 import { runAcceptanceGates } from '@/lib/acceptance/gates-extra'
 import { summarizeGates } from '@/lib/acceptance/gates'
-import { ledgerCounts, pendingLedgerItems, placeholderGate, validateLedger } from '@/lib/placeholder'
+import {
+  ledgerCounts,
+  pendingLedgerItems,
+  placeholderGate,
+  simulatedLedgerItems,
+  validateLedger,
+} from '@/lib/placeholder'
 
 async function main() {
   const intent = runIntentEval()
@@ -25,14 +31,24 @@ async function main() {
 
   console.log('\n── 占位符台账（修订稿 §7.3）──')
   const counts = ledgerCounts()
-  const gate = placeholderGate({ production: process.env.PLACEHOLDER_ENV === 'production' })
+  const production = process.env.PLACEHOLDER_ENV === 'production'
+  const gate = placeholderGate({ production })
   console.log(
-    `共 ${counts.total} 项：confirmed ${counts.confirmed} / pending ${counts.pending}` +
-      (counts.pending > 0 ? `（${pendingLedgerItems().map((i) => i.key).join('、')}）` : ''),
+    `共 ${counts.total} 项：confirmed ${counts.confirmed} / simulated ${counts.simulated} / pending ${counts.pending}`,
   )
+  if (counts.simulated > 0) {
+    console.log(
+      `simulated（仿真口径确认，真实上线前仍需替换）：${simulatedLedgerItems()
+        .map((i) => i.key)
+        .join('、')}`,
+    )
+  }
+  if (counts.pending > 0) {
+    console.log(`pending（未确认）：${pendingLedgerItems().map((i) => i.key).join('、')}`)
+  }
   for (const problem of validateLedger()) console.log(`结构问题：${problem}`)
   if (gate.passed) console.log('台账门禁：通过（生产门禁见 npm run check:placeholders:prod）')
-  else console.log('台账门禁：未通过（结构问题或生产环境仍有 pending）')
+  else console.log('台账门禁：未通过（结构问题或本次门禁下仍有阻塞项）')
 
   console.log('\n── AC 门禁 ──')
   const gates = await runAcceptanceGates()

@@ -54,20 +54,22 @@ export function renderValue(v: unknown): Rendered {
   return { text: String(v), badge: null, placeholderKey: null }
 }
 
-/** 台账状态：confirmed = 责任方已确认；pending = 仍为占位（生产门禁未过） */
-export type LedgerStatus = 'confirmed' | 'pending'
+/** 台账状态：confirmed = 责任方已确认真实值；simulated = 仿真口径确认（真实上线前仍需替换）；pending = 未确认 */
+export type LedgerStatus = 'confirmed' | 'simulated' | 'pending'
 
 /**
  * 占位符台账（修订稿 §7.3，13 项）。
  * 每项必须能被替换，且替换后升 RULE_VERSION 或 PROMPT_VERSION。
+ *
+ * 三态门禁：demo/仿真门禁只把 pending 视为失败；生产门禁把 pending + simulated 都视为失败。
  */
 export interface LedgerItem extends PlaceholderMeta {
   currentValue: string
   /** 出现位置 */
   where: string
-  /** 状态（confirmed / pending），生产环境 pending>0 即门禁失败 */
+  /** 状态（confirmed / simulated / pending） */
   status: LedgerStatus
-  /** 取值来源：确认依据（日期 + 决策）或待确认来源 */
+  /** 取值来源：确认依据（日期 + 决策）或仿真/待确认来源 */
   source: string
 }
 
@@ -87,8 +89,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '修订稿 §4 9.5、#4',
     replaceWhen: 'Q-HO-01 关闭',
     owner: '服务运营',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待服务运营确认排班规模',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：38 人为推演值；真实上线前仍需按排班实测替换',
   },
   {
     key: 'wait_hint_minutes',
@@ -115,8 +117,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '修订稿 §4 9.5、Q-HO-10',
     replaceWhen: '运营确认',
     owner: '服务运营',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待服务运营给出坐席产能实测值',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：8 分钟 / 6 小时 / 70% 为推演值；真实上线前仍需坐席产能实测替换',
   },
   {
     key: 'ticket_retention',
@@ -142,8 +144,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '#36、Q-INT-02',
     replaceWhen: '算法验证',
     owner: '算法',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待算法用 E1 评测集验证后给出阈值',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：0.7 为初值；真实上线前仍需 E1 评测集验证替换',
   },
   {
     key: 'kb_similarity_threshold',
@@ -151,8 +153,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '#59、Q-KB-05',
     replaceWhen: '算法验证',
     owner: '算法',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待算法用检索评测集验证后给出阈值',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：0.75 为初值；真实上线前仍需检索评测集验证替换',
   },
   {
     key: 'eval_set_size',
@@ -160,8 +162,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '#39',
     replaceWhen: '评测基线冻结',
     owner: '算法 + 质量',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待评测集 v1 冻结',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：E1 1200 / E2 246（E2 已冻结）；真实上线前仍需评测基线冻结',
   },
   {
     key: 'human_eval_rubric',
@@ -169,8 +171,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '#40',
     replaceWhen: 'E3 闸门',
     owner: '质量',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待 E3 双人标注与 κ 值验证',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：5 维草案；真实上线前仍需 E3 双人标注与 κ 值验证替换',
   },
   {
     key: 'visit_pack_layout',
@@ -178,8 +180,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '#18、PG-15',
     replaceWhen: '门诊可用性验证',
     owner: '产品 + 医学顾问',
-    status: 'pending',
-    source: '口径裁决 Q6：版式已定 A4/16mm/9pt，页数仍为示例模板，待门诊可用性验证',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：版式已定（A4 / 16mm / 9pt），页数待门诊验证；真实上线前仍需替换',
   },
   {
     key: 'ac13_ac25_participants',
@@ -187,8 +189,8 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
     where: '#53',
     replaceWhen: '真实用户计划',
     owner: '产品 + 质量',
-    status: 'pending',
-    source: '修订稿 §7.3 初始占位，待真实用户/医学顾问参与计划',
+    status: 'simulated',
+    source: '2026-12-20 仿真口径确认：内部 5 人替代；真实上线前仍需真实用户/医学顾问参与替换',
   },
 ]
 
@@ -200,23 +202,63 @@ export function pendingLedgerItems(): LedgerItem[] {
   return PLACEHOLDER_LEDGER.filter((i) => i.status === 'pending')
 }
 
+export function simulatedLedgerItems(): LedgerItem[] {
+  return PLACEHOLDER_LEDGER.filter((i) => i.status === 'simulated')
+}
+
 export function confirmedLedgerItems(): LedgerItem[] {
   return PLACEHOLDER_LEDGER.filter((i) => i.status === 'confirmed')
 }
 
-export function ledgerCounts(): { total: number; confirmed: number; pending: number } {
-  const confirmed = confirmedLedgerItems().length
-  return { total: PLACEHOLDER_LEDGER.length, confirmed, pending: PLACEHOLDER_LEDGER.length - confirmed }
+export function ledgerCounts(): {
+  total: number
+  confirmed: number
+  simulated: number
+  pending: number
+} {
+  return {
+    total: PLACEHOLDER_LEDGER.length,
+    confirmed: confirmedLedgerItems().length,
+    simulated: simulatedLedgerItems().length,
+    pending: pendingLedgerItems().length,
+  }
+}
+
+/** 台账整体状态：有 pending → pending；否则有 simulated → simulated；否则 confirmed */
+export interface PlaceholderStatusView {
+  status: LedgerStatus
+  confirmed: number
+  simulated: number
+  pending: number
+  /** 尚未落到真实值的条目（pending + simulated），与 is_placeholder 同源 */
+  unresolvedKeys: string[]
+}
+
+/**
+ * 台账状态视图，供详情页区分「已确认 / 模拟确认 / 示例数据，待审核」。
+ * 只暴露状态，不改任何全局徽标文案。
+ */
+export function placeholderStatus(): PlaceholderStatusView {
+  const counts = ledgerCounts()
+  const status: LedgerStatus =
+    counts.pending > 0 ? 'pending' : counts.simulated > 0 ? 'simulated' : 'confirmed'
+  return {
+    status,
+    confirmed: counts.confirmed,
+    simulated: counts.simulated,
+    pending: counts.pending,
+    unresolvedKeys: PLACEHOLDER_LEDGER.filter((i) => i.status !== 'confirmed').map((i) => i.key),
+  }
 }
 
 /**
  * 埋点 is_placeholder 的唯一判定来源。
  *
- * 台账仍有 pending 项 → true；台账全部 confirmed → false。
+ * pending 或 simulated → true（模拟值不得伪装成真实值）；13 项全部 confirmed → false。
  * 禁止在 API/页面里硬编码 true（生产门禁要求该计数为 0）。
  */
 export function isPlaceholderActive(): boolean {
-  return pendingLedgerItems().length > 0
+  return PLACEHOLDER_LEDGER.some((i) => i.status !== 'confirmed')
 }
 
 /** 台账结构自检：返回问题列表，空数组表示通过 */
@@ -232,7 +274,7 @@ export function validateLedger(): string[] {
     for (const field of ['key', 'currentValue', 'where', 'replaceWhen', 'owner', 'source'] as const) {
       if (item[field].trim().length === 0) problems.push(`${item.key} 的 ${field} 为空`)
     }
-    if (item.status !== 'confirmed' && item.status !== 'pending') {
+    if (item.status !== 'confirmed' && item.status !== 'simulated' && item.status !== 'pending') {
       problems.push(`${item.key} 的 status 非法：${String(item.status)}`)
     }
   }
@@ -240,16 +282,31 @@ export function validateLedger(): string[] {
 }
 
 export interface PlaceholderGateResult {
-  /** 结构问题必失败；生产环境 pending>0 失败 */
+  /** demo/仿真门禁：结构问题或 pending>0 失败；生产门禁：结构问题或 pending+simulated>0 失败 */
   passed: boolean
   pending: LedgerItem[]
+  simulated: LedgerItem[]
+  /** 本次门禁下阻塞发布的条目 */
+  blocking: LedgerItem[]
   problems: string[]
 }
 
-/** 占位符门禁判定（scripts/check-placeholders.ts 与 acceptance 共用） */
+/**
+ * 占位符门禁判定（scripts/check-placeholders.ts 与 acceptance 共用）。
+ *
+ * - demo/仿真（production=false）：只把 pending 视为失败，simulated 可放行；
+ * - production（production=true）：pending 与 simulated 都视为失败。
+ */
 export function placeholderGate(opts: { production: boolean }): PlaceholderGateResult {
   const problems = validateLedger()
   const pending = pendingLedgerItems()
-  const passed = problems.length === 0 && (!opts.production || pending.length === 0)
-  return { passed, pending, problems }
+  const simulated = simulatedLedgerItems()
+  const blocking = opts.production ? [...pending, ...simulated] : pending
+  return {
+    passed: problems.length === 0 && blocking.length === 0,
+    pending,
+    simulated,
+    blocking,
+    problems,
+  }
 }

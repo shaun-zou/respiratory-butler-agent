@@ -10,7 +10,9 @@ import {
   pendingLedgerItems,
   placeholder,
   placeholderGate,
+  placeholderStatus,
   renderValue,
+  simulatedLedgerItems,
   validateLedger,
   valueOf,
 } from '@/lib/placeholder'
@@ -71,7 +73,7 @@ describe('占位符台账', () => {
       expect(item.owner.length).toBeGreaterThan(0)
       expect(item.where.length).toBeGreaterThan(0)
       expect(item.source.length).toBeGreaterThan(0)
-      expect(['confirmed', 'pending']).toContain(item.status)
+      expect(['confirmed', 'simulated', 'pending']).toContain(item.status)
     }
   })
 
@@ -106,7 +108,7 @@ describe('占位符台账 · M0 收口确认项（2026-12-20）', () => {
     expect(item?.source).toContain('2026-12-20 负责人确认')
   })
 
-  it('未确认项保持 pending（算法/评测/门诊类）', () => {
+  it('其余 8 项为 simulated（仿真口径确认，不是 confirmed）', () => {
     for (const key of [
       'agent_headcount',
       'agent_capacity_params',
@@ -117,28 +119,48 @@ describe('占位符台账 · M0 收口确认项（2026-12-20）', () => {
       'visit_pack_layout',
       'ac13_ac25_participants',
     ]) {
-      expect(ledgerItem(key)?.status, key).toBe('pending')
+      const item = ledgerItem(key)
+      expect(item?.status, key).toBe('simulated')
+      expect(item?.source).toContain('仿真口径确认')
     }
   })
 
-  it('计数与 pending 列表同源', () => {
+  it('visit_pack_layout 备注：版式已定，页数待门诊验证', () => {
+    const item = ledgerItem('visit_pack_layout')
+    expect(item?.status).toBe('simulated')
+    expect(item?.source).toContain('版式已定')
+    expect(item?.source).toContain('页数待门诊验证')
+  })
+
+  it('三态计数：confirmed 5 / simulated 8 / pending 0', () => {
     const counts = ledgerCounts()
-    expect(counts.total).toBe(13)
-    expect(counts.confirmed + counts.pending).toBe(13)
+    expect(counts).toEqual({ total: 13, confirmed: 5, simulated: 8, pending: 0 })
+    expect(counts.simulated).toBe(simulatedLedgerItems().length)
     expect(counts.pending).toBe(pendingLedgerItems().length)
+    expect(pendingLedgerItems()).toEqual([])
   })
 
-  it('is_placeholder 由台账状态决定，而非硬编码', () => {
-    expect(isPlaceholderActive()).toBe(pendingLedgerItems().length > 0)
+  it('simulated 仍算占位：is_placeholder 不伪装成真实值', () => {
+    expect(isPlaceholderActive()).toBe(true)
+    const view = placeholderStatus()
+    expect(view.status).toBe('simulated')
+    expect(view.simulated).toBe(8)
+    expect(view.pending).toBe(0)
+    expect(view.unresolvedKeys.length).toBe(8)
   })
 
-  it('生产门禁：pending>0 时判定失败', () => {
+  it('demo/仿真门禁：simulated 放行，pending=0 即通过', () => {
+    const gate = placeholderGate({ production: false })
+    expect(gate.pending).toEqual([])
+    expect(gate.passed).toBe(true)
+    expect(gate.problems).toEqual([])
+  })
+
+  it('生产门禁：simulated 8 项视为失败并明确阻塞项', () => {
     const gate = placeholderGate({ production: true })
-    expect(gate.passed).toBe(pendingLedgerItems().length === 0)
-    if (pendingLedgerItems().length > 0) {
-      expect(gate.problems).toEqual([])
-      expect(gate.pending.length).toBeGreaterThan(0)
-    }
+    expect(gate.passed).toBe(false)
+    expect(gate.blocking).toHaveLength(8)
+    expect(gate.blocking.every((i) => i.status === 'simulated')).toBe(true)
   })
 })
 

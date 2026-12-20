@@ -18,7 +18,7 @@ import { isMinimalMode } from '@/lib/rules/night-window'
 import { resolveNow } from '@/lib/ui/clock'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
-import { isPlaceholderActive } from '@/lib/placeholder'
+import { isPlaceholderActive, placeholderStatus } from '@/lib/placeholder'
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { APP_VERSION } from '@/lib/version'
 
@@ -120,6 +120,8 @@ export async function GET(req: Request) {
     tickets: tickets.map(serialize),
     serviceWindow: serviceWindowState(now),
     night: isMinimalMode(now),
+    // 台账三态：详情页可据此区分「已确认 / 模拟确认 / 示例数据，待审核」，不改全局徽标文案
+    placeholderStatus: placeholderStatus(),
   })
 }
 
