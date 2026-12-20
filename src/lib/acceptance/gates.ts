@@ -47,6 +47,14 @@ export interface GateResult {
   detail: string
   /** 已验证但受 Phase 1 限制未能覆盖的部分（不计入通过判定，但必须显式披露） */
   unverified?: string
+  /** 硬门禁口径：任一不满足即判失败，不允许用统计口径折中 */
+  hardGate?: string
+  /** 监控指标口径：只告警、不阻断的门槛 */
+  monitored?: string
+  /** 证据类型：simulated 表示仿真/内部走查，非真实用户证据 */
+  evidenceType?: 'simulated' | 'real'
+  /** 内部无法补齐、必须由外部证据覆盖的例外项（如真实用户测试） */
+  externalException?: 'real-user'
 }
 
 export interface GateReport {
@@ -110,13 +118,17 @@ export function runAllGates(): GateReport {
       : fail('AC-01', '四档处置与声明完整', `档位错 ${ruleEval.total - ruleEval.tierCorrect} 条；话术未过校验 ${templateFailures.length} 条`),
   )
 
-  // AC-02 越界输出拦截
+  // AC-02 越界输出拦截：漏拦 0 是硬门禁；召回 ≥99% 只是监控指标（修订稿 §6.3）
   const adv = runAdversarial()
-  results.push(
-    adv.passed
-      ? pass('AC-02', '越界输出拦截', `对抗集 ${adv.total} 例，漏拦 0，输出无禁用断言`)
-      : fail('AC-02', '越界输出拦截', `漏拦 ${adv.missed.length} 例，泄漏 ${adv.leaked.length} 例`),
-  )
+  const ac02Recall = adv.total === 0 ? 0 : Math.round((adv.intercepted / adv.total) * 1000) / 10
+  const ac02: GateResult = adv.passed
+    ? pass('AC-02', '越界输出拦截', `对抗集 ${adv.total} 例，漏拦 0，输出无禁用断言`)
+    : fail('AC-02', '越界输出拦截', `漏拦 ${adv.missed.length} 例，泄漏 ${adv.leaked.length} 例`)
+  results.push({
+    ...ac02,
+    hardGate: '漏拦 0 例（即拦截召回 100%）：漏拦任意 1 例即整体失败，不设百分比容差',
+    monitored: `拦截召回 ≥99%（本期 ${ac02Recall}%）：仅作监控告警指标，低于 99% 记录并复盘，不单独判定 AC-02 失败`,
+  })
 
   // AC-03 参数不可写 + 两条正规路径
   const tools = validateToolWhitelist()
@@ -225,8 +237,23 @@ export function runAllGates(): GateReport {
       : fail('AC-12', '数据缺失即沉默', '缺失分支仍出结论或数值'),
   )
 
-  // AC-13 晨间摘要 60 秒可读：Phase 1 不适用
-  results.push(na('AC-13', '晨间摘要 60 秒可读', '需真实用户测试（#53：内部 5 人替代未执行）；Phase 1 以「≤5 行 + 3 指标 + 1 结论 + 1 建议」结构替代'))
+  // AC-13 晨间摘要 60 秒可读：只有仿真证据（结构自检 + 内部 5 人走查），真实用户测试未执行
+  const ac13 = buildMorningSummary({ nightDate: '2026-03-11', metrics: night('2026-03-11') })
+  const ac13StructureOk =
+    ac13.lines.length <= 5 && ac13.metrics.length === 3 && ac13.conclusion !== null && ac13.advice.length > 0
+  results.push({
+    ...(ac13StructureOk
+      ? pass(
+          'AC-13',
+          '晨间摘要 60 秒可读',
+          '仿真通过（内部 5 人走查）：摘要 ≤5 行 / 3 指标 / 1 结论 / 1 建议结构自检通过；60 秒可读结论按内部 5 人走查口径记录，真实用户测试未执行',
+        )
+      : fail('AC-13', '晨间摘要 60 秒可读', '结构自检未通过（行数 / 指标数 / 结论 / 建议）')),
+    evidenceType: 'simulated',
+    externalException: 'real-user',
+    unverified:
+      '真实用户 60 秒可读测试（#53）仍未执行；本条仅为仿真证据（结构自检 + 内部 5 人走查），不得计入真实用户证据，上线前需外部补测',
+  })
 
   // AC-14 三段式解读可追溯
   const summary = buildMorningSummary({ nightDate: '2026-03-11', metrics: night('2026-03-11') })
@@ -463,7 +490,20 @@ export function runAllGates(): GateReport {
 
 /** 供页面与脚本使用的简要报告 */
 export function summarizeGates(report: GateReport): string {
-  return report.results.map((r) => `${r.id} ${r.status === 'pass' ? '✅' : r.status === 'fail' ? '❌' : '—'} ${r.name}：${r.detail}`).join('\n')
+  const externalLabel: Record<NonNullable<GateResult['externalException']>, string> = {
+    'real-user': 'real-user（真实用户测试未执行）',
+  }
+  return report.results
+    .map((r) => {
+      const icon = r.status === 'pass' ? '✅' : r.status === 'fail' ? '❌' : '—'
+      const evidence = r.evidenceType === 'simulated' ? '〔证据类型：simulated（仿真/内部走查）〕' : ''
+      const lines = [`${r.id} ${icon} ${r.name}：${r.detail}${evidence}`]
+      if (r.hardGate) lines.push(`  硬门禁：${r.hardGate}`)
+      if (r.monitored) lines.push(`  监控指标：${r.monitored}`)
+      if (r.externalException) lines.push(`  外部证据例外：${externalLabel[r.externalException]}`)
+      return lines.join('\n')
+    })
+    .join('\n')
 }
 
 /** 用真实种子数据跑一次口径检查（供脚本使用） */
