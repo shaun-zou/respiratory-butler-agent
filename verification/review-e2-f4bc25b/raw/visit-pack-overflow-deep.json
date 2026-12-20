@@ -1,0 +1,111 @@
+{
+  "vw": 320,
+  "deScrollWidth": 325,
+  "beyond": [],
+  "scrollBeyond": [
+    {
+      "tag": "MAIN",
+      "cls": "mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6",
+      "text": "← 首页 就诊材料 把这段时间的设备记录和症状整理给医生；日期还没定也可以先导出。示例数据，待审核 打印预览 A4 · 16mm · 黑白 ",
+      "x": 0,
+      "right": 320,
+      "w": 320,
+      "scrollW": 325,
+      "clientW": 320,
+      "swOver": 5,
+      "pos": "static",
+      "ov": "visible",
+      "ws": "normal",
+      "ww": "normal",
+      "ow": "normal"
+    },
+    {
+      "tag": "SECTION",
+      "cls": "rounded-card border border-line bg-surface p-4",
+      "text": "使用概况 记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上传 2026-12-20 22:00 平",
+      "x": 24,
+      "right": 296,
+      "w": 272,
+      "scrollW": 300,
+      "clientW": 270,
+      "swOver": 30,
+      "pos": "static",
+      "ov": "visible",
+      "ws": "normal",
+      "ww": "normal",
+      "ow": "normal"
+    },
+    {
+      "tag": "UL",
+      "cls": "mt-2 space-y-2",
+      "text": "记录范围 2026-11-20 至 2026-12-19 有数据的夜晚数 27 晚 最近上传 2026-12-20 22:00 平均使用时长",
+      "x": 49,
+      "right": 271,
+      "w": 222,
+      "scrollW": 276,
+      "clientW": 222,
+      "swOver": 54,
+      "pos": "static",
+      "ov": "visible",
+      "ws": "normal",
+      "ww": "normal",
+      "ow": "normal"
+    },
+    {
+      "tag": "LI",
+      "cls": "text-sm",
+      "text": "使用达标情况 27/27 晚达标（100%）",
+      "x": 49,
+      "right": 271,
+      "w": 222,
+      "scrollW": 276,
+      "clientW": 222,
+      "swOver": 54,
+      "pos": "static",
+      "ov": "visible",
+      "ws": "normal",
+      "ww": "normal",
+      "ow": "normal"
+    },
+    {
+      "tag": "LABEL",
+      "cls": "flex min-h-touch cursor-pointer flex-wrap items-start gap-x-2 gap-y-1 py-1",
+      "text": "使用达标情况 27/27 晚达标（100%）",
+      "x": 49,
+      "right": 271,
+      "w": 222,
+      "scrollW": 276,
+      "clientW": 222,
+      "swOver": 54,
+      "pos": "static",
+      "ov": "visible",
+      "ws": "normal",
+      "ww": "normal",
+      "ow": "normal"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "min-w-0 flex-1 text-ink-900",
+      "text": "27/27 晚达标（100%）",
+      "x": 229,
+      "right": 271,
+      "w": 42,
+      "scrollW": 96,
+      "clientW": 42,
+      "swOver": 54,
+      "pos": "static",
+      "ov": "visible",
+      "ws": "normal",
+      "ww": "normal",
+      "ow": "normal"
+    }
+  ],
+  "ranges": [
+    {
+      "text": "27/27 晚达标（100%）",
+      "right": 324.7,
+      "x": 229,
+      "w": 95.7
+    }
+  ]
+}

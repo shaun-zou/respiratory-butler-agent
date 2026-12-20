@@ -1,0 +1,23 @@
+{
+  "rowRect": {
+    "x": 68,
+    "y": 252.9375,
+    "w": 184,
+    "h": 81
+  },
+  "valueRect": {
+    "x": 188,
+    "y": 252.9375,
+    "w": 64,
+    "h": 81
+  },
+  "valueScrollWidth": 82,
+  "valueClientWidth": 64,
+  "text": "27/27 晚达标（100%）",
+  "docScrollWidth": 325,
+  "docClientWidth": 320,
+  "scroll": {
+    "x": 0,
+    "y": 747
+  }
+}
