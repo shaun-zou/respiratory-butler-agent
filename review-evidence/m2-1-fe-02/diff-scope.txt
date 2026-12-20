@@ -1,0 +1,25 @@
+commit: 763f22bf04381e2304ac0b2acc0cb3d224ae72cc
+parent: 1ecd9d6a26a0a0e63102ff4644e97f8f63658bc3
+base: cdd35c21c4a8dfb7fac4d0ec60222873621f0688
+be02_is_ancestor: yes
+--- name-status ---
+M	docs/CHANGELOG.md
+A	docs/m2/fe-02/01-morning-card-390-linked.dom.html
+A	docs/m2/fe-02/01-morning-card-390-linked.png
+A	docs/m2/fe-02/02-morning-card-390-duplicate.dom.html
+A	docs/m2/fe-02/02-morning-card-390-duplicate.png
+A	docs/m2/fe-02/03-morning-card-320-font150.dom.html
+A	docs/m2/fe-02/03-morning-card-320-font150.png
+A	docs/m2/fe-02/04-night-guard-no-morning-card.dom.html
+A	docs/m2/fe-02/04-night-guard-no-morning-card.png
+A	docs/m2/fe-02/05-night-record-only-payload.json
+A	docs/m2/fe-02/06-handoff-after-click.click.json
+A	docs/m2/fe-02/06-handoff-after-click.dom.html
+A	docs/m2/fe-02/06-handoff-after-click.png
+A	docs/m2/fe-02/db-after-loads-and-handoff-click.json
+M	src/app/reports/morning/page.tsx
+A	src/components/Spo2LinkCard.tsx
+A	src/lib/reports/spo2-link-view.ts
+A	tests/ui/spo2-link-card-fe02.test.ts
+--- forbidden paths diff (guard/thresholds/night-penetration/api/rules/db) ---
+(空即为无改动)

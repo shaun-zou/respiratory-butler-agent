@@ -1,0 +1,1104 @@
+{
+  "scenario": "linked",
+  "base": "http://127.0.0.1:3111",
+  "steps": [
+    {
+      "name": "initial",
+      "at": "2026-12-20T19:31:46.311Z",
+      "data": {
+        "url": "http://127.0.0.1:3111/reports/morning",
+        "title": "呼吸健康私人管家",
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 2
+        },
+        "rootFontSize": "16px",
+        "horizontalOverflow": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "cardPresent": true,
+        "cardText": "血氧提醒\n仅站内提醒，不新增推送\n\n昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。\n\n这不是诊断；症状加重请及时就医。\n\n转人工",
+        "cardCount": 1,
+        "hasChatDocLink": false,
+        "pageHasChatDocLink": true,
+        "bodyTextHas120": false,
+        "cardTextHas120": false,
+        "cardAboveMainline": true,
+        "mainlineTop": 335,
+        "cardRect": {
+          "x": 16,
+          "y": 137,
+          "w": 358,
+          "h": 182,
+          "top": 137
+        },
+        "mainlineRect": {
+          "x": 16,
+          "y": 335,
+          "w": 358,
+          "h": 263
+        },
+        "links": [
+          {
+            "text": "转人工",
+            "href": "/handoff",
+            "w": 68,
+            "h": 44,
+            "x": 29,
+            "y": 262
+          }
+        ],
+        "texts": [
+          {
+            "tag": "SPAN",
+            "text": "血氧提醒",
+            "color": "rgb(180, 35, 24)",
+            "bg": "rgb(255,255,255)",
+            "contrast": 6.57,
+            "fontSize": "12px",
+            "lineHeight": "18px"
+          },
+          {
+            "tag": "SPAN",
+            "text": "仅站内提醒，不新增推送",
+            "color": "rgb(71, 84, 103)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 7.07,
+            "fontSize": "12px",
+            "lineHeight": "18px"
+          },
+          {
+            "tag": "P",
+            "text": "昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。",
+            "color": "rgb(16, 24, 40)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 16.32,
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          },
+          {
+            "tag": "P",
+            "text": "这不是诊断；症状加重请及时就医。",
+            "color": "rgb(71, 84, 103)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 7.07,
+            "fontSize": "12px",
+            "lineHeight": "20px"
+          },
+          {
+            "tag": "A",
+            "text": "转人工",
+            "color": "rgb(180, 35, 24)",
+            "bg": "rgb(255,255,255)",
+            "contrast": 6.57,
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          }
+        ],
+        "overflowNodes": []
+      }
+    },
+    {
+      "name": "focus",
+      "at": "2026-12-20T19:31:46.419Z",
+      "data": {
+        "found": true,
+        "focused": true,
+        "outline": "none 3px rgb(180, 35, 24)",
+        "outlineOffset": "0px"
+      }
+    },
+    {
+      "name": "afterReload",
+      "at": "2026-12-20T19:31:48.534Z",
+      "data": {
+        "url": "http://127.0.0.1:3111/reports/morning",
+        "title": "呼吸健康私人管家",
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 2
+        },
+        "rootFontSize": "16px",
+        "horizontalOverflow": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "cardPresent": true,
+        "cardText": "血氧提醒\n仅站内提醒，不新增推送\n\n昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。\n\n这不是诊断；症状加重请及时就医。\n\n转人工",
+        "cardCount": 1,
+        "hasChatDocLink": false,
+        "pageHasChatDocLink": true,
+        "bodyTextHas120": false,
+        "cardTextHas120": false,
+        "cardAboveMainline": true,
+        "mainlineTop": 335,
+        "cardRect": {
+          "x": 16,
+          "y": 137,
+          "w": 358,
+          "h": 182,
+          "top": 137
+        },
+        "mainlineRect": {
+          "x": 16,
+          "y": 335,
+          "w": 358,
+          "h": 263
+        },
+        "links": [
+          {
+            "text": "转人工",
+            "href": "/handoff",
+            "w": 68,
+            "h": 44,
+            "x": 29,
+            "y": 262
+          }
+        ],
+        "texts": [
+          {
+            "tag": "SPAN",
+            "text": "血氧提醒",
+            "color": "rgb(180, 35, 24)",
+            "bg": "rgb(255,255,255)",
+            "contrast": 6.57,
+            "fontSize": "12px",
+            "lineHeight": "18px"
+          },
+          {
+            "tag": "SPAN",
+            "text": "仅站内提醒，不新增推送",
+            "color": "rgb(71, 84, 103)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 7.07,
+            "fontSize": "12px",
+            "lineHeight": "18px"
+          },
+          {
+            "tag": "P",
+            "text": "昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。",
+            "color": "rgb(16, 24, 40)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 16.32,
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          },
+          {
+            "tag": "P",
+            "text": "这不是诊断；症状加重请及时就医。",
+            "color": "rgb(71, 84, 103)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 7.07,
+            "fontSize": "12px",
+            "lineHeight": "20px"
+          },
+          {
+            "tag": "A",
+            "text": "转人工",
+            "color": "rgb(180, 35, 24)",
+            "bg": "rgb(255,255,255)",
+            "contrast": 6.57,
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          }
+        ],
+        "overflowNodes": []
+      }
+    },
+    {
+      "name": "afterReopen",
+      "at": "2026-12-20T19:31:50.666Z",
+      "data": {
+        "url": "http://127.0.0.1:3111/reports/morning",
+        "title": "呼吸健康私人管家",
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 2
+        },
+        "rootFontSize": "16px",
+        "horizontalOverflow": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "cardPresent": true,
+        "cardText": "血氧提醒\n仅站内提醒，不新增推送\n\n昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。\n\n这不是诊断；症状加重请及时就医。\n\n转人工",
+        "cardCount": 1,
+        "hasChatDocLink": false,
+        "pageHasChatDocLink": true,
+        "bodyTextHas120": false,
+        "cardTextHas120": false,
+        "cardAboveMainline": true,
+        "mainlineTop": 335,
+        "cardRect": {
+          "x": 16,
+          "y": 137,
+          "w": 358,
+          "h": 182,
+          "top": 137
+        },
+        "mainlineRect": {
+          "x": 16,
+          "y": 335,
+          "w": 358,
+          "h": 263
+        },
+        "links": [
+          {
+            "text": "转人工",
+            "href": "/handoff",
+            "w": 68,
+            "h": 44,
+            "x": 29,
+            "y": 262
+          }
+        ],
+        "texts": [
+          {
+            "tag": "SPAN",
+            "text": "血氧提醒",
+            "color": "rgb(180, 35, 24)",
+            "bg": "rgb(255,255,255)",
+            "contrast": 6.57,
+            "fontSize": "12px",
+            "lineHeight": "18px"
+          },
+          {
+            "tag": "SPAN",
+            "text": "仅站内提醒，不新增推送",
+            "color": "rgb(71, 84, 103)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 7.07,
+            "fontSize": "12px",
+            "lineHeight": "18px"
+          },
+          {
+            "tag": "P",
+            "text": "昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。",
+            "color": "rgb(16, 24, 40)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 16.32,
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          },
+          {
+            "tag": "P",
+            "text": "这不是诊断；症状加重请及时就医。",
+            "color": "rgb(71, 84, 103)",
+            "bg": "rgb(254,243,242)",
+            "contrast": 7.07,
+            "fontSize": "12px",
+            "lineHeight": "20px"
+          },
+          {
+            "tag": "A",
+            "text": "转人工",
+            "color": "rgb(180, 35, 24)",
+            "bg": "rgb(255,255,255)",
+            "contrast": 6.57,
+            "fontSize": "14px",
+            "lineHeight": "20px"
+          }
+        ],
+        "overflowNodes": []
+      }
+    },
+    {
+      "name": "clickTarget",
+      "at": "2026-12-20T19:31:50.787Z",
+      "data": {
+        "x": 63,
+        "y": 284,
+        "w": 68,
+        "h": 44,
+        "text": "转人工"
+      }
+    },
+    {
+      "name": "afterClick",
+      "at": "2026-12-20T19:31:53.310Z",
+      "data": {
+        "url": "http://127.0.0.1:3111/handoff",
+        "title": "呼吸健康私人管家",
+        "h1": "人工服务",
+        "hasCard": false
+      }
+    },
+    {
+      "name": "handoffHttpStatus",
+      "at": "2026-12-20T19:31:53.329Z",
+      "data": 200
+    }
+  ],
+  "network": [
+    {
+      "url": "/reports/morning",
+      "method": "GET",
+      "type": "Document"
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "method": "GET",
+      "type": "Stylesheet"
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/favicon.ico",
+      "method": "GET",
+      "type": "Other"
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/handoff?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/morning",
+      "method": "GET",
+      "type": "Document"
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "method": "GET",
+      "type": "Stylesheet"
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/favicon.ico",
+      "method": "GET",
+      "type": "Other"
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/handoff?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/morning",
+      "method": "GET",
+      "type": "Document"
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "method": "GET",
+      "type": "Stylesheet"
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/handoff?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/handoff?_rsc=6toKyCXAsfnHaNAn",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/_next/static/chunks/app/handoff/page-50da1770830de3be.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/api/handoff?sessionId=s-1797795110830",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/handoff",
+      "method": "POST",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/visit-pack?_rsc=WKTNnmrr4SGN6IH7",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/handoff",
+      "method": "GET",
+      "type": "Fetch"
+    }
+  ],
+  "responses": [
+    {
+      "url": "/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "status": 200
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/favicon.ico",
+      "status": 404
+    },
+    {
+      "url": "/handoff?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "status": 200
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "status": 200
+    },
+    {
+      "url": "/favicon.ico",
+      "status": 404
+    },
+    {
+      "url": "/handoff?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "status": 200
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/handoff?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/handoff?_rsc=6toKyCXAsfnHaNAn",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/handoff/page-50da1770830de3be.js",
+      "status": 200
+    },
+    {
+      "url": "/api/handoff?sessionId=s-1797795110830",
+      "status": 200
+    },
+    {
+      "url": "/api/handoff",
+      "status": 200
+    },
+    {
+      "url": "/reports/visit-pack?_rsc=WKTNnmrr4SGN6IH7",
+      "status": 200
+    },
+    {
+      "url": "/handoff",
+      "status": 200
+    }
+  ],
+  "console": [],
+  "exceptions": [],
+  "logs": [
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:3111/favicon.ico"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:3111/favicon.ico"
+    }
+  ]
+}

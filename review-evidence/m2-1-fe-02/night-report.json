@@ -1,0 +1,199 @@
+{
+  "scenario": "night",
+  "base": "http://127.0.0.1:3112",
+  "steps": [
+    {
+      "name": "nightLanding",
+      "at": "2026-12-20T19:33:01.807Z",
+      "data": {
+        "url": "http://127.0.0.1:3112/chat?night=1",
+        "title": "呼吸健康私人管家",
+        "hasMorningMainline": false,
+        "cardCount": 0,
+        "bodyText": "对话\n夜间\n03:32\n先说清楚边界\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n· 数据来自你的设备记录，可能与医院睡眠监测口径不同\n· 涉及药物、剂量、治疗参数与检查解读，我只解释不判断\n· 紧急情况请立即联系 120 或就近急诊\n我知道了\n完整说明\n\n这个浮层每天最多 1 次、每 7 天最多 2 次，与页面常驻的声明小字分开计数。\n\n现在是夜间简短模式，明早再看报告。你可以先告诉我哪里不舒服。\n\n我是健康管理助手，不做诊断、不调参数。\n\n夜间可以做什么\n\n先说一句就行，或者看看我能做什么。\n\n直接说哪里不舒服\n转人工\n漏气\n憋闷\n口干\n面罩压迫\n发送"
+      }
+    },
+    {
+      "name": "nightHandoffHttp",
+      "at": "2026-12-20T19:33:01.930Z",
+      "data": 200
+    },
+    {
+      "name": "nightMorningHttp",
+      "at": "2026-12-20T19:33:01.935Z",
+      "data": {
+        "status": 0,
+        "type": "opaqueredirect",
+        "location": null
+      }
+    }
+  ],
+  "network": [
+    {
+      "url": "/reports/morning",
+      "method": "GET",
+      "type": "Document"
+    },
+    {
+      "url": "/chat?night=1",
+      "method": "GET",
+      "type": "Document"
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "method": "GET",
+      "type": "Stylesheet"
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/chat/page-5f2b7c27d1d00d4d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/favicon.ico",
+      "method": "GET",
+      "type": "Other"
+    },
+    {
+      "url": "/handoff?sessionId=s-R5fivb&_rsc=95XpWZDYBWq3k6mU",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/disclaimer?_rsc=95XpWZDYBWq3k6mU",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/chat?night=1",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/handoff",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/chat?night=1",
+      "method": "GET",
+      "type": "Fetch"
+    }
+  ],
+  "responses": [
+    {
+      "url": "/chat?night=1",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/chat/page-5f2b7c27d1d00d4d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "status": 200
+    },
+    {
+      "url": "/favicon.ico",
+      "status": 404
+    },
+    {
+      "url": "/handoff?sessionId=s-R5fivb&_rsc=95XpWZDYBWq3k6mU",
+      "status": 200
+    },
+    {
+      "url": "/chat?night=1",
+      "status": 200
+    },
+    {
+      "url": "/handoff",
+      "status": 200
+    }
+  ],
+  "console": [],
+  "exceptions": [],
+  "logs": [
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:3112/favicon.ico"
+    }
+  ]
+}

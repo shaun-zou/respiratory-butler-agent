@@ -1,0 +1,27 @@
+{
+  "spo2_records_2026_12_20": [
+    {
+      "dedupe_key": "SIM-001|2026-12-20|spo2_low",
+      "night_date": "2026-12-20",
+      "status": "night_record_only",
+      "delivered": false,
+      "minutes": 14,
+      "surface": "night_record_only",
+      "decided_at": "2026-12-20 19:00:00+00"
+    }
+  ],
+  "tracking_events_2026_12_20": [
+    {
+      "event_name": "mon_alert_suppressed",
+      "n": 1,
+      "first_at": "2026-12-20 19:32:56.859+00",
+      "last_at": "2026-12-20 19:32:56.859+00"
+    }
+  ],
+  "handoffs": [],
+  "handoff_total": [
+    {
+      "n": 0
+    }
+  ]
+}

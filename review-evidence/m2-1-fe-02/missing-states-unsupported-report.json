@@ -1,0 +1,289 @@
+{
+  "scenario": "default",
+  "base": "http://127.0.0.1:3113",
+  "steps": [
+    {
+      "name": "initial",
+      "at": "2026-12-20T19:37:14.558Z",
+      "data": {
+        "url": "http://127.0.0.1:3113/reports/morning",
+        "title": "呼吸健康私人管家",
+        "viewport": {
+          "w": 390,
+          "h": 844,
+          "dpr": 2
+        },
+        "rootFontSize": "16px",
+        "horizontalOverflow": {
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "cardPresent": false,
+        "cardText": null,
+        "cardCount": 0,
+        "hasChatDocLink": false,
+        "pageHasChatDocLink": true,
+        "bodyTextHas120": false,
+        "cardTextHas120": null,
+        "cardAboveMainline": null,
+        "mainlineTop": 137,
+        "cardRect": null,
+        "mainlineRect": {
+          "x": 16,
+          "y": 137,
+          "w": 358,
+          "h": 263
+        },
+        "links": [],
+        "texts": [],
+        "overflowNodes": []
+      }
+    },
+    {
+      "name": "focus",
+      "at": "2026-12-20T19:37:14.658Z",
+      "data": {
+        "found": false
+      }
+    }
+  ],
+  "network": [
+    {
+      "url": "/reports/morning",
+      "method": "GET",
+      "type": "Document"
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "method": "GET",
+      "type": "Stylesheet"
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "method": "GET",
+      "type": "Script"
+    },
+    {
+      "url": "/favicon.ico",
+      "method": "GET",
+      "type": "Other"
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/morning",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "method": "GET",
+      "type": "Fetch"
+    }
+  ],
+  "responses": [
+    {
+      "url": "/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/main-app-f24dfd33e3b6fa5d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/css/1b5c7df646fd985c.css",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/webpack-b8e1e74fcc0052ca.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/2619-3c9e02e22d10480a.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/7918-018c361271bc3fe6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3157-1bed72a07edeb7a1.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3874-3397ec952fc00a6d.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/8281-f8449f46461948be.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/layout-5fe43dac999ecd29.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/4bd1b696-f785427dddbba9fb.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/3801-90ce315efa6ee5b6.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/app/reports/morning/page-988c239a22331261.js",
+      "status": 200
+    },
+    {
+      "url": "/_next/static/chunks/1255-b84741b894bb9354.js",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/trace?scope=morning",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/morning",
+      "status": 200
+    },
+    {
+      "url": "/?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports?_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/favicon.ico",
+      "status": 404
+    },
+    {
+      "url": "/api/reports/metric?metric=usage",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=ahi",
+      "status": 200
+    },
+    {
+      "url": "/api/reports/metric?metric=leak",
+      "status": 200
+    },
+    {
+      "url": "/reports/metric?m=usage&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/reports/trace?scope=morning&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    },
+    {
+      "url": "/chat?q=AHI%20%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D&_rsc=M8BclNYZIwEM0pHs",
+      "status": 200
+    }
+  ],
+  "console": [],
+  "exceptions": [],
+  "logs": [
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:3113/favicon.ico"
+    }
+  ]
+}

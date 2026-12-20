@@ -1,0 +1,263 @@
+{
+  "commit": "763f22bf04381e2304ac0b2acc0cb3d224ae72cc",
+  "parent": "1ecd9d6a26a0a0e63102ff4644e97f8f63658bc3",
+  "base": "cdd35c21c4a8dfb7fac4d0ec60222873621f0688",
+  "criteria": {
+    "1_diff_scope": {
+      "result": "PASS",
+      "evidence": "diff-scope.txt"
+    },
+    "2_card_visible_copy_exit": {
+      "result": "PASS",
+      "cardPresent": true,
+      "cardCount": 1,
+      "cardText": "血氧提醒\n仅站内提醒，不新增推送\n\n昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。\n\n这不是诊断；症状加重请及时就医。\n\n转人工",
+      "links": [
+        {
+          "text": "转人工",
+          "href": "/handoff",
+          "w": 68,
+          "h": 44,
+          "x": 29,
+          "y": 262
+        }
+      ],
+      "cardHasChatQueryLink": false,
+      "cardHas120OrER": false,
+      "cardAboveMainline": true,
+      "cardRect": {
+        "x": 16,
+        "y": 137,
+        "w": 358,
+        "h": 182,
+        "top": 137
+      },
+      "mainlineRect": {
+        "x": 16,
+        "y": 335,
+        "w": 358,
+        "h": 263
+      }
+    },
+    "3_duplicate_retention_and_missing": {
+      "result": "PASS",
+      "reload": {
+        "cardPresent": true,
+        "cardCount": 1
+      },
+      "reopen": {
+        "cardPresent": true,
+        "cardCount": 1
+      },
+      "db_records_2026_12_20": [
+        {
+          "dedupe_key": "SIM-001|2026-12-20|spo2_low",
+          "night_date": "2026-12-20",
+          "status": "linked",
+          "delivered": true,
+          "minutes": 14,
+          "surface": "morning_digest",
+          "decided_at": "2026-12-20 23:30:00+00"
+        }
+      ],
+      "db_events_2026_12_20": [
+        {
+          "event_name": "mon_alert_delivered",
+          "n": 1,
+          "first_at": "2026-12-20 19:31:44.782+00",
+          "last_at": "2026-12-20 19:31:44.782+00"
+        },
+        {
+          "event_name": "mon_event_fired",
+          "n": 1,
+          "first_at": "2026-12-20 19:31:44.779+00",
+          "last_at": "2026-12-20 19:31:44.779+00"
+        }
+      ],
+      "missing_states": {
+        "below_threshold": {
+          "cardPresent": false
+        },
+        "unsupported": {
+          "cardPresent": false
+        },
+        "parse_error": {
+          "cardPresent": false,
+          "note": "spo2Link=null（该夜 DQ D，摘要走 not_reported 分支），见 raw-payloads/morning-3114.json"
+        },
+        "no_samples": {
+          "cardPresent": false
+        },
+        "night_record_only": {
+          "cardPresent": 0,
+          "record": [
+            {
+              "dedupe_key": "SIM-001|2026-12-20|spo2_low",
+              "night_date": "2026-12-20",
+              "status": "night_record_only",
+              "delivered": false,
+              "minutes": 14,
+              "surface": "night_record_only",
+              "decided_at": "2026-12-20 19:00:00+00"
+            }
+          ]
+        }
+      }
+    },
+    "4_320_font150": {
+      "result": "PASS",
+      "viewport": {
+        "w": 320,
+        "h": 844,
+        "dpr": 2
+      },
+      "rootFontSize": "24px",
+      "horizontalOverflow": {
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false
+      },
+      "cardRect": {
+        "x": 24,
+        "y": 203,
+        "w": 272,
+        "h": 370,
+        "top": 203
+      },
+      "mainlineRect": {
+        "x": 24,
+        "y": 597,
+        "w": 272,
+        "h": 744.5
+      },
+      "links": [
+        {
+          "text": "转人工",
+          "href": "/handoff",
+          "w": 101,
+          "h": 66,
+          "x": 43,
+          "y": 488
+        }
+      ],
+      "contrast": [
+        {
+          "tag": "SPAN",
+          "text": "血氧提醒",
+          "color": "rgb(180, 35, 24)",
+          "bg": "rgb(255,255,255)",
+          "contrast": 6.57,
+          "fontSize": "18px",
+          "lineHeight": "27px"
+        },
+        {
+          "tag": "SPAN",
+          "text": "仅站内提醒，不新增推送",
+          "color": "rgb(71, 84, 103)",
+          "bg": "rgb(254,243,242)",
+          "contrast": 7.07,
+          "fontSize": "18px",
+          "lineHeight": "27px"
+        },
+        {
+          "tag": "P",
+          "text": "昨夜血氧有 14 分钟低于 88%。这需要专业评估，建议尽快到呼吸科就诊。",
+          "color": "rgb(16, 24, 40)",
+          "bg": "rgb(254,243,242)",
+          "contrast": 16.32,
+          "fontSize": "21px",
+          "lineHeight": "30px"
+        },
+        {
+          "tag": "P",
+          "text": "这不是诊断；症状加重请及时就医。",
+          "color": "rgb(71, 84, 103)",
+          "bg": "rgb(254,243,242)",
+          "contrast": 7.07,
+          "fontSize": "18px",
+          "lineHeight": "30px"
+        },
+        {
+          "tag": "A",
+          "text": "转人工",
+          "color": "rgb(180, 35, 24)",
+          "bg": "rgb(255,255,255)",
+          "contrast": 6.57,
+          "fontSize": "21px",
+          "lineHeight": "30px"
+        }
+      ],
+      "keyboardTabs": [
+        {
+          "tag": "A",
+          "text": "← 首页",
+          "href": "/",
+          "outline": "solid 2px rgb(11, 107, 119)",
+          "offset": "2px"
+        },
+        {
+          "tag": "A",
+          "text": "完整报告",
+          "href": "/reports",
+          "outline": "solid 2px rgb(12, 107, 119)",
+          "offset": "2px"
+        },
+        {
+          "tag": "A",
+          "text": "转人工",
+          "href": "/handoff",
+          "outline": "solid 2px rgb(11, 107, 119)",
+          "offset": "2px"
+        }
+      ]
+    },
+    "5_handoff_click": {
+      "result": "PASS",
+      "target": {
+        "x": 63,
+        "y": 284,
+        "w": 68,
+        "h": 44,
+        "text": "转人工"
+      },
+      "landed": {
+        "url": "http://127.0.0.1:3111/handoff",
+        "title": "呼吸健康私人管家",
+        "h1": "人工服务",
+        "hasCard": false
+      },
+      "handoffHttpStatus": 200,
+      "spo2EventsAfterAllLoadsAndClick": [
+        {
+          "event_name": "mon_alert_delivered",
+          "n": 1,
+          "first_at": "2026-12-20 19:31:44.782+00",
+          "last_at": "2026-12-20 19:31:44.782+00"
+        },
+        {
+          "event_name": "mon_event_fired",
+          "n": 1,
+          "first_at": "2026-12-20 19:31:44.779+00",
+          "last_at": "2026-12-20 19:31:44.779+00"
+        }
+      ],
+      "handoffDraft": [
+        {
+          "id": "T-mxw8shji-g36c",
+          "status": "pending_confirm",
+          "topic": "user_request",
+          "trigger": "user",
+          "created_at": "2026-12-20 19:31:50.862+00"
+        }
+      ],
+      "nightHandoffHttpStatus": 200
+    },
+    "6_gates": {
+      "npm_test": "153 files / 2144 tests passed",
+      "fe02_test_file": "1 file / 18 tests passed",
+      "typecheck": "0 error",
+      "acceptance": "P0 通过",
+      "build": "Compiled successfully"
+    }
+  }
+}

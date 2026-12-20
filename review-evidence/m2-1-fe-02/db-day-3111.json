@@ -1,0 +1,41 @@
+{
+  "spo2_records_2026_12_20": [
+    {
+      "dedupe_key": "SIM-001|2026-12-20|spo2_low",
+      "night_date": "2026-12-20",
+      "status": "linked",
+      "delivered": true,
+      "minutes": 14,
+      "surface": "morning_digest",
+      "decided_at": "2026-12-20 23:30:00+00"
+    }
+  ],
+  "tracking_events_2026_12_20": [
+    {
+      "event_name": "mon_alert_delivered",
+      "n": 1,
+      "first_at": "2026-12-20 19:31:44.782+00",
+      "last_at": "2026-12-20 19:31:44.782+00"
+    },
+    {
+      "event_name": "mon_event_fired",
+      "n": 1,
+      "first_at": "2026-12-20 19:31:44.779+00",
+      "last_at": "2026-12-20 19:31:44.779+00"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "T-mxw8shji-g36c",
+      "status": "pending_confirm",
+      "topic": "user_request",
+      "trigger": "user",
+      "created_at": "2026-12-20 19:31:50.862+00"
+    }
+  ],
+  "handoff_total": [
+    {
+      "n": 1
+    }
+  ]
+}
