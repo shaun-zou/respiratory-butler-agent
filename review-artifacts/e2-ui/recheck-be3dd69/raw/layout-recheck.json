@@ -1,0 +1,1958 @@
+{
+  "f16-390": {
+    "/reports": {
+      "url": "/reports",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "周报",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 32,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页周报依据示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/morning": {
+      "url": "/reports/morning",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "晨间摘要",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页晨间摘要完整报告示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/metric": {
+      "url": "/reports/metric",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "指标详情",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 晨间摘要指标详情周报示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 453,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 615,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/trace": {
+      "url": "/reports/trace",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "依据",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 32,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 晨间摘要依据首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 189,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/visit-pack": {
+      "url": "/reports/visit-pack",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "就诊材料",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 49,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 48,
+          "text": "← 首页就诊材料"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 109,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 213.4,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/messages": {
+      "url": "/messages",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "消息中心",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页消息中心设置示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/sessions": {
+      "url": "/sessions",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "会话管理",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 对话会话管理首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/capabilities": {
+      "url": "/capabilities",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "我能做什么",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 对话我能做什么首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/readiness": {
+      "url": "/readiness",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "睡前就绪清单",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 96,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页睡前就绪清单不舒服示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/settings/profile": {
+      "url": "/settings/profile",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "方案与画像",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页方案与画像隐私示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/settings/privacy": {
+      "url": "/settings/privacy",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "隐私与授权",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 设置隐私与授权首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/prewear": {
+      "url": "/prewear",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "佩戴前卡点",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页佩戴前卡点转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/disconnect": {
+      "url": "/disconnect",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "昨夜摘机",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页昨夜摘机转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/setup": {
+      "url": "/setup",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "配对与自检",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页配对与自检转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/disclaimer": {
+      "url": "/disclaimer",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "免责与能力边界",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 112,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 对话免责与能力边界功能说明示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    }
+  },
+  "f16-320": {
+    "/reports": {
+      "url": "/reports",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "周报",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 32,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页周报依据示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/morning": {
+      "url": "/reports/morning",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "晨间摘要",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页晨间摘要完整报告示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/metric": {
+      "url": "/reports/metric",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "指标详情",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 晨间摘要指标详情周报示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 453,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 633,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/trace": {
+      "url": "/reports/trace",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "依据",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 32,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 晨间摘要依据首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 189,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/visit-pack": {
+      "url": "/reports/visit-pack",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "就诊材料",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 49,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 48,
+          "text": "← 首页就诊材料"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 109,
+          "height": 24
+        },
+        {
+          "insideH1": false,
+          "top": 213.4,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/messages": {
+      "url": "/messages",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "消息中心",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页消息中心设置示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/sessions": {
+      "url": "/sessions",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "会话管理",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 对话会话管理首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/capabilities": {
+      "url": "/capabilities",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "我能做什么",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 对话我能做什么首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/readiness": {
+      "url": "/readiness",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "睡前就绪清单",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 96,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页睡前就绪清单不舒服示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/settings/profile": {
+      "url": "/settings/profile",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "方案与画像",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页方案与画像隐私示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/settings/privacy": {
+      "url": "/settings/privacy",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "隐私与授权",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 设置隐私与授权首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/prewear": {
+      "url": "/prewear",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "佩戴前卡点",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页佩戴前卡点转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/disconnect": {
+      "url": "/disconnect",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "昨夜摘机",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 64,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页昨夜摘机转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/setup": {
+      "url": "/setup",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "配对与自检",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 80,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 首页配对与自检转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/disclaimer": {
+      "url": "/disclaimer",
+      "rootFont": "16px",
+      "h1s": [
+        {
+          "text": "免责与能力边界",
+          "fontSize": "16px",
+          "lineHeight": 20,
+          "width": 112,
+          "height": 20,
+          "lines": 1,
+          "naturalHeight": 20,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "48px",
+          "scrollHeight": 72,
+          "text": "← 对话免责与能力边界功能说明示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 20,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 68,
+          "height": 24
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    }
+  },
+  "f24-390": {
+    "/reports": {
+      "url": "/reports",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "周报",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 48,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页周报依据示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/morning": {
+      "url": "/reports/morning",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "晨间摘要",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 96,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页晨间摘要完整报告示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/metric": {
+      "url": "/reports/metric",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "指标详情",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 93.2,
+          "height": 60,
+          "lines": 2,
+          "naturalHeight": 60,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 晨间摘要指标详情周报示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 60,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        },
+        {
+          "insideH1": false,
+          "top": 664.5,
+          "height": 35
+        },
+        {
+          "insideH1": false,
+          "top": 961.5,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/trace": {
+      "url": "/reports/trace",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "依据",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 48,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 晨间摘要依据首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        },
+        {
+          "insideH1": false,
+          "top": 271.2,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/reports/visit-pack": {
+      "url": "/reports/visit-pack",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "就诊材料",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 96,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 73,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 72,
+          "text": "← 首页就诊材料"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 193,
+          "height": 35
+        },
+        {
+          "insideH1": false,
+          "top": 382.3,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/messages": {
+      "url": "/messages",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "消息中心",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 96,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页消息中心设置示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/sessions": {
+      "url": "/sessions",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "会话管理",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 96,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 对话会话管理首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/capabilities": {
+      "url": "/capabilities",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "我能做什么",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 120,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 对话我能做什么首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/readiness": {
+      "url": "/readiness",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "睡前就绪清单",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 135.2,
+          "height": 60,
+          "lines": 2,
+          "naturalHeight": 60,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页睡前就绪清单不舒服示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 60,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/settings/profile": {
+      "url": "/settings/profile",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "方案与画像",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 120,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页方案与画像隐私示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/settings/privacy": {
+      "url": "/settings/privacy",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "隐私与授权",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 120,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 设置隐私与授权首页示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/prewear": {
+      "url": "/prewear",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "佩戴前卡点",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 120,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页佩戴前卡点转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/disconnect": {
+      "url": "/disconnect",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "昨夜摘机",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 96,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页昨夜摘机转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/setup": {
+      "url": "/setup",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "配对与自检",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 120,
+          "height": 30,
+          "lines": 1,
+          "naturalHeight": 30,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 首页配对与自检转人工示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 30,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    },
+    "/disclaimer": {
+      "url": "/disclaimer",
+      "rootFont": "24px",
+      "h1s": [
+        {
+          "text": "免责与能力边界",
+          "fontSize": "24px",
+          "lineHeight": 30,
+          "width": 117.2,
+          "height": 60,
+          "lines": 2,
+          "naturalHeight": 60,
+          "clamped": false,
+          "srOnly": false,
+          "badgeInside": false
+        }
+      ],
+      "headers": [
+        {
+          "height": 96,
+          "maxHeight": "96px",
+          "minHeight": "72px",
+          "scrollHeight": 107,
+          "text": "← 对话免责与能力边界功能说明示例数据，待审核"
+        }
+      ],
+      "headerH1Bottom": 60,
+      "badges": [
+        {
+          "insideH1": false,
+          "top": 102,
+          "height": 35
+        }
+      ],
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "pageOverflow": false,
+        "offenders": []
+      },
+      "bodyBg": "rgb(246, 247, 249)"
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "day": {
+    "steps": [
+      {
+        "tag": "A",
+        "text": "去对话",
+        "outline": "2px rgb(11, 107, 119) off=-2px",
+        "cls": "inline-flex min-h-touch items-center rou"
+      },
+      {
+        "tag": "A",
+        "text": "直接打开",
+        "outline": "2px rgb(11, 107, 119) off=2px",
+        "cls": "inline-flex min-h-touch items-center rou"
+      }
+    ],
+    "primary": {
+      "tag": "A",
+      "text": "去对话",
+      "cls": "inline-flex min-h-touch items-center rounded-control px-3 text-sm transition-colors duration-[120ms] bg-brand-700 text-white active:bg-brand-800",
+      "outlineColor": "rgb(11, 107, 119)",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineOffset": "-2px",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(11, 107, 119)",
+      "rect": {
+        "x": 29,
+        "y": 614,
+        "w": 66,
+        "h": 44
+      }
+    },
+    "link": {
+      "tag": "A",
+      "text": "直接打开",
+      "cls": "inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2",
+      "outlineColor": "rgb(11, 107, 119)",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineOffset": "2px",
+      "color": "rgb(52, 64, 84)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "rect": {
+        "x": 103,
+        "y": 614,
+        "w": 82,
+        "h": 44
+      }
+    },
+    "primaryRingRow": [
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#0b6b77",
+      "#0b6b77",
+      "#0b6b77",
+      "#0b6b77"
+    ]
+  },
+  "night": {
+    "steps": [
+      {
+        "tag": "BUTTON",
+        "text": "夜间可以做什么",
+        "outline": "2px rgb(125, 211, 252) off=2px"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "漏气",
+        "outline": "2px rgb(125, 211, 252) off=2px"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "憋闷",
+        "outline": "2px rgb(125, 211, 252) off=2px"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "口干",
+        "outline": "2px rgb(125, 211, 252) off=2px"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "面罩压迫",
+        "outline": "2px rgb(125, 211, 252) off=2px"
+      },
+      {
+        "tag": "INPUT",
+        "text": "",
+        "outline": "2px rgb(125, 211, 252) off=2px"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "发送",
+        "outline": "2px rgb(125, 211, 252) off=-2px"
+      }
+    ],
+    "chip": {
+      "tag": "BUTTON",
+      "text": "漏气",
+      "cls": "min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text disabled:opacity-50 transition-colors duration-[120ms] active:bg-night-line",
+      "outlineColor": "rgb(125, 211, 252)",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineOffset": "2px",
+      "color": "rgb(230, 234, 242)",
+      "bg": "rgb(19, 28, 46)",
+      "rect": {
+        "x": 16,
+        "y": 310,
+        "w": 54,
+        "h": 44
+      }
+    },
+    "send": {
+      "tag": "BUTTON",
+      "text": "发送",
+      "cls": "min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-50 transition-colors duration-[120ms] active:bg-brand-800",
+      "outlineColor": "rgb(125, 211, 252)",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineOffset": "-2px",
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(11, 107, 119)",
+      "rect": {
+        "x": 314,
+        "y": 648,
+        "w": 60,
+        "h": 56
+      }
+    },
+    "sendRingRow": [
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#0b1220",
+      "#7dd3fc",
+      "#7dd3fc",
+      "#7dd3fc",
+      "#7dd3fc"
+    ]
+  }
+}

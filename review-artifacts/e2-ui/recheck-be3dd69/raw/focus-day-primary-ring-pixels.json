@@ -1,0 +1,28 @@
+{
+  "clip": {
+    "x": 23,
+    "y": 608,
+    "width": 78,
+    "height": 56
+  },
+  "midY": 84,
+  "startX": 6,
+  "row": [
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#ffffff",
+    "#0b6b77",
+    "#0b6b77",
+    "#0b6b77",
+    "#0b6b77"
+  ]
+}

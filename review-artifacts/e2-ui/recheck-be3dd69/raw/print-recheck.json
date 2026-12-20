@@ -1,0 +1,102 @@
+{
+  "screenState": [
+    {
+      "title": "打印预览",
+      "rows": 38,
+      "checked": 0,
+      "printHide": false,
+      "noPrint": true
+    },
+    {
+      "title": null,
+      "rows": 0,
+      "checked": 0,
+      "printHide": true,
+      "noPrint": false
+    },
+    {
+      "title": "使用概况",
+      "rows": 7,
+      "checked": 6,
+      "printHide": false,
+      "noPrint": false
+    },
+    {
+      "title": "指标趋势",
+      "rows": 30,
+      "checked": 30,
+      "printHide": false,
+      "noPrint": false
+    },
+    {
+      "title": "异常事件",
+      "rows": 1,
+      "checked": 1,
+      "printHide": false,
+      "noPrint": false
+    },
+    {
+      "title": "想问医生的问题",
+      "rows": 1,
+      "checked": 1,
+      "printHide": false,
+      "noPrint": false
+    },
+    {
+      "title": "主观记录（默认不勾选）",
+      "rows": 3,
+      "checked": 0,
+      "printHide": true,
+      "noPrint": false
+    }
+  ],
+  "printState": {
+    "sections": [
+      {
+        "title": "打印预览",
+        "display": "none",
+        "height": 0,
+        "cls": "no-print rounded-card border border-line bg-surface p-3"
+      },
+      {
+        "title": null,
+        "display": "none",
+        "height": 0,
+        "cls": "rounded-card border border-line bg-surface p-4 text-sm text-ink-700 pr"
+      },
+      {
+        "title": "使用概况",
+        "display": "block",
+        "height": 142,
+        "cls": "rounded-card border border-line bg-surface p-4"
+      },
+      {
+        "title": "指标趋势",
+        "display": "block",
+        "height": 1147,
+        "cls": "rounded-card border border-line bg-surface p-4 print-trend"
+      },
+      {
+        "title": "异常事件",
+        "display": "block",
+        "height": 49,
+        "cls": "rounded-card border border-line bg-surface p-4"
+      },
+      {
+        "title": "想问医生的问题",
+        "display": "block",
+        "height": 49,
+        "cls": "rounded-card border border-line bg-surface p-4"
+      },
+      {
+        "title": "主观记录（默认不勾选）",
+        "display": "none",
+        "height": 0,
+        "cls": "rounded-card border border-line bg-surface p-4 print-hide"
+      }
+    ],
+    "pageRules": [
+      "@page { size: a4; margin: 16mm; }"
+    ]
+  }
+}

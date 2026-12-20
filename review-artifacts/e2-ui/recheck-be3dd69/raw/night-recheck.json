@@ -1,0 +1,136 @@
+{
+  "f16-390": {
+    "/night": {
+      "h1s": [
+        {
+          "text": "夜间通道",
+          "srOnly": true
+        }
+      ],
+      "h1Count": 1,
+      "bodyBg": "rgb(11, 18, 32)",
+      "mainBg": "rgb(11, 18, 32)",
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    },
+    "/chat?night=1": {
+      "h1s": [
+        {
+          "text": "对话",
+          "srOnly": true
+        }
+      ],
+      "h1Count": 1,
+      "bodyBg": "rgb(11, 18, 32)",
+      "mainBg": "rgb(11, 18, 32)",
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    }
+  },
+  "f16-320": {
+    "/night": {
+      "h1s": [
+        {
+          "text": "夜间通道",
+          "srOnly": true
+        }
+      ],
+      "h1Count": 1,
+      "bodyBg": "rgb(11, 18, 32)",
+      "mainBg": "rgb(11, 18, 32)",
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    },
+    "/chat?night=1": {
+      "h1s": [
+        {
+          "text": "对话",
+          "srOnly": true
+        }
+      ],
+      "h1Count": 1,
+      "bodyBg": "rgb(11, 18, 32)",
+      "mainBg": "rgb(11, 18, 32)",
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    }
+  },
+  "f24-390": {
+    "/night": {
+      "h1s": [
+        {
+          "text": "夜间通道",
+          "srOnly": true
+        }
+      ],
+      "h1Count": 1,
+      "bodyBg": "rgb(11, 18, 32)",
+      "mainBg": "rgb(11, 18, 32)",
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    },
+    "/chat?night=1": {
+      "h1s": [
+        {
+          "text": "对话",
+          "srOnly": true
+        }
+      ],
+      "h1Count": 1,
+      "bodyBg": "rgb(11, 18, 32)",
+      "mainBg": "rgb(11, 18, 32)",
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    }
+  },
+  "nightError": {
+    "f16-390": {
+      "status": [
+        {
+          "text": "这次没生成好，可以再说一句，或直接转人工。重新描述转人工",
+          "bg": "rgb(19, 28, 46)",
+          "cls": "rounded-card border p-3 text-body-sm border-night-line bg-ni"
+        }
+      ],
+      "watchLight": false,
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    },
+    "f24-390": {
+      "status": [
+        {
+          "text": "这次没生成好，可以再说一句，或直接转人工。重新描述转人工",
+          "bg": "rgb(19, 28, 46)",
+          "cls": "rounded-card border p-3 text-body-sm border-night-line bg-ni"
+        }
+      ],
+      "watchLight": false,
+      "scan": {
+        "count": 0,
+        "islands": [],
+        "bodyBg": "rgb(11, 18, 32)"
+      }
+    }
+  }
+}
