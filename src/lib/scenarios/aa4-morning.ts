@@ -11,6 +11,7 @@ import { formatUsage, type NightMetrics } from '@/lib/rules/metrics'
 import { gradeNight, type GradeReason } from '@/lib/rules/grade'
 import { assessSilence, type SilenceResult } from '@/lib/rules/silence'
 import type { Baseline } from '@/lib/rules/baseline'
+import type { Maybe } from '@/lib/telemetry/fields'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
 
 export type MorningBranch = 'normal' | 'data_missing' | 'not_used' | 'device_offline' | 'not_reported'
@@ -26,7 +27,8 @@ export interface MorningInput {
   fieldMissing?: boolean
   timestampAnomaly?: boolean
   gapOver30min?: boolean
-  spo2LowMinutes?: number
+  /** 仅测试/场景注入用；正常链路由 metrics.spo2LowMinutes 提供（DATA-02） */
+  spo2LowMinutes?: Maybe<number>
   ahiBaseline?: Baseline | null
   leakBaseline?: Baseline | null
   consecutiveHighAhiNights?: number
@@ -191,7 +193,7 @@ export function buildMorningSummary(input: MorningInput): MorningSummary {
     adherenceOk: m!.adherenceOk,
     ahi: m!.ahi,
     leakP95: m!.leakP95,
-    spo2LowMinutes: input.spo2LowMinutes ?? 0,
+    spo2LowMinutes: input.spo2LowMinutes ?? m!.spo2LowMinutes ?? null,
     quality: m!.quality,
     ahiBaseline: input.ahiBaseline,
     leakBaseline: input.leakBaseline,

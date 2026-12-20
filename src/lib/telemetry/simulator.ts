@@ -13,6 +13,7 @@ import {
   type DeviceMode,
   type PositionShare,
   type SourceChannel,
+  type Spo2Sample,
   type TelemetrySegment,
 } from '@/lib/telemetry/fields'
 
@@ -36,6 +37,12 @@ export interface NightRecipe {
   channel?: SourceChannel
   /** 随机种子，缺省由 nightDate + deviceSn 派生 */
   seed?: number
+  /**
+   * 血氧原始样本画像（DATA-02）：
+   * - normal：整夜样本均不低于 88%；
+   * - low：第 1 段中段出现 14 分钟 85%–87.5% 的低氧样本，整夜累计 ≥12 分钟。
+   */
+  spo2Profile?: 'normal' | 'low'
 }
 
 /** 确定性伪随机（mulberry32） */
@@ -97,6 +104,49 @@ interface SegmentSpec {
   completeness: number
 }
 
+/**
+ * 生成段内原始血氧分钟样本（DATA-02）。
+ *
+ * 使用独立种子，避免改变既有指标（AHI/漏气/压力）的随机序列，保证种子与历史结果可复现。
+ */
+function buildSpo2Samples(spec: SegmentSpec, recipe: NightRecipe, segmentNo: number): Spo2Sample[] {
+  const profile = recipe.spo2Profile ?? 'normal'
+  const totalMinutes = Math.max(
+    0,
+    Math.min(24 * 60, Math.round((spec.end.getTime() - spec.start.getTime()) / 60000)),
+  )
+  if (totalMinutes === 0) return []
+
+  const rnd = mulberry32(hashSeed(`${recipe.deviceSn}|${recipe.nightDate}|${segmentNo}|spo2|${profile}`))
+  // 低氧窗口只放在第 1 段中段，持续 14 分钟，整夜累计 ≥12 分钟
+  const dipStart = Math.floor(totalMinutes * 0.4)
+  const dipMinutes = 14
+  const samples: Spo2Sample[] = []
+  for (let i = 0; i < totalMinutes; i += 1) {
+    let value = 96 + (rnd() * 3 - 1.5)
+    if (profile === 'low' && segmentNo === 1 && i >= dipStart && i < dipStart + dipMinutes) {
+      // 严格低于 88%，且留出边界余量
+      value = 85 + rnd() * 2.5
+    }
+    samples.push({
+      at: new Date(spec.start.getTime() + i * 60000),
+      spo2: round1(Math.min(100, Math.max(70, value))),
+    })
+  }
+  return samples
+}
+
+/** 注入一个解析失败样本：整夜低氧分钟不出数值（D 级夹具用） */
+function injectSpo2ParseError(seg: TelemetrySegment): TelemetrySegment {
+  const samples = seg.spo2Samples
+  if (!samples || samples.length === 0) return seg
+  const target = Math.floor(samples.length / 2)
+  return {
+    ...seg,
+    spo2Samples: samples.map((s, i) => (i === target ? { ...s, spo2: PARSE_ERROR } : s)),
+  }
+}
+
 function makeSegment(
   spec: SegmentSpec,
   recipe: NightRecipe,
@@ -104,6 +154,20 @@ function makeSegment(
   rnd: () => number,
   overrides: Partial<TelemetrySegment> = {},
 ): TelemetrySegment {
+  const spo2Samples = buildSpo2Samples(spec, recipe, segmentNo)
+  let spo2Avg: number = round1(jitter(rnd, 95, 0.01))
+  let spo2Min: number = round1(jitter(rnd, 90, 0.02))
+  // 低氧画像：聚合值跟随原始样本，保证 spo2Min ≤ spo2Avg（数值自洽）
+  if (recipe.spo2Profile === 'low' && segmentNo === 1 && spo2Samples.length > 0) {
+    const values = spo2Samples
+      .map((s) => s.spo2)
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    if (values.length > 0) {
+      spo2Min = round1(Math.min(...values))
+      spo2Avg = round1(values.reduce((acc, v) => acc + v, 0) / values.length)
+    }
+  }
+
   const seg: TelemetrySegment = {
     deviceSn: recipe.deviceSn,
     model: recipe.model ?? 'SIM-100',
@@ -120,8 +184,9 @@ function makeSegment(
     pressureP95: round1(spec.pressureP95),
     mode: recipe.mode ?? 'APAP',
     alarmCodes: [],
-    spo2Avg: round1(jitter(rnd, 95, 0.01)),
-    spo2Min: round1(jitter(rnd, 90, 0.02)),
+    spo2Avg,
+    spo2Min,
+    spo2Samples,
     hrAvg: Math.round(jitter(rnd, 62, 0.05)),
     position: basePosition(rnd),
     dataCompleteness: spec.completeness,
@@ -214,7 +279,9 @@ export function simulateNight(recipe: NightRecipe): TelemetrySegment[] {
     case 'dirty': {
       // 脏夜：时钟漂移 + 解析失败 + 数值不自洽
       const first = makeSegment(specs[0]!, recipe, 1, rnd, { clockDriftSeconds: 360 })
-      const second = makeSegment(specs[1]!, recipe, 2, rnd, { leakP95: PARSE_ERROR })
+      const second = injectSpo2ParseError(
+        makeSegment(specs[1]!, recipe, 2, rnd, { leakP95: PARSE_ERROR }),
+      )
       const third = makeSegment(specs[2]!, recipe, 3, rnd, { pressureP95: 8, pressureAvg: 11 })
       return [first, second, third]
     }
@@ -238,6 +305,7 @@ export function simulateNight(recipe: NightRecipe): TelemetrySegment[] {
           leakP95: UNSUPPORTED,
           spo2Avg: UNSUPPORTED,
           spo2Min: UNSUPPORTED,
+          spo2Samples: undefined,
           hrAvg: UNSUPPORTED,
           position: UNSUPPORTED,
         }),

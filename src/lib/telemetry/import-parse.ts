@@ -17,6 +17,7 @@ import {
   type Maybe,
   type PositionShare,
   type SourceChannel,
+  type Spo2Sample,
   type TelemetrySegment,
 } from '@/lib/telemetry/fields'
 import { segmentKey } from '@/lib/telemetry/fields'
@@ -173,8 +174,49 @@ function parsePosition(raw: unknown, rowNo: number, errors: ImportRowError[]): M
   return out
 }
 
-function parseBoolean(raw: unknown, rowNo: number, field: string, errors: ImportRowError[]): boolean {
-  if (isBlank(raw)) return false
+/**
+ * DATA-02 原始血氧分钟样本（可选字段）。
+ * JSON 可直接给数组，CSV 用 JSON 字符串；缺省表示未提供原始样本，交由推导层写 null。
+ */
+function parseSpo2SamplesField(
+  raw: unknown,
+  rowNo: number,
+  errors: ImportRowError[],
+): Spo2Sample[] | undefined {
+  if (isBlank(raw)) return undefined
+  let arr: unknown = raw
+  if (typeof raw === 'string') {
+    try {
+      arr = JSON.parse(raw)
+    } catch {
+      fail(errors, rowNo, 'INVALID_SPO2_SAMPLES', 'spo2_samples 不是合法 JSON')
+      return undefined
+    }
+  }
+  if (!Array.isArray(arr)) {
+    fail(errors, rowNo, 'INVALID_SPO2_SAMPLES', 'spo2_samples 必须是数组')
+    return undefined
+  }
+  const out: Spo2Sample[] = []
+  for (const item of arr) {
+    if (!item || typeof item !== 'object') {
+      fail(errors, rowNo, 'INVALID_SPO2_SAMPLES', 'spo2_samples 元素必须是对象')
+      return undefined
+    }
+    const row = item as Record<string, unknown>
+    const at = new Date(String(row.at))
+    if (Number.isNaN(at.getTime())) {
+      fail(errors, rowNo, 'INVALID_SPO2_SAMPLES', `spo2_samples.at 不是合法时间："${String(row.at)}"`)
+      return undefined
+    }
+    const spo2 = parseMaybeNumber(row.spo2, rowNo, 'spo2_samples.spo2', errors, () => {})
+    if (spo2 === null) return undefined
+    out.push({ at, spo2 })
+  }
+  return out.length > 0 ? out : undefined
+}
+
+function parseBoolean(raw: unknown, rowNo: number, field: string, errors: ImportRowError[]): boolean {  if (isBlank(raw)) return false
   if (typeof raw === 'boolean') return raw
   const text = String(raw).trim().toLowerCase()
   if (['true', '1', 'y', 'yes', '是'].includes(text)) return true
@@ -261,6 +303,7 @@ export function normaliseTelemetryRow(
   const pressureP95 = parseMaybeNumber(raw.pressure_p95, rowNo, 'pressure_p95', errors, onBlank)
   const spo2Avg = parseMaybeNumber(raw.spo2_avg, rowNo, 'spo2_avg', errors, onBlank)
   const spo2Min = parseMaybeNumber(raw.spo2_min, rowNo, 'spo2_min', errors, onBlank)
+  const spo2Samples = parseSpo2SamplesField(raw.spo2_samples, rowNo, errors)
   const hrAvg = parseMaybeNumber(raw.hr_avg, rowNo, 'hr_avg', errors, onBlank)
 
   const alarmCodes = parseAlarmCodes(raw.alarm_codes, rowNo, errors)
@@ -303,6 +346,7 @@ export function normaliseTelemetryRow(
       alarmCodes: alarmCodes as string[],
       spo2Avg,
       spo2Min,
+      spo2Samples,
       hrAvg,
       position: position as Maybe<PositionShare>,
       dataCompleteness: dataCompleteness as number,

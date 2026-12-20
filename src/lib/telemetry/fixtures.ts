@@ -10,10 +10,10 @@
  */
 
 import { assessQuality } from '@/lib/rules/quality'
-import { UNSUPPORTED } from '@/lib/telemetry/fields'
+import { UNSUPPORTED, type Maybe } from '@/lib/telemetry/fields'
 import { simulateNight } from '@/lib/telemetry/simulator'
 import type { TelemetrySegment } from '@/lib/telemetry/fields'
-import type { DataQuality } from '@/lib/types'
+import type { ConclusionGrade, DataQuality } from '@/lib/types'
 
 export const READINESS_CUTOFF_HOUR = 7
 export const AVAILABILITY_TARGET = 0.95
@@ -147,6 +147,105 @@ export function unsupportedFieldsOf(segments: TelemetrySegment[]): string[] {
     if (s.position === UNSUPPORTED) fields.add('position')
   }
   return [...fields]
+}
+
+/* ------------------------------------------------------------------ */
+/* DATA-02 血氧低氧分钟夹具（M2-1）                                    */
+/* ------------------------------------------------------------------ */
+
+export const SPO2_FIXTURE_DEVICE = 'SIM-SPO2-001'
+export const SPO2_FIXTURE_DATE = '2026-03-12'
+
+export type Spo2FixtureKind = 'low-spo2' | 'normal-spo2' | 'no-spo2-capability' | 'dq-anomaly'
+
+export interface Spo2FixtureExpected {
+  quality: DataQuality
+  /** DATA-02 字段期望：数字 / unsupported / parse_error / null */
+  spo2LowMinutes: Maybe<number>
+  grade: ConclusionGrade | null
+}
+
+export interface Spo2Fixture {
+  kind: Spo2FixtureKind
+  label: string
+  segments: TelemetrySegment[]
+  expected: Spo2FixtureExpected
+  note: string
+}
+
+/**
+ * 四类血氧夹具：
+ * 1. 低氧夜：第 1 段中段 14 分钟低于 88%，整夜累计 14 分钟（≥12）；
+ * 2. 正常夜：整夜样本均 ≥88%，累计 0 分钟（真实的 0，不是缺失占位）；
+ * 3. 无血氧能力：SIM-BASIC，字段只能是 unsupported，不得写 0；
+ * 4. DQ 异常：脏夜（解析失败），整夜不出数值与分档。
+ *
+ * 夹具只描述数据与期望，不写库；落库由 telemetry-import / 种子负责。
+ */
+export function buildSpo2Fixtures(date = SPO2_FIXTURE_DATE): Spo2Fixture[] {
+  const low = simulateNight({
+    kind: 'normal',
+    nightDate: date,
+    deviceSn: SPO2_FIXTURE_DEVICE,
+    model: 'SIM-100',
+    seed: 501,
+    spo2Profile: 'low',
+  })
+
+  const normal = simulateNight({
+    kind: 'normal',
+    nightDate: date,
+    deviceSn: SPO2_FIXTURE_DEVICE,
+    model: 'SIM-100',
+    seed: 502,
+  })
+
+  const noSpo2 = simulateNight({
+    kind: 'unsupported',
+    nightDate: date,
+    deviceSn: SPO2_FIXTURE_DEVICE,
+    model: 'SIM-BASIC',
+    seed: 503,
+  })
+
+  const dq = simulateNight({
+    kind: 'dirty',
+    nightDate: date,
+    deviceSn: SPO2_FIXTURE_DEVICE,
+    model: 'SIM-100',
+    seed: 504,
+  })
+
+  return [
+    {
+      kind: 'low-spo2',
+      label: '低氧夜（<88% 累计 ≥12 分钟）',
+      segments: low,
+      expected: { quality: 'A', spo2LowMinutes: 14, grade: 'ACTION' },
+      note: '原始样本推导 14 分钟低于 88%，达到 confirmed 阈值 12 分钟，分档 ACTION',
+    },
+    {
+      kind: 'normal-spo2',
+      label: '正常夜（无低氧分钟）',
+      segments: normal,
+      expected: { quality: 'A', spo2LowMinutes: 0, grade: 'GOOD' },
+      note: '整夜样本均不低于 88%，字段为真实的 0',
+    },
+    {
+      kind: 'no-spo2-capability',
+      label: '无血氧能力机型',
+      segments: noSpo2,
+      expected: { quality: 'B', spo2LowMinutes: UNSUPPORTED, grade: 'GOOD' },
+      note: 'SIM-BASIC 无血氧模块，字段为 unsupported，不写 0、不推测',
+    },
+    {
+      kind: 'dq-anomaly',
+      label: 'DQ 异常（样本解析失败）',
+      segments: dq,
+      expected: { quality: 'D', spo2LowMinutes: 'parse_error', grade: null },
+      note: '原始样本含 parse_error，整夜不出低氧分钟与分档',
+    },
+  ]
 }
 
 export interface ReadinessNight {

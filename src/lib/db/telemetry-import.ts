@@ -19,7 +19,7 @@ import { devices, telemetrySegments, users } from '@/lib/db/schema'
 import { assessQuality } from '@/lib/rules/quality'
 import { capabilitiesForModel } from '@/lib/telemetry/capability-matrix'
 import { sortSegments } from '@/lib/telemetry/ingest'
-import { UNSUPPORTED, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { UNSUPPORTED, serializeSpo2Samples, type TelemetrySegment } from '@/lib/telemetry/fields'
 import type { DataQuality } from '@/lib/types'
 import { SEED_USER_ID } from '@/lib/db/seed'
 
@@ -88,6 +88,18 @@ function positionSignature(v: unknown): string {
   return ['lateral', 'prone', 'supine', 'upright'].map((k) => `${k}:${obj[k] ?? 0}`).join(',')
 }
 
+/** DATA-02 原始血氧样本签名：补传时样本变化也要触发整夜替换 */
+function spo2SamplesSignature(v: unknown): string {
+  if (!Array.isArray(v) || v.length === 0) return 'null'
+  return v
+    .map((item) => {
+      const row = item as { at?: unknown; spo2?: unknown }
+      const at = row.at instanceof Date ? row.at.toISOString() : String(row.at ?? '')
+      return `${at}:${numberSignature(row.spo2)}`
+    })
+    .join('|')
+}
+
 /** 段内容签名：用于判定「同夜重复导入」是否真的没有变化 */
 export function segmentSignature(seg: TelemetrySegment): string {
   return JSON.stringify([
@@ -105,6 +117,7 @@ export function segmentSignature(seg: TelemetrySegment): string {
     [...seg.alarmCodes].sort().join('|'),
     numberSignature(seg.spo2Avg),
     numberSignature(seg.spo2Min),
+    spo2SamplesSignature(seg.spo2Samples),
     numberSignature(seg.hrAvg),
     positionSignature(seg.position),
     seg.dataCompleteness,
@@ -139,6 +152,7 @@ export interface ExistingSegmentRow {
   alarmCodes: string[]
   spo2Avg: unknown
   spo2Min: unknown
+  spo2Samples?: unknown
   hrAvg: unknown
   position: unknown
   dataCompleteness: number
@@ -163,6 +177,7 @@ export function rowSignature(row: ExistingSegmentRow): string {
     [...(row.alarmCodes ?? [])].sort().join('|'),
     numberSignature(row.spo2Avg),
     numberSignature(row.spo2Min),
+    spo2SamplesSignature(row.spo2Samples),
     numberSignature(row.hrAvg),
     positionSignature(row.position),
     Number(row.dataCompleteness),
@@ -190,6 +205,7 @@ function toInsertRow(seg: TelemetrySegment, quality: DataQuality, reasons: Array
     alarmCodes: seg.alarmCodes,
     spo2Avg: seg.spo2Avg,
     spo2Min: seg.spo2Min,
+    spo2Samples: serializeSpo2Samples(seg.spo2Samples),
     hrAvg: seg.hrAvg,
     position:
       seg.position === UNSUPPORTED || seg.position === null || typeof seg.position === 'string'

@@ -8,14 +8,18 @@
 import type { ConclusionGrade, DataQuality } from '@/lib/types'
 import type { Baseline } from '@/lib/rules/baseline'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
+import type { Maybe } from '@/lib/telemetry/fields'
 
 export interface GradeInput {
   usageMinutes: number
   adherenceOk: boolean
   ahi: number | null
   leakP95: number | null
-  /** 血氧低于阈值累计分钟数 */
-  spo2LowMinutes: number
+  /**
+   * 血氧低于阈值累计分钟数（DATA-02）。
+   * 只在为数字时参与判定；unsupported / parse_error / null 一律不触发（缺失即沉默）。
+   */
+  spo2LowMinutes?: Maybe<number>
   quality: DataQuality
   ahiBaseline?: Baseline | null
   leakBaseline?: Baseline | null
@@ -64,8 +68,11 @@ export function gradeNight(input: GradeInput): GradeResult {
     })
   }
 
-  // ACTION：血氧异常
-  if (input.spo2LowMinutes >= th.spo2LowMinutes) {
+  // ACTION：血氧异常（只有可算出的分钟数才参与，unsupported / 缺失不触发）
+  if (
+    typeof input.spo2LowMinutes === 'number' &&
+    input.spo2LowMinutes >= th.spo2LowMinutes
+  ) {
     action.push({
       code: 'SPO2_LOW',
       field: 'spo2LowMinutes',

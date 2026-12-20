@@ -68,6 +68,8 @@ export function applyCapabilityMask(seg: TelemetrySegment, model = seg.model): T
   if (!cap.spo2) {
     out.spo2Avg = UNSUPPORTED
     out.spo2Min = UNSUPPORTED
+    // DATA-02：无血氧能力时原始样本一并清空，避免把「没测」误当成「测了 0 分钟」
+    out.spo2Samples = undefined
     out.hrAvg = UNSUPPORTED
   }
   if (!cap.pressure) {

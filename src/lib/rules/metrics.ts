@@ -8,7 +8,14 @@
 import type { DataQuality } from '@/lib/types'
 import { assessQuality } from '@/lib/rules/quality'
 import { sortSegments } from '@/lib/telemetry/ingest'
-import { isUnavailable, type TelemetrySegment } from '@/lib/telemetry/fields'
+import {
+  PARSE_ERROR,
+  UNSUPPORTED,
+  isUnavailable,
+  type Maybe,
+  type TelemetrySegment,
+} from '@/lib/telemetry/fields'
+import { deriveNightSpo2LowMinutes } from '@/lib/rules/spo2'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
 
 /** 中断判定：段间空档 ≥5 分钟计一次 */
@@ -29,6 +36,14 @@ export interface NightMetrics {
   pressureP95: number | null
   /** FD-34 */
   interruptions: number
+  /**
+   * DATA-02 整夜血氧低于阈值累计分钟。
+   * - number：可算出的分钟数（阈值取 thresholds.spo2LowThreshold）；
+   * - 'unsupported'：机型无血氧能力；
+   * - 'parse_error'：原始样本解析失败；
+   * - null：无样本或 C/D 级质量，不出结论（禁止写 0）。
+   */
+  spo2LowMinutes?: Maybe<number>
   sampleHours: number
   segmentCount: number
   quality: DataQuality
@@ -152,6 +167,17 @@ export function computeNightMetrics(
     (s) => s.ingestedAt.getTime() - s.endTs.getTime() > 12 * 3600 * 1000,
   )
 
+  // DATA-02：从原始血氧分钟样本推导整夜低氧分钟；阈值只取 thresholds
+  const spo2 = deriveNightSpo2LowMinutes(segments, { thresholds: th })
+  const spo2LowMinutes: Maybe<number> =
+    spo2.status === 'unsupported'
+      ? UNSUPPORTED
+      : spo2.status === 'parse_error'
+        ? PARSE_ERROR
+        : spo2.status === 'ok' && canReport
+          ? spo2.minutes
+          : null
+
   return {
     nightDate,
     usageMinutes,
@@ -162,6 +188,7 @@ export function computeNightMetrics(
     pressureAvg: canReport && pressureAvg !== null ? round1(pressureAvg) : null,
     pressureP95: canReport && pressureP95 !== null ? round1(pressureP95) : null,
     interruptions,
+    spo2LowMinutes,
     sampleHours: Math.round(sampleHours * 100) / 100,
     segmentCount: segments.length,
     quality,

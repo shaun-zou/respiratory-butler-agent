@@ -11,7 +11,7 @@ import { auditLogs, devices, telemetrySegments, users } from '@/lib/db/schema'
 import { assessQuality } from '@/lib/rules/quality'
 import { ingestSegments, sortSegments } from '@/lib/telemetry/ingest'
 import { simulateNap, simulateNight, type NightKind } from '@/lib/telemetry/simulator'
-import { UNSUPPORTED, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { UNSUPPORTED, serializeSpo2Samples, type TelemetrySegment } from '@/lib/telemetry/fields'
 
 export const SEED_USER_ID = 'u-seed-1'
 export const SEED_DEVICE_SN = 'SIM-001'
@@ -37,8 +37,11 @@ export function recentSeedDates(now = new Date()): string[] {
   return dates
 }
 
+/** 种子中的低氧夜下标（0 起）：留给测试与演示定位，不改变最后一夜 */
+export const SEED_HYPOXIA_INDEX = 26
+
 /** 30 晚的配方分布：最后一夜保持 normal，避免「昨夜」落在脏夜 */
-export const SEED_PLAN: Array<{ nightDate: string; kind: NightKind }> = (() => {
+export const SEED_PLAN: Array<{ nightDate: string; kind: NightKind; spo2Profile?: 'normal' | 'low' }> = (() => {
   const kinds: NightKind[] = [
     'normal', 'normal', 'normal', 'leak', 'normal',
     'normal', 'disconnect', 'normal', 'normal', 'normal',
@@ -48,7 +51,12 @@ export const SEED_PLAN: Array<{ nightDate: string; kind: NightKind }> = (() => {
     'normal', 'normal', 'backfill', 'normal', 'normal',
   ]
   const dates = recentSeedDates()
-  return kinds.map((kind, i) => ({ nightDate: dates[i]!, kind }))
+  return kinds.map((kind, i) => ({
+    nightDate: dates[i]!,
+    kind,
+    // DATA-02 低氧夜夹具：第 27 夜（下标 26）注入低氧原始样本，其余夜间保持正常画像
+    ...(i === SEED_HYPOXIA_INDEX ? { spo2Profile: 'low' as const } : {}),
+  }))
 })()
 
 /** 补觉基准日：取第 10 个治疗夜，resolveNight 归到次日 14:00 */
@@ -85,6 +93,7 @@ function toRow(s: TelemetrySegment, quality: string, reasons: Array<{ code: stri
     alarmCodes: s.alarmCodes,
     spo2Avg: s.spo2Avg,
     spo2Min: s.spo2Min,
+    spo2Samples: serializeSpo2Samples(s.spo2Samples),
     hrAvg: s.hrAvg,
     position:
       s.position === UNSUPPORTED || s.position === null || typeof s.position === 'string'
@@ -128,6 +137,7 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
       deviceSn: SEED_DEVICE_SN,
       model: SEED_MODEL,
       seed: 1000 + Number(plan.nightDate.replaceAll('-', '')) % 1_000_000,
+      ...(plan.spo2Profile ? { spo2Profile: plan.spo2Profile } : {}),
     })
     const { inserted } = ingestSegments([], segs)
     const sorted = sortSegments(inserted)

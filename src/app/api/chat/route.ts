@@ -13,7 +13,7 @@ import { writeAudit } from '@/lib/guard/audit'
 import { escalateTier } from '@/lib/guard/tier'
 import { persistChatHandoff, chatHandoffView } from '@/lib/handoff/chat-handoff'
 import { computeNightMetrics } from '@/lib/rules/metrics'
-import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 import { encodeEvent, splitFirstChunk, STAGE_TEXT, STREAM_TIMEOUT_MS, type StreamEvent } from '@/lib/chat/stream'
 import { buildChatTurnEvents, type EntrySource } from '@/lib/tracking/chat-events'
 import { shouldLoadDeviceData } from '@/lib/chat/pb3'
@@ -84,6 +84,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
+    spo2Samples: parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),

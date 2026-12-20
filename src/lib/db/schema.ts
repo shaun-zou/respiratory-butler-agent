@@ -60,6 +60,8 @@ export const telemetrySegments = pgTable(
     alarmCodes: jsonb('alarm_codes').$type<string[]>().notNull(),
     spo2Avg: jsonb('spo2_avg').$type<number | string | null>(),
     spo2Min: jsonb('spo2_min').$type<number | string | null>(),
+    /** DATA-02 原始血氧分钟样本，用于推导整夜低氧分钟；无样本为 null */
+    spo2Samples: jsonb('spo2_samples').$type<Array<{ at: string; spo2: number | string | null }> | null>(),
     hrAvg: jsonb('hr_avg').$type<number | string | null>(),
     position: jsonb('position').$type<Record<string, number> | string | null>(),
     dataCompleteness: doublePrecision('data_completeness').notNull(),

@@ -29,6 +29,46 @@ export function toMaybeNumber(v: unknown): Maybe<number> {
   return null
 }
 
+/**
+ * DATA-02 原始血氧分钟样本（FD-15 的原始粒度补充）。
+ *
+ * 设备侧可能只上报 spo2_avg / spo2_min 聚合值；需要判定「低于阈值累计分钟」时，
+ * 必须使用原始分钟样本推导，不得用聚合值反推或按 0 计。
+ * 单个样本代表 1 分钟，缺失用 unsupported / parse_error 哨兵表示。
+ */
+export interface Spo2Sample {
+  /** 采样时刻（分钟粒度） */
+  at: Date
+  /** 血氧饱和度（%）；不可用时保留哨兵，不写 0 */
+  spo2: Maybe<number>
+}
+
+/** 落库形态：时间戳按 ISO 字符串存 jsonb，读取时再转 Date */
+export interface Spo2SampleRow {
+  at: string
+  spo2: number | string | null
+}
+
+/** 原始样本 → 落库 jsonb 值；无样本时写 null（不是空数组，避免与「测了 0 分钟」混淆） */
+export function serializeSpo2Samples(samples: Spo2Sample[] | null | undefined): Spo2SampleRow[] | null {
+  if (!samples || samples.length === 0) return null
+  return samples.map((s) => ({ at: s.at.toISOString(), spo2: s.spo2 }))
+}
+
+/** 库内 jsonb → 原始样本；非数组或全部非法时返回 undefined */
+export function parseSpo2Samples(raw: unknown): Spo2Sample[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: Spo2Sample[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const row = item as Record<string, unknown>
+    const at = new Date(String(row.at))
+    if (Number.isNaN(at.getTime())) continue
+    out.push({ at, spo2: toMaybeNumber(row.spo2) })
+  }
+  return out.length > 0 ? out : undefined
+}
+
 /** FD-17 体位：各体位时长占比 */
 export interface PositionShare {
   supine: number
@@ -70,6 +110,11 @@ export interface TelemetrySegment {
   /** FD-15 */
   spo2Avg: Maybe<number>
   spo2Min: Maybe<number>
+  /**
+   * DATA-02 原始血氧分钟样本。
+   * 机型无血氧能力时由机型能力矩阵置空（配合 spo2Avg/spo2Min=unsupported），不写空数组冒充已测。
+   */
+  spo2Samples?: Spo2Sample[]
   /** FD-16 */
   hrAvg: Maybe<number>
   /** FD-17 */

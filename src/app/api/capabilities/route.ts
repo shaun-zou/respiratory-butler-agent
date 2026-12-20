@@ -14,7 +14,7 @@ import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { isMinimalMode } from '@/lib/rules/night-window'
 import { capabilityList } from '@/lib/agent/capabilities'
-import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
 let dbPromise: ReturnType<typeof createDb> | null = null
 
@@ -46,6 +46,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
+    spo2Samples: parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),

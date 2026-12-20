@@ -29,6 +29,13 @@
       "when": 1797320500000,
       "tag": "0003_chat_stream_persistence",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797330000000,
+      "tag": "0004_spo2_samples",
+      "breakpoints": true
     }
   ]
 }

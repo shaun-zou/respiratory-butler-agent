@@ -10,7 +10,7 @@ import { getRuntimeDb } from '@/lib/db/runtime'
 import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
-import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 import { buildWeeklyReportPayload } from '@/lib/reports/weekly'
 
 let dbPromise: ReturnType<typeof createDb> | null = null
@@ -43,6 +43,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
+    spo2Samples: parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),

@@ -12,7 +12,7 @@ import {
 } from '@/lib/scenarios/aa4-morning'
 import { buildMorningReportPayload } from '@/lib/reports/morning'
 import type { TelemetrySegment } from '@/lib/telemetry/fields'
-import { toMaybeNumber } from '@/lib/telemetry/fields'
+import { parseSpo2Samples, toMaybeNumber } from '@/lib/telemetry/fields'
 
 let dbPromise: ReturnType<typeof createDb> | null = null
 
@@ -44,6 +44,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
+    spo2Samples: parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),

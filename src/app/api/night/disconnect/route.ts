@@ -21,7 +21,7 @@ import { buildHandoffContext } from '@/lib/handoff/context'
 import { createDraft } from '@/lib/handoff/store'
 import { LAPSE_TICKET_TOPIC } from '@/lib/scenarios/bb5-lapse'
 import type { DisclaimerId } from '@/lib/types'
-import { toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
+import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
 const Body = z.object({
   reason: z.string().min(1),
@@ -59,6 +59,7 @@ function toSegment(r: Record<string, unknown>): TelemetrySegment {
     alarmCodes: (r.alarm_codes ?? []) as string[],
     spo2Avg: toMaybeNumber(r.spo2_avg),
     spo2Min: toMaybeNumber(r.spo2_min),
+    spo2Samples: parseSpo2Samples(r.spo2_samples),
     hrAvg: toMaybeNumber(r.hr_avg),
     position: r.position as TelemetrySegment['position'],
     dataCompleteness: Number(r.data_completeness),
