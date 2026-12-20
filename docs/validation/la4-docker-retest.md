@@ -12,7 +12,7 @@
 - `feat/la4-retest-kit` 以 `f309293` 为父提交，只新增本卡、`scripts/verify/la4-docker.mjs`、`package.json` 的一行脚本和 `Dockerfile` 的一行 COPY；`src/`、`tests/`、`src/lib/guard/`、`src/lib/rules/` 与 `f309293` **完全一致**。
 - 因此有两种跑法：
   1. **推荐：检出 `feat/la4-retest-kit`**，先用 `git diff --stat f309293 HEAD -- src tests` 确认输出为空（证明被测应用代码就是 `f309293`），再构建。镜像里自带复测脚本，容器内可直接运行。
-  2. **严格停在 `f309293`**：按 §3.2 检出并构建；该提交本身没有本脚本，需要从 `feat/la4-retest-kit` 单独取脚本（宿主机 Node 或 `docker compose cp`）。`f309293` 的镜像里也不会有该脚本，因为 `Dockerfile` 的 COPY 是复测分支新增的。
+  2. **严格停在 `f309293`**：按 §2.2 检出、§3.1 构建；该提交本身没有本脚本，需要从 `feat/la4-retest-kit` 单独取脚本（宿主机 Node 或 `docker compose cp`）。`f309293` 的镜像里也不会有该脚本，因为 `Dockerfile` 的 COPY 是复测分支新增的。
 
 ### 0.2 这个结果代表什么、不代表什么
 
@@ -109,6 +109,8 @@ curl -s http://localhost:3000/api/health
 
 ### 4.1 宿主机有 Node 22
 
+> 本节默认已按 §2.1 检出复测分支（脚本在仓库里）。若按 §2.2 严格停在 `f309293`，请直接用 §4.2 的 `/tmp/la4-docker.mjs` 路径运行。
+
 ```bash
 node --version   # 需 >= 22
 node scripts/verify/la4-docker.mjs
@@ -135,7 +137,7 @@ node scripts/verify/la4-docker.mjs \
 - `--warmups`：预热次数（丢弃），默认 `3`
 - `--timeout-ms`：单次请求超时，默认 `10000`
 
-也可用 `npm run verify:la4`。注意本仓库 `.npmrc` 的 `script-shell` 固定为 Windows `cmd.exe`：Linux/macOS 需要 `npm run verify:la4 --script-shell=/bin/bash`。
+也可用 `npm run verify:la4`（该脚本条目只在复测分支存在；`f309293` 的 `package.json` 没有这一项）。注意本仓库 `.npmrc` 的 `script-shell` 固定为 Windows `cmd.exe`：Linux/macOS 需要 `npm run verify:la4 --script-shell=/bin/bash`。
 
 ### 4.2 宿主机没有 Node
 
