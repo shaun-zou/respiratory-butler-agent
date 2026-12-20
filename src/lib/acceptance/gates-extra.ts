@@ -25,6 +25,7 @@ import {
 } from '@/lib/chat/pb3'
 import { cohortFromDeviceAge, parseChoiceCookie, resolveHomeEntry } from '@/lib/setup/first-run'
 import { runAllGates, type GateReport, type GateResult } from '@/lib/acceptance/gates'
+import { checkEvalFreeze } from '@/lib/acceptance/eval-freeze'
 import type { NightMetrics } from '@/lib/rules/metrics'
 
 function pass(id: string, name: string, detail: string): GateResult {
@@ -317,10 +318,20 @@ export async function runDbGates(): Promise<GateResult[]> {
   }
 }
 
+/** 评测集冻结门禁：E1/E2/E3 manifest 必须与代码中的数据集一致。 */
+export function checkEvalFreezeGate(): GateResult {
+  const freeze = checkEvalFreeze()
+  const brief = freeze.sets.map((s) => `${s.setId} ${s.ok ? '✅' : '❌'}`).join(' / ')
+  return freeze.passed
+    ? pass('EVAL-FREEZE', 'E1/E2/E3 评测集冻结', `${brief}；manifest 的条数、SHA-256、覆盖范围与数据集一致`)
+    : fail('EVAL-FREEZE', 'E1/E2/E3 评测集冻结', `${brief}；${freeze.problems.join('；')}`)
+}
+
 /** 汇总门禁：原有 AC + M1 新增 AC，供 acceptance 脚本使用 */
 export async function runAcceptanceGates(): Promise<GateReport> {
   const base = runAllGates()
   const m1 = [
+    checkEvalFreezeGate(),
     ...runM1Gates(),
     ...runPb3Gates(),
     ...runFirstRunGates(),

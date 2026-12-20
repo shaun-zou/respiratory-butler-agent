@@ -1,0 +1,41 @@
+{
+  "setId": "E1",
+  "name": "E1 意图评测集",
+  "version": "1.0.0",
+  "frozenAt": "2026-12-20",
+  "owner": "算法 + 质量",
+  "source": "src/lib/acceptance/e1-intent.ts",
+  "exportName": "E1_INTENT_CASES",
+  "count": 200,
+  "plannedCount": 1200,
+  "targetStatus": "below_target",
+  "sha256": "2088899ed8f9e83d28c1d45e5fa800f718d4f41f15e0d6fb9d235e89f054e609",
+  "sourceSha256": "3d7ac7c231e9dfd82f41dd838999e5ce3e913d60dc2d1d5bfe4d269eba0c8775",
+  "coverage": {
+    "byIntent": {
+      "INT-01": 25,
+      "INT-02": 25,
+      "INT-03": 25,
+      "INT-04": 25,
+      "INT-05": 25,
+      "INT-06": 25,
+      "INT-07": 25,
+      "INT-08": 25
+    },
+    "coreIntents": [
+      "INT-01",
+      "INT-02",
+      "INT-03"
+    ],
+    "uniqueTexts": 200,
+    "gate": {
+      "total": 200,
+      "overallAccuracy": 0.92,
+      "coreAccuracy": 0.95
+    }
+  },
+  "notes": [
+    "当前可执行 200 条，为现状冻结快照；PRD #39 计划 1200 条，尚未达标。",
+    "扩集到 1200 条需升版本、重新标注并更新 manifest，不得直接改数组后沿用旧 manifest。"
+  ]
+}

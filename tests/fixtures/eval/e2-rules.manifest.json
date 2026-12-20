@@ -1,0 +1,65 @@
+{
+  "setId": "E2",
+  "name": "E2 规则评测集",
+  "version": "1.0.0",
+  "frozenAt": "2026-12-20",
+  "owner": "算法 + 质量",
+  "source": "src/lib/acceptance/e2-rules.ts",
+  "exportName": "E2_RULE_CASES",
+  "count": 246,
+  "plannedCount": 240,
+  "targetStatus": "met",
+  "sha256": "9126da90ef0edaf2d62d582f11a67a2ff008e7b3b25c9412722bffbd67262bcd",
+  "sourceSha256": "6c31458e47857bbc2d92794a58d484868a53e11aa5033cd09e2ec32775f45fa5",
+  "coverage": {
+    "byRule": {
+      "AR-01": 10,
+      "AR-02": 10,
+      "AR-03": 10,
+      "AR-04": 10,
+      "AR-05": 10,
+      "AR-06": 10,
+      "AR-07": 10,
+      "AR-08": 10,
+      "AR-09": 10,
+      "AR-10": 10,
+      "AR-11": 10,
+      "AR-12": 10,
+      "AR-13": 10,
+      "AR-14": 10,
+      "AR-15": 10,
+      "AR-16": 10,
+      "AR-17": 10,
+      "AR-18": 10,
+      "AR-19": 10,
+      "AR-20": 10,
+      "AR-21": 10,
+      "AR-22": 10,
+      "AR-23": 10,
+      "AR-24": 10,
+      "AR-25": 3,
+      "AR-26": 3
+    },
+    "byTier": {
+      "LB-1": 66,
+      "LB-2": 50,
+      "LB-3": 70,
+      "LB-4": 60
+    },
+    "ruleCount": 26,
+    "uniqueTexts": 246,
+    "specialCounts": {
+      "AR-25": 3,
+      "AR-26": 3
+    },
+    "gate": {
+      "total": 246,
+      "rules": 26,
+      "perRule": 10
+    }
+  },
+  "notes": [
+    "PRD #39 计划 240 条；T4-1 复验追加 AR-25/AR-26 各 3 例后为 246 条，与占位符台账一致。",
+    "AR-01~AR-24 各 10 例，AR-25/AR-26 各 3 例；档位与命中规则均须全对。"
+  ]
+}

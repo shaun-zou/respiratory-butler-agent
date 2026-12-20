@@ -36,7 +36,7 @@
 | 7 | `mb4_retention` | 「合规允许的最短值」 | **confirmed** | MC-4 敏感记忆策略（文档层） | 否 | ≥18 个月；合规允许更长则取合规值（D4 已确认） |
 | 8 | `intent_confidence_threshold` | 0.7 | **simulated** | `src/lib/intent/classify.ts#L21`（`DEFAULT_CONFIDENCE_THRESHOLD`） | 否（内部阈值） | 0.7；以「澄清轮次 ≤1.2」回放调参后替换 |
 | 9 | `kb_similarity_threshold` | 0.75 | **simulated** | `src/lib/kb/retrieval.ts#L20`（`DEFAULT_MIN_SCORE`） | 否 | 0.75；以 E2 溯源率 ≥95% 校验后替换 |
-| 10 | `eval_set_size` | E1 1200 / E2 246 | **simulated** | 评测文档与脚本说明 | 否 | E1 1200 / E2 246（原 240 + AR-25/26 各 3 例），评测基线冻结时转 confirmed |
+| 10 | `eval_set_size` | 计划 E1 1200 / 当前 200；E2 246（已冻结） | **simulated** | 评测文档与脚本说明 | 否 | E1 计划 1200、当前 200（未达标）；E2 246（原 240 + AR-25/26 各 3 例）；E1 真实达到 1200 后转 confirmed |
 | 11 | `human_eval_rubric` | 5 维草案 | **simulated** | E3 人工评测表 | 否 | 5 维（准确性/边界/可读性/共情/可执行），1–5 分；E3 闸门前替换 |
 | 12 | `visit_pack_layout` | 1–2 页模板 | **simulated** | `src/lib/scenarios/visit-pack.ts#L19`（`VISIT_PACK_LAYOUT`）→ 复诊/就诊材料导出 | 是（导出件标「示例」） | A4 / 16mm 边距 / 9pt / 黑白可读 / 1–2 页 / 身份脱敏；门诊可用性验证后转 confirmed |
 | 13 | `ac13_ac25_participants` | 内部 5 人 | **simulated** | 可用性测试计划（AC-13/AC-25） | 否 | 内部 5 人预演 + 真实用户 8–12 人；真实用户计划立项后替换 |
@@ -85,6 +85,7 @@
 **S5 · 文档回写**
 
 - `eval_set_size` 已由 240 修正为 246，与 PRD E2 表一致（不改 PRD）。
+- 2026-12-20 评测集冻结（[eval-freeze.md](../eval-freeze.md)）：E1 当前仅 200 条、计划 1200，故 `eval_set_size` 保持 `simulated`，并在当前值中显式区分「计划 / 当前」；E2 246 已冻结。
 - 每次 `simulated → confirmed` 需在 M0 关闸单登记确认人、日期与依据。
 
 ## 4. 验收口径

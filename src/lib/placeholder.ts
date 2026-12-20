@@ -158,12 +158,13 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
   },
   {
     key: 'eval_set_size',
-    currentValue: 'E1 1200 / E2 246',
+    currentValue: '计划 E1 1200 / 当前 200；E2 246（已冻结）',
     where: '#39',
     replaceWhen: '评测基线冻结',
     owner: '算法 + 质量',
     status: 'simulated',
-    source: '2026-12-20 仿真口径确认：E1 1200 / E2 246（E2 已冻结）；真实上线前仍需评测基线冻结',
+    source:
+      '2026-12-20 仿真口径确认：E1 计划 1200、当前可执行 200，尚未达标；E2 246 已冻结。真实上线前仍需 E1 扩至 1200 并重建基线',
   },
   {
     key: 'human_eval_rubric',

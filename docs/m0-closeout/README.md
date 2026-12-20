@@ -65,7 +65,7 @@
 **可直接继续（`confirmed` 5 项 + `simulated` 8 项都无需外部输入）：**
 
 1. 仿真环境与内部演示按现值运行；对外件对 `simulated` 项带「示例」角标。
-2. `simulated` 8 项保持现值：`agent_headcount=38`、`agent_capacity_params=8 分钟/6 小时/70%`、`intent_confidence_threshold=0.7`、`kb_similarity_threshold=0.75`、`eval_set_size=E1 1200/E2 246`、`human_eval_rubric=5 维`、`visit_pack_layout=1–2 页`、`ac13_ac25_participants=内部 5 人`。
+2. `simulated` 8 项保持现值：`agent_headcount=38`、`agent_capacity_params=8 分钟/6 小时/70%`、`intent_confidence_threshold=0.7`、`kb_similarity_threshold=0.75`、`eval_set_size=计划 E1 1200/当前 200、E2 246`、`human_eval_rubric=5 维`、`visit_pack_layout=1–2 页`、`ac13_ac25_participants=内部 5 人`。
 3. 阈值 provenance 冻结（数值不变），`RULE_VERSION` 升 v3 并落 `audit_logs.rule_version`。
 4. AR-09 文档、注释与测试同步为「不穿透」定稿口径（不改判定逻辑）。
 

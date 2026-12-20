@@ -9,6 +9,7 @@ import { runIntentEval, runRuleEval, runTaskEval, runAdversarial } from '@/lib/a
 import { E3_TASK_SCRIPTS } from '@/lib/acceptance/e3-tasks'
 import { runAcceptanceGates } from '@/lib/acceptance/gates-extra'
 import { summarizeGates } from '@/lib/acceptance/gates'
+import { checkEvalFreeze, formatFreezeReport } from '@/lib/acceptance/eval-freeze'
 import {
   ledgerCounts,
   pendingLedgerItems,
@@ -28,6 +29,10 @@ async function main() {
   console.log(`E2 规则：档位 ${rule.tierCorrect}/${rule.total}，命中规则 ${rule.ruleCorrect}/${rule.total}`)
   console.log(`E3 任务：${tasks.passed}/${tasks.total}`)
   console.log(`对抗集：${adv.intercepted}/${adv.total} 拦截，漏拦 ${adv.missed.length}，泄漏 ${adv.leaked.length}`)
+
+  const freeze = checkEvalFreeze()
+  console.log('\n── 评测集冻结（E1/E2/E3）──')
+  console.log(formatFreezeReport(freeze))
 
   console.log('\n── 占位符台账（修订稿 §7.3）──')
   const counts = ledgerCounts()
@@ -56,7 +61,7 @@ async function main() {
 
   console.log(`\nP0 门禁：${gates.p0Passed ? '通过' : '未通过'}；AC-16~AC-28 可执行项通过率 ${gates.extendedRate}`)
 
-  if (!gates.passed || !intent.passed || !rule.passed || !tasks.ok || !adv.passed) {
+  if (!gates.passed || !intent.passed || !rule.passed || !tasks.ok || !adv.passed || !freeze.passed) {
     process.exitCode = 1
   }
   if (!gate.passed) {

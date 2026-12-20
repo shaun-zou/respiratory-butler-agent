@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { E1_GATES } from '@/lib/acceptance/e1-intent'
 import { E2_GATES } from '@/lib/acceptance/e2-rules'
 import {
   PLACEHOLDER_LEDGER,
@@ -164,10 +165,15 @@ describe('占位符台账 · M0 收口确认项（2026-12-20）', () => {
   })
 })
 
-describe('评测集规模口径一致（台账 ↔ E2 门禁）', () => {
-  it('eval_set_size 写 E2 246，与实际评测集条数一致', () => {
+describe('评测集规模口径一致（台账 ↔ E1/E2 实际条数）', () => {
+  it('eval_set_size 如实写 E1 计划/当前与 E2 实际条数', () => {
+    const item = ledgerItem('eval_set_size')
+    expect(E1_GATES.total).toBe(200)
     expect(E2_GATES.total).toBe(246)
-    expect(ledgerItem('eval_set_size')?.currentValue).toBe(`E1 1200 / E2 ${E2_GATES.total}`)
+    expect(item?.currentValue).toBe(`计划 E1 1200 / 当前 ${E1_GATES.total}；E2 ${E2_GATES.total}（已冻结）`)
+    expect(item?.status).toBe('simulated')
+    expect(item?.source).toContain('当前可执行 200')
+    expect(item?.source).toContain('E2 246 已冻结')
   })
 })
 
