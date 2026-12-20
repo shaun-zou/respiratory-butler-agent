@@ -20,7 +20,12 @@ import { shouldLoadDeviceData } from '@/lib/chat/pb3'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import type { CommonProps } from '@/lib/tracking/events'
 import { buildSpo2LinkEvents } from '@/lib/tracking/spo2-link-events'
-import { loadSpo2LinkHistory, recordSpo2Link, shouldRecordChatSpo2Link } from '@/lib/reports/spo2-link-store'
+import {
+  applySpo2LinkRecord,
+  loadSpo2LinkHistory,
+  recordSpo2Link,
+  shouldHandleChatSpo2Link,
+} from '@/lib/reports/spo2-link-store'
 import { resolveNow } from '@/lib/ui/clock'
 import { APP_VERSION } from '@/lib/version'
 
@@ -341,9 +346,9 @@ export async function POST(req: Request) {
     clarifyRound: out.session.clarifyRounds,
     ruleVersion: defaultRegistry.ruleVersion,
   })
-  // BE-02：日间命中 AR-09 或夜间命中（只落库）都要落库；重复请求不再触达/埋点
+  // BE-02：日间命中 AR-09 或夜间命中（只落库）都要落库；重复请求只回读、不再触达/埋点
   let spo2LinkRecord: Awaited<ReturnType<typeof recordSpo2Link>> | null = null
-  if (shouldRecordChatSpo2Link(out.spo2Link, out.ruleIds) && data?.deviceSn) {
+  if (shouldHandleChatSpo2Link(out.spo2Link, out.ruleIds) && data?.deviceSn) {
     try {
       const { db } = await getDb()
       spo2LinkRecord = await recordSpo2Link(db, {
@@ -367,6 +372,10 @@ export async function POST(req: Request) {
       spo2LinkRecord = null
     }
   }
+  // 并发/同夜重复/超过 24h 时对外回填 duplicate：文本照常回答，但不再算一次触达（复核 P1）
+  const spo2Link = out.spo2Link && spo2LinkRecord
+    ? applySpo2LinkRecord(out.spo2Link, spo2LinkRecord)
+    : (out.spo2Link ?? null)
   if (timedOut) {
     events.push({ name: 'model_timeout', common, props: { timeout_ms: STREAM_TIMEOUT_MS } })
   }
@@ -431,7 +440,7 @@ export async function POST(req: Request) {
     validTurnIndex: persistence.turnIndex,
     timedOut,
     /** BE-02：血氧联动判定与落库结果（跨请求去重证据） */
-    spo2Link: out.spo2Link ?? null,
+    spo2Link,
     spo2LinkRecord,
     persistence: {
       messages: persistence.ok,

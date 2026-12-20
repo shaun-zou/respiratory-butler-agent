@@ -2,7 +2,8 @@
  * BE-02 · 血氧联动落库与跨请求去重（M2-1）。
  *
  * 锁定：
- * - 去重键为真实 `deviceSn|治疗夜|spo2_low`，24h 窗口；
+ * - 去重键为真实 `deviceSn|治疗夜|spo2_low`；同一治疗夜永久只触达一次
+ *   （规则层 24h 后可能再判 linked，落库层一律 duplicate）；
  * - 同一治疗夜重复请求不再触达（duplicate），且不重复落库；
  * - 夜间命中只落库（delivered=false），不阻挡次日摘要置顶；
  * - 多设备家庭按设备隔离，不使用占位 local；
@@ -146,8 +147,8 @@ describe('日间联动落库（真实 deviceSn / 24h 窗口）', () => {
   })
 })
 
-describe('24 小时窗口边界', () => {
-  it('窗口内（<24h）算重复，恰好 24h 可再次联动', async () => {
+describe('24 小时窗口与「同一治疗夜永久只触达一次」', () => {
+  it('窗口内（<24h）算重复，恰好 24h 规则层可再判 linked', async () => {
     await record(linked())
 
     const inside = await loadSpo2LinkHistory(db, {
@@ -171,6 +172,47 @@ describe('24 小时窗口边界', () => {
       history: outside,
     })
     expect(next.status).toBe('linked')
+  })
+
+  it('>24h：规则仍 linked，落库必须 duplicate、不再触达；卡片可见、行数不变', async () => {
+    const first = await record(linked())
+    expect(first.recorded).toBe(true)
+
+    const later = new Date(DAY.getTime() + 25 * HOUR)
+    const history = await loadSpo2LinkHistory(db, { deviceSn: DEVICE, nightDate: NIGHT, at: later })
+    expect(history).toHaveLength(0)
+    const rule = decideSpo2Link({
+      nightDate: NIGHT,
+      spo2LowMinutes: 14,
+      at: later,
+      channel: 'morning_digest',
+      deviceSn: DEVICE,
+      history,
+    })
+    // 规则层只看 24h 历史窗口，超过窗口仍判 linked
+    expect(rule.status).toBe('linked')
+
+    const outcome = await recordSpo2Link(db, {
+      decision: rule,
+      deviceSn: DEVICE,
+      userId: 'u-test',
+      nightDate: NIGHT,
+      at: later,
+    })
+    // 落库层用唯一键收口：同一治疗夜永久只触达一次
+    expect(outcome).toMatchObject({
+      action: 'duplicate',
+      recorded: false,
+      duplicate: true,
+      delivered: true,
+    })
+
+    // 对外口径：状态回填 duplicate、deliver=false；delivered 事实保留 → 摘要卡片仍可见
+    const shown = applySpo2LinkRecord(rule, outcome)
+    expect(shown.status).toBe('duplicate')
+    expect(shown.deliver).toBe(false)
+
+    expect(await db.select().from(spo2LinkRecords)).toHaveLength(1)
   })
 
   it('不同治疗夜互不影响', async () => {

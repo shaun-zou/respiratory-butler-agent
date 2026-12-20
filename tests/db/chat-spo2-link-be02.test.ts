@@ -4,7 +4,8 @@
  * 走真实 /api/chat + /api/reports/morning 与真实 PGlite：
  * - 夜间对话命中低氧 → 落库 delivered=false（不只落库晨间），并发 mon_alert_suppressed(silent)；
  * - 不产生 mon_alert_delivered（夜间不穿透、不触达）；
- * - 次日摘要仍能 linked 并置顶（夜间只落库不阻挡）。
+ * - 次日摘要仍能 linked 并置顶（夜间只落库不阻挡）；
+ * - 同夜再次对话 / 超过 24h：文本照常回答，但回填 record.duplicate=true、不重复触达。
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -157,5 +158,29 @@ describe('夜间对话只落库（P2-1）', () => {
     expect(linkRows).toHaveLength(1)
     expect(linkRows[0]).toMatchObject({ delivered: true, status: 'linked' })
     expect(await trackingRows('mon_alert_delivered')).toHaveLength(1)
+  })
+
+  it('同一治疗夜再次对话提问：文本照常回答，但回填 record.duplicate=true、不重复触达', async () => {
+    process.env.APP_NOW = MORNING_NOW
+    const before = (await trackingRows('mon_alert_delivered')).length
+    const payload = await ask('昨晚血氧多少')
+
+    expect(payload.text.length).toBeGreaterThan(0)
+    expect(payload.spo2Link?.status).toBe('duplicate')
+    expect(payload.spo2LinkRecord).toMatchObject({ duplicate: true, recorded: false, delivered: true })
+    expect((await trackingRows('mon_alert_delivered')).length).toBe(before)
+    expect(await rows()).toHaveLength(1)
+  })
+
+  it('超过 24h 再对话：规则仍 linked，落库 duplicate、事件不增', async () => {
+    const later = new Date(new Date(MORNING_NOW).getTime() + 25 * 3600000)
+    process.env.APP_NOW = `${localYmd(later)}T${String(later.getHours()).padStart(2, '0')}:${String(later.getMinutes()).padStart(2, '0')}:00`
+    const before = (await trackingRows('mon_alert_delivered')).length
+    const payload = await ask('昨晚血氧多少')
+
+    expect(payload.spo2Link?.status).toBe('duplicate')
+    expect(payload.spo2LinkRecord).toMatchObject({ duplicate: true, recorded: false, delivered: true })
+    expect((await trackingRows('mon_alert_delivered')).length).toBe(before)
+    expect(await rows()).toHaveLength(1)
   })
 })

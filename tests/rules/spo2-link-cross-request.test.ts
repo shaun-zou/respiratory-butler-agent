@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { emptyChatSession, runChatTurn, type ChatData } from '@/lib/agent/chat-turn'
 import { computeNightMetrics, type NightMetrics } from '@/lib/rules/metrics'
 import { spo2LinkDedupeKey } from '@/lib/rules/spo2-link'
-import { shouldRecordChatSpo2Link } from '@/lib/reports/spo2-link-store'
+import { shouldHandleChatSpo2Link } from '@/lib/reports/spo2-link-store'
 import { SPO2_FIXTURE_DATE, buildSpo2Fixtures } from '@/lib/telemetry/fixtures'
 import type { TelemetrySegment } from '@/lib/telemetry/fields'
 
@@ -108,14 +108,18 @@ describe('对话链路的 24h 去重', () => {
     expect(atNight.spo2Link?.status).toBe('night_record_only')
   })
 
-  it('夜间命中也要落库（P2-1）；日间未真正出 AR-09 话术时不落库', () => {
+  it('夜间命中也要落库（P2-1）；同夜重复只回读；日间未真正出 AR-09 话术时不落库', () => {
     const atNight = ask({ at: new Date(2026, 2, 12, 2, 0) })
-    expect(shouldRecordChatSpo2Link(atNight.spo2Link, atNight.ruleIds)).toBe(true)
+    expect(shouldHandleChatSpo2Link(atNight.spo2Link, atNight.ruleIds)).toBe(true)
 
     const day = ask()
-    expect(shouldRecordChatSpo2Link(day.spo2Link, day.ruleIds)).toBe(true)
-    expect(shouldRecordChatSpo2Link(day.spo2Link, ['AA-4'])).toBe(false)
-    expect(shouldRecordChatSpo2Link(null, [])).toBe(false)
+    expect(shouldHandleChatSpo2Link(day.spo2Link, day.ruleIds)).toBe(true)
+    expect(shouldHandleChatSpo2Link(day.spo2Link, ['AA-4'])).toBe(false)
+    expect(shouldHandleChatSpo2Link(null, [])).toBe(false)
+
+    // duplicate 也要处理（回读已有行，让响应能带 record.duplicate=true），但不落库
+    const dup = day.spo2Link ? { ...day.spo2Link, status: 'duplicate' as const } : null
+    expect(shouldHandleChatSpo2Link(dup, [])).toBe(true)
   })
 })
 
@@ -123,7 +127,8 @@ describe('接口层接线（真实设备序列号 + history + 落库）', () => 
   it('对话路由读取去重历史并落库，且把真实 deviceSn 传给判定', () => {
     expect(CHAT_ROUTE).toContain('loadSpo2LinkHistory')
     expect(CHAT_ROUTE).toContain('recordSpo2Link')
-    expect(CHAT_ROUTE).toContain('shouldRecordChatSpo2Link')
+    expect(CHAT_ROUTE).toContain('shouldHandleChatSpo2Link')
+    expect(CHAT_ROUTE).toContain('applySpo2LinkRecord')
     expect(CHAT_ROUTE).toContain('spo2LinkHistory')
     expect(CHAT_ROUTE).toContain('deviceSn: segments[0]?.deviceSn')
   })

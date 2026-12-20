@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [未发布] — M2-1 BE-02 血氧联动落库（AR-09）
+
+- 新增 `spo2_link_records`（迁移 `0005`）与唯一索引修复（迁移 `0006`）：去重键 `deviceSn|治疗夜|spo2_low`，多设备家庭按设备隔离，不再使用占位 `local`。
+- 口径定稿：**同一治疗夜永久只触达一次**。RE-02 仍按 24h 历史窗口判 duplicate，超过 24h 规则层可能返回 linked，但落库层一律 duplicate、不再发 `mon_alert_delivered`；摘要卡片保持可见（`record.delivered=true`），不重复触达。
+- 夜间（静默窗口）只落库 `delivered=false` 并发 `mon_alert_suppressed(silent)`，不新增推送；次日摘要置顶（`spo2Link.placement`，站内强标记）。
+- 对话链路同样回填 `record.duplicate`，文本正常回答但不再重复触达。
+- `0006` 兼容两条历史路径（旧 `0005` 普通索引 / 改写版 `0005` 唯一索引）：先清理重复 `dedupe_key`（优先保留 `delivered=true`，其次最早），再重建唯一索引。
+- 注销（`DeleteResult.deleted`）纳入 `spo2_link_records`；晨间埋点身份按请求用户 / 库内 cohort / session（未传登记 `s-unspecified`），不再硬编码 PB-2。
+
 ## [0.2.2] - 2026-12-17 — 夜间/对话固定出口文案修订
 
 - 夜间与对话降级的固定出口「换个说法」统一改为「重新描述」，行为不变（聚焦输入框、回填上一问、不发送、不重复回答）。

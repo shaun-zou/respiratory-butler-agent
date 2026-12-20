@@ -3,6 +3,7 @@
  *
  * 走真实路由 + 真实 PGlite，锁定：
  * - 跨请求去重：同一治疗夜第二次请求返回 duplicate，不重复落库/埋点；
+ *   同一治疗夜永久只触达一次（>24h 规则层仍 linked，落库层 duplicate、卡片仍在）；
  * - 夜间只落库：静默窗口内 delivered=false，不触达、不写入已触达历史；
  * - 次日置顶：日间联动给出 placement（站内强标记，push=false），不新增推送；
  * - 真实 deviceSn：落库键与设备列都是 SIM-001 / SIM-002，不再是 local；
@@ -162,6 +163,21 @@ describe('跨请求去重 · 夜间只落库 · 次日置顶', () => {
     expect(await linkRows()).toHaveLength(1)
     expect(await trackingRows('mon_alert_delivered')).toHaveLength(1)
     expect(await trackingRows('mon_event_fired')).toHaveLength(1)
+  })
+
+  it('超过 24h 再看同一治疗夜：规则仍 linked，落库 duplicate、不重复触达，卡片仍在', async () => {
+    const later = new Date(new Date(`${TODAY}T10:00:00`).getTime() + 25 * 3600000)
+    process.env.APP_NOW = `${localYmd(later)}T${String(later.getHours()).padStart(2, '0')}:${String(later.getMinutes()).padStart(2, '0')}:00`
+    const before = await trackingRows('mon_alert_delivered')
+
+    const body = await fetchMorning(HYPOXIA_DATE)
+    // 规则层 24h 窗口已过（内部仍判 linked），落库层唯一键收口为 duplicate
+    expect(body.spo2Link?.status).toBe('duplicate')
+    expect(body.spo2Link?.deliver).toBe(false)
+    expect(body.spo2Link?.placement?.slot).toBe('morning_top')
+    expect(body.spo2Link?.record).toMatchObject({ duplicate: true, recorded: false, delivered: true })
+    expect(await linkRows()).toHaveLength(1)
+    expect(await trackingRows('mon_alert_delivered')).toHaveLength(before.length)
   })
 
   it('未达阈值的正常夜不落库、不置顶、不出血氧结论', async () => {

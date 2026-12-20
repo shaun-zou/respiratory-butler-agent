@@ -1,9 +1,11 @@
 /**
  * 血氧联动落库与跨请求去重（BE-02，M2-1；PRD AR-09 / AR-10，M2 范围 S3）。
  *
- * 口径（以 docs/m2/m2-task-breakdown.md 的 BE-02 为准）：
- * - 去重键固定为 `deviceSn|治疗夜|spo2_low`（由 rules/spo2-link 提供），窗口 24 小时；
- * - 同一治疗夜重复请求返回 duplicate，且不重复触达、不重复埋点；
+ * 口径（以 docs/m2/m2-task-breakdown.md 的 BE-02 为准，复核后定稿）：
+ * - 去重键固定为 `deviceSn|治疗夜|spo2_low`（由 rules/spo2-link 提供）；
+ * - 同一治疗夜**永久只触达一次**：唯一索引 `spo2_link_dedupe(dedupe_key)` 兜底，
+ *   超过 24h 规则层仍可能返回 linked（RE-02 只看历史窗口），但落库层一律 duplicate、
+ *   不再发 delivered 事件；摘要卡片仍可见（record.delivered=true），只是不重复触达；
  * - 夜间命中只落库（delivered=false），次日摘要才置顶；不新增推送通道；
  * - 真实 deviceSn：多设备家庭按设备隔离，不使用占位 local。
  *
@@ -31,7 +33,7 @@ export interface Spo2LinkRecordOutcome {
   action: Spo2LinkRecordAction
   /** 本次是否真的写入新记录 */
   recorded: boolean
-  /** 24h 窗口内同一去重键已有记录（不得重复触达/埋点） */
+  /** 同一去重键已有记录（同一治疗夜已触达/已落库，不得重复触达/埋点） */
   duplicate: boolean
   /** 是否真的触达；夜间只落库为 false */
   delivered: boolean
@@ -206,15 +208,17 @@ export async function recordSpo2Link(
 }
 
 /**
- * 对话链路是否需要落库（P2-1）：
+ * 对话链路是否需要处理血氧联动（P2-1 / 复核 P1）：
  * - 日间已把 AR-09 话术给到用户 → 落 delivered=true；
- * - 夜间命中 → 落 delivered=false（夜间只落库，不触达），次日摘要仍可联动。
+ * - 夜间命中 → 落 delivered=false（夜间只落库，不触达），次日摘要仍可联动；
+ * - 同夜重复（duplicate）→ 只回读已有行，让响应能带 record.duplicate=true，但不落库、不触达。
  */
-export function shouldRecordChatSpo2Link(
+export function shouldHandleChatSpo2Link(
   decision: Spo2LinkDecision | null | undefined,
   ruleIds: readonly string[],
 ): boolean {
   if (!decision) return false
+  if (decision.status === 'duplicate') return true
   if (decision.status === 'night_record_only') return true
   return decision.status === 'linked' && ruleIds.includes(SPO2_LINK_RULE_ID)
 }
