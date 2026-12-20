@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
@@ -28,18 +29,21 @@ export default function MessagesPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 首页
-        </Link>
-        <h1 className="text-base font-semibold text-ink-900">
-          消息中心
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          设置
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            消息中心
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={
+          <AppBarAction href="/settings/profile" label="设置">
+            设置
+          </AppBarAction>
+        }
+      />
 
       {error ? (
         <StateBlock

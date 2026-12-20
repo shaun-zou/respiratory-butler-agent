@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { UNAVAILABLE_STATUS, type CapabilityItem } from '@/lib/agent/capabilities'
@@ -25,19 +26,21 @@ export default function CapabilitiesPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md min-w-0 flex-col gap-4 px-4 py-6">
-      {/* 320 宽 + 1.5 倍字号：三项顶栏允许换行，不做固定宽度 */}
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 对话
-        </Link>
-        <h1 className="min-w-0 break-words text-base font-semibold text-ink-900">
-          我能做什么
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          首页
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            我能做什么
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/chat"
+        backLabel="对话"
+        right={
+          <AppBarAction href="/" label="首页">
+            首页
+          </AppBarAction>
+        }
+      />
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {!items && !error ? (

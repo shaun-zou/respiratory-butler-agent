@@ -55,11 +55,11 @@ describe('44pt 触控区', () => {
         expect(match, `${page} 有未补 44pt 的 Link`).toMatch(/className=\{/)
       }
     }
-    // 页内导航链接统一为 min-h-touch + min-w-touch 行内点击区（其余页面走 AppBar，另行覆盖）
-    const navLinks = PAGES.filter((p) =>
-      src(p).includes('inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600'),
-    )
-    expect(navLinks.length).toBeGreaterThanOrEqual(12)
+    // E2-1：顶栏统一走 AppBar，返回与右侧动作由组件声明 44×44，页面不再自造顶栏链接
+    const appBarPages = PAGES.filter((p) => src(p).includes('<AppBar'))
+    expect(appBarPages.length).toBeGreaterThanOrEqual(12)
+    const appBar = src('src/components/AppBar.tsx')
+    expect((appBar.match(/min-h-touch min-w-touch/g) ?? []).length).toBeGreaterThanOrEqual(2)
   })
 
   it('小尺寸筛选按钮与折叠标题不再是 28pt 高', () => {
@@ -68,8 +68,9 @@ describe('44pt 触控区', () => {
     // 转人工页的工单切换与「查看已带过去的信息」
     expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch items-center rounded-control border px-2')
     expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch cursor-pointer items-center')
-    // 报告页的「依据 / 回首页」与晨间指标卡
-    expect(src('src/app/reports/page.tsx')).toContain('inline-flex min-h-touch min-w-touch items-center justify-center')
+    // 报告页顶栏走 AppBar，动作仍为 44pt；晨间指标卡整块可点
+    expect(src('src/app/reports/page.tsx')).toContain('<AppBar')
+    expect(src('src/app/reports/page.tsx')).toContain('<AppBarAction')
     expect(src('src/app/reports/morning/page.tsx')).toContain('flex min-h-touch flex-col justify-center')
   })
 

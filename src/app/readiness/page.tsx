@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
@@ -68,18 +69,22 @@ export default function ReadinessPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 首页
-        </Link>
-        <h1 className="text-base font-semibold text-ink-900">
-          睡前就绪清单
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/prewear" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          卡点
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            睡前就绪清单
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={
+          /* 「卡点」是内部说法，这里直接用用户会遇到的情况命名 */
+          <AppBarAction href="/prewear" label="戴着不舒服怎么办">
+            不舒服
+          </AppBarAction>
+        }
+      />
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {!data && !error ? (

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { Section, StateBlock } from '@/components/cards'
@@ -77,18 +78,21 @@ export default function MorningPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 首页
-        </Link>
-        <h1 className="text-base font-semibold text-ink-900">
-          晨间摘要
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          完整报告
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            晨间摘要
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={
+          <AppBarAction href="/reports" label="完整报告">
+            完整报告
+          </AppBarAction>
+        }
+      />
 
       {error ? (
         <StateBlock

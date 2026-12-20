@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { disclaimerText } from '@/lib/guard/disclaimers'
@@ -41,18 +42,21 @@ export default function DisclaimerPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 对话
-        </Link>
-        <h1 className="text-base font-semibold text-ink-900">
-          免责与能力边界
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/capabilities" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-         功能说明
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            免责与能力边界
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/chat"
+        backLabel="对话"
+        right={
+          <AppBarAction href="/capabilities" label="功能说明">
+            功能说明
+          </AppBarAction>
+        }
+      />
 
       <Disclaimer text={disclaimerText('SA-1')} />
 

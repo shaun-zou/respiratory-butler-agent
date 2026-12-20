@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
@@ -59,21 +60,21 @@ export default function PrewearPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 首页
-        </Link>
-        <h1 className="text-base font-semibold text-ink-900">
-          佩戴前卡点
-          <PlaceholderBadge />
-        </h1>
-        <Link
-          href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-          className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
-        >
-          转人工
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            佩戴前卡点
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={
+          <AppBarAction href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} label="转人工">
+            转人工
+          </AppBarAction>
+        }
+      />
 
       {error ? (
         <StateBlock

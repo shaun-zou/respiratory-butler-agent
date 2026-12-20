@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
@@ -55,18 +56,21 @@ export default function SessionsPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          ← 对话
-        </Link>
-        <h1 className="text-base font-semibold text-ink-900">
-          会话管理
-          <PlaceholderBadge />
-        </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
-          首页
-        </Link>
-      </header>
+      <AppBar
+        title={
+          <>
+            会话管理
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/chat"
+        backLabel="对话"
+        right={
+          <AppBarAction href="/" label="首页">
+            首页
+          </AppBarAction>
+        }
+      />
 
       {error ? (
         <StateBlock

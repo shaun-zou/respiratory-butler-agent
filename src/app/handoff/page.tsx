@@ -534,18 +534,24 @@ function HandoffInner() {
 
       {tickets.length > 1 ? (
         <div className="flex flex-wrap gap-1 text-meta">
-          {tickets.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setSelectedId(t.id)}
-              className={`inline-flex min-h-touch items-center rounded-control border px-2 ${
-                t.id === selected?.id ? 'border-brand-700 text-ink-900' : 'border-line text-ink-600'
-              } transition-colors duration-[120ms] active:bg-surface-2`}
-            >
-              {t.id} · {t.topicLabel}
-            </button>
-          ))}
+          {tickets.map((t) => {
+            const isCurrent = t.id === selected?.id
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedId(t.id)}
+                aria-pressed={isCurrent}
+                className={`inline-flex min-h-touch items-center rounded-control border px-2 ${
+                  isCurrent ? 'border-l-2 border-brand-700 text-ink-900' : 'border-line text-ink-600'
+                } transition-colors duration-[120ms] active:bg-surface-2`}
+              >
+                {/* 选中态不只靠颜色：左侧 2px 竖线 + 「当前」文字，灰度截图仍可辨 */}
+                {isCurrent ? <span className="mr-1 font-medium text-ink-900">当前</span> : null}
+                {t.id} · {t.topicLabel}
+              </button>
+            )
+          })}
         </div>
       ) : null}
 

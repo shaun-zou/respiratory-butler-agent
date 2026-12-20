@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import { AppBar, AppBarAction } from '@/components/AppBar'
 import { TrendChart } from '@/components/TrendChart'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
@@ -25,20 +25,21 @@ export default function ReportsPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-ink-900">
-          周报
-          <PlaceholderBadge />
-        </h1>
-        <div className="flex flex-wrap gap-3 text-sm text-ink-600">
-          <Link href="/reports/trace?scope=weekly" className="inline-flex min-h-touch min-w-touch items-center justify-center transition-colors duration-[120ms] active:bg-surface-2">
+      <AppBar
+        title={
+          <>
+            周报
+            <PlaceholderBadge />
+          </>
+        }
+        backHref="/"
+        backLabel="首页"
+        right={
+          <AppBarAction href="/reports/trace?scope=weekly" label="依据">
             依据
-          </Link>
-          <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center transition-colors duration-[120ms] active:bg-surface-2">
-            回首页
-          </Link>
-        </div>
-      </header>
+          </AppBarAction>
+        }
+      />
 
       {error ? (
         <StateBlock

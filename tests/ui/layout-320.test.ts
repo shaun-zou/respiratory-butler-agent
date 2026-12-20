@@ -54,13 +54,14 @@ describe('320 宽 + 1.5 倍字号：输入行可伸缩', () => {
 })
 
 describe('320 宽 + 1.5 倍字号：顶栏与卡片换行', () => {
-  it('功能说明页顶栏三项可换行，标题可断词', () => {
-    expect(CAPABILITIES).toContain('flex flex-wrap items-center justify-between gap-2')
-    expect(CAPABILITIES).toContain('min-w-0 break-words text-base font-semibold')
-    // 返回/首页不再 shrink-0：固定不缩会把 320 视口顶宽
-    expect(CAPABILITIES).toContain(
-      'inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600',
-    )
+  it('功能说明页顶栏统一 AppBar，标题可断词且不自造顶栏', () => {
+    expect(CAPABILITIES).toContain('<AppBar')
+    expect(CAPABILITIES).not.toContain('<header')
+    // 返回/首页/对话动作由 AppBar 统一提供 44pt 触控区与可换行标题
+    expect(src('src/components/AppBar.tsx')).toMatch(/min-w-0 flex-1 break-words/)
+    const appBar = src('src/components/AppBar.tsx')
+    expect(appBar).toContain('min-h-touch min-w-touch')
+    // 标题与右侧动作不设固定宽度，320 宽下由标题断词吸收
     expect(CAPABILITIES).not.toContain('inline-flex min-h-touch shrink-0 items-center')
   })
 
