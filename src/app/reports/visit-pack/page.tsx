@@ -186,7 +186,7 @@ export default function VisitPackPage() {
           action={{ label: '重试', onClick: () => setReloadKey((k) => k + 1) }}
           secondaryAction={{ label: '返回首页', href: '/' }}
         />
-        <Link href="/handoff" className="min-h-touch text-sm text-ink-600 underline">
+        <Link href="/handoff" className="min-h-touch text-sm text-ink-600 underline transition-colors duration-[120ms] active:bg-surface-2">
           转人工服务
         </Link>
       </main>
@@ -280,7 +280,7 @@ export default function VisitPackPage() {
           <button
             type="button"
             onClick={() => setConfirmed(true)}
-            className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+            className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
           >
             {confirmed ? copy.dateConfirmed : copy.dateConfirm}
           </button>
@@ -330,7 +330,7 @@ export default function VisitPackPage() {
           type="button"
           disabled={selected.size === 0}
           onClick={() => exportPack('json')}
-          className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-40"
+          className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-40 transition-colors duration-[120ms] active:bg-brand-800"
         >
           {copy.exportJson}
         </button>
@@ -338,14 +338,14 @@ export default function VisitPackPage() {
           type="button"
           disabled={selected.size === 0}
           onClick={() => exportPack('html')}
-          className="min-h-touch rounded-control border border-line-strong px-4 text-sm disabled:opacity-40"
+          className="min-h-touch rounded-control border border-line-strong px-4 text-sm disabled:opacity-40 transition-colors duration-[120ms] active:bg-surface-2"
         >
           打印版（PDF）
         </button>
         <button
           type="button"
           onClick={() => exportPack('json', true)}
-          className="min-h-touch rounded-control border border-watch-700/50 px-4 text-sm text-watch-700"
+          className="min-h-touch rounded-control border border-watch-700/50 px-4 text-sm text-watch-700 transition-colors duration-[120ms] active:bg-watch-700/10"
         >
           {copy.exportFailure}
         </button>
@@ -393,7 +393,7 @@ export default function VisitPackPage() {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <Link href="/handoff" className="mt-2 inline-flex min-h-touch items-center underline">
+          <Link href="/handoff" className="mt-2 inline-flex min-h-touch items-center underline transition-colors duration-[120ms] active:bg-surface-2">
             去人工服务单确认（{failure.ticket.id}）
           </Link>
         </section>

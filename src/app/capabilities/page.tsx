@@ -27,14 +27,14 @@ export default function CapabilitiesPage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-md min-w-0 flex-col gap-4 px-4 py-6">
       {/* 320 宽 + 1.5 倍字号：三项顶栏允许换行，不做固定宽度 */}
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 对话
         </Link>
         <h1 className="min-w-0 break-words text-base font-semibold text-ink-900">
           我能做什么
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           首页
         </Link>
       </header>
@@ -80,10 +80,10 @@ export default function CapabilitiesPage() {
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Link
                     href={item.href}
-                    className={`inline-flex min-h-touch items-center rounded-control px-3 text-sm ${
+                    className={`inline-flex min-h-touch items-center rounded-control px-3 text-sm transition-colors duration-[120ms] ${
                       item.available
-                        ? 'bg-brand-700 text-white'
-                        : 'border border-line-strong text-ink-600'
+                        ? 'bg-brand-700 text-white active:bg-brand-800'
+                        : 'border border-line-strong text-ink-600 active:bg-surface-2'
                     }`}
                   >
                     {item.available
@@ -93,7 +93,7 @@ export default function CapabilitiesPage() {
                   {item.available && item.pageHref ? (
                     <Link
                       href={item.pageHref}
-                      className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
+                      className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                     >
                       直接打开
                     </Link>

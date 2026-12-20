@@ -65,7 +65,7 @@ export function NightEntries({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-night-line bg-night-surface px-3 text-meta text-night-text"
+        className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-night-line bg-night-surface px-3 text-meta text-night-text transition-colors duration-[120ms] active:bg-night-line"
       >
         {triggerLabel}
       </button>
@@ -96,7 +96,7 @@ export function NightEntries({
                   <button
                     type="button"
                     onClick={() => onSelect(item.id as 'symptom' | 'handoff')}
-                    className="mt-1 min-h-touch min-w-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text"
+                    className="mt-1 min-h-touch min-w-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text transition-colors duration-[120ms] active:bg-night-line"
                   >
                     {item.action}
                   </button>

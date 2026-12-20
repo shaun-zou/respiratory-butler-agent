@@ -67,14 +67,14 @@ function MetricInner() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/reports/morning" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/reports/morning" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 晨间摘要
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           指标详情
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           周报
         </Link>
       </header>
@@ -87,7 +87,7 @@ function MetricInner() {
             onClick={() => router.replace(`/reports/metric?m=${key}`)}
             className={`min-h-touch flex-1 rounded-control border text-sm ${
               key === metric ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
-            }`}
+            } transition-colors duration-[120ms] active:bg-surface-2`}
           >
             {LABEL[key]}
           </button>
@@ -95,7 +95,7 @@ function MetricInner() {
       </div>
 
       <div className="flex justify-end">
-        <Link href={`/reports/trace?scope=metric&m=${metric}`} className="inline-flex min-h-touch items-center text-meta text-ink-600 underline">
+        <Link href={`/reports/trace?scope=metric&m=${metric}`} className="inline-flex min-h-touch items-center text-meta text-ink-600 underline transition-colors duration-[120ms] active:bg-surface-2">
           这条指标的依据
         </Link>
       </div>
@@ -189,7 +189,7 @@ function MetricInner() {
             ) : null}
             <Link
               href={`/chat?q=${encodeURIComponent(`${detail.label}是什么`)}`}
-              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm"
+              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
             >
               在对话里继续问
             </Link>
@@ -212,7 +212,7 @@ function MetricInner() {
                 type="button"
                 aria-expanded={showEarlier}
                 onClick={() => setShowEarlier((v) => !v)}
-                className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
+                className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
               >
                 {showEarlier ? '收起更早 7 晚' : '显示更早 7 晚'}
               </button>

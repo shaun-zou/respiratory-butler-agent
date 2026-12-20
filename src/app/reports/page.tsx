@@ -31,10 +31,10 @@ export default function ReportsPage() {
           <PlaceholderBadge />
         </h1>
         <div className="flex flex-wrap gap-3 text-sm text-ink-600">
-          <Link href="/reports/trace?scope=weekly" className="inline-flex min-h-touch min-w-touch items-center justify-center">
+          <Link href="/reports/trace?scope=weekly" className="inline-flex min-h-touch min-w-touch items-center justify-center transition-colors duration-[120ms] active:bg-surface-2">
             依据
           </Link>
-          <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center">
+          <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center transition-colors duration-[120ms] active:bg-surface-2">
             回首页
           </Link>
         </div>

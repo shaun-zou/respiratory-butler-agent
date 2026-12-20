@@ -46,14 +46,14 @@ function TraceInner() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href={back.href} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href={back.href} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← {back.label}
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           依据
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           首页
         </Link>
       </header>
@@ -85,7 +85,7 @@ function TraceInner() {
               <p className="mt-1 text-meta text-watch-700">
                 当前没有可引用的依据，这条结论先不展示；也不借用旧文案。
               </p>
-              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm text-watch-700">
+              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm text-watch-700 transition-colors duration-[120ms] active:bg-watch-700/10">
                 去对话追问
               </Link>
             </section>
@@ -169,7 +169,7 @@ function TraceInner() {
 
       <Link
         href={back.href}
-        className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700"
+        className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
       >
         返回{back.label}
       </Link>

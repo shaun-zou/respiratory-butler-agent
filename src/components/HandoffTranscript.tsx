@@ -79,7 +79,7 @@ export function TranscriptMessageView({
               aria-expanded="true"
               aria-controls={contentId}
               onClick={onToggle}
-              className="mt-1 min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta text-brand-700"
+              className="mt-1 min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta text-brand-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               收起
             </button>
@@ -90,7 +90,7 @@ export function TranscriptMessageView({
               aria-controls={contentId}
               aria-label="展开这条消息全文"
               onClick={onToggle}
-              className="absolute bottom-0 right-0 min-h-touch min-w-touch rounded-control bg-canvas px-1 text-meta text-brand-700"
+              className="absolute bottom-0 right-0 min-h-touch min-w-touch rounded-control bg-canvas px-1 text-meta text-brand-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               …
             </button>

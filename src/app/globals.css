@@ -188,6 +188,17 @@
   border-color: var(--color-night-danger);
 }
 
+/* 夜间焦点环：夜间底上用 night-brand，2px + 2px offset 仍可见（§5.1） */
+.night-theme :focus-visible,
+main.bg-night-bg :focus-visible {
+  outline-color: var(--color-night-brand);
+}
+
+/* 夜间主题下浅色控件的按压态换成夜间描边色，避免按下瞬间闪白 */
+.night-theme .active\:bg-surface-2:active {
+  background-color: var(--color-night-line);
+}
+
 /* 带透明度的描边（border-watch-700/50 等）统一收成夜间描边 */
 .night-theme .border-watch-700\/50,
 .night-theme .border-action-700\/40,

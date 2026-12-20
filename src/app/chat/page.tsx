@@ -358,7 +358,7 @@ function ChatInner() {
         <a
           key={e}
           href="tel:120"
-          className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700"
+          className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
         >
           {e}
         </a>
@@ -371,7 +371,7 @@ function ChatInner() {
         <Link
           key={e}
           href={`/reports/visit-pack?cohort=${encodeURIComponent(cohort)}`}
-          className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </Link>
@@ -388,7 +388,7 @@ function ChatInner() {
               /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
             )
           }
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </button>
@@ -400,7 +400,7 @@ function ChatInner() {
           key={e}
           type="button"
           onClick={() => applyAdvice(turn)}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </button>
@@ -413,7 +413,7 @@ function ChatInner() {
           type="button"
           // 「就医」给固定 SA-6 + 120/转人工，不把出口文案当普通提问重发
           onClick={() => void send(e, cohort, { type: 'medical_advice' })}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </button>
@@ -426,7 +426,7 @@ function ChatInner() {
           type="button"
           // QC-5：候选不原样发送，改为服务端二次分流引导
           onClick={() => void send(e, cohort, { type: 'device_clarify' })}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </button>
@@ -439,7 +439,7 @@ function ChatInner() {
           type="button"
           // 「重新描述」只聚焦输入并回填上一问，不发送按钮文字
           onClick={() => rephrase(lastUserTextBefore(index))}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </button>
@@ -451,7 +451,7 @@ function ChatInner() {
           key={e}
           type="button"
           onClick={() => void send(PB3_PROMPT, PB3_COHORT)}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           {e}
         </button>
@@ -462,7 +462,7 @@ function ChatInner() {
         key={e}
         type="button"
         onClick={() => void send(e)}
-        className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+        className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
       >
         {e}
       </button>
@@ -521,13 +521,13 @@ function ChatInner() {
           <>
             <Link
               href="/capabilities"
-              className="inline-flex min-h-touch items-center text-meta text-ink-600 underline"
+              className="inline-flex min-h-touch items-center text-meta text-ink-600 underline transition-colors duration-[120ms] active:bg-surface-2"
             >
               我能做什么
             </Link>
             <Link
               href="/sessions"
-              className="inline-flex min-h-touch items-center text-meta text-ink-600 underline"
+              className="inline-flex min-h-touch items-center text-meta text-ink-600 underline transition-colors duration-[120ms] active:bg-surface-2"
             >
               会话管理
             </Link>
@@ -563,7 +563,7 @@ function ChatInner() {
                     type="button"
                     disabled={loading}
                     onClick={() => void send(q)}
-                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2"
                   >
                     {q}
                   </button>
@@ -578,7 +578,7 @@ function ChatInner() {
                       type="button"
                       disabled={loading}
                       onClick={() => void send(t, PB3_COHORT)}
-                      className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                      className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2"
                     >
                       {t}
                     </button>
@@ -589,7 +589,7 @@ function ChatInner() {
                   type="button"
                   disabled={loading}
                   onClick={() => void send(PB3_QUICK_ASK_LABEL, PB3_COHORT)}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   {PB3_QUICK_ASK_LABEL}
                 </button>
@@ -648,7 +648,7 @@ function ChatInner() {
                   {i === lastAssistant ? (
                     <Link
                       href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
-                      className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm"
+                      className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm transition-colors duration-[120ms] active:bg-watch-700/10"
                     >
                       {t.handoff.merged ? '查看合并后的人工服务单' : '查看并确认转人工'}
                     </Link>
@@ -668,7 +668,7 @@ function ChatInner() {
                       {t.exits.slice(0, 2).map((e) => renderExit(e, t, i))}
                       {t.exits.length > 2 ? (
                         <details className="w-full">
-                          <summary className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-600">
+                          <summary className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
                             更多
                           </summary>
                           <div className="mt-2 flex flex-wrap gap-2">
@@ -690,13 +690,13 @@ function ChatInner() {
                     onClick={() =>
                       rephrase(turns.slice(0, i).reverse().find((x) => x.role === 'user')?.text ?? '')
                     }
-                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                   >
                     重新描述
                   </button>
                   <Link
                     href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                   >
                     转人工
                   </Link>
@@ -743,7 +743,7 @@ function ChatInner() {
           placeholder="继续问…"
           className="min-h-input min-w-0 flex-1 rounded-control border border-line-strong px-3 text-sm"
         />
-        <button type="submit" className="min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white">
+        <button type="submit" className="min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800">
           发送
         </button>
       </form>

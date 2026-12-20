@@ -44,7 +44,7 @@ export function AppBar({
           <Link
             href={backHref}
             aria-label={backLabel}
-            className="inline-flex min-h-touch min-w-touch items-center text-body-sm text-ink-600"
+            className="inline-flex min-h-touch min-w-touch items-center text-body-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
           >
             ← {backLabel}
           </Link>
@@ -70,7 +70,7 @@ export function AppBarAction({
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex min-h-touch min-w-touch items-center justify-end text-body-sm text-ink-600"
+      className="inline-flex min-h-touch min-w-touch items-center justify-end text-body-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
     >
       {children}
     </Link>

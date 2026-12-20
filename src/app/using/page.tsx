@@ -131,7 +131,7 @@ export default function UsingPage() {
                     }}
                     className={`flex min-h-touch w-full items-center justify-between gap-2 rounded-control border px-3 py-2 text-left text-sm ${
                       current?.id === event.id ? 'border-brand-700 text-ink-900' : 'border-line text-ink-700'
-                    }`}
+                    } transition-colors duration-[120ms] active:bg-surface-2`}
                   >
                     <span>
                       <span className="tabular-nums text-ink-600">{event.at}</span> {event.label}
@@ -160,14 +160,14 @@ export default function UsingPage() {
                   <button
                     type="button"
                     onClick={() => setResult('resolved')}
-                    className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white"
+                    className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
                   >
                     已解决
                   </button>
                   <button
                     type="button"
                     onClick={() => setResult('open')}
-                    className="min-h-touch rounded-control border border-line-strong px-4 text-sm text-ink-700"
+                    className="min-h-touch rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                   >
                     还没解决
                   </button>
@@ -178,13 +178,13 @@ export default function UsingPage() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Link
                       href="/reports/morning"
-                      className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700"
+                      className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                     >
                       明早看摘要
                     </Link>
                     <Link
                       href={`/chat?sessionId=${encodeURIComponent(sessionId)}`}
-                      className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700"
+                      className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                     >
                       再问一句
                     </Link>
@@ -201,13 +201,13 @@ export default function UsingPage() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Link
                       href="/prewear"
-                      className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700"
+                      className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                     >
                       看佩戴卡点
                     </Link>
                     <Link
                       href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-                      className="min-h-touch rounded-control bg-brand-700 px-3 py-2 text-sm text-white"
+                      className="min-h-touch rounded-control bg-brand-700 px-3 py-2 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
                     >
                       转人工
                     </Link>
@@ -227,15 +227,15 @@ export default function UsingPage() {
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <Link href="/readiness" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm">
+        <Link href="/readiness" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2">
           睡前清单
         </Link>
-        <Link href="/disconnect" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm">
+        <Link href="/disconnect" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2">
           昨夜中断
         </Link>
         {/* 白天不出现夜间入口，避免把日间用户带进夜间通道 */}
         {night ? (
-          <Link href="/night" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm">
+          <Link href="/night" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2">
             夜间不舒服
           </Link>
         ) : null}

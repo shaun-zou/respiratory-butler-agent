@@ -69,14 +69,14 @@ export default function ReadinessPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           睡前就绪清单
           <PlaceholderBadge />
         </h1>
-        <Link href="/prewear" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/prewear" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           卡点
         </Link>
       </header>
@@ -142,20 +142,20 @@ export default function ReadinessPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm transition-colors duration-[120ms] active:bg-surface-2"
             >
               戴上后不舒服
             </Link>
             <Link
               href="/using"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm transition-colors duration-[120ms] active:bg-surface-2"
             >
               使用中纠错
             </Link>
             {nightNow ? (
               <Link
                 href="/night"
-                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm transition-colors duration-[120ms] active:bg-surface-2"
               >
                 夜间通道
               </Link>

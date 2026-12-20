@@ -63,8 +63,8 @@ function toAction(action: string | StateAction | undefined, onAction?: () => voi
 function ActionButton({ action, tone }: { action: StateAction; tone: 'primary' | 'secondary' }) {
   const cls =
     tone === 'primary'
-      ? 'inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-body-sm font-medium text-white'
-      : 'inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-body-sm text-ink-700'
+      ? 'inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-body-sm font-medium text-white transition-colors duration-[120ms] active:bg-brand-800'
+      : 'inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-body-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2'
   if (action.href) {
     return (
       <Link href={action.href} className={cls}>

@@ -19,7 +19,7 @@ export default function VisitPackError({ reset }: { error: Error & { digest?: st
         action={{ label: '重试', onClick: () => reset() }}
         secondaryAction={{ label: '返回首页', href: '/' }}
       />
-      <Link href="/handoff" className="min-h-touch text-sm text-ink-600 underline">
+      <Link href="/handoff" className="min-h-touch text-sm text-ink-600 underline transition-colors duration-[120ms] active:bg-surface-2">
         转人工服务
       </Link>
     </main>

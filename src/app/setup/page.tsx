@@ -130,14 +130,14 @@ export default function SetupPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           配对与自检
           <PlaceholderBadge />
         </h1>
-        <Link href="/handoff" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/handoff" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           转人工
         </Link>
       </header>
@@ -192,7 +192,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={() => done(step.id)}
-                          className="min-h-touch rounded-control bg-brand-700 px-3 text-sm text-white disabled:opacity-50"
+                          className="min-h-touch rounded-control bg-brand-700 px-3 text-sm text-white disabled:opacity-50 transition-colors duration-[120ms] active:bg-brand-800"
                         >
                           这一步做完了
                         </button>
@@ -200,7 +200,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={() => failed(step.id)}
-                          className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50"
+                          className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2"
                         >
                           没成功
                         </button>
@@ -208,7 +208,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={gotStuck}
-                          className="min-h-touch rounded-control border border-watch-700/50 px-3 text-sm text-watch-700 disabled:opacity-50"
+                          className="min-h-touch rounded-control border border-watch-700/50 px-3 text-sm text-watch-700 disabled:opacity-50 transition-colors duration-[120ms] active:bg-watch-700/10"
                         >
                           卡住了
                         </button>
@@ -223,7 +223,7 @@ export default function SetupPage() {
                 type="button"
                 disabled={submitting}
                 onClick={offline}
-                className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50"
+                className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2"
               >
                 没有网络，先离线引导
               </button>
@@ -232,7 +232,7 @@ export default function SetupPage() {
                   type="button"
                   disabled={submitting}
                   onClick={retryFromTroubleshoot}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   先自己再试一次
                 </button>
@@ -304,7 +304,7 @@ export default function SetupPage() {
             {handoff ? (
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-3 inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white"
+                className="mt-3 inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
               >
                 查看并确认转人工
               </Link>
@@ -316,13 +316,13 @@ export default function SetupPage() {
             <div className="flex gap-2">
               <Link
                 href="/prewear"
-                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm transition-colors duration-[120ms] active:bg-surface-2"
               >
                 今晚佩戴前看卡点
               </Link>
               <Link
                 href="/"
-                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm transition-colors duration-[120ms] active:bg-surface-2"
               >
                 回首页
               </Link>

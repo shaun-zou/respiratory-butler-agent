@@ -94,19 +94,19 @@ function FallbackChoices({ nonService }: { nonService: boolean }) {
       <div className="mt-2 flex flex-wrap gap-2">
         <a
           href="#handoff-message"
-          className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3"
+          className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-700/10"
         >
           留言
         </a>
         <a
           href="#handoff-phone"
-          className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3"
+          className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-700/10"
         >
           预约回电
         </a>
         <Link
           href="/reports/visit-pack"
-          className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3"
+          className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-700/10"
         >
           查看自助材料
         </Link>
@@ -277,19 +277,19 @@ function HandoffInner() {
               <button
                 type="button"
                 onClick={() => void load()}
-                className="min-h-touch rounded-control border border-action-700 px-3 text-sm text-action-700"
+                className="min-h-touch rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
               >
                 重试
               </button>
               <Link
                 href={chatHref}
-                className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700"
+                className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
               >
                 返回对话
               </Link>
               <Link
                 href="/reports/visit-pack"
-                className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700"
+                className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
               >
                 查看自助材料
               </Link>
@@ -326,7 +326,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
-                  className="min-h-touch w-full rounded-control bg-brand-700 px-3 text-sm text-white"
+                  className="min-h-touch w-full rounded-control bg-brand-700 px-3 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
                 >
                   确认并转人工
                 </button>
@@ -356,7 +356,7 @@ function HandoffInner() {
                     <button
                       type="button"
                       onClick={() => void sendMessage(selected.id)}
-                      className="mt-1 min-h-touch rounded-control border border-watch-700/50 px-3"
+                      className="mt-1 min-h-touch rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-700/10"
                     >
                       提交留言
                     </button>
@@ -390,14 +390,14 @@ function HandoffInner() {
                     <button
                       type="button"
                       onClick={() => void sendCallback(selected.id)}
-                      className="mt-1 min-h-touch rounded-control border border-watch-700/50 px-3"
+                      className="mt-1 min-h-touch rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-700/10"
                     >
                       登记回电
                     </button>
                   </div>
                   <Link
                     href="/reports/visit-pack"
-                    className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3"
+                    className="inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 transition-colors duration-[120ms] active:bg-watch-700/10"
                   >
                     查看自助材料
                   </Link>
@@ -412,13 +412,13 @@ function HandoffInner() {
         <div className="flex flex-wrap gap-2">
           <a
             href="tel:120"
-            className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white"
+            className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white transition-colors duration-[120ms] active:opacity-80"
           >
             拨打 120
           </a>
           <Link
             href={chatHref}
-            className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
+            className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
           >
             返回对话
           </Link>
@@ -471,25 +471,25 @@ function HandoffInner() {
             <button
               type="button"
               onClick={() => void load()}
-              className="min-h-touch rounded-control border border-action-700 px-3 text-sm text-action-700"
+              className="min-h-touch rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
             >
               重试
             </button>
             <Link
               href={`/chat?sessionId=${encodeURIComponent(sessionId)}`}
-              className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
             >
               回到对话
             </Link>
             <Link
               href="/"
-              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-action-700 px-3 text-sm text-action-700"
+              className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
             >
               返回首页
             </Link>
             <Link
               href="/reports/visit-pack"
-              className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-50"
             >
               查看自助材料
             </Link>
@@ -501,21 +501,21 @@ function HandoffInner() {
         <button
           type="button"
           onClick={() => void createDraft('device_fault')}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
         >
           新建设备问题服务单
         </button>
         <button
           type="button"
           onClick={() => void createDraft('data_question')}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
         >
           新建数据问题服务单
         </button>
         <button
           type="button"
           onClick={() => void load()}
-          className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
         >
           刷新状态
         </button>
@@ -541,7 +541,7 @@ function HandoffInner() {
               onClick={() => setSelectedId(t.id)}
               className={`inline-flex min-h-touch items-center rounded-control border px-2 ${
                 t.id === selected?.id ? 'border-brand-700 text-ink-900' : 'border-line text-ink-600'
-              }`}
+              } transition-colors duration-[120ms] active:bg-surface-2`}
             >
               {t.id} · {t.topicLabel}
             </button>
@@ -590,7 +590,7 @@ function HandoffInner() {
           </dl>
 
           <details className="mt-2 text-meta text-ink-600">
-            <summary className="inline-flex min-h-touch cursor-pointer items-center">查看已带过去的信息</summary>
+            <summary className="inline-flex min-h-touch cursor-pointer items-center transition-colors duration-[120ms] active:bg-surface-2">查看已带过去的信息</summary>
             <HandoffTranscript contextSummary={selected.contextSummary} />
             <pre className="mt-1 whitespace-pre-wrap rounded-card bg-canvas p-2">
               {String(selected.contextSummary.readable ?? '暂无摘要')}
@@ -607,7 +607,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'confirm' }, '已提交，进入人工队列。')}
-                  className="min-h-touch w-full rounded-control bg-brand-700 px-3 text-sm text-white"
+                  className="min-h-touch w-full rounded-control bg-brand-700 px-3 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
                 >
                   确认并转人工
                 </button>
@@ -615,7 +615,7 @@ function HandoffInner() {
               <button
                 type="button"
                 onClick={() => void patch(selected.id, { action: 'cancel' }, '已取消。')}
-                className="mt-2 min-h-touch w-full rounded-control border border-line-strong px-3 text-sm"
+                className="mt-2 min-h-touch w-full rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
               >
                 不用
               </button>
@@ -641,7 +641,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void sendMessage(selected.id)}
-                  className="mt-1 min-h-touch rounded-control border border-line-strong px-3 text-sm"
+                  className="mt-1 min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   提交留言
                 </button>
@@ -676,7 +676,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void sendCallback(selected.id)}
-                  className="mt-1 min-h-touch rounded-control border border-line-strong px-3 text-sm"
+                  className="mt-1 min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   登记回电
                 </button>
@@ -713,7 +713,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'advance', status: 'processing' }, '坐席已接起。')}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   坐席接起
                 </button>
@@ -722,7 +722,7 @@ function HandoffInner() {
                 <button
                   type="button"
                   onClick={() => void patch(selected.id, { action: 'advance', status: 'resolved' }, '服务单已解决。')}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   标记已解决
                 </button>

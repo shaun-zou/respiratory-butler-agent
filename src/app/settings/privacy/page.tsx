@@ -81,14 +81,14 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 设置
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           隐私与授权
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           首页
         </Link>
       </header>
@@ -126,7 +126,7 @@ export default function PrivacyPage() {
                           : item.granted
                             ? 'border-good-700 text-good-700'
                             : 'border-line-strong text-ink-600'
-                      }`}
+                      } transition-colors duration-[120ms] active:bg-surface-2`}
                     >
                       {item.core ? '必需，不可关' : item.granted ? '已授权' : '已撤回'}
                     </button>
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
             </p>
             <a
               href="/api/privacy/export"
-              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm"
+              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
             >
               导出 JSON
             </a>
@@ -173,7 +173,7 @@ export default function PrivacyPage() {
               type="button"
               disabled={!confirmed || deleting}
               onClick={() => void removeAll()}
-              className="mt-2 min-h-touch w-full rounded-control bg-action-700 px-3 text-sm text-white disabled:opacity-40"
+              className="mt-2 min-h-touch w-full rounded-control bg-action-700 px-3 text-sm text-white disabled:opacity-40 transition-colors duration-[120ms] active:opacity-80"
             >
               {deleting ? '删除中…' : '注销并删除数据'}
             </button>

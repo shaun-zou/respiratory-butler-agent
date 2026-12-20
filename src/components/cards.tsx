@@ -66,7 +66,7 @@ export function SummaryCard({
         <button
           type="button"
           onClick={onPrimary}
-          className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-body-sm font-medium text-white hover:bg-brand-800"
+          className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-body-sm font-medium text-white hover:bg-brand-800 transition-colors duration-[120ms] active:bg-brand-800"
         >
           {primaryAction}
         </button>
@@ -74,7 +74,7 @@ export function SummaryCard({
           <button
             type="button"
             onClick={onTrace}
-            className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-body-sm text-ink-700"
+            className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-body-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
           >
             依据
           </button>

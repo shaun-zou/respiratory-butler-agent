@@ -78,14 +78,14 @@ export default function MorningPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           晨间摘要
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           完整报告
         </Link>
       </header>
@@ -136,7 +136,7 @@ export default function MorningPage() {
                   <Link
                     key={metric.label}
                     href={`/reports/metric?m=${metric.key}`}
-                    className="flex min-h-touch flex-col justify-center"
+                    className="flex min-h-touch flex-col justify-center transition-colors duration-[120ms] active:bg-surface-2"
                   >
                     <p
                       className={`text-display font-semibold leading-tight ${
@@ -160,7 +160,7 @@ export default function MorningPage() {
                 {/* 依据入口紧跟结论，拇指自然区可达（方案 §4.2） */}
                 <Link
                   href="/reports/trace?scope=morning"
-                  className="mt-1 inline-flex min-h-touch items-center text-meta text-ink-600 underline"
+                  className="mt-1 inline-flex min-h-touch items-center text-meta text-ink-600 underline transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   这条结论的依据{trace ? ` · ${trace.refs.length} 条可引用` : ''} ›
                 </Link>
@@ -169,7 +169,7 @@ export default function MorningPage() {
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
               <p className="mt-3 rounded-card border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 依据不完整，这条结论先不展示。
-                <Link href="/reports/trace?scope=morning" className="ml-1 inline-flex min-h-touch items-center underline">
+                <Link href="/reports/trace?scope=morning" className="ml-1 inline-flex min-h-touch items-center underline transition-colors duration-[120ms] active:bg-surface-2">
                   查看依据
                 </Link>
               </p>
@@ -195,7 +195,7 @@ export default function MorningPage() {
             {view.action ? (
               <Link
                 href={view.action.href}
-                className="mt-3 inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white"
+                className="mt-3 inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
               >
                 {view.action.label}
               </Link>
@@ -209,7 +209,7 @@ export default function MorningPage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm"
+                    className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                   >
                     {item.label}
                   </Link>
@@ -234,13 +234,13 @@ export default function MorningPage() {
           <div className="flex gap-2">
             <Link
               href="/reports"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               查看完整报告
             </Link>
             <Link
               href="/chat?q=昨晚漏气为什么高"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               继续追问
             </Link>

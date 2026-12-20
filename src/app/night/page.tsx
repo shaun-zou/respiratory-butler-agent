@@ -200,7 +200,7 @@ export default function NightPage() {
                   aria-expanded={medicalOpen}
                   aria-controls="night-medical-panel"
                   onClick={() => setMedicalOpen((v) => !v)}
-                  className="min-h-touch rounded-control border border-action-700 bg-action-50 px-4 text-sm text-action-700"
+                  className="min-h-touch rounded-control border border-action-700 bg-action-50 px-4 text-sm text-action-700 transition-colors duration-[120ms] active:bg-action-700/10"
                 >
                   {exit}
                 </button>
@@ -208,7 +208,7 @@ export default function NightPage() {
                 <a
                   key={exit}
                   href="tel:120"
-                  className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white"
+                  className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white transition-colors duration-[120ms] active:opacity-80"
                 >
                   {exit}
                 </a>
@@ -216,7 +216,7 @@ export default function NightPage() {
                 <Link
                   key={exit}
                   href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
-                  className="inline-flex min-h-touch items-center rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text"
+                  className="inline-flex min-h-touch items-center rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text transition-colors duration-[120ms] active:bg-night-line"
                 >
                   {exit}
                 </Link>
@@ -225,7 +225,7 @@ export default function NightPage() {
                   key={exit}
                   type="button"
                   onClick={rephrase}
-                  className="min-h-touch rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text"
+                  className="min-h-touch rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text transition-colors duration-[120ms] active:bg-night-line"
                 >
                   {exit}
                 </button>
@@ -239,13 +239,13 @@ export default function NightPage() {
               <div className="mt-2 flex flex-wrap gap-2">
                 <a
                   href="tel:120"
-                  className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white"
+                  className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white transition-colors duration-[120ms] active:opacity-80"
                 >
                   拨打 120
                 </a>
                 <Link
                   href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
-                  className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
+                  className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   转人工
                 </Link>
@@ -268,7 +268,7 @@ export default function NightPage() {
             setPreview(true)
             void send(lastQuestion, true)
           }}
-          className="min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text"
+          className="min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text transition-colors duration-[120ms] active:bg-night-line"
         >
           按夜间简短模式再看一遍
         </button>
@@ -281,7 +281,7 @@ export default function NightPage() {
             type="button"
             disabled={loading}
             onClick={() => void send(q)}
-            className="min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text disabled:opacity-50"
+            className="min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text disabled:opacity-50 transition-colors duration-[120ms] active:bg-night-line"
           >
             {q}
           </button>
@@ -312,7 +312,7 @@ export default function NightPage() {
         <button
           type="submit"
           disabled={loading}
-          className="min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
+          className="min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-50 transition-colors duration-[120ms] active:bg-brand-800"
         >
           {loading ? '…' : '发送'}
         </button>
@@ -321,7 +321,7 @@ export default function NightPage() {
       {/* 明确出口：夜间页没有返回，页尾固定「回到对话」，避免看似可回实际 302 */}
       <Link
         href="/chat?night=1"
-        className="inline-flex min-h-touch min-w-touch items-center justify-center self-start rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text"
+        className="inline-flex min-h-touch min-w-touch items-center justify-center self-start rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text transition-colors duration-[120ms] active:bg-night-line"
       >
         回到对话 ›
       </Link>

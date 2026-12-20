@@ -39,7 +39,7 @@ export function ConfirmCard({
             setDone('declined')
             onDecline?.()
           }}
-          className="min-h-touch rounded-control border border-line-strong px-4 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
         >
           不用
         </button>
@@ -49,7 +49,7 @@ export function ConfirmCard({
             setDone('confirmed')
             onConfirm?.()
           }}
-          className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white"
+          className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
         >
           加入
         </button>

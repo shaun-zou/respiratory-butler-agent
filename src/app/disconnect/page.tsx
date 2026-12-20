@@ -77,14 +77,14 @@ export default function DisconnectPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           昨夜摘机
           <PlaceholderBadge />
         </h1>
-        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           转人工
         </Link>
       </header>
@@ -107,7 +107,7 @@ export default function DisconnectPage() {
               onClick={() => void load(d)}
               className={`inline-flex min-h-touch items-center rounded-control border px-2 text-meta ${
                 d === night ? 'border-brand-700 text-ink-900' : 'border-line text-ink-600'
-              }`}
+              } transition-colors duration-[120ms] active:bg-surface-2`}
             >
               {d.slice(5)}
             </button>
@@ -159,7 +159,7 @@ export default function DisconnectPage() {
                   onClick={() => void choose(reason)}
                   className={`min-h-touch rounded-control border px-2 text-sm ${
                     view.reason === reason ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-700'
-                  } disabled:opacity-50`}
+                  } disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2`}
                 >
                   {DISCONNECT_REASONS[reason]}
                 </button>
@@ -180,7 +180,7 @@ export default function DisconnectPage() {
               <p>{handoff.notice}</p>
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm"
+                className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm transition-colors duration-[120ms] active:bg-watch-700/10"
               >
                 查看并确认转人工
               </Link>
@@ -190,19 +190,19 @@ export default function DisconnectPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white"
+              className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
             >
               今晚换一种方式开始
             </Link>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               找人工
             </Link>
             <Link
               href="/"
-              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               暂不需要
             </Link>

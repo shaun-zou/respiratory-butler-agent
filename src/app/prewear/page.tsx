@@ -60,7 +60,7 @@ export default function PrewearPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
@@ -69,7 +69,7 @@ export default function PrewearPage() {
         </h1>
         <Link
           href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-          className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600"
+          className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
         >
           转人工
         </Link>
@@ -108,7 +108,7 @@ export default function PrewearPage() {
                   answer?.topic === topic.topic
                     ? 'border-brand-700 text-ink-900'
                     : 'border-line-strong text-ink-700'
-                } disabled:opacity-50`}
+                } disabled:opacity-50 transition-colors duration-[120ms] active:bg-surface-2`}
               >
                 {topic.label}
               </button>
@@ -148,19 +148,19 @@ export default function PrewearPage() {
             <button
               type="button"
               onClick={() => setAnswer(null)}
-              className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white"
+              className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
             >
               照这个做
             </button>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               还是不舒服，找人工
             </Link>
             <Link
               href="/chat?q=面罩戴久了有压痕怎么办"
-              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
             >
               再问问
             </Link>
@@ -174,10 +174,10 @@ export default function PrewearPage() {
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <Link href="/using" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm">
+        <Link href="/using" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2">
           使用中纠错
         </Link>
-        <Link href="/readiness" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm">
+        <Link href="/readiness" className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2">
           睡前清单
         </Link>
       </div>

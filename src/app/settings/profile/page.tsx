@@ -83,14 +83,14 @@ export default function ProfileSettingsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           方案与画像
           <PlaceholderBadge />
         </h1>
-        <Link href="/settings/privacy" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
+        <Link href="/settings/privacy" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2">
           隐私
         </Link>
       </header>
@@ -117,7 +117,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="button"
                 onClick={() => begin(block.key)}
-                className="min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta"
+                className="min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta transition-colors duration-[120ms] active:bg-surface-2"
               >
                 修改
               </button>
@@ -125,7 +125,7 @@ export default function ProfileSettingsPage() {
                 type="button"
                 disabled={!block.previousSummary}
                 onClick={() => void submit(block.key, 'rollback')}
-                className="min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta disabled:opacity-40"
+                className="min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta disabled:opacity-40 transition-colors duration-[120ms] active:bg-surface-2"
               >
                 回滚
               </button>
@@ -177,7 +177,7 @@ export default function ProfileSettingsPage() {
                       onClick={() => setDraft({ type: key })}
                       className={`min-h-touch rounded-control border px-2 text-meta ${
                         draft.type === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
-                      }`}
+                      } transition-colors duration-[120ms] active:bg-surface-2`}
                     >
                       {GOAL_LABEL[key]}
                     </button>
@@ -215,7 +215,7 @@ export default function ProfileSettingsPage() {
                         onClick={() => setDraft({ ...draft, frequency: key })}
                         className={`min-h-touch flex-1 rounded-control border px-2 text-meta ${
                           draft.frequency === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
-                        }`}
+                        } transition-colors duration-[120ms] active:bg-surface-2`}
                       >
                         {FREQUENCY_LABEL[key]}
                       </button>
@@ -233,7 +233,7 @@ export default function ProfileSettingsPage() {
                       onClick={() => setDraft({ style: key })}
                       className={`min-h-touch flex-1 rounded-control border px-2 text-meta ${
                         draft.style === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
-                      }`}
+                      } transition-colors duration-[120ms] active:bg-surface-2`}
                     >
                       {STYLE_LABEL[key]}
                     </button>
@@ -251,14 +251,14 @@ export default function ProfileSettingsPage() {
                 <button
                   type="button"
                   onClick={() => void submit(block.key, 'update', draft)}
-                  className="min-h-touch flex-1 rounded-control bg-brand-700 text-sm text-white"
+                  className="min-h-touch flex-1 rounded-control bg-brand-700 text-sm text-white transition-colors duration-[120ms] active:bg-brand-800"
                 >
                   保存这一版
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   取消
                 </button>
