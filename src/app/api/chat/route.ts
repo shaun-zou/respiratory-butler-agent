@@ -95,6 +95,10 @@ function toSegment(
     sourceChannel: String(r.source_channel) as TelemetrySegment['sourceChannel'],
     ingestedAt: new Date(String(r.ingested_at)),
     isNap: Boolean(r.is_nap),
+    // 落库 DQ：非最新夜不解析原始样本，仍按落库结论参与 DQ 与样本晚数（P1-2 / RE-02）
+    persistedQuality: r.quality as TelemetrySegment['persistedQuality'],
+    persistedQualityReasons: (r.quality_reasons ??
+      []) as NonNullable<TelemetrySegment['persistedQualityReasons']>,
   }
 }
 

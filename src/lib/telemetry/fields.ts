@@ -56,7 +56,8 @@ export function serializeSpo2Samples(samples: Spo2Sample[] | null | undefined): 
 }
 
 /** 库内 jsonb → 原始样本；非数组或全部非法时返回 undefined */
-// P1-2（登记 RE-02）：读取侧目前逐行解析全部样本，后续按需列 / 分段读取后再优化，本轮不改。
+// P1-2（RE-02 已收口）：读取侧只对目标夜 / 最新夜解析原始样本；
+// 窗口内其余夜改用落库时持久化的 quality / quality_reasons 参与 DQ，不再全量解析。
 export function parseSpo2Samples(raw: unknown): Spo2Sample[] | undefined {
   if (!Array.isArray(raw)) return undefined
   const out: Spo2Sample[] = []
@@ -134,6 +135,12 @@ export interface TelemetrySegment {
    * 否则同一日期的补觉段会与当晚治疗夜的第 1 段撞键。
    */
   isNap?: boolean
+  /**
+   * 落库时持久化的夜级 DQ（同一夜的段共用）。读取侧不加载 spo2_samples 时，
+   * 用它保留样本级解析失败等结论（P1-2 / RE-02）。
+   */
+  persistedQuality?: 'A' | 'B' | 'C' | 'D'
+  persistedQualityReasons?: Array<{ code: string; detail: string }>
 }
 
 /**

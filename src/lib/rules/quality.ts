@@ -30,6 +30,8 @@ export type QualityReasonCode =
   | 'INVALID_TIME_RANGE'
   | 'LOW_COMPLETENESS'
   | 'VALUE_INCONSISTENT'
+  /** 落库时已定级（读取侧未加载原始样本时沿用，P1-2 / RE-02） */
+  | 'PERSISTED_QUALITY'
 
 export interface QualityReason {
   code: QualityReasonCode
@@ -59,6 +61,23 @@ function isMissing(v: unknown): boolean {
 
 function isNumeric(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
+}
+
+/** 规则 0：沿用落库时持久化的夜级 DQ（不重算、不重新解析原始样本） */
+function checkPersistedQuality(segments: TelemetrySegment[]): QualityReason[] {
+  const out: QualityReason[] = []
+  for (const s of segments) {
+    const persisted = s.persistedQuality
+    if (persisted !== 'C' && persisted !== 'D') continue
+    const codes = (s.persistedQualityReasons ?? []).map((r) => r.code)
+    const suffix = codes.length > 0 ? `（${[...new Set(codes)].join('、')}）` : ''
+    out.push({
+      code: 'PERSISTED_QUALITY',
+      severity: persisted,
+      detail: `段 ${s.segmentNo} 落库 DQ 为 ${persisted}${suffix}`,
+    })
+  }
+  return out
 }
 
 /** 规则 1：段时序非法（end <= start）→ D */
@@ -230,6 +249,7 @@ function checkEmpty(segments: TelemetrySegment[]): QualityReason[] {
 export function assessQuality(segments: TelemetrySegment[]): QualityAssessment {
   const reasons: QualityReason[] = [
     ...checkEmpty(segments),
+    ...checkPersistedQuality(segments),
     ...checkTimeRange(segments),
     ...checkParseError(segments),
     ...checkClockDrift(segments),

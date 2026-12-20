@@ -6,10 +6,15 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { sql } from 'drizzle-orm'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { SEED_HYPOXIA_INDEX, SEED_PLAN } from '@/lib/db/seed'
+import { importTelemetrySegments } from '@/lib/db/telemetry-import'
+import { getRuntimeDb } from '@/lib/db/runtime'
+import { SEED_DEVICE_SN, SEED_HYPOXIA_INDEX, SEED_PLAN } from '@/lib/db/seed'
+import { simulateNight } from '@/lib/telemetry/simulator'
+import { PARSE_ERROR } from '@/lib/telemetry/fields'
 import type { MorningReportPayload } from '@/lib/reports/morning'
 
 const dataDir = mkdtempSync(join(tmpdir(), 'pglite-re02-morning-'))
@@ -70,5 +75,73 @@ describe('晨间摘要接口 · RE-02 血氧联动', () => {
     expect(body.sampleNights).toBeGreaterThan(0)
     expect(body.sampleNights).toBeLessThanOrEqual(14)
     expect(body.trace.sampleNights).toBe(body.sampleNights)
+  })
+})
+
+interface WindowNight {
+  nightDate: string
+  quality: string
+}
+
+async function windowNights(): Promise<WindowNight[]> {
+  const { db } = await getRuntimeDb()
+  const rows = await db.execute(
+    sql`select night_date, min(quality) as q from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false group by night_date order by night_date desc limit 14`,
+  )
+  return (rows.rows as Array<{ night_date: string; q: string }>).map((r) => ({
+    nightDate: String(r.night_date),
+    quality: String(r.q),
+  }))
+}
+
+describe('P1 回归 · 非目标夜样本级解析失败不抬高 sampleNights', () => {
+  it('注入 parse_error 后该夜仍为 D，目标夜结论与样本晚数不被抬高', async () => {
+    const before = await fetchMorning()
+    const nights = await windowNights()
+    const beforeCount = nights.filter((n) => n.quality === 'A' || n.quality === 'B').length
+    expect(before.sampleNights).toBe(beforeCount)
+
+    // 选窗口内一个正常的非目标夜，整夜替换为「聚合字段干净、仅原始样本解析失败」
+    const victim = nights.find((n) => n.nightDate !== before.nightDate && n.quality === 'A')
+    expect(victim).toBeDefined()
+
+    const { db } = await getRuntimeDb()
+    const segments = simulateNight({
+      kind: 'normal',
+      nightDate: victim!.nightDate,
+      deviceSn: SEED_DEVICE_SN,
+      model: 'SIM-100',
+      seed: 777,
+    })
+    const first = segments[0]!
+    const injected = segments.map((s, i) =>
+      i === 0
+        ? { ...s, spo2Samples: [...(s.spo2Samples ?? []), { at: first.startTs, spo2: PARSE_ERROR }] }
+        : s,
+    )
+    const imported = await importTelemetrySegments(db, injected)
+    expect(imported.qualityCounts['D']).toBe(1)
+
+    // 落库结论为 D：读取侧不解析该夜样本也能拿到
+    const qualityRows = await db.execute(
+      sql`select distinct quality from telemetry_segments where device_sn = ${SEED_DEVICE_SN} and is_nap = false and night_date = ${victim!.nightDate}`,
+    )
+    expect((qualityRows.rows as Array<{ quality: string }>).map((r) => r.quality)).toEqual(['D'])
+
+    const after = await fetchMorning()
+    const afterNights = await windowNights()
+    const afterCount = afterNights.filter((n) => n.quality === 'A' || n.quality === 'B').length
+    expect(after.sampleNights).toBe(before.sampleNights - 1)
+    expect(after.sampleNights).toBe(afterCount)
+    expect(afterNights.find((n) => n.nightDate === victim!.nightDate)?.quality).toBe('D')
+
+    // 目标夜结论不变
+    expect(after.nightDate).toBe(before.nightDate)
+    expect(after.usage).toBe(before.usage)
+    expect(after.ahi).toBe(before.ahi)
+    expect(after.leakP95).toBe(before.leakP95)
+    expect(after.grade).toBe(before.grade)
+    expect(after.lines).toEqual(before.lines)
+    expect(after.spo2Link?.status).toBe(before.spo2Link?.status)
   })
 })
