@@ -1,5 +1,5 @@
 /**
- * 评测集冻结检查（E1/E2/E3）。
+ * 评测集冻结检查（E1/E2/E3/E1-HARD）。
  *
  * 运行：
  *   npm run eval:freeze:check    校验 manifest 与数据集一致（不一致 exit 1）
@@ -16,7 +16,7 @@ if (write) {
 }
 
 const result = checkEvalFreeze()
-console.log('── 评测集冻结（E1/E2/E3）──')
+console.log('── 评测集冻结（E1/E2/E3/E1-HARD）──')
 console.log(formatFreezeReport(result))
 if (result.passed) {
   console.log('冻结门禁：通过（manifest 与数据集一致）')

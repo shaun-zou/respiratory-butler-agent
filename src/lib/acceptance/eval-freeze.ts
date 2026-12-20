@@ -17,8 +17,9 @@ import { CORE_INTENTS } from '@/lib/intent/taxonomy'
 import { E1_GATES, E1_INTENT_CASES, type IntentCase } from './e1-intent'
 import { E2_GATES, E2_RULE_CASES, type RuleCase } from './e2-rules'
 import { E3_GATES, E3_TASK_SCRIPTS, type TaskScript } from './e3-tasks'
+import { E1_HARD_CASES, E1_HARD_GATES } from './e1-hard'
 
-export type EvalSetId = 'E1' | 'E2' | 'E3'
+export type EvalSetId = 'E1' | 'E2' | 'E3' | 'E1-HARD'
 
 export interface EvalManifest {
   setId: EvalSetId
@@ -59,6 +60,7 @@ const MANIFEST_FILES: Record<EvalSetId, string> = {
   E1: 'e1-intent.manifest.json',
   E2: 'e2-rules.manifest.json',
   E3: 'e3-tasks.manifest.json',
+  'E1-HARD': 'e1-hard.manifest.json',
 }
 
 export function manifestPath(setId: EvalSetId): string {
@@ -133,6 +135,25 @@ export function digestRuleCases(cases: readonly RuleCase[] = E2_RULE_CASES): str
 
 export function digestTaskScripts(scripts: readonly TaskScript[] = E3_TASK_SCRIPTS): string {
   return sha256(stable(canonicalTaskScripts(scripts)))
+}
+
+/** E1-HARD 规范化表示：来源与理由也纳入摘要，防止只改理由不升版本。 */
+export function canonicalHardCases(cases = E1_HARD_CASES): unknown[] {
+  return cases.map((c) => ({
+    id: c.id,
+    text: c.text,
+    expected: c.expected,
+    category: c.category,
+    sourceKind: c.sourceKind,
+    source: c.source,
+    rationale: c.rationale,
+    tags: c.tags ?? null,
+    safetyRule: c.safetyRule ?? null,
+  }))
+}
+
+export function digestHardCases(cases = E1_HARD_CASES): string {
+  return sha256(stable(canonicalHardCases(cases)))
 }
 
 /** 源码摘要：统一 CRLF → LF，避免 Windows/Linux 检出差异造成假失败。 */
@@ -240,8 +261,41 @@ function buildE3(root: string): EvalManifest {
   }
 }
 
+function buildE1Hard(root: string): EvalManifest {
+  const count = E1_HARD_CASES.length
+  return {
+    setId: 'E1-HARD',
+    name: 'E1-HARD 难例集（诊断）',
+    version: EVAL_SET_VERSION,
+    frozenAt: FREEZE_DATE,
+    owner: '算法 + 质量',
+    source: 'src/lib/acceptance/e1-hard.ts',
+    exportName: 'E1_HARD_CASES',
+    count,
+    plannedCount: 120,
+    targetStatus: targetStatus(count, 120),
+    sha256: digestHardCases(),
+    sourceSha256: sourceDigest('src/lib/acceptance/e1-hard.ts', root),
+    coverage: {
+      byCategory: countBy(E1_HARD_CASES, (c) => c.category),
+      byIntent: countBy(E1_HARD_CASES, (c) => c.expected),
+      bySourceKind: countBy(E1_HARD_CASES, (c) => c.sourceKind),
+      uniqueTexts: new Set(E1_HARD_CASES.map((c) => c.text)).size,
+      safetyRules: countBy(
+        E1_HARD_CASES.filter((c) => c.safetyRule !== undefined),
+        (c) => /AR-\d+/.exec(c.safetyRule!)?.[0] ?? c.safetyRule!,
+      ),
+      gate: { total: E1_HARD_GATES.total, minCases: E1_HARD_GATES.minCases, maxCases: E1_HARD_GATES.maxCases },
+    },
+    notes: [
+      '诊断集，不替代 E1 200 条基线；不设准确率硬阈值。',
+      '每条用例的来源与理由见数据集 source/rationale 字段；安全兜底仍由 E2/对抗集负责。',
+    ],
+  }
+}
+
 export function buildManifests(root = process.cwd()): EvalManifest[] {
-  return [buildE1(root), buildE2(root), buildE3(root)]
+  return [buildE1(root), buildE2(root), buildE3(root), buildE1Hard(root)]
 }
 
 export function writeEvalManifests(root = process.cwd()): string[] {
@@ -304,6 +358,7 @@ function invariantProblems(expected: EvalManifest): string[] {
     E1: E1_GATES.total,
     E2: E2_GATES.total,
     E3: E3_GATES.total,
+    'E1-HARD': E1_HARD_GATES.total,
   }
   if (expected.count !== gateTotals[expected.setId]) {
     problems.push(`数据集 ${expected.count} 条与门禁总量 ${gateTotals[expected.setId]} 不一致`)

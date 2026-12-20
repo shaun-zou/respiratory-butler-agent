@@ -5,11 +5,13 @@ import { describe, expect, it } from 'vitest'
 import { E1_GATES, E1_INTENT_CASES } from '@/lib/acceptance/e1-intent'
 import { E2_GATES, E2_RULE_CASES } from '@/lib/acceptance/e2-rules'
 import { E3_GATES, E3_TASK_SCRIPTS } from '@/lib/acceptance/e3-tasks'
+import { E1_HARD_CASES, E1_HARD_GATES } from '@/lib/acceptance/e1-hard'
 import {
   EVAL_SET_VERSION,
   FREEZE_DATE,
   buildManifests,
   checkEvalFreeze,
+  digestHardCases,
   digestIntentCases,
   digestRuleCases,
   digestTaskScripts,
@@ -17,11 +19,11 @@ import {
   type EvalManifest,
 } from '@/lib/acceptance/eval-freeze'
 
-function loadManifest(setId: 'E1' | 'E2' | 'E3'): EvalManifest {
+function loadManifest(setId: 'E1' | 'E2' | 'E3' | 'E1-HARD'): EvalManifest {
   return JSON.parse(readFileSync(manifestPath(setId), 'utf8')) as EvalManifest
 }
 
-describe('E1/E2/E3 评测集冻结', () => {
+describe('E1/E2/E3/E1-HARD 评测集冻结', () => {
   it('manifest 与当前数据集一致，冻结门禁通过', () => {
     const result = checkEvalFreeze()
     expect(result.problems).toEqual([])
@@ -29,11 +31,12 @@ describe('E1/E2/E3 评测集冻结', () => {
       ['E1', true],
       ['E2', true],
       ['E3', true],
+      ['E1-HARD', true],
     ])
     expect(result.passed).toBe(true)
   })
 
-  it.each(['E1', 'E2', 'E3'] as const)('%s manifest 元信息完整', (setId) => {
+  it.each(['E1', 'E2', 'E3', 'E1-HARD'] as const)('%s manifest 元信息完整', (setId) => {
     const manifest = loadManifest(setId)
     expect(manifest.version).toBe(EVAL_SET_VERSION)
     expect(manifest.frozenAt).toBe(FREEZE_DATE)
@@ -80,6 +83,26 @@ describe('E1/E2/E3 评测集冻结', () => {
     expect(Object.keys(byScenario).sort()).toEqual(['AA-1', 'AA-2', 'AA-3', 'AA-4', 'AA-5', 'AA-6', 'AA-7', '组合'])
     expect(byScenario['组合']).toBe(2)
   })
+
+  it('E1-HARD 冻结 120 条诊断难例，8 类覆盖齐全', () => {
+    const manifest = loadManifest('E1-HARD')
+    expect(E1_HARD_CASES).toHaveLength(E1_HARD_GATES.total)
+    expect(manifest.count).toBe(120)
+    expect(manifest.sha256).toBe(digestHardCases())
+    expect(manifest.coverage.uniqueTexts).toBe(120)
+    const byCategory = manifest.coverage.byCategory as Record<string, number>
+    expect(Object.keys(byCategory).sort()).toEqual([
+      'boundary_noise',
+      'cohort',
+      'colloquial',
+      'hard_negative',
+      'multi_intent',
+      'regression',
+      'safety_near',
+      'slot_negation',
+    ])
+    expect(manifest.coverage.gate).toMatchObject({ minCases: 100, maxCases: 200 })
+  })
 })
 
 describe('评测集变化必须触发冻结失败', () => {
@@ -102,15 +125,22 @@ describe('评测集变化必须触发冻结失败', () => {
     expect(digestTaskScripts([...E3_TASK_SCRIPTS, extra])).not.toBe(base)
   })
 
+  it('改写一条 E1-HARD 用例的理由也会改变数据集 SHA-256', () => {
+    const base = digestHardCases()
+    const changed = [...E1_HARD_CASES]
+    changed[0] = { ...changed[0]!, rationale: `${changed[0]!.rationale}（改）` }
+    expect(digestHardCases(changed)).not.toBe(base)
+  })
+
   it('数据集源文件改了但 manifest 未更新时，check 失败', () => {
     const root = mkdtempSync(join(tmpdir(), 'eval-freeze-source-'))
     try {
       mkdirSync(join(root, 'tests/fixtures/eval'), { recursive: true })
       mkdirSync(join(root, 'src/lib/acceptance'), { recursive: true })
-      for (const setId of ['E1', 'E2', 'E3'] as const) {
+      for (const setId of ['E1', 'E2', 'E3', 'E1-HARD'] as const) {
         cpSync(manifestPath(setId), join(root, manifestPath(setId)))
       }
-      for (const file of ['e1-intent.ts', 'e2-rules.ts', 'e3-tasks.ts']) {
+      for (const file of ['e1-intent.ts', 'e2-rules.ts', 'e3-tasks.ts', 'e1-hard.ts']) {
         cpSync(join('src/lib/acceptance', file), join(root, 'src/lib/acceptance', file))
       }
       appendFileSync(join(root, 'src/lib/acceptance/e1-intent.ts'), '\n// 模拟未同步的改动\n')
@@ -131,7 +161,7 @@ describe('评测集变化必须触发冻结失败', () => {
       mkdirSync(join(root, 'tests/fixtures/eval'), { recursive: true })
       mkdirSync(join(root, 'src/lib'), { recursive: true })
       cpSync('src/lib/acceptance', join(root, 'src/lib/acceptance'), { recursive: true })
-      for (const setId of ['E1', 'E2', 'E3'] as const) {
+      for (const setId of ['E1', 'E2', 'E3', 'E1-HARD'] as const) {
         cpSync(manifestPath(setId), join(root, manifestPath(setId)))
       }
       const path = join(root, manifestPath('E2'))

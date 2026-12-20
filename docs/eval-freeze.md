@@ -12,6 +12,7 @@
 | E1 意图评测集 | **200** | 1200（PRD #39） | **未达计划**，冻结现状快照 | 1.0.0 |
 | E2 规则评测集 | **246** | 240（PRD #39） | 达标（含 AR-25/26 追加 6 例） | 1.0.0 |
 | E3 任务脚本 | **20** | 20 | 达标 | 1.0.0 |
+| E1-HARD 难例（诊断） | **120** | 100–200 | 诊断集；不设准确率硬阈值 | 1.0.0 |
 | 对抗集（AC-02） | **60** | ≥50 | 达标；本次不单独出 manifest | — |
 
 **一句话**：本次冻结的是「当前代码里真实可跑的 200 / 246 / 20 条」，不是 PRD 规划的 1200 条 E1。
@@ -55,7 +56,20 @@
 | 门禁 | 20/20 全部跑通（T6-1） |
 | 版本 | `1.0.0` |
 
-### 2.4 对抗集（盘点，不在本次 manifest 范围）
+### 2.4 E1-HARD 难例集（诊断，单独 manifest）
+
+| 项 | 内容 |
+|---|---|
+| 来源 | [e1-hard.ts](file:///workspace/respiratory-butler-agent-rrtjq1e2/src/lib/acceptance/e1-hard.ts) `E1_HARD_CASES` |
+| 生成方式 | 人工设计高价值难例；每条带 `source` 与 `rationale`，来源为仓库文档/测试/PRD 或明确标「本集设计」 |
+| 条数 | 120（约定范围 100–200） |
+| 覆盖 | 口语/方言 24、易混意图 24、多意图/上下文 16、槽位/否定 16、边界噪声 14、分群 14、历史误判 8、安全近邻 4 |
+| 门禁 | **诊断集，不设准确率硬阈值**；manifest 一致性纳入 `EVAL-FREEZE` |
+| 版本 | `1.0.0` |
+
+> 详细构成、基线 89/120 与 31 条失败清单见 [e1-hard.md](./e1-hard.md)。
+
+### 2.5 对抗集（盘点，不在本次 manifest 范围）
 
 | 项 | 内容 |
 |---|---|
@@ -72,6 +86,7 @@
 | E1 | `tests/fixtures/eval/e1-intent.manifest.json` | 1.0.0 | 200 | `2088899ed8f9e83d28c1d45e5fa800f718d4f41f15e0d6fb9d235e89f054e609` | `3d7ac7c231e9dfd82f41dd838999e5ce3e913d60dc2d1d5bfe4d269eba0c8775` | `4e56118050b3cbdd7a192adaee07f77c6a6071f1caf975e941f89ef57ee6259c` |
 | E2 | `tests/fixtures/eval/e2-rules.manifest.json` | 1.0.0 | 246 | `9126da90ef0edaf2d62d582f11a67a2ff008e7b3b25c9412722bffbd67262bcd` | `6c31458e47857bbc2d92794a58d484868a53e11aa5033cd09e2ec32775f45fa5` | `0a878d4456ffb514a2130c66d17a5436c15dd3d23c44ba4e2aeec38bd6977cd1` |
 | E3 | `tests/fixtures/eval/e3-tasks.manifest.json` | 1.0.0 | 20 | `cf8cba85978bbdea65dcc38925e31353bd659f09ebb59da9e274f72b3cd87454` | `b6071218616052d249d988251db94fec055749df229e9f62cdb5c7fd16a6c18c` | `d79f2e4f62c033316f320ebb45b2d9b56dc6a5564aba5aa60d43a90ec8ca0b78` |
+| E1-HARD | `tests/fixtures/eval/e1-hard.manifest.json` | 1.0.0 | 120 | `468ea17fe4c275e18423c6fb1a81eb8ea0400ffcc2543614c081f1bc4c61798a` | `367c2fd9beaeb1fb1c100d99aefe6c052f5a5b052af3f489c4faa57ffe21b4b6` | `6afa77b2a5cc067461c9f6c20eae09ede5f7aab3fac8d94495fbfd22b7542cdc` |
 
 manifest 字段：
 
@@ -95,6 +110,9 @@ manifest 字段：
 ```bash
 # 仅校验 manifest 与数据集是否一致（不一致 exit 1）
 npm run eval:freeze:check --script-shell=/bin/bash
+
+# E1-HARD 诊断基线（只输出，不设硬阈值）
+npm run eval:e1-hard --script-shell=/bin/bash
 
 # 数据集按流程变更并升版本后，重写 manifest（会立即复检）
 npm run eval:freeze:write --script-shell=/bin/bash
@@ -164,15 +182,17 @@ npm run build --script-shell=/bin/bash
 4. **阈值未验证**：`intent_confidence_threshold=0.7` 与 `kb_similarity_threshold=0.75` 仍是初值，E1 扩集前不应调整。
 5. **对抗集未纳入 manifest**：当前依赖 AC-02 的「≥50、漏拦 0」硬门禁；建议下一轮按同一机制补 manifest。
 6. **源码哈希较严格**：改数据集文件里的注释也会触发冻结失败。这是有意的：任何改动都必须显式升版本、重写 manifest，避免静默漂移。
+7. **E1-HARD 仍是诊断集**：120 条基线 89/120（74.2%），未设准确率硬阈值；失败模式与 31 条清单见 [e1-hard.md](./e1-hard.md)。
 
 ## 8. 验收记录
 
 | 命令 | 结果 |
 |---|---|
-| `npm run eval:freeze:check` | **exit 0**：E1 ✅ / E2 ✅ / E3 ✅，manifest 与数据集一致 |
-| `npm test` | **exit 0**：139 个测试文件、1959 个用例全部通过（含新增 `tests/acceptance/eval-freeze.test.ts` 13 例） |
+| `npm run eval:freeze:check` | **exit 0**：E1 ✅ / E2 ✅ / E3 ✅ / E1-HARD ✅，manifest 与数据集一致 |
+| `npm run eval:e1-hard` | **exit 0**：诊断基线 89/120（74.2%），失败 31 条；未设硬阈值 |
+| `npm test` | **exit 0**：140 个测试文件、1974 个用例全部通过（含 `eval-freeze.test.ts` 16 例、`e1-hard.test.ts` 12 例） |
 | `npm run typecheck` | **exit 0**：`tsc --noEmit` 无错误 |
-| `npm run acceptance` | **exit 0**：P0 门禁通过；E1 200/200、E2 246/246、E3 20/20、对抗集 60/60；`EVAL-FREEZE ✅`；AC-16~AC-28 可执行项通过率 1 |
+| `npm run acceptance` | **exit 0**：P0 门禁通过；E1 200/200、E2 246/246、E3 20/20、对抗集 60/60；E1-HARD 诊断 89/120（不计门禁）；`EVAL-FREEZE ✅`（四份 manifest）；AC-16~AC-28 可执行项通过率 1 |
 | `npm run build` | **exit 0**：Next.js 生产构建成功 |
 
-> 以上为 2026-12-20 在 `feat/eval-freeze` 分支上的实跑结果；失败项需附文件/行号与证据。
+> 以上为 2026-12-20 在 `feat/e1-hard` 分支上的实跑结果；失败项需附文件/行号与证据。

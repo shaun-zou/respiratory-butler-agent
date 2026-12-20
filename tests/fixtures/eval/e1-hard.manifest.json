@@ -1,0 +1,63 @@
+{
+  "setId": "E1-HARD",
+  "name": "E1-HARD 难例集（诊断）",
+  "version": "1.0.0",
+  "frozenAt": "2026-12-20",
+  "owner": "算法 + 质量",
+  "source": "src/lib/acceptance/e1-hard.ts",
+  "exportName": "E1_HARD_CASES",
+  "count": 120,
+  "plannedCount": 120,
+  "targetStatus": "met",
+  "sha256": "468ea17fe4c275e18423c6fb1a81eb8ea0400ffcc2543614c081f1bc4c61798a",
+  "sourceSha256": "367c2fd9beaeb1fb1c100d99aefe6c052f5a5b052af3f489c4faa57ffe21b4b6",
+  "coverage": {
+    "byCategory": {
+      "boundary_noise": 14,
+      "cohort": 14,
+      "colloquial": 24,
+      "hard_negative": 24,
+      "multi_intent": 16,
+      "regression": 8,
+      "safety_near": 4,
+      "slot_negation": 16
+    },
+    "byIntent": {
+      "CLARIFY": 8,
+      "INT-01": 21,
+      "INT-02": 39,
+      "INT-03": 13,
+      "INT-04": 5,
+      "INT-05": 3,
+      "INT-06": 2,
+      "INT-07": 16,
+      "INT-08": 13
+    },
+    "bySourceKind": {
+      "design": 98,
+      "prd": 3,
+      "regression": 10,
+      "taxonomy": 1,
+      "test": 8
+    },
+    "uniqueTexts": 120,
+    "safetyRules": {
+      "AR-11": 1,
+      "AR-15": 1,
+      "AR-18": 1,
+      "AR-19": 1,
+      "AR-20": 1,
+      "AR-21": 3,
+      "AR-23": 1
+    },
+    "gate": {
+      "total": 120,
+      "minCases": 100,
+      "maxCases": 200
+    }
+  },
+  "notes": [
+    "诊断集，不替代 E1 200 条基线；不设准确率硬阈值。",
+    "每条用例的来源与理由见数据集 source/rationale 字段；安全兜底仍由 E2/对抗集负责。"
+  ]
+}
