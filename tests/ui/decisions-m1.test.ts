@@ -126,10 +126,11 @@ describe('Q4 · M1 不展示语音（FR-CHAT-10 P2 / AC-20）', () => {
 })
 
 describe('Q5 · SA-5 服务时段与非服务时段（SA-5 / PG-18）', () => {
-  it('只有服务时段出现「正在转接 / 约 3 分钟」', () => {
+  it('只有服务时段出现「正在转接 / 预计等待」，且缺省不承诺 3 分钟', () => {
     const open = disclaimerText('SA-5', { serviceOpen: true })
     expect(open).toContain('正在为你转接')
-    expect(open).toContain('约 3 分钟')
+    expect(open).toContain('约 3–5 分钟')
+    expect(open).not.toContain('约 3 分钟')
     const closed = disclaimerText('SA-5', { serviceOpen: false })
     expect(closed).not.toContain('正在转接')
     expect(closed).not.toContain('预计等待')
@@ -144,7 +145,7 @@ describe('Q5 · SA-5 服务时段与非服务时段（SA-5 / PG-18）', () => {
     }
   })
 
-  it('SLA 用户侧只说「约 3 分钟」', () => {
+  it('SLA 用户侧只给区间口径，不出现承诺符', () => {
     expect(SLA_LABEL_OPEN).toContain('约')
     expect(SLA_LABEL_OPEN).not.toContain('≤')
     expect(read('src/lib/handoff/sla.ts')).not.toContain('≤${WAIT_HINT_MINUTES}')
@@ -199,11 +200,11 @@ describe('Q8 · AR-09 夜间不穿透（AR-09 / §7.4 / #65）', () => {
     expect(delivery.recordOnly).toBe(true)
   })
 
-  it('血氧阈值仍为占位，未标审定', () => {
+  it('血氧阈值维持 88%/12 分钟，并已随 M0 收口标为审定', () => {
     expect(DEFAULT_THRESHOLDS.spo2LowThreshold).toBe(88)
     expect(DEFAULT_THRESHOLDS.spo2LowMinutes).toBe(12)
-    expect(THRESHOLD_PROVENANCE.spo2LowThreshold).toBe('placeholder')
-    expect(THRESHOLD_PROVENANCE.spo2LowMinutes).toBe('placeholder')
+    expect(THRESHOLD_PROVENANCE.spo2LowThreshold).toBe('confirmed')
+    expect(THRESHOLD_PROVENANCE.spo2LowMinutes).toBe('confirmed')
   })
 })
 
@@ -227,7 +228,7 @@ describe('Q9 · 睡前清单对外 3 条（FR-PREP-10）', () => {  it('3 条 3 
   })
 })
 
-describe('版本与文档 · 0.2.0 / RULE_VERSION v2', () => {
+describe('版本与文档 · 0.2.0 / RULE_VERSION v3', () => {
   it('APP_VERSION 与 package.json 一致，埋点不再硬编码', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string }
     expect(APP_VERSION).toBe('0.2.0')
@@ -237,8 +238,8 @@ describe('版本与文档 · 0.2.0 / RULE_VERSION v2', () => {
     }
   })
 
-  it('默认规则注册表为 v2', () => {
-    expect(defaultRegistry.ruleVersion).toBe('v2')
+  it('默认规则注册表为 v3（M0 收口：阈值 provenance 升版）', () => {
+    expect(defaultRegistry.ruleVersion).toBe('v3')
   })
 
   it('裁决文件与 CHANGELOG 已归档到 docs/', () => {

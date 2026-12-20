@@ -8,6 +8,7 @@
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { TIER_MIN_DISCLAIMERS } from '@/lib/guard/tier'
 import { SERVICE_HOURS_LABEL } from '@/lib/handoff/service-window'
+import { REPLY_SLA_HOURS, waitHintText } from '@/lib/handoff/sla'
 
 export interface DisclaimerContext {
   /** SA-2 变量；变量名与 AR-04 模板一致（PRD V1.2 变量字典 {last_update}） */
@@ -16,8 +17,12 @@ export interface DisclaimerContext {
   last_update?: string
   /** 旧字段名，仅兼容既有调用；新代码一律用 last_update */
   lastUpdate?: string
-  /** SA-5 变量（占位：3 分钟 / 24 小时，待运营确认） */
-  waitMin?: number
+  /**
+   * SA-5 等待口径，由 `waitHintText(p50)` 生成。
+   * 缺省用保守区间「约 3–5 分钟」——P50 不可得时不得对外承诺「约 3 分钟」。
+   */
+  waitHint?: string
+  /** SA-5 留言回复时限（小时）；缺省用台账确认值 24 */
   replyHour?: number
   /**
    * 是否处于人工服务时段（Q5：只有服务时段才出现「正在转接 / 预计等待」）。
@@ -26,6 +31,17 @@ export interface DisclaimerContext {
   serviceOpen?: boolean
   /** 短版：夜间极简时段 / 弱网 / 降级 */
   short?: boolean
+}
+
+/**
+ * SA-5 两个变量的唯一取值处：不在文案里写死数字，也不做 `?? 3` / `?? 24` 隐式兜底。
+ * wait_hint_minutes / reply_sla_hours 均为台账已确认项（见 src/lib/placeholder.ts）。
+ */
+function sa5Vars(c: DisclaimerContext): { waitHint: string; replyHour: number } {
+  return {
+    waitHint: c.waitHint ?? waitHintText(null),
+    replyHour: c.replyHour ?? REPLY_SLA_HOURS,
+  }
 }
 
 export const DISCLAIMER_IDS: readonly DisclaimerId[] = ['SA-1', 'SA-2', 'SA-3', 'SA-4', 'SA-5', 'SA-6']
@@ -39,10 +55,12 @@ const FULL: Record<DisclaimerId, (c: DisclaimerContext) => string> = {
     '以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。',
   'SA-4': () =>
     '这属于医疗判断范围，我不能给出结论或数值建议。可以帮你整理材料，或转接服务商、医生。',
-  'SA-5': (c) =>
-    c.serviceOpen === false
-      ? `这个问题需要人工协助。当前为非服务时段（${SERVICE_HOURS_LABEL}），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 ${c.replyHour ?? 24} 小时。`
-      : `这个问题需要人工协助，正在为你转接，预计等待约 ${c.waitMin ?? 3} 分钟；也可以留言，我们 ${c.replyHour ?? 24} 小时内回复。`,
+  'SA-5': (c) => {
+    const { waitHint, replyHour } = sa5Vars(c)
+    return c.serviceOpen === false
+      ? `这个问题需要人工协助。当前为非服务时段（${SERVICE_HOURS_LABEL}），可先留言或预约回电，我们会在下一个服务时段回复，最长不超过 ${replyHour} 小时。`
+      : `这个问题需要人工协助，正在为你转接，预计等待${waitHint}；也可以留言，我们 ${replyHour} 小时内回复。`
+  },
   'SA-6': () => '请立即联系 120 或就近急诊，不要等待。',
 }
 

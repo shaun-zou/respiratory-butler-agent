@@ -176,7 +176,7 @@ describe('ThresholdRegistry · 规则版本', () => {
     const r = new ThresholdRegistry()
     const ph = r.placeholders()
     expect(ph.length).toBeGreaterThan(0)
-    expect(ph).toContain('spo2LowThreshold')
+    expect(ph).toContain('highAhiAbsolute')
     expect(ph).not.toContain('eventCooldownMinutes')
   })
 

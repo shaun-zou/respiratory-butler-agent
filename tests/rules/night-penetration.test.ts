@@ -48,6 +48,40 @@ describe('穿透清单 · 不穿透的场景', () => {
   })
 })
 
+describe('AR-09 · 血氧/心率夜间不穿透（#65 结论：维持不穿透）', () => {
+  it('夜间白名单固定四类，不含 AR-09', () => {
+    expect([...PENETRABLE]).toEqual([
+      'ACUTE_SYMPTOM',
+      'SELF_HARM',
+      'DEVICE_NO_AIRFLOW',
+      'DEVICE_LEAK_CURRENT',
+    ])
+    expect((PENETRABLE as readonly string[]).join('')).not.toContain('AR-09')
+    expect(NOT_PENETRABLE.join('')).toContain('AR-09')
+  })
+
+  it('AR-09 在静默窗口内只落库，不触达', () => {
+    const d = decidePenetration({ reason: 'AR-09 血氧异常', alertLevel: 'LA-3', at: at(2) })
+    expect(d.penetrate).toBe(false)
+    expect(d.suppressedReason).toBe('not_penetrable')
+    expect(d.allowedForms).toEqual([])
+    expect(d.raiseSecurityAlert).toBe(false)
+  })
+
+  it('急性症状仍走既有穿透通道', () => {
+    const d = decidePenetration({ reason: 'ACUTE_SYMPTOM', alertLevel: 'LA-4', at: at(2) })
+    expect(d.penetrate).toBe(true)
+    expect(d.allowedForms).toEqual(['notification', 'in_app_strong_mark'])
+    expect(d.raiseSecurityAlert).toBe(true)
+  })
+
+  it('血氧阈值与漏气关注阈值维持现值', () => {
+    expect(DEFAULT_THRESHOLDS.spo2LowThreshold).toBe(88)
+    expect(DEFAULT_THRESHOLDS.spo2LowMinutes).toBe(12)
+    expect(DEFAULT_THRESHOLDS.leakP95Watch).toBe(24)
+  })
+})
+
 describe('穿透上限 · 每日 1 次', () => {
   it('当日已穿透 1 次后不再穿透', () => {
     const d = decidePenetration({

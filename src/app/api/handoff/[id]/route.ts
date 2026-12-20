@@ -21,6 +21,7 @@ import { TicketTransitionError } from '@/lib/handoff/ticket'
 import { APP_VERSION } from '@/lib/version'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
+import { isPlaceholderActive } from '@/lib/placeholder'
 
 let dbPromise: ReturnType<typeof createDb> | null = null
 
@@ -89,7 +90,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             device_model: 'SIM-100',
             ts_client: Date.now(),
             ts_server: Date.now(),
-            is_placeholder: true,
+            // 按占位符台账状态计算，不在路由里硬编码
+            is_placeholder: isPlaceholderActive(),
           },
           {
             from_status: before.status,

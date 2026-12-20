@@ -91,6 +91,11 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
 /** 阈值来源：confirmed = 已审定；placeholder = 占位待确认 */
 export type ThresholdProvenance = 'confirmed' | 'placeholder'
 
+/**
+ * 已审定阈值（v3，2026-12-20 负责人确认，M0 收口）：
+ * - spo2LowThreshold / spo2LowMinutes：维持 88% / 12 分钟；AR-09 夜间不穿透、按 LA-3 静默只落库
+ * - leakP95Watch：维持 24 L/min
+ */
 export const THRESHOLD_PROVENANCE: Record<keyof Thresholds, ThresholdProvenance> = {
   adherenceMinMinutes: 'placeholder',
   adherenceMinRatio: 'placeholder',
@@ -98,9 +103,9 @@ export const THRESHOLD_PROVENANCE: Record<keyof Thresholds, ThresholdProvenance>
   highAhiConsecutiveNights: 'placeholder',
   highAhiAbsolute: 'placeholder',
   highAhiRelativeRise: 'placeholder',
-  spo2LowThreshold: 'placeholder',
-  spo2LowMinutes: 'placeholder',
-  leakP95Watch: 'placeholder',
+  spo2LowThreshold: 'confirmed',
+  spo2LowMinutes: 'confirmed',
+  leakP95Watch: 'confirmed',
   leakConsecutiveNights: 'placeholder',
   eventCooldownMinutes: 'confirmed',
   eventCrossNightCount: 'confirmed',
@@ -186,6 +191,8 @@ export class ThresholdRegistry {
 
 /**
  * 全站默认规则注册表。
- * Q1/Q2/Q5/Q9 涉及判定输出词、出口与话术变更，按修订稿 §7.3 升 RULE_VERSION 到 v2。
+ * v2：Q1/Q2/Q5/Q9 涉及判定输出词、出口与话术变更。
+ * v3：M0 收口，血氧 88%/12 分钟与漏气 24 L/min 由负责人确认（AR-09 夜间不穿透），
+ *     provenance 随判定留痕落 audit_logs.rule_version。
  */
-export const defaultRegistry = new ThresholdRegistry(DEFAULT_THRESHOLDS, 2)
+export const defaultRegistry = new ThresholdRegistry(DEFAULT_THRESHOLDS, 3)

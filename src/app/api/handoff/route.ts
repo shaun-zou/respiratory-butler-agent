@@ -18,6 +18,7 @@ import { isMinimalMode } from '@/lib/rules/night-window'
 import { resolveNow } from '@/lib/ui/clock'
 import { TOPIC_LABELS } from '@/lib/handoff/entry'
 import { defaultTracker } from '@/lib/tracking/tracker'
+import { isPlaceholderActive } from '@/lib/placeholder'
 import type { DisclaimerId, DispositionTier } from '@/lib/types'
 import { APP_VERSION } from '@/lib/version'
 
@@ -165,7 +166,8 @@ export async function POST(req: Request) {
     device_model: b.device?.model ?? 'SIM-100',
     ts_client: Date.now(),
     ts_server: Date.now(),
-    is_placeholder: true,
+    // 按占位符台账状态计算，不在路由里硬编码（生产门禁：pending=0 时自动为 false）
+    is_placeholder: isPlaceholderActive(),
   }
   try {
     if (!merged) {

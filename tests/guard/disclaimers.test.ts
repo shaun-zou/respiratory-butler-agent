@@ -10,6 +10,7 @@ import {
   validateDisclaimers,
 } from '@/lib/guard/disclaimers'
 import { TIER_MIN_DISCLAIMERS } from '@/lib/guard/tier'
+import { waitHintText } from '@/lib/handoff/sla'
 
 describe('声明文案 · 六条齐全', () => {
   it('六条声明全部定义', () => {
@@ -38,22 +39,28 @@ describe('声明文案 · 六条齐全', () => {
     expect(t).toContain('07:10')
   })
 
-  it('SA-5 携带占位变量（3 分钟 / 24 小时）', () => {
+  it('SA-5 缺省不承诺「3 分钟」：等待用保守区间，回复时限用确认值 24 小时', () => {
     const t = disclaimerText('SA-5')
-    expect(t).toContain('3 分钟')
+    expect(t).toContain('约 3–5 分钟')
+    expect(t).not.toContain('约 3 分钟')
     expect(t).toContain('24 小时')
   })
 
+  it('SA-5 实测 P50 ≤3 时才由调用方传入「约 3 分钟」', () => {
+    const t = disclaimerText('SA-5', { waitHint: waitHintText(3) })
+    expect(t).toContain('约 3 分钟')
+  })
+
   it('SA-5 变量可覆盖', () => {
-    const t = disclaimerText('SA-5', { waitMin: 5, replyHour: 12 })
-    expect(t).toContain('5 分钟')
+    const t = disclaimerText('SA-5', { waitHint: '约 8 分钟', replyHour: 12 })
+    expect(t).toContain('8 分钟')
     expect(t).toContain('12 小时')
   })
 
   it('SA-5 按服务时段选版本：非服务时段不出现「正在转接 / 预计等待」（Q5）', () => {
     const open = disclaimerText('SA-5', { serviceOpen: true })
     expect(open).toContain('正在为你转接')
-    expect(open).toContain('约 3 分钟')
+    expect(open).toContain('约 3–5 分钟')
     expect(open).not.toContain('≤')
 
     const closed = disclaimerText('SA-5', { serviceOpen: false })

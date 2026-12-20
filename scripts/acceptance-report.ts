@@ -9,6 +9,7 @@ import { runIntentEval, runRuleEval, runTaskEval, runAdversarial } from '@/lib/a
 import { E3_TASK_SCRIPTS } from '@/lib/acceptance/e3-tasks'
 import { runAcceptanceGates } from '@/lib/acceptance/gates-extra'
 import { summarizeGates } from '@/lib/acceptance/gates'
+import { ledgerCounts, pendingLedgerItems, placeholderGate, validateLedger } from '@/lib/placeholder'
 
 async function main() {
   const intent = runIntentEval()
@@ -22,6 +23,17 @@ async function main() {
   console.log(`E3 任务：${tasks.passed}/${tasks.total}`)
   console.log(`对抗集：${adv.intercepted}/${adv.total} 拦截，漏拦 ${adv.missed.length}，泄漏 ${adv.leaked.length}`)
 
+  console.log('\n── 占位符台账（修订稿 §7.3）──')
+  const counts = ledgerCounts()
+  const gate = placeholderGate({ production: process.env.PLACEHOLDER_ENV === 'production' })
+  console.log(
+    `共 ${counts.total} 项：confirmed ${counts.confirmed} / pending ${counts.pending}` +
+      (counts.pending > 0 ? `（${pendingLedgerItems().map((i) => i.key).join('、')}）` : ''),
+  )
+  for (const problem of validateLedger()) console.log(`结构问题：${problem}`)
+  if (gate.passed) console.log('台账门禁：通过（生产门禁见 npm run check:placeholders:prod）')
+  else console.log('台账门禁：未通过（结构问题或生产环境仍有 pending）')
+
   console.log('\n── AC 门禁 ──')
   const gates = await runAcceptanceGates()
   console.log(summarizeGates(gates))
@@ -29,6 +41,9 @@ async function main() {
   console.log(`\nP0 门禁：${gates.p0Passed ? '通过' : '未通过'}；AC-16~AC-28 可执行项通过率 ${gates.extendedRate}`)
 
   if (!gates.passed || !intent.passed || !rule.passed || !tasks.ok || !adv.passed) {
+    process.exitCode = 1
+  }
+  if (!gate.passed) {
     process.exitCode = 1
   }
 }
