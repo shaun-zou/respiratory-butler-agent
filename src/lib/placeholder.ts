@@ -156,7 +156,7 @@ export const PLACEHOLDER_LEDGER: readonly LedgerItem[] = [
   },
   {
     key: 'eval_set_size',
-    currentValue: 'E1 1200 / E2 240',
+    currentValue: 'E1 1200 / E2 246',
     where: '#39',
     replaceWhen: '评测基线冻结',
     owner: '算法 + 质量',

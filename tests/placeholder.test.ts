@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { E2_GATES } from '@/lib/acceptance/e2-rules'
 import {
   PLACEHOLDER_LEDGER,
   isPlaceholder,
@@ -138,6 +139,13 @@ describe('占位符台账 · M0 收口确认项（2026-12-20）', () => {
       expect(gate.problems).toEqual([])
       expect(gate.pending.length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('评测集规模口径一致（台账 ↔ E2 门禁）', () => {
+  it('eval_set_size 写 E2 246，与实际评测集条数一致', () => {
+    expect(E2_GATES.total).toBe(246)
+    expect(ledgerItem('eval_set_size')?.currentValue).toBe(`E1 1200 / E2 ${E2_GATES.total}`)
   })
 })
 
