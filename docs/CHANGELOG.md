@@ -8,6 +8,7 @@
 - 对话链路同样回填 `record.duplicate`，文本正常回答但不再重复触达。
 - `0006` 兼容两条历史路径（旧 `0005` 普通索引 / 改写版 `0005` 唯一索引）：先清理重复 `dedupe_key`（优先保留 `delivered=true`，其次最早），再重建唯一索引。
 - 注销（`DeleteResult.deleted`）纳入 `spo2_link_records`；晨间埋点身份按请求用户 / 库内 cohort / session（未传登记 `s-unspecified`），不再硬编码 PB-2。
+- FE-02 血氧联动提示卡：晨间摘要按 `spo2Link.placement.slot=morning_top` 在首屏顶部出卡（AR-09 累计分钟 + SA-3 短版 + 就医指引/转人工），仅站内、`push=false`；`duplicate` 且 `record.delivered=true` 时卡片保留但 FE 不发事件；`night_record_only` / `below_threshold` / `unsupported` / `parse_error` / `no_samples` / `null` 一律不出卡，缺失不显示成 0；不改 88/12 阈值、AR-09 夜间不穿透与 `guard/` 判定。
 
 ## [0.2.2] - 2026-12-17 — 夜间/对话固定出口文案修订
 

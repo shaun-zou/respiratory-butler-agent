@@ -5,10 +5,12 @@ import Link from 'next/link'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { Spo2LinkCard } from '@/components/Spo2LinkCard'
 import { Section, StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import { buildMorningView, type MorningView } from '@/lib/reports/morning-view'
 import type { MorningReportPayload } from '@/lib/reports/morning'
+import { buildSpo2LinkCard } from '@/lib/reports/spo2-link-view'
 import type { TraceBundle } from '@/lib/kb/evidence'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import {
@@ -75,6 +77,8 @@ export default function MorningPage() {
   }, [payload])
 
   const view: MorningView | null = payload ? buildMorningView(payload) : null
+  // FE-02：只认接口给出的 placement（slot=morning_top）；夜间只落库、未达阈值与五类缺失都不出卡
+  const spo2Card = payload ? buildSpo2LinkCard(payload.spo2Link) : null
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
@@ -116,6 +120,9 @@ export default function MorningPage() {
           }}
         />
       ) : null}
+
+      {/* FE-02：血氧联动置顶卡。排在「指标 / 结论 / 建议」主线之前，但只有 1 句事实 + 2 个出口 */}
+      {spo2Card ? <Spo2LinkCard view={spo2Card} /> : null}
 
       {view ? (
         <>

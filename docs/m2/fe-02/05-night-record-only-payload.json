@@ -1,0 +1,29 @@
+{
+  "说明": "夜间 03:00（静默窗口 23:30–07:00）请求同一治疗夜的晨间摘要：AR-09 只落库不触达，placement=null，FE-02 不出卡；/reports/morning 本身被夜间守卫重定向到 /night（04 截图）",
+  "nightDate": "2026-12-17",
+  "spo2Link": {
+    "status": "night_record_only",
+    "ruleId": "AR-09",
+    "level": "LA-3",
+    "surface": "night_record_only",
+    "deliver": false,
+    "recordOnly": true,
+    "minutes": 14,
+    "reason": "night_silent",
+    "dedupeKey": "SIM-001|2026-12-17|spo2_low",
+    "dedupeWindowHours": 24,
+    "threshold": { "spo2LowThreshold": 88, "spo2LowMinutes": 12 },
+    "vars": { "spo2_minutes": 14 },
+    "deferredTo": null,
+    "placement": null,
+    "record": {
+      "action": "inserted",
+      "recorded": true,
+      "duplicate": false,
+      "delivered": false,
+      "id": 100,
+      "key": "SIM-001|2026-12-17|spo2_low",
+      "at": "2026-12-20T19:00:00.000Z"
+    }
+  }
+}
