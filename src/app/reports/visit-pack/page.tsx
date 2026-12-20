@@ -280,9 +280,10 @@ export default function VisitPackPage() {
                     {section.rows
                       .filter((row) => selected.has(row.label))
                       .map((row) => (
-                        <li key={`${section.key}-${row.label}`} className="flex flex-wrap gap-x-2 text-meta">
-                          <span className="shrink-0 text-ink-600">{row.label}</span>
-                          <span className="min-w-0 flex-1">{row.value}</span>
+                        <li key={`${section.key}-${row.label}`} className="flex flex-wrap gap-x-2 gap-y-1 text-meta">
+                          {/* 字段名可换行：320 + 1.5 倍字号下不再把值列挤到放不下「27/27」 */}
+                          <span className="min-w-0 break-words text-ink-600">{row.label}</span>
+                          <span className="min-w-0 flex-1 break-words">{row.value}</span>
                         </li>
                       ))}
                   </ul>
@@ -363,11 +364,11 @@ export default function VisitPackPage() {
                         onChange={() => toggle(row.label)}
                         className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
                       />
-                      <span className="shrink-0 text-ink-600">
+                      <span className="min-w-0 break-words text-ink-600">
                         {row.label}
                         {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
                       </span>
-                      <span className="min-w-0 flex-1 text-ink-900">{row.value}</span>
+                      <span className="min-w-0 flex-1 break-words text-ink-900">{row.value}</span>
                     </label>
                   </li>
                 )

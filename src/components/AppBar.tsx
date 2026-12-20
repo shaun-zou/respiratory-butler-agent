@@ -45,30 +45,32 @@ export function AppBar({
   }
 
   return (
-    <header className="sticky top-0 z-10 flex max-h-[96px] min-h-topbar flex-col overflow-hidden border-b border-line bg-surface px-4">
-      <div className="flex min-h-topbar w-full items-center gap-2">
-        <div className="flex min-w-touch shrink-0 items-center">
-          {backHref ? (
-            <Link
-              href={backHref}
-              aria-label={backLabel}
-              className="inline-flex min-h-touch min-w-touch items-center text-body-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
-            >
-              ← {backLabel}
-            </Link>
-          ) : null}
+    <>
+      <header className="sticky top-0 z-10 flex max-h-[96px] min-h-topbar flex-col overflow-hidden border-b border-line bg-surface px-4">
+        {/* 第一行只放返回与动作（各自 44pt），标题不与之抢宽度 */}
+        <div className="flex min-h-touch w-full items-center justify-between gap-2">
+          <div className="flex min-w-touch shrink-0 items-center">
+            {backHref ? (
+              <Link
+                href={backHref}
+                aria-label={backLabel}
+                className="inline-flex min-h-touch min-w-touch items-center text-body-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
+              >
+                ← {backLabel}
+              </Link>
+            ) : null}
+          </div>
+          <div className="flex min-w-touch shrink-0 items-center justify-end">{right}</div>
         </div>
-        <div className="flex min-w-0 flex-1 justify-center">
-          <h1 className="line-clamp-2 min-w-0 max-w-full break-words text-center text-heading leading-tight font-semibold text-ink-900">
-            {title}
-          </h1>
-        </div>
-        <div className="flex min-w-touch shrink-0 items-center justify-end">{right}</div>
-      </div>
+        {/* 标题独占一行：320 + 1.5 倍字号下仍有整行宽度，最多两行省略 */}
+        <h1 className="line-clamp-2 w-full break-words text-center text-heading leading-tight font-semibold text-ink-900">
+          {title}
+        </h1>
+      </header>
       {badge ? (
-        <div className="-mt-1 flex w-full justify-center pb-1 leading-none">{badge}</div>
+        <div className="-mt-2 flex w-full justify-center leading-none">{badge}</div>
       ) : null}
-    </header>
+    </>
   )
 }
 

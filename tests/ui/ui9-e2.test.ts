@@ -64,8 +64,8 @@ describe('E2-1 · 顶栏统一 AppBar', () => {
   it('返回与右侧动作由 AppBar 统一保证 44pt，标题可换行', () => {
     const appBar = component('AppBar.tsx')
     expect((appBar.match(/min-h-touch min-w-touch/g) ?? []).length).toBeGreaterThanOrEqual(2)
-    expect(appBar).toContain('min-w-0 flex-1')
-    expect(appBar).toContain('break-words')
+    expect(appBar).toContain('w-full break-words')
+    expect(appBar).toContain('flex-col')
   })
 
   it('睡前页不再用「卡点」，改用用户语言的动作名', () => {
@@ -175,6 +175,8 @@ describe('E2 复核 · AppBar 两行上限与徽标外置', () => {
     // 徽标在 h1 之外：h1 只含标题
     expect(out).toMatch(/<h1[^>]*>晨间摘要<\/h1>/)
     expect(out.indexOf('示例数据，待审核')).toBeGreaterThan(out.indexOf('</h1>'))
+    // 标题独占一行，徽标移出顶栏（≤96px 内不再容纳徽标）
+    expect(out.indexOf('示例数据，待审核')).toBeGreaterThan(out.indexOf('</header>'))
     expect(out).toContain('max-h-[96px]')
     expect(out).toContain('line-clamp-2')
   })
@@ -219,6 +221,13 @@ describe('E2 复核 · 夜间与打印的 P2', () => {
   it('复诊材料打印时整组未勾选则连分组标题一起隐藏', () => {
     expect(VISIT).toContain('emptyForPrint')
     expect(VISIT).toMatch(/emptyForPrint \? ' print-hide'/)
+  })
+
+  it('字段行在 320 + 1.5 倍字号可换行，字段名不再挤占值列', () => {
+    // 字段名去掉 shrink-0，允许换行；值列保留 break-words，避免「27/27 …」越界
+    expect(VISIT).not.toContain('shrink-0 text-ink-600')
+    expect(VISIT).toContain('min-w-0 break-words text-ink-600')
+    expect((VISIT.match(/min-w-0 flex-1 break-words/g) ?? []).length).toBeGreaterThanOrEqual(2)
   })
 
   it('焦点环颜色走 token，夜间换 night-brand，实心主按钮外环 2px offset', () => {
