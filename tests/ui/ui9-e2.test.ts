@@ -221,12 +221,13 @@ describe('E2 复核 · 夜间与打印的 P2', () => {
     expect(VISIT).toMatch(/emptyForPrint \? ' print-hide'/)
   })
 
-  it('焦点环颜色走 token，夜间换 night-brand，实心主按钮用内环', () => {
+  it('焦点环颜色走 token，夜间换 night-brand，实心主按钮外环 2px offset', () => {
     const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8')
     expect(css).toContain('outline: 2px solid var(--color-brand-700)')
     expect(css).toContain('outline-offset: 2px')
     expect(css).toContain('button.bg-brand-700:focus-visible')
-    expect(css).toContain('outline-offset: -2px')
+    // 主按钮不再用内环：brand-700 环压在同色底上不可见
+    expect(css).not.toContain('outline-offset: -2px')
     expect(css).toContain('body.night-backdrop :focus-visible')
     expect(css).toContain('var(--color-night-brand)')
   })

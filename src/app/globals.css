@@ -105,14 +105,14 @@
   }
 
   /*
-   * 实心主按钮用内环：2px offset 会在按钮与焦点环之间露出一圈底色（白边）。
-   * 收到按钮内侧后仍是 2px brand-700，颜色不变。
+   * 实心主按钮保留 2px 外环：brand-700 环若收到按钮内侧，与同色底 1:1
+   * 无法分辨；外环 2px 落在页面底色上，日间（浅底）与夜间（night-brand）都清晰。
    */
   button.bg-brand-700:focus-visible,
   a.bg-brand-700:focus-visible,
   button.bg-action-700:focus-visible,
   a.bg-action-700:focus-visible {
-    outline-offset: -2px;
+    outline-offset: 2px;
     outline-color: var(--color-brand-700);
   }
 
@@ -231,11 +231,10 @@ body.night-backdrop :focus-visible {
   outline-color: var(--color-night-brand);
 }
 
-/* 夜间实心主按钮：内环同样用 night-brand，不落回 currentColor */
+/* 夜间实心主按钮：外环用 night-brand（2px offset 落在深色底上），同样预置避免闪白 */
 main.bg-night-bg button.bg-brand-700:focus-visible,
 body.night-backdrop button.bg-brand-700:focus-visible {
   outline-color: var(--color-night-brand);
-  outline-offset: -2px;
 }
 
 /* 夜间主题下浅色控件的按压态换成夜间描边色，避免按下瞬间闪白 */
