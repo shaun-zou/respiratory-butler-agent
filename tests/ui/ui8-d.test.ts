@@ -33,8 +33,8 @@ describe('批次 D · 对话页', () => {
   })
 
   it('对话输入区统一 56pt', () => {
-    expect(CHAT).toContain('min-h-input min-w-0 flex-1 rounded-lg')
-    expect(CHAT).toContain('min-h-input shrink-0 rounded-lg bg-brand-700')
+    expect(CHAT).toContain('min-h-input min-w-0 flex-1 rounded-control')
+    expect(CHAT).toContain('min-h-input shrink-0 rounded-control bg-brand-700')
   })
 })
 
@@ -51,8 +51,8 @@ describe('批次 D · 夜间页', () => {
   })
 
   it('夜间输入区同样 56pt，且仍用夜间 token', () => {
-    expect(NIGHT).toContain('min-h-input min-w-0 flex-1 rounded-lg border border-night-line')
-    expect(NIGHT).toContain('min-h-input shrink-0 rounded-lg bg-brand-700')
+    expect(NIGHT).toContain('min-h-input min-w-0 flex-1 rounded-control border border-night-line')
+    expect(NIGHT).toContain('min-h-input shrink-0 rounded-control bg-brand-700')
   })
 })
 

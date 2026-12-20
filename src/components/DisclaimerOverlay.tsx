@@ -113,13 +113,13 @@ export function DisclaimerOverlay() {
             ref={closeRef}
             type="button"
             onClick={close}
-            className="min-h-touch flex-1 rounded bg-brand-700 px-3 text-sm text-white"
+            className="min-h-touch flex-1 rounded-control bg-brand-700 px-3 text-sm text-white"
           >
             我知道了
           </button>
           <Link
             href="/disclaimer"
-            className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-sm text-ink-700"
+            className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
           >
             完整说明
           </Link>

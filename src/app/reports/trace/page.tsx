@@ -46,14 +46,14 @@ function TraceInner() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href={back.href} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href={back.href} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← {back.label}
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           依据
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           首页
         </Link>
       </header>
@@ -76,7 +76,7 @@ function TraceInner() {
           <p className="text-meta text-ink-600">{data.scopeNote}</p>
 
           {data.reason ? (
-            <p className="rounded border border-line bg-canvas p-3 text-sm text-ink-700">{data.reason}</p>
+            <p className="rounded-card border border-line bg-canvas p-3 text-sm text-ink-700">{data.reason}</p>
           ) : null}
 
           {data.noRefs && !data.reason ? (
@@ -85,7 +85,7 @@ function TraceInner() {
               <p className="mt-1 text-meta text-watch-700">
                 当前没有可引用的依据，这条结论先不展示；也不借用旧文案。
               </p>
-              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm text-watch-700">
+              <Link href="/chat?q=这个结论的依据是什么" className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm text-watch-700">
                 去对话追问
               </Link>
             </section>
@@ -99,9 +99,9 @@ function TraceInner() {
             >
               <ul className="space-y-2">
                 {data.refs.map((ref) => (
-                  <li key={ref.kbId} className="rounded border border-line p-2">
+                  <li key={ref.kbId} className="rounded-card border border-line p-2">
                     <p className="text-sm text-ink-900">
-                      <span className="mr-1 rounded bg-surface-2 px-1 text-meta text-ink-600">{ref.sourceLevel}</span>
+                      <span className="mr-1 rounded-full bg-surface-2 px-1 text-meta text-ink-600">{ref.sourceLevel}</span>
                       {ref.kbId} · {ref.title}
                     </p>
                     <p className="mt-1 text-meta text-ink-600">
@@ -156,7 +156,7 @@ function TraceInner() {
               以下信息缺失，这条结论先不展示：{data.missing.join('、')}。
             </section>
           ) : data.complete ? (
-            <p className="rounded border border-good-700/40 bg-good-50 p-3 text-meta text-good-700">
+            <p className="rounded-card border border-good-700/40 bg-good-50 p-3 text-meta text-good-700">
               依据、数据范围与计算方式都已齐全。
             </p>
           ) : null}
@@ -169,7 +169,7 @@ function TraceInner() {
 
       <Link
         href={back.href}
-        className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-center text-sm text-ink-700"
+        className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700"
       >
         返回{back.label}
       </Link>

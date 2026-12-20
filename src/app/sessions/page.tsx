@@ -56,14 +56,14 @@ export default function SessionsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 对话
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           会话管理
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           首页
         </Link>
       </header>
@@ -77,7 +77,7 @@ export default function SessionsPage() {
         />
       ) : null}
       {notice ? (
-        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
+        <p className="rounded-card border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {!sessions && !error ? (
         <div className="space-y-2" aria-busy="true">
@@ -109,7 +109,7 @@ export default function SessionsPage() {
                   <button
                     type="button"
                     onClick={() => void remove(s.sessionId)}
-                    className="min-h-touch min-w-touch shrink-0 rounded border border-action-700 px-2 text-meta text-action-700"
+                    className="min-h-touch min-w-touch shrink-0 rounded-control border border-action-700 px-2 text-meta text-action-700"
                   >
                     删除
                   </button>
@@ -120,7 +120,7 @@ export default function SessionsPage() {
           <button
             type="button"
             onClick={() => void clearAll()}
-            className="min-h-touch rounded border border-action-700 px-3 text-sm text-action-700"
+            className="min-h-touch rounded-control border border-action-700 px-3 text-sm text-action-700"
           >
             清空全部会话
           </button>
@@ -130,7 +130,7 @@ export default function SessionsPage() {
       <p className="text-meta text-ink-600">
         删除立即生效且不可恢复；人工服务单不会随会话删除，仍可在转人工页查看。
       </p>
-      <Link href="/chat" className="inline-flex min-h-touch items-center justify-center rounded bg-brand-700 px-4 text-center text-sm text-white">
+      <Link href="/chat" className="inline-flex min-h-touch items-center justify-center rounded-control bg-brand-700 px-4 text-center text-sm text-white">
         继续对话
       </Link>
     </main>

@@ -81,21 +81,21 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 设置
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           隐私与授权
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           首页
         </Link>
       </header>
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {notice ? (
-        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
+        <p className="rounded-card border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
             <h2 className="text-heading text-ink-900">逐项授权</h2>
             <ul className="mt-2 space-y-2">
               {data.consents.map((item) => (
-                <li key={item.key} className="rounded border border-line p-2">
+                <li key={item.key} className="rounded-card border border-line p-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm text-ink-900">{item.label}</p>
@@ -120,12 +120,12 @@ export default function PrivacyPage() {
                       type="button"
                       disabled={item.core}
                       onClick={() => void toggle(item)}
-                      className={`min-h-touch shrink-0 rounded border px-2 text-meta ${
+                      className={`min-h-touch shrink-0 rounded-control border px-2 text-meta ${
                         item.core
                           ? 'border-line text-ink-600'
                           : item.granted
                             ? 'border-good-700 text-good-700'
-                            : 'border-line-strong text-ink-500'
+                            : 'border-line-strong text-ink-600'
                       }`}
                     >
                       {item.core ? '必需，不可关' : item.granted ? '已授权' : '已撤回'}
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
             </p>
             <a
               href="/api/privacy/export"
-              className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm"
+              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm"
             >
               导出 JSON
             </a>
@@ -173,7 +173,7 @@ export default function PrivacyPage() {
               type="button"
               disabled={!confirmed || deleting}
               onClick={() => void removeAll()}
-              className="mt-2 min-h-touch w-full rounded bg-action-700 px-3 text-sm text-white disabled:opacity-40"
+              className="mt-2 min-h-touch w-full rounded-control bg-action-700 px-3 text-sm text-white disabled:opacity-40"
             >
               {deleting ? '删除中…' : '注销并删除数据'}
             </button>

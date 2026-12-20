@@ -130,14 +130,14 @@ export default function SetupPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           配对与自检
           <PlaceholderBadge />
         </h1>
-        <Link href="/handoff" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/handoff" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           转人工
         </Link>
       </header>
@@ -165,7 +165,7 @@ export default function SetupPage() {
         <>
           <section className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-ink-500">配对三步</h2>
+              <h2 className="text-sm font-medium text-ink-700">配对三步</h2>
               {view.failures > 0 ? (
                 <span className="text-meta text-watch-700">失败 {view.failures} 次</span>
               ) : null}
@@ -177,7 +177,7 @@ export default function SetupPage() {
                 return (
                   <li
                     key={step.id}
-                    className={`rounded border p-3 ${
+                    className={`rounded-card border p-3 ${
                       active ? 'border-brand-700 bg-canvas' : 'border-line'
                     }`}
                   >
@@ -192,7 +192,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={() => done(step.id)}
-                          className="min-h-touch rounded bg-brand-700 px-3 text-sm text-white disabled:opacity-50"
+                          className="min-h-touch rounded-control bg-brand-700 px-3 text-sm text-white disabled:opacity-50"
                         >
                           这一步做完了
                         </button>
@@ -200,7 +200,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={() => failed(step.id)}
-                          className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
+                          className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50"
                         >
                           没成功
                         </button>
@@ -208,7 +208,7 @@ export default function SetupPage() {
                           type="button"
                           disabled={submitting}
                           onClick={gotStuck}
-                          className="min-h-touch rounded border border-watch-700/50 px-3 text-sm text-watch-700 disabled:opacity-50"
+                          className="min-h-touch rounded-control border border-watch-700/50 px-3 text-sm text-watch-700 disabled:opacity-50"
                         >
                           卡住了
                         </button>
@@ -223,7 +223,7 @@ export default function SetupPage() {
                 type="button"
                 disabled={submitting}
                 onClick={offline}
-                className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
+                className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50"
               >
                 没有网络，先离线引导
               </button>
@@ -232,7 +232,7 @@ export default function SetupPage() {
                   type="button"
                   disabled={submitting}
                   onClick={retryFromTroubleshoot}
-                  className="min-h-touch rounded border border-line-strong px-3 text-sm disabled:opacity-50"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm disabled:opacity-50"
                 >
                   先自己再试一次
                 </button>
@@ -242,7 +242,7 @@ export default function SetupPage() {
 
           {view.stage === 'self_check' || (view.stage === 'ready' && view.checklist.length === 0) ? (
             <section className="rounded-card border border-line bg-surface p-4">
-              <h2 className="text-sm font-medium text-ink-500">设备自检（逐项确认）</h2>
+              <h2 className="text-sm font-medium text-ink-700">设备自检（逐项确认）</h2>
               <ul className="mt-2 space-y-1">
                 {SELF_CHECK_ITEMS.map((item) => (
                   <li key={item.key}>
@@ -304,7 +304,7 @@ export default function SetupPage() {
             {handoff ? (
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-3 inline-flex min-h-touch items-center rounded bg-brand-700 px-4 text-sm text-white"
+                className="mt-3 inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white"
               >
                 查看并确认转人工
               </Link>
@@ -316,13 +316,13 @@ export default function SetupPage() {
             <div className="flex gap-2">
               <Link
                 href="/prewear"
-                className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
               >
                 今晚佩戴前看卡点
               </Link>
               <Link
                 href="/"
-                className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
               >
                 回首页
               </Link>

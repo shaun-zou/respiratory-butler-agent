@@ -69,14 +69,14 @@ export default function ReadinessPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           睡前就绪清单
           <PlaceholderBadge />
         </h1>
-        <Link href="/prewear" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/prewear" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           卡点
         </Link>
       </header>
@@ -108,7 +108,7 @@ export default function ReadinessPage() {
             </p>
             <ul className="mt-3 space-y-3">
               {groupReadiness(view).map((group) => (
-                <li key={group.id} className="rounded border border-line p-2">
+                <li key={group.id} className="rounded-card border border-line p-2">
                   <label className="flex min-h-touch items-start gap-2">
                     <input
                       type="checkbox"
@@ -122,7 +122,7 @@ export default function ReadinessPage() {
                       {group.done ? (
                         <span className="mt-1 block text-meta text-good-700">已完成，24 小时内不再提醒</span>
                       ) : null}
-                      <span className="mt-1 block text-meta text-ink-500">
+                      <span className="mt-1 block text-meta text-ink-600">
                         {/* 5 个检查点降为条内提示，不单独占勾选项 */}
                         {group.items.map((item) => (item.suppressed ? `${item.label}（已完成）` : item.label)).join(' · ')}
                       </span>
@@ -134,7 +134,7 @@ export default function ReadinessPage() {
           </section>
 
           {view.allDone ? (
-            <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">
+            <p className="rounded-card border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">
               今天可以了。躺下前把面罩戴上就好。
             </p>
           ) : null}
@@ -142,20 +142,20 @@ export default function ReadinessPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
             >
               戴上后不舒服
             </Link>
             <Link
               href="/using"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
             >
               使用中纠错
             </Link>
             {nightNow ? (
               <Link
                 href="/night"
-                className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm"
+                className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm"
               >
                 夜间通道
               </Link>

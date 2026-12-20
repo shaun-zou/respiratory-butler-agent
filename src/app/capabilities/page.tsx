@@ -27,14 +27,14 @@ export default function CapabilitiesPage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-md min-w-0 flex-col gap-4 px-4 py-6">
       {/* 320 宽 + 1.5 倍字号：三项顶栏允许换行，不做固定宽度 */}
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 对话
         </Link>
         <h1 className="min-w-0 break-words text-base font-semibold text-ink-900">
           我能做什么
           <PlaceholderBadge />
         </h1>
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           首页
         </Link>
       </header>
@@ -63,14 +63,14 @@ export default function CapabilitiesPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className={`break-words text-sm font-medium ${item.available ? 'text-ink-900' : 'text-ink-500'}`}>
+                    <p className={`break-words text-sm font-medium ${item.available ? 'text-ink-900' : 'text-ink-700'}`}>
                       {item.label}
                     </p>
                     <p className="mt-1 break-words text-meta text-ink-600">{item.boundary}</p>
                   </div>
                   {/* 状态文案较长（含夜数与日期），必须可换行，不能 shrink-0 顶出 320 视口 */}
                   <span
-                    className={`min-w-0 max-w-full break-words rounded px-2 py-1 text-meta ${
+                    className={`min-w-0 max-w-full break-words rounded-full px-2 py-1 text-meta ${
                       item.available ? 'bg-good-50 text-good-700' : 'bg-surface-2 text-ink-600'
                     }`}
                   >
@@ -80,10 +80,10 @@ export default function CapabilitiesPage() {
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Link
                     href={item.href}
-                    className={`inline-flex min-h-touch items-center rounded px-3 text-sm ${
+                    className={`inline-flex min-h-touch items-center rounded-control px-3 text-sm ${
                       item.available
                         ? 'bg-brand-700 text-white'
-                        : 'border border-line-strong text-ink-500'
+                        : 'border border-line-strong text-ink-600'
                     }`}
                   >
                     {item.available
@@ -93,7 +93,7 @@ export default function CapabilitiesPage() {
                   {item.available && item.pageHref ? (
                     <Link
                       href={item.pageHref}
-                      className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+                      className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
                     >
                       直接打开
                     </Link>

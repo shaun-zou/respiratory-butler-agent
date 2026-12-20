@@ -78,14 +78,14 @@ export default function MorningPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           晨间摘要
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           完整报告
         </Link>
       </header>
@@ -121,7 +121,7 @@ export default function MorningPage() {
         <>
           <section className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-ink-500">
+              <h2 className="text-sm font-medium text-ink-700">
                 昨夜 · {payload?.nightDate}
               </h2>
               {view.sampleNote ? (
@@ -167,7 +167,7 @@ export default function MorningPage() {
               </div>
             ) : null}
             {view.conclusion && trace !== null && !trace.conclusionAllowed ? (
-              <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
+              <p className="mt-3 rounded-card border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 依据不完整，这条结论先不展示。
                 <Link href="/reports/trace?scope=morning" className="ml-1 inline-flex min-h-touch items-center underline">
                   查看依据
@@ -175,7 +175,7 @@ export default function MorningPage() {
               </p>
             ) : null}
             {view.conclusionNote ? (
-              <p className="mt-3 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
+              <p className="mt-3 rounded-card border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 {view.conclusionNote}
               </p>
             ) : null}
@@ -195,7 +195,7 @@ export default function MorningPage() {
             {view.action ? (
               <Link
                 href={view.action.href}
-                className="mt-3 inline-flex min-h-touch items-center rounded bg-brand-700 px-4 text-sm text-white"
+                className="mt-3 inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white"
               >
                 {view.action.label}
               </Link>
@@ -209,7 +209,7 @@ export default function MorningPage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm"
+                    className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm"
                   >
                     {item.label}
                   </Link>
@@ -234,13 +234,13 @@ export default function MorningPage() {
           <div className="flex gap-2">
             <Link
               href="/reports"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm text-ink-700"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700"
             >
               查看完整报告
             </Link>
             <Link
               href="/chat?q=昨晚漏气为什么高"
-              className="inline-flex min-h-touch flex-1 items-center justify-center rounded border border-line-strong px-3 text-center text-sm text-ink-700"
+              className="inline-flex min-h-touch flex-1 items-center justify-center rounded-control border border-line-strong px-3 text-center text-sm text-ink-700"
             >
               继续追问
             </Link>

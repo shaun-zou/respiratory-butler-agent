@@ -369,13 +369,13 @@ function HomeInner() {
       ) : (
         /* 摘要卡骨架：静态块，300ms 内出现（§6.1/§9.4） */
         <div className="rounded-card border border-line bg-surface p-4" aria-busy="true" aria-label="正在读取昨夜数据">
-          <div className="h-5 w-1/2 animate-pulse rounded bg-surface-2" />
+          <div className="h-5 w-1/2 animate-pulse rounded-control bg-surface-2" />
           <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
-            <div className="h-9 animate-pulse rounded bg-surface-2" />
-            <div className="h-9 animate-pulse rounded bg-surface-2" />
-            <div className="h-9 animate-pulse rounded bg-surface-2" />
+            <div className="h-9 animate-pulse rounded-control bg-surface-2" />
+            <div className="h-9 animate-pulse rounded-control bg-surface-2" />
+            <div className="h-9 animate-pulse rounded-control bg-surface-2" />
           </div>
-          <div className="mt-3 h-5 w-3/4 animate-pulse rounded bg-surface-2" />
+          <div className="mt-3 h-5 w-3/4 animate-pulse rounded-control bg-surface-2" />
         </div>
       )}
 
@@ -387,7 +387,7 @@ function HomeInner() {
               <Link
                 key={option}
                 href={`/chat?q=${encodeURIComponent(option)}`}
-                className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
+                className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
               >
                 {option}
               </Link>
@@ -398,7 +398,7 @@ function HomeInner() {
                   ? `/handoff?sessionId=${demoLapse ? DEMO_LAPSE_SESSION_ID : 's-local'}`
                   : '/handoff'
               }
-              className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
+              className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-600 transition-colors duration-[120ms] active:bg-surface-2"
             >
               找人工同事
             </Link>
@@ -427,7 +427,7 @@ function HomeInner() {
                 </span>
                 <Link
                   href={todo.href}
-                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
+                  className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   {todo.action}
                 </Link>
@@ -437,11 +437,11 @@ function HomeInner() {
           <div className="mt-2 flex flex-wrap gap-2">
             {/* 白天不出现夜间入口，避免把日间用户带进夜间通道 */}
             {nightNow ? (
-              <Link href="/night" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm transition-colors duration-[120ms] active:bg-surface-2">
+              <Link href="/night" className="min-h-touch rounded-control border border-line-strong px-2 py-1 text-sm transition-colors duration-[120ms] active:bg-surface-2">
                 夜间不舒服
               </Link>
             ) : null}
-            <Link href="/setup" className="min-h-touch rounded border border-line-strong px-2 py-1 text-sm transition-colors duration-[120ms] active:bg-surface-2">
+            <Link href="/setup" className="min-h-touch rounded-control border border-line-strong px-2 py-1 text-sm transition-colors duration-[120ms] active:bg-surface-2">
               配对与自检
             </Link>
           </div>
@@ -456,7 +456,7 @@ function HomeInner() {
                 <Link
                   key={q.prompt}
                   href={`/chat?q=${encodeURIComponent(q.prompt)}`}
-                  className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
+                  className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   {q.label}
                   {q.note ? (
@@ -466,7 +466,7 @@ function HomeInner() {
               ))}
           <Link
             href={PB3_QUICK_ASK_HREF}
-            className="min-h-touch rounded border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
+            className="min-h-touch rounded-control border border-line-strong px-3 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
           >
             {PB3_QUICK_ASK_LABEL}
           </Link>
@@ -480,7 +480,7 @@ function HomeInner() {
               <li key={c.label}>
                 <Link
                   href={c.href}
-                  className="flex min-h-touch flex-col justify-center rounded border border-line-strong px-2 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
+                  className="flex min-h-touch flex-col justify-center rounded-control border border-line-strong px-2 py-2 text-sm transition-colors duration-[120ms] active:bg-surface-2"
                 >
                   <span className="text-ink-900">{c.label}</span>
                   <span className="text-meta text-ink-600">{c.status}</span>

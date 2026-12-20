@@ -343,7 +343,7 @@ function ChatInner() {
     return (
       <span
         key={e}
-        className="inline-flex items-center rounded border border-line px-3 py-1 text-sm text-ink-500"
+        className="inline-flex items-center rounded-control border border-line px-3 py-1 text-sm text-ink-500"
       >
         {e}
       </span>
@@ -358,7 +358,7 @@ function ChatInner() {
         <a
           key={e}
           href="tel:120"
-          className="inline-flex min-h-touch items-center rounded border border-action-700 px-3 text-sm text-action-700"
+          className="inline-flex min-h-touch items-center rounded-control border border-action-700 px-3 text-sm text-action-700"
         >
           {e}
         </a>
@@ -371,7 +371,7 @@ function ChatInner() {
         <Link
           key={e}
           href={`/reports/visit-pack?cohort=${encodeURIComponent(cohort)}`}
-          className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </Link>
@@ -388,7 +388,7 @@ function ChatInner() {
               /留言/.test(e) ? '#handoff-message' : /通知家人/.test(e) ? '#handoff-phone' : '',
             )
           }
-          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </button>
@@ -400,7 +400,7 @@ function ChatInner() {
           key={e}
           type="button"
           onClick={() => applyAdvice(turn)}
-          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </button>
@@ -413,7 +413,7 @@ function ChatInner() {
           type="button"
           // 「就医」给固定 SA-6 + 120/转人工，不把出口文案当普通提问重发
           onClick={() => void send(e, cohort, { type: 'medical_advice' })}
-          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </button>
@@ -426,7 +426,7 @@ function ChatInner() {
           type="button"
           // QC-5：候选不原样发送，改为服务端二次分流引导
           onClick={() => void send(e, cohort, { type: 'device_clarify' })}
-          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </button>
@@ -439,7 +439,7 @@ function ChatInner() {
           type="button"
           // 「重新描述」只聚焦输入并回填上一问，不发送按钮文字
           onClick={() => rephrase(lastUserTextBefore(index))}
-          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </button>
@@ -451,7 +451,7 @@ function ChatInner() {
           key={e}
           type="button"
           onClick={() => void send(PB3_PROMPT, PB3_COHORT)}
-          className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
         >
           {e}
         </button>
@@ -462,7 +462,7 @@ function ChatInner() {
         key={e}
         type="button"
         onClick={() => void send(e)}
-        className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+        className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
       >
         {e}
       </button>
@@ -563,7 +563,7 @@ function ChatInner() {
                     type="button"
                     disabled={loading}
                     onClick={() => void send(q)}
-                    className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -578,7 +578,7 @@ function ChatInner() {
                       type="button"
                       disabled={loading}
                       onClick={() => void send(t, PB3_COHORT)}
-                      className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                      className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
                     >
                       {t}
                     </button>
@@ -589,7 +589,7 @@ function ChatInner() {
                   type="button"
                   disabled={loading}
                   onClick={() => void send(PB3_QUICK_ASK_LABEL, PB3_COHORT)}
-                  className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700 disabled:opacity-50"
                 >
                   {PB3_QUICK_ASK_LABEL}
                 </button>
@@ -601,13 +601,13 @@ function ChatInner() {
           t.role === 'user' ? (
             <div key={i} className="flex justify-end">
               {/* 用户气泡不再用纯黑反白：浅底 + 深字，降低视觉抢眼（方案 §4.4） */}
-              <p className="min-w-0 max-w-[80%] break-words rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink-900">
+              <p className="min-w-0 max-w-[80%] break-words rounded-card border border-line bg-surface-2 px-3 py-2 text-sm text-ink-900">
                 {t.text}
               </p>
             </div>
           ) : (
             <div key={i} className="space-y-2">
-              <div className="rounded-lg border border-line bg-surface p-3">
+              <div className="rounded-card border border-line bg-surface p-3">
                 <p className="whitespace-pre-line break-words text-sm text-ink-900">
                   {t.text}
                   {shouldShowSelfCheckNote(t.ruleIds) || t.placeholder ? <PlaceholderBadge /> : null}
@@ -640,7 +640,7 @@ function ChatInner() {
                 </ul>
               ) : null}
               {t.handoff ? (
-                <div className="rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
+                <div className="rounded-card border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
                   <p>
                     已生成人工服务单草稿 <strong>{t.handoff.id}</strong>，提交前需要你确认。
                   </p>
@@ -648,7 +648,7 @@ function ChatInner() {
                   {i === lastAssistant ? (
                     <Link
                       href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(t.handoff.id)}`}
-                      className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
+                      className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm"
                     >
                       {t.handoff.merged ? '查看合并后的人工服务单' : '查看并确认转人工'}
                     </Link>
@@ -668,7 +668,7 @@ function ChatInner() {
                       {t.exits.slice(0, 2).map((e) => renderExit(e, t, i))}
                       {t.exits.length > 2 ? (
                         <details className="w-full">
-                          <summary className="inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-600">
+                          <summary className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-600">
                             更多
                           </summary>
                           <div className="mt-2 flex flex-wrap gap-2">
@@ -690,13 +690,13 @@ function ChatInner() {
                     onClick={() =>
                       rephrase(turns.slice(0, i).reverse().find((x) => x.role === 'user')?.text ?? '')
                     }
-                    className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
                   >
                     重新描述
                   </button>
                   <Link
                     href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-                    className="min-h-touch rounded border border-line-strong px-3 text-sm text-ink-700"
+                    className="min-h-touch rounded-control border border-line-strong px-3 text-sm text-ink-700"
                   >
                     转人工
                   </Link>
@@ -706,7 +706,7 @@ function ChatInner() {
           ),
         )}
         {streamingText !== null ? (
-          <div className="rounded-lg border border-line bg-surface p-3">
+          <div className="rounded-card border border-line bg-surface p-3">
             <p className="whitespace-pre-line break-words text-sm text-ink-900">{streamingText}</p>
             <p className="mt-1 text-meta text-ink-600">正在输出…</p>
           </div>
@@ -741,9 +741,9 @@ function ChatInner() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="继续问…"
-          className="min-h-input min-w-0 flex-1 rounded-lg border border-line-strong px-3 text-sm"
+          className="min-h-input min-w-0 flex-1 rounded-control border border-line-strong px-3 text-sm"
         />
-        <button type="submit" className="min-h-input shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white">
+        <button type="submit" className="min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white">
           发送
         </button>
       </form>

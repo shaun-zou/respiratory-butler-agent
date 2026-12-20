@@ -83,21 +83,21 @@ export default function ProfileSettingsPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           方案与画像
           <PlaceholderBadge />
         </h1>
-        <Link href="/settings/privacy" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/settings/privacy" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           隐私
         </Link>
       </header>
 
       {error ? <StateBlock kind="degraded" text={error} /> : null}
       {notice ? (
-        <p className="rounded border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
+        <p className="rounded-card border border-good-700/40 bg-good-50 p-3 text-sm text-good-700">{notice}</p>
       ) : null}
       {!data && !error ? (
         <div className="space-y-2" aria-busy="true">
@@ -117,7 +117,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="button"
                 onClick={() => begin(block.key)}
-                className="min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta"
+                className="min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta"
               >
                 修改
               </button>
@@ -125,7 +125,7 @@ export default function ProfileSettingsPage() {
                 type="button"
                 disabled={!block.previousSummary}
                 onClick={() => void submit(block.key, 'rollback')}
-                className="min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta disabled:opacity-40"
+                className="min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta disabled:opacity-40"
               >
                 回滚
               </button>
@@ -138,13 +138,13 @@ export default function ProfileSettingsPage() {
             <p className="mt-1 text-meta text-ink-600">还没有上一版</p>
           )}
           {block.warning ? (
-            <p className="mt-2 rounded border border-watch-700/40 bg-watch-50 p-2 text-meta text-watch-700">
+            <p className="mt-2 rounded-card border border-watch-700/40 bg-watch-50 p-2 text-meta text-watch-700">
               {block.warning}
             </p>
           ) : null}
 
           {editing === block.key ? (
-            <div className="mt-3 space-y-2 rounded border border-line p-2">
+            <div className="mt-3 space-y-2 rounded-card border border-line p-2">
               {block.key === 'sleep' ? (
                 <div className="flex gap-2">
                   <label className="flex-1 text-meta text-ink-600">
@@ -153,7 +153,7 @@ export default function ProfileSettingsPage() {
                       type="time"
                       value={String(draft.start ?? '23:30')}
                       onChange={(e) => setDraft({ ...draft, start: e.target.value })}
-                      className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
+                      className="mt-1 block w-full rounded-control border border-line-strong px-2 py-1 text-sm"
                     />
                   </label>
                   <label className="flex-1 text-meta text-ink-600">
@@ -162,7 +162,7 @@ export default function ProfileSettingsPage() {
                       type="time"
                       value={String(draft.end ?? '07:00')}
                       onChange={(e) => setDraft({ ...draft, end: e.target.value })}
-                      className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
+                      className="mt-1 block w-full rounded-control border border-line-strong px-2 py-1 text-sm"
                     />
                   </label>
                 </div>
@@ -175,7 +175,7 @@ export default function ProfileSettingsPage() {
                       key={key}
                       type="button"
                       onClick={() => setDraft({ type: key })}
-                      className={`min-h-touch rounded border px-2 text-meta ${
+                      className={`min-h-touch rounded-control border px-2 text-meta ${
                         draft.type === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
                       }`}
                     >
@@ -194,7 +194,7 @@ export default function ProfileSettingsPage() {
                         type="time"
                         value={String(draft.quietStart ?? '23:30')}
                         onChange={(e) => setDraft({ ...draft, quietStart: e.target.value })}
-                        className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
+                        className="mt-1 block w-full rounded-control border border-line-strong px-2 py-1 text-sm"
                       />
                     </label>
                     <label className="flex-1 text-meta text-ink-600">
@@ -203,7 +203,7 @@ export default function ProfileSettingsPage() {
                         type="time"
                         value={String(draft.quietEnd ?? '07:00')}
                         onChange={(e) => setDraft({ ...draft, quietEnd: e.target.value })}
-                        className="mt-1 block w-full rounded border border-line-strong px-2 py-1 text-sm"
+                        className="mt-1 block w-full rounded-control border border-line-strong px-2 py-1 text-sm"
                       />
                     </label>
                   </div>
@@ -213,7 +213,7 @@ export default function ProfileSettingsPage() {
                         key={key}
                         type="button"
                         onClick={() => setDraft({ ...draft, frequency: key })}
-                        className={`min-h-touch flex-1 rounded border px-2 text-meta ${
+                        className={`min-h-touch flex-1 rounded-control border px-2 text-meta ${
                           draft.frequency === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
                         }`}
                       >
@@ -231,7 +231,7 @@ export default function ProfileSettingsPage() {
                       key={key}
                       type="button"
                       onClick={() => setDraft({ style: key })}
-                      className={`min-h-touch flex-1 rounded border px-2 text-meta ${
+                      className={`min-h-touch flex-1 rounded-control border px-2 text-meta ${
                         draft.style === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
                       }`}
                     >
@@ -245,20 +245,20 @@ export default function ProfileSettingsPage() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="为什么改（必填，会保留在版本记录里）"
-                className="min-h-touch w-full rounded border border-line-strong px-2 text-sm"
+                className="min-h-touch w-full rounded-control border border-line-strong px-2 text-sm"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => void submit(block.key, 'update', draft)}
-                  className="min-h-touch flex-1 rounded bg-brand-700 text-sm text-white"
+                  className="min-h-touch flex-1 rounded-control bg-brand-700 text-sm text-white"
                 >
                   保存这一版
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="min-h-touch rounded border border-line-strong px-3 text-sm"
+                  className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
                 >
                   取消
                 </button>
@@ -270,7 +270,7 @@ export default function ProfileSettingsPage() {
 
       {data && data.history.length > 0 ? (
         <section className="rounded-card border border-line bg-surface p-4">
-          <h2 className="text-sm font-medium text-ink-500">最近变更</h2>
+          <h2 className="text-sm font-medium text-ink-700">最近变更</h2>
           <ul className="mt-2 space-y-1 text-meta text-ink-600">
             {data.history.map((h, i) => (
               <li key={`${h.at}-${i}`}>

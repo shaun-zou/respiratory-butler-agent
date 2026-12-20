@@ -57,16 +57,16 @@ describe('44pt 触控区', () => {
     }
     // 页内导航链接统一为 min-h-touch + min-w-touch 行内点击区（其余页面走 AppBar，另行覆盖）
     const navLinks = PAGES.filter((p) =>
-      src(p).includes('inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500'),
+      src(p).includes('inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600'),
     )
     expect(navLinks.length).toBeGreaterThanOrEqual(12)
   })
 
   it('小尺寸筛选按钮与折叠标题不再是 28pt 高', () => {
     // 断网纠错页的日期筛选
-    expect(src('src/app/disconnect/page.tsx')).toContain('inline-flex min-h-touch items-center rounded border px-2 text-meta')
+    expect(src('src/app/disconnect/page.tsx')).toContain('inline-flex min-h-touch items-center rounded-control border px-2 text-meta')
     // 转人工页的工单切换与「查看已带过去的信息」
-    expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch items-center rounded border px-2')
+    expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch items-center rounded-control border px-2')
     expect(src('src/app/handoff/page.tsx')).toContain('inline-flex min-h-touch cursor-pointer items-center')
     // 报告页的「依据 / 回首页」与晨间指标卡
     expect(src('src/app/reports/page.tsx')).toContain('inline-flex min-h-touch min-w-touch items-center justify-center')
@@ -92,16 +92,16 @@ describe('44pt 触控区', () => {
   it('资料页「修改 / 回滚」按钮宽度补到 44pt', () => {
     const profile = src('src/app/settings/profile/page.tsx')
     // 两个按钮都声明了 min-h-touch + min-w-touch（宽度不再只有 42px）
-    const withWidth = profile.match(/min-h-touch min-w-touch rounded border border-line-strong px-2 text-meta/g) ?? []
+    const withWidth = profile.match(/min-h-touch min-w-touch rounded-control border border-line-strong px-2 text-meta/g) ?? []
     expect(withWidth).toHaveLength(2)
   })
 
   it('回电输入与下拉高度补到 44pt', () => {
     const handoff = src('src/app/handoff/page.tsx')
     expect(handoff).toContain('inputMode="tel"')
-    expect(handoff).toContain('min-h-touch min-w-0 flex-1 rounded border border-line-strong px-2 text-sm')
+    expect(handoff).toContain('min-h-touch min-w-0 flex-1 rounded-control border border-line-strong px-2 text-sm')
     expect(handoff).toContain('aria-label="回电时段"')
-    expect(handoff).toContain('min-h-touch rounded border border-line-strong px-2 text-sm')
+    expect(handoff).toContain('min-h-touch rounded-control border border-line-strong px-2 text-sm')
   })
 
   it('隐私删除确认勾选框：整行 label 可点', () => {

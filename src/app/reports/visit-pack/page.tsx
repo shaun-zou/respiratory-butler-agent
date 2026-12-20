@@ -235,19 +235,19 @@ export default function VisitPackPage() {
           <h2 className="text-heading text-ink-900">打印预览</h2>
           <span className="text-meta text-ink-600">A4 · 16mm · 黑白</span>
         </div>
-        <div className="mx-auto mt-3 w-full max-w-[210mm] rounded-sm border border-line-strong bg-white p-4 shadow-card">
-          <div className="h-3 w-2/3 rounded bg-surface-2" />
-          <div className="mt-1.5 h-2 w-1/3 rounded bg-surface-2" />
+        <div className="mx-auto mt-3 w-full max-w-[210mm] rounded-card border border-line-strong bg-white p-4">
+          <div className="h-3 w-2/3 rounded-control bg-surface-2" />
+          <div className="mt-1.5 h-2 w-1/3 rounded-control bg-surface-2" />
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="h-8 rounded bg-surface-2" />
-            <div className="h-8 rounded bg-surface-2" />
-            <div className="h-8 rounded bg-surface-2" />
+            <div className="h-8 rounded-control bg-surface-2" />
+            <div className="h-8 rounded-control bg-surface-2" />
+            <div className="h-8 rounded-control bg-surface-2" />
           </div>
           <div className="mt-4 space-y-1.5">
-            <div className="h-2 w-full rounded bg-surface-2" />
-            <div className="h-2 w-full rounded bg-surface-2" />
-            <div className="h-2 w-5/6 rounded bg-surface-2" />
-            <div className="h-2 w-4/6 rounded bg-surface-2" />
+            <div className="h-2 w-full rounded-control bg-surface-2" />
+            <div className="h-2 w-full rounded-control bg-surface-2" />
+            <div className="h-2 w-5/6 rounded-control bg-surface-2" />
+            <div className="h-2 w-4/6 rounded-control bg-surface-2" />
           </div>
         </div>
         <p className="mt-2 text-meta text-ink-600">打印时只保留已勾选字段，隐藏按钮与未选项。</p>
@@ -275,12 +275,12 @@ export default function VisitPackPage() {
             type="date"
             value={revisitDate}
             onChange={(e) => setRevisitDate(e.target.value)}
-            className="min-h-touch rounded border border-line-strong px-2 text-sm"
+            className="min-h-touch rounded-control border border-line-strong px-2 text-sm"
           />
           <button
             type="button"
             onClick={() => setConfirmed(true)}
-            className="min-h-touch rounded border border-line-strong px-3 text-sm"
+            className="min-h-touch rounded-control border border-line-strong px-3 text-sm"
           >
             {confirmed ? copy.dateConfirmed : copy.dateConfirm}
           </button>
@@ -310,7 +310,7 @@ export default function VisitPackPage() {
                       onChange={() => toggle(row.label)}
                       className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
                     />
-                    <span className="shrink-0 text-ink-500">
+                    <span className="shrink-0 text-ink-600">
                       {row.label}
                       {sensitive ? <span className="ml-1 text-meta text-watch-700">默认不勾选</span> : null}
                     </span>
@@ -330,7 +330,7 @@ export default function VisitPackPage() {
           type="button"
           disabled={selected.size === 0}
           onClick={() => exportPack('json')}
-          className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white disabled:opacity-40"
+          className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-40"
         >
           {copy.exportJson}
         </button>
@@ -338,14 +338,14 @@ export default function VisitPackPage() {
           type="button"
           disabled={selected.size === 0}
           onClick={() => exportPack('html')}
-          className="min-h-touch rounded border border-line-strong px-4 text-sm disabled:opacity-40"
+          className="min-h-touch rounded-control border border-line-strong px-4 text-sm disabled:opacity-40"
         >
           打印版（PDF）
         </button>
         <button
           type="button"
           onClick={() => exportPack('json', true)}
-          className="min-h-touch rounded border border-watch-700/50 px-4 text-sm text-watch-700"
+          className="min-h-touch rounded-control border border-watch-700/50 px-4 text-sm text-watch-700"
         >
           {copy.exportFailure}
         </button>
@@ -385,7 +385,7 @@ export default function VisitPackPage() {
       ) : null}
 
       {failure ? (
-        <section className="no-print rounded-lg border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
+        <section className="no-print rounded-card border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
           <p>{failure.notice}</p>
           <p className="mt-1">替代路径：</p>
           <ul className="mt-1 list-disc pl-5">

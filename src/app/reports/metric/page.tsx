@@ -67,14 +67,14 @@ function MetricInner() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/reports/morning" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/reports/morning" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 晨间摘要
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           指标详情
           <PlaceholderBadge />
         </h1>
-        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/reports" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           周报
         </Link>
       </header>
@@ -85,7 +85,7 @@ function MetricInner() {
             key={key}
             type="button"
             onClick={() => router.replace(`/reports/metric?m=${key}`)}
-            className={`min-h-touch flex-1 rounded border text-sm ${
+            className={`min-h-touch flex-1 rounded-control border text-sm ${
               key === metric ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
             }`}
           >
@@ -137,7 +137,7 @@ function MetricInner() {
           </section>
 
           <section className="rounded-card border border-line bg-surface p-4">
-            <h2 className="text-sm font-medium text-ink-500">
+            <h2 className="text-sm font-medium text-ink-700">
               个体基线
               <PlaceholderBadge />
             </h2>
@@ -146,7 +146,7 @@ function MetricInner() {
               {baselineText(detail.metric, detail.baseline.p90)}
             </p>
             {detail.baseline.isAbsoluteFallback ? (
-              <p className="mt-2 rounded border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
+              <p className="mt-2 rounded-card border border-watch-700/40 bg-watch-50 p-2 text-sm text-watch-700">
                 个人基线还没建立，还需 {detail.baseline.nightsNeeded} 晚；现在按绝对标准对比。
               </p>
             ) : (
@@ -159,7 +159,7 @@ function MetricInner() {
           {detail.termCard ? (
             <section className="rounded-card border border-line bg-surface p-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-medium text-ink-500">
+                <h2 className="text-sm font-medium text-ink-700">
                   术语卡
                   <PlaceholderBadge />
                 </h2>
@@ -177,7 +177,7 @@ function MetricInner() {
             {detail.causes.length > 0 ? (
               <ul className="space-y-1">
                 {detail.causes.map((cause) => (
-                  <li key={cause.kbId} className="rounded border border-line p-2 text-sm">
+                  <li key={cause.kbId} className="rounded-card border border-line p-2 text-sm">
                     <span className="text-meta text-ink-600">{cause.kbId}</span> {cause.title}
                     <p className="text-ink-700">{cause.plain}</p>
                   </li>
@@ -189,7 +189,7 @@ function MetricInner() {
             ) : null}
             <Link
               href={`/chat?q=${encodeURIComponent(`${detail.label}是什么`)}`}
-              className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm"
+              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm"
             >
               在对话里继续问
             </Link>
@@ -199,7 +199,7 @@ function MetricInner() {
             <ul className="space-y-1 text-sm">
               {visiblePoints.map((point) => (
                 <li key={point.nightDate} className="flex items-center justify-between gap-2">
-                  <span className="text-ink-500">{point.nightDate}</span>
+                  <span className="text-ink-600">{point.nightDate}</span>
                   <span className={point.value === null ? 'text-ink-600' : 'text-ink-900'}>
                     {point.value === null ? '—（暂无数据）' : point.display}
                     {point.quality === 'A' ? ' ✓' : point.quality === 'B' ? ' !' : ''}
@@ -212,7 +212,7 @@ function MetricInner() {
                 type="button"
                 aria-expanded={showEarlier}
                 onClick={() => setShowEarlier((v) => !v)}
-                className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+                className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
               >
                 {showEarlier ? '收起更早 7 晚' : '显示更早 7 晚'}
               </button>

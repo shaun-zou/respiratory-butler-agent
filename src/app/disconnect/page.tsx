@@ -77,14 +77,14 @@ export default function DisconnectPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           昨夜摘机
           <PlaceholderBadge />
         </h1>
-        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`} className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           转人工
         </Link>
       </header>
@@ -105,8 +105,8 @@ export default function DisconnectPage() {
               key={d}
               type="button"
               onClick={() => void load(d)}
-              className={`inline-flex min-h-touch items-center rounded border px-2 text-meta ${
-                d === night ? 'border-brand-700 text-ink-900' : 'border-line text-ink-500'
+              className={`inline-flex min-h-touch items-center rounded-control border px-2 text-meta ${
+                d === night ? 'border-brand-700 text-ink-900' : 'border-line text-ink-600'
               }`}
             >
               {d.slice(5)}
@@ -149,7 +149,7 @@ export default function DisconnectPage() {
           </section>
 
           <section className="rounded-card border border-line bg-surface p-4">
-            <h2 className="text-sm font-medium text-ink-500">昨晚主要是哪一步不顺</h2>
+            <h2 className="text-sm font-medium text-ink-700">昨晚主要是哪一步不顺</h2>
             <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
               {(Object.keys(DISCONNECT_REASONS) as DisconnectReason[]).map((reason) => (
                 <button
@@ -157,7 +157,7 @@ export default function DisconnectPage() {
                   type="button"
                   disabled={loading}
                   onClick={() => void choose(reason)}
-                  className={`min-h-touch rounded border px-2 text-sm ${
+                  className={`min-h-touch rounded-control border px-2 text-sm ${
                     view.reason === reason ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-700'
                   } disabled:opacity-50`}
                 >
@@ -166,7 +166,7 @@ export default function DisconnectPage() {
               ))}
             </div>
             {view.improvement ? (
-              <div className="mt-3 rounded border border-line bg-canvas p-3">
+              <div className="mt-3 rounded-card border border-line bg-canvas p-3">
                 <p className="text-meta text-ink-600">今晚只改这一件</p>
                 <p className="mt-1 text-sm text-ink-900">{view.improvement}</p>
               </div>
@@ -176,11 +176,11 @@ export default function DisconnectPage() {
           </section>
 
           {handoff ? (
-            <div className="rounded border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
+            <div className="rounded-card border border-watch-700/40 bg-watch-50 p-3 text-sm text-watch-700">
               <p>{handoff.notice}</p>
               <Link
                 href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&ticket=${encodeURIComponent(handoff.id)}`}
-                className="mt-2 inline-flex min-h-touch items-center rounded border border-watch-700/50 px-3 text-sm"
+                className="mt-2 inline-flex min-h-touch items-center rounded-control border border-watch-700/50 px-3 text-sm"
               >
                 查看并确认转人工
               </Link>
@@ -190,19 +190,19 @@ export default function DisconnectPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/prewear"
-              className="inline-flex min-h-touch items-center rounded bg-brand-700 px-4 text-sm text-white"
+              className="inline-flex min-h-touch items-center rounded-control bg-brand-700 px-4 text-sm text-white"
             >
               今晚换一种方式开始
             </Link>
             <Link
               href={`/handoff?sessionId=${encodeURIComponent(sessionId)}`}
-              className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
             >
               找人工
             </Link>
             <Link
               href="/"
-              className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
+              className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
             >
               暂不需要
             </Link>

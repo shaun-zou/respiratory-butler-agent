@@ -29,14 +29,14 @@ export default function MessagesPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 首页
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           消息中心
           <PlaceholderBadge />
         </h1>
-        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/settings/profile" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           设置
         </Link>
       </header>
@@ -68,10 +68,10 @@ export default function MessagesPage() {
             <p className="mt-1 text-meta text-ink-600">
               已提醒 {data.budget.used} 次；安全类提醒不占普通提醒额度。
             </p>
-            <p className={`mt-2 rounded p-2 text-meta ${data.silent.active ? 'bg-surface-2 text-ink-700' : 'bg-canvas text-ink-600'}`}>
+            <p className={`mt-2 rounded-card p-2 text-meta ${data.silent.active ? 'bg-surface-2 text-ink-700' : 'bg-canvas text-ink-600'}`}>
               {data.silent.label}（当前{data.silent.active ? '处于' : '不在'}免打扰时段）
             </p>
-            <Link href={data.settingsHref} className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm">
+            <Link href={data.settingsHref} className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm">
               调整提醒策略与免打扰
             </Link>
           </section>
@@ -96,7 +96,7 @@ export default function MessagesPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded px-2 py-1 text-meta ${
+                      className={`shrink-0 rounded-full px-2 py-1 text-meta ${
                         item.status === 'delivered' ? 'bg-good-50 text-good-700' : 'bg-surface-2 text-ink-600'
                       }`}
                     >
@@ -106,7 +106,7 @@ export default function MessagesPage() {
                   <p className="mt-1 text-meta text-ink-600">{item.statusText}</p>
                   <Link
                     href={item.href}
-                    className="mt-2 inline-flex min-h-touch items-center rounded border border-line-strong px-3 text-sm text-ink-700"
+                    className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-sm text-ink-700"
                   >
                     看相关页面
                   </Link>

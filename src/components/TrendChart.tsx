@@ -33,7 +33,7 @@ export function TrendChart({ chart }: { chart: ChartSpec }) {
       </p>
 
       {chart.points.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-500">暂无可展示的数据。</p>
+        <p className="mt-3 text-sm text-ink-600">暂无可展示的数据。</p>
       ) : (
         <>
           <svg

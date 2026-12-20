@@ -133,7 +133,7 @@ export default function NightPage() {
 
       {view ? (
         <p
-          className={`rounded border p-2 text-meta ${
+          className={`rounded-card border p-2 text-meta ${
             view.minimal
               ? 'border-night-line bg-night-surface text-night-muted'
               : 'border-watch-700/40 bg-watch-50 text-watch-700'
@@ -145,7 +145,7 @@ export default function NightPage() {
       ) : null}
 
       {!view ? (
-        <div className="rounded-lg border border-night-line bg-night-surface p-3 text-sm text-night-muted">
+        <div className="rounded-card border border-night-line bg-night-surface p-3 text-sm text-night-muted">
           <p>半夜不舒服时，说一句就行，比如「漏气」「憋闷」「口干」。</p>
           <p className="mt-1 text-meta text-night-muted">
             连续 {NIGHT_MISS_LIMIT} 次答不上来会直接给「明早联系人工 / 就医」两个出口。
@@ -200,7 +200,7 @@ export default function NightPage() {
                   aria-expanded={medicalOpen}
                   aria-controls="night-medical-panel"
                   onClick={() => setMedicalOpen((v) => !v)}
-                  className="min-h-touch rounded border border-action-700 bg-action-50 px-4 text-sm text-action-700"
+                  className="min-h-touch rounded-control border border-action-700 bg-action-50 px-4 text-sm text-action-700"
                 >
                   {exit}
                 </button>
@@ -208,7 +208,7 @@ export default function NightPage() {
                 <a
                   key={exit}
                   href="tel:120"
-                  className="inline-flex min-h-touch items-center rounded bg-action-700 px-4 text-sm text-white"
+                  className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white"
                 >
                   {exit}
                 </a>
@@ -216,7 +216,7 @@ export default function NightPage() {
                 <Link
                   key={exit}
                   href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
-                  className="inline-flex min-h-touch items-center rounded border border-night-line bg-night-surface px-4 text-sm text-night-text"
+                  className="inline-flex min-h-touch items-center rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text"
                 >
                   {exit}
                 </Link>
@@ -225,7 +225,7 @@ export default function NightPage() {
                   key={exit}
                   type="button"
                   onClick={rephrase}
-                  className="min-h-touch rounded border border-night-line bg-night-surface px-4 text-sm text-night-text"
+                  className="min-h-touch rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text"
                 >
                   {exit}
                 </button>
@@ -234,18 +234,18 @@ export default function NightPage() {
           </div>
 
           {medicalOpen ? (
-            <div id="night-medical-panel" className="mt-2 rounded border border-action-700/50 bg-action-50 p-3">
+            <div id="night-medical-panel" className="mt-2 rounded-card border border-action-700/50 bg-action-50 p-3">
               <Disclaimer text={disclaimerText('SA-6')} urgent />
               <div className="mt-2 flex flex-wrap gap-2">
                 <a
                   href="tel:120"
-                  className="inline-flex min-h-touch items-center rounded bg-action-700 px-4 text-sm text-white"
+                  className="inline-flex min-h-touch items-center rounded-control bg-action-700 px-4 text-sm text-white"
                 >
                   拨打 120
                 </a>
                 <Link
                   href={`/handoff?sessionId=${encodeURIComponent(sessionId)}&topic=urgent_symptom`}
-                  className="inline-flex min-h-touch items-center rounded border border-line-strong px-4 text-sm text-ink-700"
+                  className="inline-flex min-h-touch items-center rounded-control border border-line-strong px-4 text-sm text-ink-700"
                 >
                   转人工
                 </Link>
@@ -268,7 +268,7 @@ export default function NightPage() {
             setPreview(true)
             void send(lastQuestion, true)
           }}
-          className="min-h-touch rounded border border-night-line bg-night-surface px-3 text-sm text-night-text"
+          className="min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text"
         >
           按夜间简短模式再看一遍
         </button>
@@ -281,7 +281,7 @@ export default function NightPage() {
             type="button"
             disabled={loading}
             onClick={() => void send(q)}
-            className="min-h-touch rounded border border-night-line bg-night-surface px-3 text-sm text-night-text disabled:opacity-50"
+            className="min-h-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text disabled:opacity-50"
           >
             {q}
           </button>
@@ -307,12 +307,12 @@ export default function NightPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="说一句就好…"
-          className="min-h-input min-w-0 flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-text placeholder:text-night-muted"
+          className="min-h-input min-w-0 flex-1 rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text placeholder:text-night-muted"
         />
         <button
           type="submit"
           disabled={loading}
-          className="min-h-input shrink-0 rounded-lg bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
+          className="min-h-input shrink-0 rounded-control bg-brand-700 px-4 text-sm text-white disabled:opacity-50"
         >
           {loading ? '…' : '发送'}
         </button>
@@ -321,7 +321,7 @@ export default function NightPage() {
       {/* 明确出口：夜间页没有返回，页尾固定「回到对话」，避免看似可回实际 302 */}
       <Link
         href="/chat?night=1"
-        className="inline-flex min-h-touch min-w-touch items-center justify-center self-start rounded border border-night-line bg-night-surface px-4 text-sm text-night-text"
+        className="inline-flex min-h-touch min-w-touch items-center justify-center self-start rounded-control border border-night-line bg-night-surface px-4 text-sm text-night-text"
       >
         回到对话 ›
       </Link>

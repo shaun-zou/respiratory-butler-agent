@@ -17,7 +17,7 @@ export function Disclaimer({
     <p
       className={
         urgent
-          ? 'rounded border-2 border-action-700 bg-action-50 px-3 py-2 text-sm font-semibold text-action-700'
+          ? 'rounded-card border-2 border-action-700 bg-action-50 px-3 py-2 text-sm font-semibold text-action-700'
           : normal
       }
     >

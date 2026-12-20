@@ -21,14 +21,14 @@ export function ConfirmCard({
 
   if (done) {
     return (
-      <div className="rounded-lg border border-line bg-canvas p-3 text-sm text-ink-600">
+      <div className="rounded-card border border-line bg-canvas p-3 text-sm text-ink-600">
         {done === 'confirmed' ? '已加入，24 小时内可撤销。' : '已跳过。'}
       </div>
     )
   }
 
   return (
-    <div className="rounded-lg border border-line bg-surface p-3">
+    <div className="rounded-card border border-line bg-surface p-3">
       <p className="text-sm font-medium text-ink-900">{title}</p>
       {detail ? <p className="mt-1 text-sm text-ink-600">{detail}</p> : null}
       <div className="mt-3 flex gap-2">
@@ -39,7 +39,7 @@ export function ConfirmCard({
             setDone('declined')
             onDecline?.()
           }}
-          className="min-h-touch rounded border border-line-strong px-4 text-sm text-ink-700"
+          className="min-h-touch rounded-control border border-line-strong px-4 text-sm text-ink-700"
         >
           不用
         </button>
@@ -49,7 +49,7 @@ export function ConfirmCard({
             setDone('confirmed')
             onConfirm?.()
           }}
-          className="min-h-touch rounded bg-brand-700 px-4 text-sm text-white"
+          className="min-h-touch rounded-control bg-brand-700 px-4 text-sm text-white"
         >
           加入
         </button>

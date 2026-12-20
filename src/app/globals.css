@@ -66,9 +66,12 @@
   --spacing-input: 3.5rem;
   --spacing-topbar: 3rem;
 
-  --radius-card: 0.75rem;
-  --radius-control: 0.625rem;
+  /* 圆角只保留 3 档（UI-优化方案 §3.4）：卡片 10px / 控件 8px / 胶囊 9999px */
+  --radius-card: 0.625rem;
+  --radius-control: 0.5rem;
+  --radius-pill: 9999px;
 
+  /* 卡片取消阴影，改用 1px hairline；阴影令牌保留兼容，只给吸底条/浮层用 */
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
   --animate-fade: fade 150ms ease-out;
 

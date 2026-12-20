@@ -65,7 +65,7 @@ export function NightEntries({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="inline-flex min-h-touch min-w-touch items-center justify-center rounded border border-night-line bg-night-surface px-3 text-meta text-night-text"
+        className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-night-line bg-night-surface px-3 text-meta text-night-text"
       >
         {triggerLabel}
       </button>
@@ -85,18 +85,18 @@ export function NightEntries({
             {NIGHT_ENTRY_ITEMS.map((item) =>
               item.action === null ? (
                 // 不可点的信息行：只读，不渲染 button/链接
-                <div key={item.id} className="rounded border border-night-line bg-night-bg px-3 py-2 text-sm text-night-text">
+                <div key={item.id} className="rounded-card border border-night-line bg-night-bg px-3 py-2 text-sm text-night-text">
                   <p className="font-medium">{item.title}</p>
                   <p className="mt-0.5 text-meta">{item.note}</p>
                 </div>
               ) : (
-                <div key={item.id} className="rounded border border-night-line bg-night-bg px-3 py-2 text-sm text-night-text">
+                <div key={item.id} className="rounded-card border border-night-line bg-night-bg px-3 py-2 text-sm text-night-text">
                   <p className="font-medium">{item.title}</p>
                   <p className="mt-0.5 text-meta">{item.note}</p>
                   <button
                     type="button"
                     onClick={() => onSelect(item.id as 'symptom' | 'handoff')}
-                    className="mt-1 min-h-touch min-w-touch rounded border border-night-line bg-night-surface px-3 text-sm text-night-text"
+                    className="mt-1 min-h-touch min-w-touch rounded-control border border-night-line bg-night-surface px-3 text-sm text-night-text"
                   >
                     {item.action}
                   </button>

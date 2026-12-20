@@ -42,14 +42,14 @@ export default function DisclaimerPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between">
-        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/chat" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
           ← 对话
         </Link>
         <h1 className="text-base font-semibold text-ink-900">
           免责与能力边界
           <PlaceholderBadge />
         </h1>
-        <Link href="/capabilities" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-500">
+        <Link href="/capabilities" className="inline-flex min-h-touch min-w-touch items-center justify-center text-sm text-ink-600">
          功能说明
         </Link>
       </header>
@@ -84,7 +84,7 @@ export default function DisclaimerPage() {
       </p>
       <Link
         href="/chat"
-        className="inline-flex min-h-touch items-center justify-center rounded bg-brand-700 px-4 text-center text-sm text-white"
+        className="inline-flex min-h-touch items-center justify-center rounded-control bg-brand-700 px-4 text-center text-sm text-white"
       >
         我知道了，回对话
       </Link>
