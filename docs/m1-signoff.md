@@ -1,6 +1,6 @@
 # M1 五方会签记录（仿真口径）
 
-> 基线：main `6f54ac9` + PRD V1.3.5 + M0 收口包
+> 基线：main `3509a06` + 本分支 `8fa93c8` / `0158ce9` / `4950bb5` + PRD V1.3.5 + M0 收口包
 > 会签日期：2026-12-20
 > 性质：**模拟签字**，用于仿真开发口径留痕；不替代真实会签。真实签字列为空，任何人不得代签。
 > 关联：`docs/m1-gate-closure.md`、`SIM-M1-01`（`docs/compliance/simulated-review/register.md`）、`SIM-M0-01`
@@ -45,7 +45,8 @@
 | 6 | M1 关闸记录 | `docs/m1-gate-closure.md` |
 | 7 | 审核登记（SIM-M0-01、SIM-M1-01、SIM-COPY-03） | `docs/compliance/simulated-review/register.md` |
 | 8 | PB-3 入口验收步骤 | `docs/validation/user-validation-kit.md`（T7，v1.11） |
-| 9 | 工程门禁输出 | `npm test` / `npm run acceptance` / `npm run typecheck` / `npm run check:placeholders` / `npm run check:placeholders:prod`（待工程回填） |
+| 9 | 工程门禁输出 | `npm test` / `npm run acceptance` / `npm run typecheck` / `npm run check:placeholders` / `npm run check:placeholders:prod` —— **已回填**，见 `docs/m1-gate-closure.md` §3 第 13 项（141 文件 / 2008 用例；acceptance P0 通过；typecheck 通过；build 成功） |
+| 10 | AC-13 模拟走查记录（非真实用户） | `docs/validation/ac13-walkthrough.md` |
 
 ## 5. 外部例外（本会签不覆盖）
 
@@ -57,6 +58,6 @@
 
 ## 6. 生效与失效
 
-- 生效条件：五方模拟签字齐全 + 证据清单 1–8 可查（第 9 项由工程回填后补）。
+- 生效条件：五方模拟签字齐全 + 证据清单 1–10 可查（第 9 项已回填、第 10 项为模拟走查记录）。
 - 自动失效：PRD 升版导致 AC 表或门禁口径变化、外部例外关闭状态变化、或任一 P0 缺陷新增。
 - 失效后需重新会签；不得沿用旧签字。
