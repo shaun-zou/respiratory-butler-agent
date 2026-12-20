@@ -7,7 +7,7 @@
 |---|---|
 | 登记表版本 | v1.3 |
 | 建立日期 | 2026-12-17 |
-| 适用 PRD | V1.3.4（PB-3 入口卡与话题卡分离；AR 表 26 条；AR-25 定稿） |
+| 适用 PRD | V1.3.5（M1 最小可关闭集：AC-13 仿真证据、AC-26～28 归 M1、AC-31 T-3、AC-02 漏拦 0） |
 | 适用代码基线 | main `6f54ac9`（2026-12-20，feat/m1-pb3 已合入）；`RULE_VERSION` 以 `src/lib/rules/thresholds.ts` 的 `defaultRegistry` 为准（当前 `v2`） |
 | 维护人 | 产品审校（P-01） |
 
@@ -17,9 +17,9 @@
 
 | 指标 | 数量 |
 |---|---|
-| 登记条目总数 | 28 |
+| 登记条目总数 | 29 |
 | 模拟审核通过 | 12 |
-| 模拟审核通过（有条件） | 14 |
+| 模拟审核通过（有条件） | 15 |
 | 待补 | 2 |
 | 已驳回 | 0 |
 | 已失效 | 0 |
@@ -35,6 +35,7 @@
 | PB-3 未就诊分支文案 | SIM-COPY-05 | 1 |
 | AR-25/AR-26 购买前提与就医建议 | SIM-COPY-06 | 1 |
 | M0 收口包（13 项占位符 / 17 项阈值 / AR-09 汇编） | SIM-M0-01 | 1 |
+| M1 五方会签（仿真口径 + 3 条外部例外） | SIM-M1-01 | 1 |
 
 状态说明：`模拟审核通过` = 可作为 PC-1 继续开发依据；`模拟审核通过（有条件）` = 可继续，但必须满足结论中的条件；`待补` = 不得作为依据，需补齐后重审。
 
@@ -82,6 +83,7 @@
 | SIM-UX-01 | PG-01 首次打开分流与无设备空态：①首次打开无绑定单屏「你已经有呼吸机了吗？」→「有，去配对」PG-07 /「没有，先了解」PB-3；②选择持久化：演示 cookie、生产 users.cohort + 设备绑定，再次打开不重复问；③有绑定按购买/绑定日期分 PB-1（<90 天）/ PB-2（≥90 天），无日期默认 PB-2；④PB-3 隐藏「今夜待办」；⑤未绑定不显示「昨夜未使用」，给「没有设备？」入口 | PRD V1.3.1 PG-01/PG-07、FR-CHAT-01/03、AC-32、AC-33 | M-02 | C-01 | 2026-12-17 | 通过（有条件）：①首次打开先分流，不直接显示设备数据；②选择可持久化，再次打开不重复询问；③PB-1/PB-2 按日期分档，无日期默认 PB-2；④PB-3 隐藏「今夜待办」且不推销；⑤未绑定不出现「昨夜未使用」 | PRD PG-01/PG-07、AC-33；**当前代码未实现分流与持久化**：`src/app/page.tsx#L83,L149-L155`、`src/lib/agent/exceptions.ts#L60-L75` | 模拟审核通过（有条件） | 实现首次打开分流与 cohort 持久化后按 AC-33/AC-32 验收；真实产品做 PB-3 用户测试 |
 | SIM-COPY-06 | AR-25 家用呼吸机购买与治疗前提 + AR-26 打鼾伴日间嗜睡就医建议：话术全文、强制声明 SA-3、出口与禁用词（均 LB-1；AR-25 采用 2026-12-19 负责人定稿措辞） | PRD V1.3.3 T71/T80 与表后注释；FR-CHAT-03、PG-17；负责人拍板（AR 表扩至 26 条、AR-25 定稿） | M-01 | C-01 | 2026-12-19（复评） | 通过：①两条均为 LB-1 + SA-3，只做一般健康信息与就医路径，不判断个体是否需要治疗；②AR-25 用「不建议自行购买 + 是否需要使用与压力由医生判断」，不出现绝对化购买禁令与购买指令；③AR-26 用「可能需睡眠监测」，不诊断、不承诺监测结果；④AR-25 出口不代下单，官方入口只做信息展示；⑤禁用词 0 漏拦（含「买这款就行」「保证治好」「不用看医生」）。**原「待开发同步」条件已于提交 `3d12347` 关闭**：`templates.ts` AR-25 模板与 `KB-0403` 引用正文均为定稿原文，测试新增「不含『不能自行购买』」断言，真实浏览器复验通过、门禁全过 | 提交 `3d12347`（2026-12-19）：`templates.ts` AR-25 模板与 `KB-0403` 引用正文=定稿原文；新增「不含『不能自行购买』」断言；浏览器复验 + `npm test` / `npm run acceptance` / `npm run typecheck` 通过。文案依据：PRD V1.3.3 T71/T80 与注释段；`docs/copy/UI文案清单.md` v1.2；`docs/validation/user-validation-kit.md` v1.10 | 模拟审核通过 | 注册/法务确认「治疗设备、不建议自行购买」的宣称边界；真实医学顾问确认 AR-26 就医建议措辞；代码同步后补 `ar-templates-postcheck` 用例 |
 | SIM-M0-01 | M0 收口包：13 项占位符台账（含 SA-5 `wait_hint_minutes` / `reply_sla_hours`）、17 项阈值出处与签字、AR-09 夜间穿透结论、最小拍板清单 | `docs/m0-closeout/` 四份文件；`src/lib/placeholder.ts`（PLACEHOLDER_LEDGER）；`src/lib/rules/thresholds.ts` | M-01 | C-01 | 2026-12-20 | 通过（有条件）：①13 项占位符三态落位 **confirmed 5 / simulated 8 / pending 0**（confirmed = 服务时段、`wait_hint_minutes=3`、`reply_sla_hours=24`、工单 1 年、MC-4 ≥18 个月）；②两条门禁已实跑：`check:placeholders` exit 0（仿真过）、`check:placeholders:prod` exit 1（生产拦 8 项 simulated）——**生产门禁仍拦 simulated 属预期结论，不得改标 confirmed 绕过**；③17 项阈值只冻结来源不改数值，`RULE_VERSION` 升 v3；④AR-09 维持不穿透；⑤5 项 confirmed 与 AR-09 结论保持不变。条件：8 项 simulated 替换真实值后 `check:placeholders:prod` 转 0，并移除两处 `is_placeholder: true` 硬编码 | `docs/m0-closeout/README.md`、`01-placeholder-ledger.md`、`02-threshold-register.md`、`03-ar-09-night-penetration.md`；`src/lib/placeholder.ts`；`src/lib/rules/thresholds.ts` | 模拟审核通过（有条件） | 真实运营/合规/医学对 D1–D5 签字；占位符门禁脚本进 CI |
+| SIM-M1-01 | M1 最小可关闭集五方会签（产品 / 算法 / 客户端 / 注册合规 / 服务运营） | `docs/m1-signoff.md`；`docs/m1-gate-closure.md`；PRD V1.3.5 AC 表 | S-01~S-05（模拟） | 同左 | 2026-12-20 | 通过（有条件）：范围 AC-01～15、AC-26～33（AC-31 仅 T-3）；五方模拟签字齐全、无阻塞意见；结论只能是「M1 仿真关闸（工程口径，3 条外部例外）」，不得表述为门禁通过或可灰度。条件：E-1 真实用户复验（AC-13）、E-2 8 项 simulated 替换、E-3 17 项阈值真实签字关闭，且真实签字栏不得代签 | `docs/m1-signoff.md`、`docs/m1-gate-closure.md`、`docs/m0-closeout/`、`docs/validation/user-validation-kit.md` T7 | 模拟审核通过（有条件） | 五方真实签字；E-1/E-2/E-3 关闭后再评估灰度 |
 
 ---
 
@@ -115,6 +117,7 @@
 | SIM-COPY-05 | PB-3 未就诊分支：AR-24、就诊材料页、其他「复诊」话术 | 代码仍用「复诊」与旧 AR-24；PB-3 分支未实现 | 文案未落地 | 按 `docs/copy/PB-3-未就诊文案.md` 实现 cohort 分支，并加文案断言 |
 | SIM-COPY-06 | AR-25 定稿措辞（不建议自行购买 + 由医生判断）、AR-26 就医建议；均 LB-1 + SA-3，不代下单、不承诺监测结果 | 已同步：提交 `3d12347` 的 `templates.ts` AR-25 模板与 `KB-0403` 引用正文均为定稿原文；测试含「不含『不能自行购买』」断言 | 无（文案已同步，复评通过） | 保持回归：AR 话术 postcheck 用例随模板变更同步；真实产品仍需完成注册/法务与医学替换项 |
 | SIM-M0-01 | 13 项占位符三态、17 项阈值 provenance 冻结、AR-09 不穿透 | 三态已落位：confirmed 5 / simulated 8 / pending 0；仿真门禁 exit 0、生产门禁 exit 1（拦 8 项 simulated）；`is_placeholder` 在 `api/handoff/route.ts#L160`、`api/handoff/[id]/route.ts#L92` 仍硬编码 `true`；阈值 provenance 仍为 `placeholder`，`RULE_VERSION=v2` | 8 项 simulated 待真实值；埋点与阈值版本未收口 | 替换真实值后 `check:placeholders:prod` 转 0；按 `01-placeholder-ledger.md` §3 收口埋点，按 `02-threshold-register.md` §3 升 v3 |
+| SIM-M1-01 | AC-01～15、AC-26～33 仿真通过；五方模拟会签完成 | AC-13 仅内部 5 人走查（无真实用户数据）；8 项 simulated 未替换；17 项阈值无真实签字；真实签字栏为空 | 3 条外部例外未关闭 | 工程按 `docs/m1-gate-closure.md` §3 回填第 8/13 项，业务侧关闭 E-1～E-3 后重新会签 |
 | AC-32 ⑤ | churn scan 不把无设备用户当流失 | `api/churn/scan` 只扫种子设备；无数据时 `detectLapseSignal` 返回 null（隐式通过） | 缺显式 cohort/绑定校验与测试 | 补 cohort=PB-3 用例，显式跳过无设备用户 |
 | AC-32 ⑥ | 无设备不推销 | 未见设备推销话术；AR-24 出口无购机推荐 | 无显式护栏 | 在快捷提问/空态文案中禁止推销，验收抽查 |
 
@@ -138,3 +141,4 @@
 | 2026-12-20 | SIM-COPY-03 | AR-09 夜间穿透复评：由「待补」改为「通过」，M0 定稿维持不穿透（LA-3 静默、次日置顶），急性症状走 ACUTE_SYMPTOM | 产品审校 |
 | 2026-12-20 | SIM-M0-01 | 新增 M0 收口包登记：13 项占位符台账、17 项阈值出处、AR-09 结论、最小拍板清单；条件为 D1–D5 确认与占位符门禁 | 产品审校 |
 | 2026-12-20 | SIM-M0-01 | 代码加入第三态后更新：13 项为 confirmed 5 / simulated 8 / pending 0；仿真门禁 exit 0、生产门禁 exit 1（拦 simulated 8 项）；生产不得改标绕过，仅可替换真实值 | 产品审校 |
+| 2026-12-20 | SIM-M1-01 | 新增 M1 五方会签登记：最小可关闭集（AC-01～15、AC-26～33，AC-31 仅 T-3）模拟签字完成；结论锁定「M1 仿真关闸（工程口径，3 条外部例外）」，真实签字留空 | 产品审校 |
