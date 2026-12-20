@@ -1,0 +1,1134 @@
+[
+  {
+    "url": "/?cohort=PB-2",
+    "title": "呼吸健康私人管家",
+    "docH": 1330,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "下午好，阿宁示例数据，待审核",
+        "rect": {
+          "x": 16,
+          "y": 26,
+          "w": 234,
+          "h": 26
+        },
+        "font": "20px",
+        "lineHeight": "26px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "flex min-h-topbar items-center justify-between gap-2",
+        "text": "下午好，阿宁示例数据，待审核12月20日 日"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 1,
+    "radius": {
+      "pill:3.35544e+07px": 3,
+      "control:8px": 19,
+      "card:10px": 1
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "id": "home-ask",
+        "type": "text",
+        "rect": {
+          "x": 16,
+          "y": 744,
+          "w": 290,
+          "h": 56
+        },
+        "minH": "56px"
+      }
+    ],
+    "trunc": [
+      {
+        "tag": "LABEL",
+        "text": "问点什么",
+        "cls": "sr-only",
+        "sw": 64,
+        "cw": 1,
+        "overflow": "hidden"
+      }
+    ],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "home"
+  },
+  {
+    "url": "/reports",
+    "title": "呼吸健康私人管家",
+    "docH": 1891,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "周报示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页周报示例数据，待审核依据"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 4,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 4
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "reports"
+  },
+  {
+    "url": "/reports/morning",
+    "title": "呼吸健康私人管家",
+    "docH": 918,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "晨间摘要示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 208.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页晨间摘要示例数据，待审核完整报告"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 1,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 1,
+      "control:8px": 5
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "morning"
+  },
+  {
+    "url": "/reports/metric",
+    "title": "呼吸健康私人管家",
+    "docH": 1356,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "指标详情示例数据，待审核",
+        "rect": {
+          "x": 113.9,
+          "y": 35.5,
+          "w": 192.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 晨间摘要指标详情示例数据，待审核周报"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 4,
+    "radius": {
+      "pill:3.35544e+07px": 3,
+      "control:8px": 5,
+      "card:10px": 4
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "metric"
+  },
+  {
+    "url": "/reports/trace",
+    "title": "呼吸健康私人管家",
+    "docH": 970,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "依据示例数据，待审核",
+        "rect": {
+          "x": 113.9,
+          "y": 35.5,
+          "w": 192.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 晨间摘要依据示例数据，待审核首页"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 4,
+    "radius": {
+      "pill:3.35544e+07px": 5,
+      "card:10px": 4,
+      "control:8px": 1
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "trace"
+  },
+  {
+    "url": "/reports/visit-pack",
+    "title": "呼吸健康私人管家",
+    "docH": 5195,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "就诊材料",
+        "rect": {
+          "x": 85.9,
+          "y": 36.3,
+          "w": 220.1,
+          "h": 22.4
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页就诊材料"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 8,
+    "radius": {
+      "control:8px": 6,
+      "pill:3.35544e+07px": 2,
+      "card:10px": 8
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "date",
+        "rect": {
+          "x": 33,
+          "y": 2136.4,
+          "w": 134,
+          "h": 44
+        },
+        "minH": "44px"
+      }
+    ],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "visit-pack"
+  },
+  {
+    "url": "/messages",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "消息中心示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页消息中心示例数据，待审核设置"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 3,
+    "radius": {
+      "pill:3.35544e+07px": 3,
+      "card:10px": 3,
+      "control:8px": 3
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "messages"
+  },
+  {
+    "url": "/sessions",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "会话管理示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 对话会话管理示例数据，待审核首页"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 1,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 1,
+      "control:8px": 2
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "sessions"
+  },
+  {
+    "url": "/capabilities",
+    "title": "呼吸健康私人管家",
+    "docH": 1256,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "我能做什么示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 对话我能做什么示例数据，待审核首页"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 6,
+    "radius": {
+      "pill:3.35544e+07px": 7,
+      "card:10px": 6,
+      "control:8px": 10
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "capabilities"
+  },
+  {
+    "url": "/readiness",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "睡前就绪清单示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页睡前就绪清单示例数据，待审核不舒服"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 4,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 4,
+      "control:8px": 2
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "readiness"
+  },
+  {
+    "url": "/settings/profile",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "方案与画像示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页方案与画像示例数据，待审核隐私"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 4,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 4,
+      "control:8px": 8
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "profile"
+  },
+  {
+    "url": "/settings/privacy",
+    "title": "呼吸健康私人管家",
+    "docH": 1065,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "隐私与授权示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 设置隐私与授权示例数据，待审核首页"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 7,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 7,
+      "control:8px": 6
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "privacy"
+  },
+  {
+    "url": "/prewear",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "佩戴前卡点示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页佩戴前卡点示例数据，待审核转人工"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 2,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 2,
+      "control:8px": 6
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "prewear"
+  },
+  {
+    "url": "/disconnect",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "昨夜摘机示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页昨夜摘机示例数据，待审核转人工"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 1,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "control:8px": 9,
+      "card:10px": 1
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "disconnect"
+  },
+  {
+    "url": "/setup",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "配对与自检示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页配对与自检示例数据，待审核转人工"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 5,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 5,
+      "control:8px": 4
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "setup"
+  },
+  {
+    "url": "/disclaimer",
+    "title": "呼吸健康私人管家",
+    "docH": 988,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "免责与能力边界示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 24.3,
+          "w": 208.1,
+          "h": 46.4
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 对话免责与能力边界示例数据，待审核功能说明"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 7,
+    "radius": {
+      "pill:3.35544e+07px": 1,
+      "card:10px": 7,
+      "control:8px": 1
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "disclaimer"
+  },
+  {
+    "url": "/using",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "使用中",
+        "rect": {
+          "x": 85.9,
+          "y": 36.3,
+          "w": 220.1,
+          "h": 22.4
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页使用中转人工"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 2,
+    "radius": {
+      "card:10px": 2,
+      "pill:3.35544e+07px": 1,
+      "control:8px": 7
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "using"
+  },
+  {
+    "url": "/data-status",
+    "title": "呼吸健康私人管家",
+    "docH": 1568,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "数据接入",
+        "rect": {
+          "x": 69.9,
+          "y": 12.3,
+          "w": 252.1,
+          "h": 22.4
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页数据接入"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 4,
+    "radius": {
+      "card:10px": 4,
+      "pill:3.35544e+07px": 7
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "data-status"
+  },
+  {
+    "url": "/chat",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "对话",
+        "rect": {
+          "x": 85.9,
+          "y": 12.3,
+          "w": 220.1,
+          "h": 22.4
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 0,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页对话转人工"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 2,
+    "radius": {
+      "card:10px": 2,
+      "control:8px": 7
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "text",
+        "rect": {
+          "x": 16,
+          "y": 788,
+          "w": 290,
+          "h": 56
+        },
+        "minH": "56px"
+      }
+    ],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "chat"
+  },
+  {
+    "url": "/night",
+    "title": "呼吸健康私人管家",
+    "docH": 844,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "flex min-h-topbar items-center justify-between border-b border-night-line bg-night-bg px-4 text-night-text",
+        "text": "夜间12:26"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 1,
+    "radius": {
+      "control:8px": 8,
+      "card:10px": 1
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "text",
+        "rect": {
+          "x": 16,
+          "y": 648,
+          "w": 290,
+          "h": 56
+        },
+        "minH": "56px"
+      }
+    ],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgb(11, 18, 32)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "night"
+  },
+  {
+    "url": "/handoff",
+    "title": "呼吸健康私人管家",
+    "docH": 1098,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": [
+      {
+        "text": "人工服务示例数据，待审核",
+        "rect": {
+          "x": 85.9,
+          "y": 35.5,
+          "w": 220.1,
+          "h": 24
+        },
+        "font": "16px",
+        "lineHeight": "22.4px"
+      }
+    ],
+    "headers": [
+      {
+        "rect": {
+          "x": 16,
+          "y": 24,
+          "w": 358,
+          "h": 48
+        },
+        "cls": "sticky top-0 z-10 flex min-h-topbar items-center gap-2 border-b border-line bg-surface px-4",
+        "text": "← 首页人工服务示例数据，待审核对话"
+      }
+    ],
+    "appBar": 1,
+    "cardCount": 3,
+    "radius": {
+      "pill:3.35544e+07px": 2,
+      "card:10px": 3,
+      "control:8px": 10
+    },
+    "shadows": [],
+    "ink500": [],
+    "small": [],
+    "inputs": [
+      {
+        "tag": "TEXTAREA",
+        "id": "handoff-message",
+        "type": "textarea",
+        "rect": {
+          "x": 29,
+          "y": 733.6,
+          "w": 332,
+          "h": 72
+        },
+        "minH": "72px"
+      },
+      {
+        "tag": "INPUT",
+        "id": "handoff-phone",
+        "type": "text",
+        "rect": {
+          "x": 29,
+          "y": 916.8,
+          "w": 230,
+          "h": 44
+        },
+        "minH": "44px"
+      },
+      {
+        "tag": "SELECT",
+        "id": "",
+        "type": "select-one",
+        "rect": {
+          "x": 267,
+          "y": 916.8,
+          "w": 94,
+          "h": 44
+        },
+        "minH": "44px"
+      }
+    ],
+    "trunc": [],
+    "overflowRight": [],
+    "missingActive": [],
+    "bodyBg": "rgb(246, 247, 249)",
+    "mainBg": "rgba(0, 0, 0, 0)",
+    "bodyClass": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased",
+    "route": "handoff"
+  }
+]

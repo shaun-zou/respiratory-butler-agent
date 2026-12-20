@@ -1,0 +1,497 @@
+{
+  "chat": {
+    "readonlyChips": [
+      {
+        "text": "照这个做",
+        "tag": "SPAN",
+        "href": null,
+        "tabindex": null,
+        "role": null,
+        "outline": "none",
+        "cursor": "auto",
+        "color": "rgb(102, 112, 133)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "转人工",
+        "tag": "SPAN",
+        "href": null,
+        "tabindex": null,
+        "role": null,
+        "outline": "none",
+        "cursor": "auto",
+        "color": "rgb(102, 112, 133)",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    ],
+    "exitsPerTurn": [
+      2,
+      2
+    ],
+    "moreDetails": [],
+    "ink500Interactive": [],
+    "turnCount": 2
+  },
+  "focusDay": [
+    {
+      "tag": "A",
+      "text": "消息中心",
+      "outline": "solid 2px rgb(71, 84, 103)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "text": "设置",
+      "outline": "solid 2px rgb(71, 84, 103)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "看详情",
+      "outline": "solid 2px rgb(255, 255, 255)",
+      "offset": "2px",
+      "bg": "rgb(11, 107, 119)"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "依据",
+      "outline": "solid 2px rgb(52, 64, 84)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "text": "去完成",
+      "outline": "solid 2px rgb(52, 64, 84)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "text": "看步骤",
+      "outline": "solid 2px rgb(52, 64, 84)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "text": "查看",
+      "outline": "solid 2px rgb(52, 64, 84)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "tag": "A",
+      "text": "配对与自检",
+      "outline": "solid 2px rgb(16, 24, 40)",
+      "offset": "2px",
+      "bg": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "pressHomeSend": {
+    "label": "首页发送",
+    "before": {
+      "bg": "rgb(11, 107, 119)",
+      "transform": "none",
+      "transition": "0.12s"
+    },
+    "during": {
+      "bg": "rgb(7, 86, 95)",
+      "transform": "none",
+      "transition": "0.12s"
+    },
+    "changed": true,
+    "moved": false
+  },
+  "pressAppBarBack": {
+    "label": "消息中心返回",
+    "before": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "transform": "none",
+      "transition": "0.12s"
+    },
+    "during": {
+      "bg": "rgb(242, 244, 247)",
+      "transform": "none",
+      "transition": "0.12s"
+    },
+    "changed": true,
+    "moved": false
+  },
+  "handoff": {
+    "ticketsBefore": [
+      {
+        "text": "当前T-mxvcijrw-adia · 数据与报告疑问",
+        "pressed": "true",
+        "h": 44,
+        "bl": "2px",
+        "blc": "rgb(11, 107, 119)",
+        "hasCurrent": true
+      },
+      {
+        "text": "T-mxvcijgp-tr1r · 设备故障",
+        "pressed": "false",
+        "h": 44,
+        "bl": "1px",
+        "blc": "rgb(228, 231, 236)",
+        "hasCurrent": false
+      },
+      {
+        "text": "T-mxvcihjh-xyb1 · 用户主动转人工",
+        "pressed": "false",
+        "h": 44,
+        "bl": "1px",
+        "blc": "rgb(228, 231, 236)",
+        "hasCurrent": false
+      }
+    ],
+    "switched": true,
+    "ticketsAfter": [
+      {
+        "text": "T-mxvcijrw-adia · 数据与报告疑问",
+        "pressed": "false",
+        "bl": "1px",
+        "hasCurrent": false
+      },
+      {
+        "text": "当前T-mxvcijgp-tr1r · 设备故障",
+        "pressed": "true",
+        "bl": "2px",
+        "hasCurrent": true
+      },
+      {
+        "text": "T-mxvcihjh-xyb1 · 用户主动转人工",
+        "pressed": "false",
+        "bl": "1px",
+        "hasCurrent": false
+      }
+    ],
+    "demo": {
+      "found": true,
+      "open": false,
+      "summaryText": "当前演示环境（模拟坐席动作）",
+      "summaryH": 44,
+      "demoBtnVisible": true,
+      "demoBtnText": "坐席接起"
+    }
+  },
+  "messages": {
+    "segmentCount": 2,
+    "segStyles": [
+      {
+        "bg": "rgb(242, 244, 247)",
+        "border": "1px",
+        "h": "8px",
+        "radius": "3.35544e+07px"
+      },
+      {
+        "bg": "rgb(242, 244, 247)",
+        "border": "1px",
+        "h": "8px",
+        "radius": "3.35544e+07px"
+      }
+    ],
+    "ariaLabel": "今日提醒已用 0 次，剩余 2 次，共 2 次",
+    "text": [
+      "还可提醒 2 次（共 2 次）",
+      "已用 0 次 · 剩余 2 次；安全类提醒不占普通提醒额度。"
+    ],
+    "apiBudget": {
+      "limit": 2,
+      "used": 0,
+      "remaining": 2
+    }
+  },
+  "visitPack": {
+    "previewExists": true,
+    "noPrintOnPreview": true,
+    "previewMaxWidth": "none",
+    "innerWidthPx": 332,
+    "itemCount": 38,
+    "sampleItems": [
+      "记录范围 2026-11-20 至 2026-12-19",
+      "有数据的夜晚数 27 晚",
+      "最近上传 2026-12-20 22:00",
+      "平均使用时长 7 小时 16 分",
+      "使用达标情况 27/27 晚达标（100%）",
+      "设备 SIM-100 / 固件 1.4.2"
+    ],
+    "hasSkeleton": false,
+    "text": "打印预览\nA4 · 16mm · 黑白\n\n就诊材料示例数据，待审核\n\n生成时间 2026-12-20T04:28:25.036Z｜计算方式版本 v2｜示例数据，待审核｜版式 1–2 页模板（示例）\n\n计划就诊日期 2027-01-18（按常见就诊间隔估算，待确认）\n\n使用概况\n\n记录范围\n2026-11-20 至 2026-12-19\n有数据的夜晚数\n27 晚\n最近上传\n2026-12-20 22:00\n平均使用时长\n7 小时 16 分\n使用达标情况\n27/27 晚达标（100%）\n设备\nSIM-100 / 固件 1.4.2\n\n指标趋势\n\n2026-11-20\n使用 7 小时 22 分｜AHI 4.4｜漏气 P95 18.5 L/min｜数据完整度 A\n2026-11-21\n使用 7 小时 22 分｜AHI 4｜漏气 P95 18.6 L/min｜数据完整度 A\n2026-11-22\n使用 7 小时 45 分｜AHI 4｜漏气 P95 19.4 L/min｜数据完整度 A\n2026-11-23\n使用 7 小时 25 分｜AHI 3.8｜漏气 P95 43 L/min｜数据完整度 A\n2026-11-24\n使用 7 小时 20 分｜AHI 3.8｜漏气 P95 19.4 L/min｜数据完整度 A\n2026-11-25\n使用 7 小时 25 分｜AHI 3.9｜漏气 P95 18.5",
+    "print": {
+      "previewDisplay": "none",
+      "appbarDisplay": "flex",
+      "buttonDisplay": null,
+      "bodyFontSize": "12px",
+      "sections": [
+        {
+          "cls": "no-print rounded-card border border-line bg-surface p-3",
+          "display": "none",
+          "h": 0
+        },
+        {
+          "cls": "rounded-card border border-line bg-surface p-4 text-sm text-",
+          "display": "none",
+          "h": 0
+        },
+        {
+          "cls": "rounded-card border border-line bg-surface p-4",
+          "display": "block",
+          "h": 141.90625
+        },
+        {
+          "cls": "rounded-card border border-line bg-surface p-4 print-trend",
+          "display": "block",
+          "h": 1147.46875
+        },
+        {
+          "cls": "rounded-card border border-line bg-surface p-4",
+          "display": "block",
+          "h": 48.625
+        },
+        {
+          "cls": "rounded-card border border-line bg-surface p-4",
+          "display": "block",
+          "h": 48.625
+        },
+        {
+          "cls": "rounded-card border border-line bg-surface p-4",
+          "display": "block",
+          "h": 29.96875
+        }
+      ]
+    },
+    "pdfBytes": 316825
+  },
+  "errorCapabilities": {
+    "text": "← 对话 | 我能做什么示例数据，待审核 | 首页 | 这次没加载出来，可以稍后再试，或先回对话问一句。 | 重试 | 返回对话 | 转人工",
+    "actions": [
+      {
+        "tag": "A",
+        "text": "← 对话",
+        "href": "/chat",
+        "h": 44,
+        "w": 45.9,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "首页",
+        "href": "/",
+        "h": 44,
+        "w": 44,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "重试",
+        "href": null,
+        "h": 44,
+        "w": 60,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "返回对话",
+        "href": "/chat",
+        "h": 44,
+        "w": 90,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "转人工",
+        "href": "/handoff",
+        "h": 44,
+        "w": 44,
+        "visible": true
+      }
+    ]
+  },
+  "errorReadiness": {
+    "text": "← 首页 | 睡前就绪清单示例数据，待审核 | 不舒服 | 这次没加载出来，可以稍后再试，或直接去对话问一句。 | 重试 | 返回首页 | 转人工 | 勾选只在你的手机上记录；已完成的项 24 小时内不再重复提醒。 | 我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。",
+    "actions": [
+      {
+        "tag": "A",
+        "text": "← 首页",
+        "href": "/",
+        "h": 44,
+        "w": 45.9,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "不舒服",
+        "href": "/prewear",
+        "h": 44,
+        "w": 44,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "重试",
+        "href": null,
+        "h": 44,
+        "w": 60,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "返回首页",
+        "href": "/",
+        "h": 44,
+        "w": 90,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "转人工",
+        "href": "/handoff",
+        "h": 44,
+        "w": 44,
+        "visible": true
+      }
+    ]
+  },
+  "errorProfile": {
+    "text": "← 首页 | 方案与画像示例数据，待审核 | 隐私 | 这次没加载出来，可以稍后再试。 | 重试 | 返回首页 | 转人工 | 目标冲突时以医嘱为准；引导风格只影响文案长度与追问次数，不影响安全提示与声明。 | 我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。",
+    "actions": [
+      {
+        "tag": "A",
+        "text": "← 首页",
+        "href": "/",
+        "h": 44,
+        "w": 45.9,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "隐私",
+        "href": "/settings/privacy",
+        "h": 44,
+        "w": 44,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "重试",
+        "href": null,
+        "h": 44,
+        "w": 60,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "返回首页",
+        "href": "/",
+        "h": 44,
+        "w": 90,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "转人工",
+        "href": "/handoff",
+        "h": 44,
+        "w": 44,
+        "visible": true
+      }
+    ]
+  },
+  "readiness": {
+    "actionText": "← 首页",
+    "actionLabel": "首页",
+    "actionHref": "/",
+    "bodyHasKadian": false,
+    "bodyHasUnwell": true
+  },
+  "night": {
+    "before": {
+      "h1": 0,
+      "headerText": "夜间 12:28",
+      "mainBg": "rgb(11, 18, 32)",
+      "bodyBg": "rgb(246, 247, 249)",
+      "mainColor": "rgb(230, 234, 242)",
+      "hasBackLink": false,
+      "exitText": [
+        {
+          "text": "回到对话 ›",
+          "href": "/chat?night=1",
+          "h": 44
+        }
+      ],
+      "entriesBtn": true,
+      "inputH": 56
+    },
+    "after": {
+      "bodyText": "夜间 | 12:28 | 夜间只做简短回答，不展开解释、不推课程；回答末尾固定一句就医提示。 | 夜间可以做什么 | 当前不在夜间简短时段 | 漏气多数是面罩没有贴合。 | · 先把头带调到能塞进一根手指的松紧，重新戴一次。 | 如持续不适请及时就医。 | 重新描述 | 转人工 | 我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。 | 以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。 | 按夜间简短模式再看一遍 | 漏气 | 憋闷 | 口干 | 面罩压迫 | 发送 | 回到对话 › | 我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。",
+      "exits": [
+        {
+          "tag": "A",
+          "text": "转人工",
+          "href": "/handoff?sessionId=s-night-R5fivb&topic=urgent_symptom",
+          "h": 44
+        },
+        {
+          "tag": "A",
+          "text": "回到对话 ›",
+          "href": "/chat?night=1",
+          "h": 44
+        }
+      ],
+      "whiteBgEls": []
+    },
+    "focus": [
+      {
+        "tag": "BUTTON",
+        "text": "发送",
+        "outline": "solid 2px rgb(248, 253, 255)",
+        "offset": "2px",
+        "bg": "rgb(11, 107, 119)",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "tag": "A",
+        "text": "回到对话 ›",
+        "outline": "solid 2px rgb(230, 234, 242)",
+        "offset": "2px",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)"
+      },
+      {
+        "tag": "BODY",
+        "text": "夜间12:28夜间只做简短回答，不展开解",
+        "outline": "none 3px rgb(16, 24, 40)",
+        "offset": "0px",
+        "bg": "rgb(246, 247, 249)",
+        "color": "rgb(16, 24, 40)"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "夜间可以做什么",
+        "outline": "solid 2px rgb(230, 234, 242)",
+        "offset": "2px",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "重新描述",
+        "outline": "solid 2px rgb(230, 234, 242)",
+        "offset": "2px",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)"
+      },
+      {
+        "tag": "A",
+        "text": "转人工",
+        "outline": "solid 2px rgb(230, 234, 242)",
+        "offset": "2px",
+        "bg": "rgb(19, 28, 46)",
+        "color": "rgb(230, 234, 242)"
+      }
+    ]
+  }
+}

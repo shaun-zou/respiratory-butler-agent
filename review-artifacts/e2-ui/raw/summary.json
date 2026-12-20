@@ -1,0 +1,79 @@
+{
+  "coverage": {
+    "routes": 21,
+    "loads": 55,
+    "configs": ["f16-390 (390x844, 16px root)", "f16-320 (320x568, 16px root)", "f24-390 (390x844, 24px root = 1.5x)"],
+    "raw": ["layout-f16-390.json", "layout-f16-320.json", "layout-f24-390.json", "interactions.json", "night-and-press.json"]
+  },
+  "e1": {
+    "radii": {
+      "f16-390": { "card_10px": 74, "control_8px": 119, "pill_full": 43, "other": 0 },
+      "f16-320": { "card_10px": 74, "control_8px": 119, "pill_full": 43, "other": 0 },
+      "f24-390": { "card_15px": 45, "control_12px": 84, "pill_full": 29, "other": 0 }
+    },
+    "cardShadowInstances": 0,
+    "ink500": {
+      "interactiveUsages": 0,
+      "readonlyUsages": 2,
+      "detail": "两条均为对话历史只读出口 span（无 href/onClick/tabindex），颜色 #667085 对白 5.38:1"
+    },
+    "tapTargets": { "violationsUnder44": 0, "primaryInputs": "home/chat/night 输入框 56px；其余表单控件 44px" },
+    "horizontalOverflow": { "pageLevelViolations": 0, "detail": "21 路由在 390/320/1.5x 的 documentElement.scrollWidth 均等于 innerWidth" },
+    "press": {
+      "tested": 6,
+      "changedBackgroundOrOpacity": 6,
+      "moved": 0,
+      "transition": "0.12s",
+      "cases": ["首页发送", "对话发送（关闭首访免责浮层后）", "消息中心-调整策略", "夜间发送", "复诊材料打印图标", "消息中心返回链接"]
+    },
+    "focusVisible": {
+      "dayTabs": 8,
+      "nightTabs": 6,
+      "outline": "solid 2px + 2px offset（全部可见，无 outline:none）",
+      "colorNote": "计算颜色等于 currentColor/Chrome focus-ring（非 token brand-700）；主按钮内环为白色、外环可见；夜间环为浅色可见且背景保持夜底"
+    },
+    "night": {
+      "guard": { "/": "307 /chat?night=1", "/reports": "307", "/messages": "307", "/settings/profile": "307", "/chat": 200, "/night": 200, "/handoff": 200 },
+      "nightPage": { "mainBg": "rgb(11,18,32)", "bodyBg": "rgb(246,247,249)", "h1": 0, "exit": "回到对话 › 44px" },
+      "chatNight": { "mainBg": "rgb(11,18,32)", "bodyBg": "rgb(11,18,32)", "h1": 0, "overlay": false, "whiteBg": 0 },
+      "handoffNight": { "mainBg": "rgb(11,18,32)", "h1": 1, "whiteBg": 0 }
+    }
+  },
+  "e2": {
+    "appBar": {
+      "dayAppBarPages": 19,
+      "e2ListPages": 15,
+      "detail": "E2 清单 15 页 + using/data-status/chat/handoff 均为同一 AppBar；首页为问候语自定义 header；/night 为 AppBar night 变体",
+      "h1Unique": "除 /night、/chat?night=1 外，21 路由均为 1 个 h1；E2 清单 15 页全部 1 个 h1",
+      "headerHeight390_320": "48px",
+      "headerHeight15x": "96.6–157.2px（标题 3–5 行）"
+    },
+    "handoffTickets": {
+      "tickets": 3,
+      "selectedAriaPressed": true,
+      "selectedHasCurrent": true,
+      "selectedBorderLeft": "2px rgb(11,107,119)",
+      "unselectedBorderLeft": "1px rgb(228,231,236)",
+      "rowHeight": 44
+    },
+    "demoDetails": { "open": false, "checkVisibility": false, "summaryHeight": 44, "buttonText": "坐席接起" },
+    "readinessAction": { "text": "不舒服", "ariaLabel": "戴着不舒服怎么办", "href": "/prewear", "size": "44x44", "bodyHasKadian": false },
+    "errorStates": {
+      "capabilities": { "retry": "60x44", "back": "返回对话 90x44", "handoff": "44x44" },
+      "readiness": { "retry": "60x44", "back": "返回首页 90x44", "handoff": "44x44" },
+      "profile": { "retry": "60x44", "back": "返回首页 90x44", "handoff": "44x44" }
+    },
+    "messagesBudget": { "segments": 2, "used": 0, "remaining": 2, "limit": 2, "apiBudget": { "limit": 2, "used": 0, "remaining": 2 }, "copy": "还可提醒 2 次（共 2 次）", "ariaLabel": "今日提醒已用 0 次，剩余 2 次，共 2 次" },
+    "visitPackPreview": { "previewItems": 38, "skeleton": false, "noPrint": true, "a4Hint": "A4 · 16mm · 黑白" },
+    "print": {
+      "pages": 2,
+      "pageSize": "594.96 x 841.92 pts (A4)",
+      "cssPage": "@page { size: a4; margin: 16mm; }",
+      "bodyFont": "12px = 9pt",
+      "previewVisibleInPrint": false,
+      "visibleButtons": 0,
+      "visibleUnselectedRows": 0,
+      "emptyHeading": "主观记录（默认不勾选）"
+    }
+  }
+}

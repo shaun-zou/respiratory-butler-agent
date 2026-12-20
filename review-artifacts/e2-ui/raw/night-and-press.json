@@ -1,0 +1,188 @@
+{
+  "chatNight": {
+    "url": "/chat?night=1",
+    "h1": [],
+    "headerText": "夜间 12:31",
+    "mainCls": "mx-auto flex h-dvh min-h-dvh max-w-md flex-col px-4 py-4 night-theme",
+    "mainBg": "rgb(11, 18, 32)",
+    "bodyBg": "rgb(11, 18, 32)",
+    "bodyCls": "min-h-dvh bg-canvas font-sans text-body text-ink-900 antialiased night-backdrop",
+    "hasNightNote": true,
+    "exits": [
+      {
+        "text": "夜间可以做什么",
+        "href": null,
+        "h": 44
+      },
+      {
+        "text": "直接说哪里不舒服",
+        "href": null,
+        "h": 44
+      },
+      {
+        "text": "转人工",
+        "href": "/handoff?sessionId=s-R5fivb",
+        "h": 44
+      }
+    ],
+    "whiteBg": [],
+    "overlay": false
+  },
+  "handoffNight": {
+    "url": "/handoff?sessionId=s-night-review",
+    "cls": "night-theme mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-4 py-6",
+    "bg": "rgb(11, 18, 32)",
+    "header": "← 对话 人工服务示例数据，待审核",
+    "h1": 1,
+    "whiteBg": 0
+  },
+  "demoCollapsed": {
+    "open": false,
+    "buttonRect": {
+      "w": 82,
+      "h": 44
+    },
+    "checkVisibility": false,
+    "display": "block",
+    "offsetParent": true,
+    "contentVisibility": "visible"
+  },
+  "press": [
+    {
+      "label": "对话发送",
+      "before": {
+        "bg": "rgb(11, 107, 119)",
+        "opacity": "1",
+        "transform": "none",
+        "tr": "0.12s"
+      },
+      "during": {
+        "bg": "rgb(11, 107, 119)",
+        "opacity": "1",
+        "transform": "none"
+      },
+      "changed": false,
+      "moved": false
+    },
+    {
+      "label": "first",
+      "before": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "transform": "none",
+        "tr": "0.12s"
+      },
+      "during": {
+        "bg": "rgb(242, 244, 247)",
+        "opacity": "1",
+        "transform": "none"
+      },
+      "changed": true,
+      "moved": false
+    },
+    {
+      "label": "消息中心-调整策略",
+      "before": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "transform": "none",
+        "tr": "0.12s"
+      },
+      "during": {
+        "bg": "rgb(242, 244, 247)",
+        "opacity": "1",
+        "transform": "none"
+      },
+      "changed": true,
+      "moved": false
+    },
+    {
+      "label": "夜间发送",
+      "before": {
+        "bg": "rgb(11, 107, 119)",
+        "opacity": "1",
+        "transform": "none",
+        "tr": "0.12s"
+      },
+      "during": {
+        "bg": "rgb(7, 86, 95)",
+        "opacity": "1",
+        "transform": "none"
+      },
+      "changed": true,
+      "moved": false
+    },
+    {
+      "label": "夜间/急救120（若存在）",
+      "error": "nf"
+    },
+    {
+      "label": "工单切换",
+      "error": "nf"
+    }
+  ],
+  "visitButtons": [
+    {
+      "i": 0,
+      "t": ""
+    },
+    {
+      "i": 1,
+      "t": "确认日期"
+    },
+    {
+      "i": 2,
+      "t": "导出给医生（JSON）"
+    },
+    {
+      "i": 3,
+      "t": "打印版（PDF）"
+    },
+    {
+      "i": 4,
+      "t": "演示：导出失败"
+    }
+  ],
+  "appbar15": [
+    {
+      "name": "morning",
+      "h1": "晨间摘要示例数据，待审核",
+      "h1H": 95.6,
+      "lineH": 33.6,
+      "lines": 3,
+      "headerH": 96.6
+    },
+    {
+      "name": "metric",
+      "h1": "指标详情示例数据，待审核",
+      "h1H": 156.2,
+      "lineH": 33.6,
+      "lines": 5,
+      "headerH": 157.2
+    },
+    {
+      "name": "readiness",
+      "h1": "睡前就绪清单示例数据，待审核",
+      "h1H": 129.2,
+      "lineH": 33.6,
+      "lines": 4,
+      "headerH": 130.2
+    },
+    {
+      "name": "disclaimer",
+      "h1": "免责与能力边界示例数据，待审核",
+      "h1H": 129.2,
+      "lineH": 33.6,
+      "lines": 4,
+      "headerH": 130.2
+    },
+    {
+      "name": "messages",
+      "h1": "消息中心示例数据，待审核",
+      "h1H": 95.6,
+      "lineH": 33.6,
+      "lines": 3,
+      "headerH": 96.6
+    }
+  ]
+}
