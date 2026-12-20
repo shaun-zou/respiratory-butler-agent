@@ -10,7 +10,7 @@
  */
 
 import { assessQuality } from '@/lib/rules/quality'
-import { UNSUPPORTED, type Maybe } from '@/lib/telemetry/fields'
+import { PARSE_ERROR, UNSUPPORTED, type Maybe } from '@/lib/telemetry/fields'
 import { simulateNight } from '@/lib/telemetry/simulator'
 import type { TelemetrySegment } from '@/lib/telemetry/fields'
 import type { ConclusionGrade, DataQuality } from '@/lib/types'
@@ -173,12 +173,26 @@ export interface Spo2Fixture {
   note: string
 }
 
+/** 仅把样本级血氧值改成 parse_error；聚合字段保持干净，用于验证 DQ 不依赖其他字段 */
+function injectSampleParseError(segments: TelemetrySegment[]): TelemetrySegment[] {
+  return segments.map((seg, segIndex) => {
+    if (segIndex !== 1 || !seg.spo2Samples || seg.spo2Samples.length === 0) return seg
+    const target = Math.floor(seg.spo2Samples.length / 2)
+    return {
+      ...seg,
+      spo2Samples: seg.spo2Samples.map((sample, i) =>
+        i === target ? { ...sample, spo2: PARSE_ERROR } : sample,
+      ),
+    }
+  })
+}
+
 /**
  * 四类血氧夹具：
  * 1. 低氧夜：第 1 段中段 14 分钟低于 88%，整夜累计 14 分钟（≥12）；
  * 2. 正常夜：整夜样本均 ≥88%，累计 0 分钟（真实的 0，不是缺失占位）；
  * 3. 无血氧能力：SIM-BASIC，字段只能是 unsupported，不得写 0；
- * 4. DQ 异常：脏夜（解析失败），整夜不出数值与分档。
+ * 4. DQ 异常：聚合值干净、仅原始样本解析失败，整夜不出数值与分档。
  *
  * 夹具只描述数据与期望，不写库；落库由 telemetry-import / 种子负责。
  */
@@ -208,13 +222,16 @@ export function buildSpo2Fixtures(date = SPO2_FIXTURE_DATE): Spo2Fixture[] {
     seed: 503,
   })
 
-  const dq = simulateNight({
-    kind: 'dirty',
-    nightDate: date,
-    deviceSn: SPO2_FIXTURE_DEVICE,
-    model: 'SIM-100',
-    seed: 504,
-  })
+  // 关键：不用脏夜配方（leak/时钟漂移），只让样本级血氧解析失败
+  const dq = injectSampleParseError(
+    simulateNight({
+      kind: 'normal',
+      nightDate: date,
+      deviceSn: SPO2_FIXTURE_DEVICE,
+      model: 'SIM-100',
+      seed: 504,
+    }),
+  )
 
   return [
     {
@@ -243,7 +260,7 @@ export function buildSpo2Fixtures(date = SPO2_FIXTURE_DATE): Spo2Fixture[] {
       label: 'DQ 异常（样本解析失败）',
       segments: dq,
       expected: { quality: 'D', spo2LowMinutes: 'parse_error', grade: null },
-      note: '原始样本含 parse_error，整夜不出低氧分钟与分档',
+      note: '聚合字段干净，仅原始样本含 parse_error → 夜质量降 D，不出低氧分钟与分档',
     },
   ]
 }

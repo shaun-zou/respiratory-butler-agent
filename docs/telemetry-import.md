@@ -47,6 +47,7 @@ npm run import:telemetry -- <file> --format csv
 | `mode` | | `CPAP/APAP/BiPAP/ASV/unknown` | FD-13，大小写不敏感，无法识别按 `unknown` |
 | `alarm_codes` | | 数组 / `A1\|A2` | FD-14，空 = 无报警（与「未上报」严格区分） |
 | `spo2_avg` / `spo2_min` / `hr_avg` | | number / 哨兵 | FD-15 / FD-16 |
+| `spo2_samples` | | 数组 / JSON 字符串 | DATA-02 原始血氧分钟样本 `[{at,spo2}]`，单样本代表 1 分钟；缺省 = 未提供原始样本 |
 | `position` | | 对象 / `unsupported` | FD-17 体位占比 `{supine,lateral,prone,upright}`，各 0–1 |
 | `data_completeness` | ✅ | 0–1 | FD-18 |
 | `clock_drift_seconds` | ✅ | int | FD-19，`|值| > 120` 由质量层判 C |
@@ -56,6 +57,10 @@ npm run import:telemetry -- <file> --format csv
 
 **哨兵值（DR-02）**：数值不可用时写 `"unsupported"`（机型不支持/未上报）或 `"parse_error"`（解析失败），
 **禁止**用 `0` / `-1` / `""` 冒充。CSV 空单元格会按 `unsupported` 收敛，并在报告里计数，绝不写 0。
+
+**`spo2_samples` 的「无样本 ≠ 0」（DATA-02）**：该列缺省表示文件没有提供原始血氧分钟样本，
+落库为 `null`，对应整夜 `spo2LowMinutes=null`（不出低氧分钟结论），**不得写成 0**；
+只有样本存在且全部 ≥ 阈值时，才允许得出真实的 `0` 分钟。聚合字段 `spo2_avg/spo2_min` 不能反推分钟数。
 
 ### 2.2 JSON
 
@@ -113,6 +118,7 @@ SIM-001,SIM-100,1.4.2,2026-03-02,1,2026-03-02T14:30:00.000Z,2026-03-02T17:00:00.
 | `INVALID_NIGHT_DATE` | 非 `YYYY-MM-DD` 或非真实日期 | 该行不入库 |
 | `VALUE_INCONSISTENT` | `usage_minutes` 超过段时长 + 容差（5%，不少于 5 分钟） | 该行不入库 |
 | `INVALID_ALARMS` / `INVALID_POSITION` / `INVALID_BOOLEAN` | 结构不合法 | 该行不入库 |
+| `INVALID_SPO2_SAMPLES` | `spo2_samples` 不是数组 / 缺 `at` / 时间非法 | 该行不入库 |
 | `DUPLICATE_SEGMENT` | 文件内同一幂等键出现两次 | 保留首个，后续行报错 |
 
 策略：**默认有错就不写库**（避免半份数据进入治疗夜口径），确认可接受后用 `--skip-errors` 只导入通过校验的段，
@@ -125,6 +131,8 @@ SIM-001,SIM-100,1.4.2,2026-03-02,1,2026-03-02T14:30:00.000Z,2026-03-02T17:00:00.
 - 治疗夜段（`is_nap=false`）单独评估；
 - 补觉段（`is_nap=true`）单独评估，短补觉不会把治疗夜拖成「样本不足」；
 - 现有规则覆盖：时钟漂移 > 120s、样本 < 120 分钟、关键字段缺失、解析失败、时序非法、完整度 < 0.6、数值不自洽。
+- DATA-02 补充：`spo2_samples` 中任一原始样本为 `parse_error` 时，即使 `spo2_avg/spo2_min` 干净，整夜同样按解析失败降 D；
+  该夜 `spo2LowMinutes='parse_error'`，不出数值与分档，避免少算被当成正常。
 
 样例 30 夜的实际分布：`A=26 / B=1 / C=1 / D=2`（B=机型不支持夜，C=样本不足夜，D=脏数据夜）。
 
@@ -176,3 +184,5 @@ DQ 分布：{"A":26,"B":1,"C":1,"D":2}（判定沿用 rules/quality）
 - 时间必须带时区；不带偏移的本地时间会按服务器时区解释，可能跨夜。
 - 导入只写 `telemetry_segments`，并按需补建用户/设备档案；不写 `nights` 聚合表（与种子行为一致）。
 - 本阶段不接真实 LLM，也不改变任何判定语义；导入完成后走既有报告与场景链路验证。
+- **P1-2 登记（RE-02 一并处理）**：当前多个读取路由按行解析 `spo2_samples`，整夜原始样本会增加内存与序列化开销；
+  本轮不做读取放大优化，留到 RE-02 血氧日间联动时统一评估按需列 / 分段读取。

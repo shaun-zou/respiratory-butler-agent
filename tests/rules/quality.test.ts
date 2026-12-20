@@ -34,6 +34,24 @@ describe('assessQuality · 6 种脏数据落到 C/D', () => {
     expect(codes).toContain('VALUE_INCONSISTENT')
   })
 
+  it('样本级血氧解析失败也判 D（聚合字段干净时同样降级）', () => {
+    const segs = night('normal')
+    const samples = segs[0]!.spo2Samples ?? []
+    segs[0] = {
+      ...segs[0]!,
+      spo2Samples: samples.map((s, i) => (i === 0 ? { ...s, spo2: PARSE_ERROR } : s)),
+    }
+    // 其余字段保持干净：没有 leak parse_error、没有时钟漂移
+    expect(segs[0]!.leakP95).not.toBe(PARSE_ERROR)
+    expect(Math.abs(segs[0]!.clockDriftSeconds)).toBeLessThanOrEqual(
+      QUALITY_THRESHOLDS.maxClockDriftSeconds,
+    )
+    const r = assessQuality(segs)
+    expect(r.quality).toBe('D')
+    const reason = r.reasons.find((x) => x.code === 'PARSE_ERROR')
+    expect(reason?.detail).toContain('血氧样本')
+  })
+
   it('样本不足夜判为 C', () => {
     const r = assessQuality(night('short'))
     expect(r.quality).toBe('C')

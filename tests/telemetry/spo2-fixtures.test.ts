@@ -64,8 +64,21 @@ describe('四类夹具与期望一致', () => {
     for (const seg of noSpo2.segments) expect(seg.spo2Samples).toBeUndefined()
   })
 
-  it('DQ 异常：parse_error 且不出分档', () => {
+  it('DQ 异常：聚合值干净、仅样本级解析失败，夜质量降 D 且不出分档', () => {
     const dq = shiftedFixtures().find((f) => f.kind === 'dq-anomaly')!
+    // 聚合字段必须干净：不能靠 leak / 时钟漂移等其他异常把夜拖成 D
+    for (const seg of dq.segments) {
+      expect(seg.leakP95).not.toBe('parse_error')
+      expect(seg.clockDriftSeconds).toBeLessThanOrEqual(120)
+      expect(typeof seg.spo2Avg).toBe('number')
+      expect(typeof seg.spo2Min).toBe('number')
+      expect(seg.spo2Avg).not.toBe('parse_error')
+      expect(seg.spo2Min).not.toBe('parse_error')
+    }
+    const sampleErrors = dq.segments
+      .flatMap((s) => s.spo2Samples ?? [])
+      .filter((s) => s.spo2 === 'parse_error')
+    expect(sampleErrors.length).toBeGreaterThan(0)
     expect(actualOf(dq)).toEqual({ quality: 'D', spo2LowMinutes: 'parse_error', grade: null })
   })
 
@@ -121,6 +134,7 @@ describe('落库与幂等（PGlite）', () => {
     const before = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
     const summary = await importTelemetrySegments(db, segments)
     expect(summary.nights.every((n) => n.action === 'skipped')).toBe(true)
+    expect(summary.nights).toHaveLength(fixtures.length)
     expect(summary.segmentsWritten).toBe(0)
     const after = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
     expect(Number((after.rows[0] as { n: number }).n)).toBe(Number((before.rows[0] as { n: number }).n))

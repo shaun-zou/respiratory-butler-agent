@@ -15,7 +15,10 @@
 
 - 能力为 `false` 的字段一律写 `"unsupported"`，禁止用 `0` / `-1` / `""` 冒充。
 - 漏气关闭 → `leakMedian` / `leakP95` 均为 `unsupported`。
-- 血氧关闭 → `spo2Avg` / `spo2Min` / `hrAvg` 均为 `unsupported`。
+- 血氧关闭 → `spo2Avg` / `spo2Min` / `hrAvg` 均为 `unsupported`，`spo2Samples` 不落原始样本；
+  整夜 `spo2LowMinutes='unsupported'`，不写 0、不推测（DATA-02）。
+- 血氧支持但没有提供 `spo2_samples` → 落库 `null`，整夜 `spo2LowMinutes=null`；**无样本 ≠ 0 分钟**，
+  只有样本存在且全部 ≥ 88% 才得出真实 0（DATA-02）。
 - 压力关闭 → `pressureAvg` / `pressureP95` 均为 `unsupported`。
 - 体位关闭 → `position` 为 `unsupported`。
 - 页面不显示推测值；已有指标卡在缺失时显示「无有效数据 / 未上报」，不显示 0。

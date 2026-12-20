@@ -84,7 +84,7 @@ function checkTimeRange(segments: TelemetrySegment[]): QualityReason[] {
   return out
 }
 
-/** 规则 2：解析失败 → D */
+/** 规则 2：解析失败 → D（含原始血氧样本级解析失败，DATA-02） */
 function checkParseError(segments: TelemetrySegment[]): QualityReason[] {
   const out: QualityReason[] = []
   for (const s of segments) {
@@ -99,8 +99,15 @@ function checkParseError(segments: TelemetrySegment[]): QualityReason[] {
       s.spo2Min,
       s.hrAvg,
     ]
-    if (fields.some((f) => f === PARSE_ERROR)) {
-      out.push({ code: 'PARSE_ERROR', severity: 'D', detail: `段 ${s.segmentNo} 存在解析失败字段` })
+    const fieldParseError = fields.some((f) => f === PARSE_ERROR)
+    // 聚合字段干净、仅原始血氧样本解析失败时同样按既有规则降 D：
+    // 少算的分钟数不能静默变成「正常」，也不能由聚合值反推
+    const sampleParseError = (s.spo2Samples ?? []).some((sample) => sample.spo2 === PARSE_ERROR)
+    if (fieldParseError || sampleParseError) {
+      const detail = sampleParseError
+        ? `段 ${s.segmentNo} 原始血氧样本存在解析失败字段`
+        : `段 ${s.segmentNo} 存在解析失败字段`
+      out.push({ code: 'PARSE_ERROR', severity: 'D', detail })
     }
   }
   return out

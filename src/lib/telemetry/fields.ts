@@ -56,6 +56,7 @@ export function serializeSpo2Samples(samples: Spo2Sample[] | null | undefined): 
 }
 
 /** 库内 jsonb → 原始样本；非数组或全部非法时返回 undefined */
+// P1-2（登记 RE-02）：读取侧目前逐行解析全部样本，后续按需列 / 分段读取后再优化，本轮不改。
 export function parseSpo2Samples(raw: unknown): Spo2Sample[] | undefined {
   if (!Array.isArray(raw)) return undefined
   const out: Spo2Sample[] = []

@@ -30,6 +30,7 @@ import { fillSlots, type SlotSource, type SlotValues } from '@/lib/intent/slots'
 import { isMinimalMode } from '@/lib/rules/night-window'
 import { DEFAULT_THRESHOLDS, defaultRegistry } from '@/lib/rules/thresholds'
 import { formatUsage, type NightMetrics } from '@/lib/rules/metrics'
+import type { Maybe } from '@/lib/telemetry/fields'
 import {
   finalizeScenario,
   routeGuards,
@@ -78,7 +79,8 @@ export interface ChatData {
   deviceFirmware?: string | null
   /** 有效样本晚数（A/B 级） */
   sampleNights?: number
-  spo2LowMinutes?: number
+  /** DATA-02 血氧低氧分钟；unsupported / parse_error / null 均不参与判定 */
+  spo2LowMinutes?: Maybe<number>
 }
 
 export interface ChatSessionState {
