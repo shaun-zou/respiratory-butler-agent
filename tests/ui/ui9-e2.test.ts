@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_THRESHOLDS } from '@/lib/rules/thresholds'
 
 function page(path: string): string {
   return readFileSync(join(process.cwd(), 'src/app', path), 'utf8')
@@ -117,6 +118,17 @@ describe('E2-2 · 消息中心预算刻度', () => {
     expect(MESSAGES).toContain('aria-label={`今日提醒已用 ${data.budget.used} 次')
     // 原有「还可提醒」口径保留，不改成只靠图形
     expect(MESSAGES).toContain('还可提醒 {data.budget.remaining} 次（共 {data.budget.limit} 次）')
+  })
+
+  it('文案与刻度统一由 dailyAlertBudget 驱动，不写死 3 次', () => {
+    // PRD：非安全类主动推送每日 ≤2；阈值不因 UI 改动
+    expect(DEFAULT_THRESHOLDS.dailyAlertBudget).toBe(2)
+    // 页面文案与刻度都不允许出现写死的「3 次」
+    expect(MESSAGES).not.toContain('3 次')
+    expect(MESSAGES).not.toMatch(/还可提醒\s*3/)
+    // 「共 N 次」与刻度段数同源：都取 data.budget.limit（= dailyAlertBudget）
+    expect(MESSAGES).toContain('（共 {data.budget.limit} 次）')
+    expect(MESSAGES).toContain('Array.from({ length: data.budget.limit })')
   })
 })
 
