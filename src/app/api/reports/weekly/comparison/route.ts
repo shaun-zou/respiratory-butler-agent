@@ -10,6 +10,7 @@
  * - 人群数据来源（D-9）未确认，本轮不内置任何人群样本：一律按「暂无可靠人群参照」降级；
  * - BE-06 收口：`device` 必须已登记且与显式 `user` 归属一致（403/404，不再允许任意序列号查询）；
  *   追问事件以 `followup_id` 幂等（重试/刷新只落一条），`followup_action` 显式 `unknown`；
+ *   `user_ask` 响应回显 `followupId`，供后续动作按同一 id 回填；
  * - `reportType=weekly` 只表示数据所属报告本体，`surface` 只表示对比出现位置（见 reportTypeNote）。
  */
 
@@ -23,9 +24,10 @@ import { defaultRegistry } from '@/lib/rules/thresholds'
 import { DEFAULT_WINDOW_NIGHTS } from '@/lib/rules/baseline'
 import { parseComparisonSurface, buildWeeklyComparison, MONTHLY_NOT_AVAILABLE_REASON } from '@/lib/reports/comparison'
 import { resolveDeviceAccess } from '@/lib/reports/device-access'
+import { deriveFollowupId } from '@/lib/reports/followup'
 import { buildComparisonEvents } from '@/lib/tracking/report-comparison-events'
 import { persistTrackingEvents } from '@/lib/tracking/store'
-import { resolveTrackingIdentity } from '@/lib/tracking/identity'
+import { resolveTrackingIdentity, UNSPECIFIED_SESSION_ID } from '@/lib/tracking/identity'
 import type { CommonProps } from '@/lib/tracking/events'
 import { APP_VERSION } from '@/lib/version'
 import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
@@ -124,6 +126,21 @@ export async function GET(req: Request) {
     ruleVersion: defaultRegistry.ruleVersion,
   })
 
+  // BE-06：user_ask 的追问幂等键需回显给调用方，后续动作才能按同一 followup_id 回填
+  const requestedSessionId = searchParams.get('session') ?? searchParams.get('sessionId')
+  const requestedFollowupId = searchParams.get('followup_id') ?? searchParams.get('followupId')
+  const userAskFollowupId =
+    surface === 'user_ask'
+      ? requestedFollowupId?.trim() ||
+        deriveFollowupId({
+          sessionId: requestedSessionId?.trim() || UNSPECIFIED_SESSION_ID,
+          anchorReport: 'weekly',
+          kind: 'population',
+          metric: null,
+          question: `comparison|${comparison.window.from}|${comparison.window.to}`,
+        })
+      : null
+
   // AC-19：只有用户主动追问人群对比才落报告后追问事件；埋点失败不影响返回（AC-21 不断供）
   try {
     const identity = await resolveTrackingIdentity(db, {
@@ -150,8 +167,7 @@ export async function GET(req: Request) {
           common,
           payload: comparison,
           // BE-06：追问事件以 followup_id 幂等；调用方可显式传，缺省按会话 + 窗口派生
-          followupId:
-            searchParams.get('followup_id') ?? searchParams.get('followupId') ?? undefined,
+          followupId: userAskFollowupId ?? undefined,
         }),
       )
     }
@@ -159,5 +175,5 @@ export async function GET(req: Request) {
     // 埋点失败不阻塞对比结果
   }
 
-  return NextResponse.json({ empty: nights.length === 0, comparison })
+  return NextResponse.json({ empty: nights.length === 0, comparison, followupId: userAskFollowupId })
 }

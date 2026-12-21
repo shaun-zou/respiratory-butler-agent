@@ -45,6 +45,7 @@ GET /api/reports/weekly/comparison?surface=weekly|morning|user_ask&device=SIM-00
 |---|---|
 | `reportType` | 固定 `weekly`（月报未实现）；`morning` / `user_ask` 同样回显 `weekly`，契约语义见 §9 P2-3 与 BE-06 新增的 `reportTypeScope` / `surfaceRole` / `reportTypeNote` |
 | `reportTypeScope` / `surfaceRole` / `reportTypeNote` | BE-06 新增（向后兼容）：`reportType` 只表示数据本体（周报 14 晚），`surface` 只表示对比出现位置；取值分别为 `underlying_report` / `placement` / 白话说明 |
+| `followupId` | BE-06 新增：仅 `surface=user_ask` 回显，与 `rpt_insight_followup` 的 `followup_id` 同值；调用方可带该 id 到 `/api/reports/followup` 回填 `followup_action` |
 | `surface` | 回显对比位置，决定人群对比是否放开（只有 `user_ask` 放开） |
 | `window` / `windowNights` / `sampleNights` | 数据范围、固定 14 晚、A/B 级有效晚数（与 `/api/reports/weekly` 一致） |
 | `self[]` | `windowAverage`、`baseline{p50,p90,source,isAbsoluteFallback,nightsNeeded}`、`baselineDeviation`、`trend`、`text`、`note` |
@@ -74,7 +75,7 @@ GET /api/reports/weekly/comparison?surface=weekly|morning|user_ask&device=SIM-00
 | 7 | 月报 30 天未落地：明确 400，不用 14 晚冒充 | 路由在取数前拦截 `monthly`，返回 `reason=monthly_not_available` 且无 `comparison`；服务入参类型排除 `monthly` | `tests/db/weekly-comparison-route-be03.test.ts#L152-L165`；`tests/reports/weekly-comparison-be03.test.ts#L253-L262` | FR-RPT-05 第 1) 条（月报部分）、接口契约 |
 | 8 | 缺失一律 `null`，不写 0、不推测 | 无值指标 `windowAverage / baselineDeviation / 分位` 均 `null`；无设备返回 `empty` 且不补 0 | `tests/reports/weekly-comparison-be03.test.ts#L137-L148`；`tests/db/weekly-comparison-route-be03.test.ts#L97-L109` | **AC-12（回归）** |
 | 9 | 只做趋势与对比呈现，无因果 / 诊断化措辞 | 全量文案 `hasCausalTerm=false`，无「正常 / 异常 / 严重 / 轻度 / 确诊 / 治愈」 | `tests/reports/weekly-comparison-be03.test.ts#L277-L295` | **AC-28（回归）**、报告章设计约束 |
-| 10 | AC-19：BE-03 可闭环的埋点属性齐全，缺失可被运行时拦截 | 仅用户主动追问落 `rpt_insight_followup`（PRD 报告后追问事件）。BE-03 可确定并上报：`followup_type`、`followup_action`（BE-06 起显式三值：`unknown` / `action_taken` / `no_action`，本服务发起追问时写 `unknown`）、`followup_id`（BE-06 幂等键）、`report_type`、`surface`、`population_status`、`population_sample_size`、`population_source`、`window_nights`、`sample_nights`、`quality`（跨多夜无单一等级，固定 `null`，原因见模块头）、`rule_version`。`followup_type` / `followup_action` 已登记为**必填**，缺失在 `Tracker` 运行时抛 `TrackingError`。周报生成 / 查看事件（MB-3）归 BE-01；「是否产生后续动作」的取值与回填归 BE-06 | `tests/reports/weekly-comparison-be03.test.ts#L301-L348`；`tests/db/weekly-comparison-route-be03.test.ts#L130-L161` | **AC-19** |
+| 10 | AC-19：BE-03 可闭环的埋点属性齐全，缺失可被运行时拦截 | 仅用户主动追问落 `rpt_insight_followup`（PRD 报告后追问事件）。BE-03 可确定并上报：`followup_type`、`followup_action`（BE-06 起显式三值：`unknown` / `action_taken` / `no_action`，本服务发起追问时写 `unknown`）、`followup_id`（BE-06 幂等键）、`report_type`、`surface`、`population_status`、`population_sample_size`、`population_source`、`window_nights`、`sample_nights`、`quality`（跨多夜无单一等级，固定 `null`，原因见模块头）、`rule_version`。`followup_type` / `followup_action` 已登记为**必填**，缺失在 `Tracker` 运行时抛 `TrackingError`。周报生成 / 查看事件（MB-3）归 BE-01；「是否产生后续动作」的取值与回填归 BE-06 | `tests/reports/weekly-comparison-be03.test.ts#L301-L348`；`tests/db/weekly-comparison-route-be03.test.ts#L130-L163` | **AC-19** |
 | 11 | 非法 surface 不静默降级 | `parseComparisonSurface` 返回 `null` → 400 | `tests/reports/weekly-comparison-be03.test.ts#L264-L274`；`tests/db/weekly-comparison-route-be03.test.ts#L167-L170` | 接口契约 |
 
 明确不在本任务：AC-16（性能，无界面 / 无新首屏）、AC-20a（无障碍，无界面）、AC-25（溯源，属 FR-RPT-08/BE-06）。

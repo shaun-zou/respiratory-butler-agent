@@ -46,7 +46,7 @@ afterAll(async () => {
 
 async function fetchComparison(params: Record<string, string> = {}): Promise<{
   status: number
-  body: { empty: boolean; comparison: WeeklyComparisonPayload }
+  body: { empty: boolean; comparison: WeeklyComparisonPayload; followupId: string | null }
 }> {
   const qs = new URLSearchParams(params).toString()
   const res = await comparisonGet(new Request(`http://localhost/api/reports/weekly/comparison${qs ? `?${qs}` : ''}`))
@@ -158,6 +158,8 @@ describe('BE-03 · 人群对比门槛（AC-19 / FR-RPT-05）', () => {
       window_nights: DEFAULT_WINDOW_NIGHTS,
       sample_nights: body.comparison.sampleNights,
     })
+    // BE-06：响应回显追问幂等键，调用方可据此回填后续动作
+    expect(body.followupId).toBe(rows[0]?.props.followup_id)
   })
 
   it('月报 30 天口径未落地：surface=monthly 返回 400 + 可判别 reason，不用 14 晚冒充', async () => {

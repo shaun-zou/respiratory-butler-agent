@@ -204,6 +204,31 @@ describe('M2-2 BE-06 · followup_action 回填（未产生 / 无法确定 / 已�
     expect(first?.props).toMatchObject({ followup_action: 'no_action' })
     expect(second?.props).toMatchObject({ followup_action: 'unknown' })
   })
+
+  it('可回填 BE-03 用户主动追问产生的事件（跨接口同一 followup_id）', async () => {
+    resetAllFollowupSessions()
+    const comparison = await import('@/app/api/reports/weekly/comparison/route')
+    const res = await (comparison.GET as (req: Request) => Promise<Response>)(
+      new Request(
+        'http://localhost/api/reports/weekly/comparison?surface=user_ask&session=s-cross&followup_id=fu-cross-1',
+      ),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { followupId: string | null }
+    expect(body.followupId).toBe('fu-cross-1')
+
+    const action = await post({ sessionId: 's-cross', followupId: 'fu-cross-1', action: 'view_evidence' })
+    expect(action.body.tracking).toMatchObject({ backfilled: 1, followupAction: 'action_taken' })
+
+    const rows = (await followupRows()).filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-cross',
+    )
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.props).toMatchObject({
+      followup_action: 'action_taken',
+      followup_action_type: 'view_evidence',
+    })
+  })
 })
 
 describe('M2-2 BE-06 · 设备归属校验', () => {
