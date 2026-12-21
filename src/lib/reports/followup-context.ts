@@ -17,6 +17,8 @@ export interface FollowupRound {
   followupId: string
   kind: FollowupKind
   action: FollowupActionValue
+  /** 该轮结束时的连续未解决轮数；同轮重放据此冻结计数（BE-06 复核 P1-1） */
+  unresolvedRounds: number
 }
 
 export interface FollowupSessionState {

@@ -104,6 +104,28 @@ export async function backfillFollowupAction(
   return { updated: res.rows.length }
 }
 
+/**
+ * 判断某一轮追问事件是否已落库（BE-06 复核 P2-2）。
+ *
+ * 动作回填必须绑定已存在的 `followup_id`：不存在时不得把新轮回填成 `action_taken`，
+ * 也不允许客户端凭空造一轮动作。只按 user + session + followup_id 命中。
+ */
+export async function followupEventExists(
+  db: Db,
+  input: { userId: string; sessionId: string; followupId: string },
+): Promise<boolean> {
+  const res = await db.execute(sql`
+    select 1
+    from tracking_events
+    where event_name = 'rpt_insight_followup'
+      and props->>'followup_id' = ${input.followupId}
+      and common->>'user_id' = ${input.userId}
+      and common->>'session_id' = ${input.sessionId}
+    limit 1
+  `)
+  return res.rows.length > 0
+}
+
 /** 从库里读回事件，供指标复现与回归（AC-19 不依赖内存 Tracker） */
 export function eventsFromRows(rows: readonly TrackingRow[]): TrackingEvent[] {
   return rows.map((r) => ({

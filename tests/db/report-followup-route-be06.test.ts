@@ -34,7 +34,7 @@ interface FollowupResponse {
   reportTypeNote: string
   surface: string
   anchorReport: string
-  anchor: { metric: string | null; path: string; anchorId: string | null } | null
+  anchor: { metric: string | null; nightDate: string | null; path: string; anchorId: string | null } | null
   answer: {
     text: string
     tier: string
@@ -48,7 +48,8 @@ interface FollowupResponse {
   population: { status: string; available: boolean; minSample: number; items: Array<{ p25: number | null }> } | null
   comparison: { surface: string; reportType: string; reportTypeScope: string } | null
   outOfReport: { routed: boolean; path: string; reason: string } | null
-  candidates: string[]
+  candidates: Array<{ label: string; action: string; path: string }>
+  unresolvedRounds: number
   stale: { requestedNight: string | null; latestNight: string | null; note: string } | null
   tracking: {
     event: string | null
@@ -117,6 +118,8 @@ describe('M2-2 BE-06 · 追问链路回到原指标', () => {
       report_type: 'weekly',
       surface: 'user_ask',
     })
+    // P2-7：指标追问的 quality 取当前值所在夜，能取则取，不再固定 null
+    expect(['A', 'B', 'C', 'D']).toContain((row?.props as { quality?: string }).quality)
   })
 
   it('晨间摘要追问：anchorReport=morning，回答仍引用周报 14 晚口径', async () => {
@@ -362,5 +365,69 @@ describe('M2-2 BE-06 · reportType 契约与报告过期', () => {
     expect(body.stale?.requestedNight).toBe('2020-01-01')
     expect(body.stale?.latestNight).toBeTruthy()
     expect(body.answer?.text).toContain('超过 30 天')
+    // 锚点指向实际取用的最新夜，不能跳到不存在的 2020-01-01
+    expect(body.anchor?.nightDate).toBe(body.stale?.latestNight)
+    expect(body.anchor?.nightDate).not.toBe('2020-01-01')
+    expect(body.anchor?.path).toBe('/reports/metric?m=ahi')
+  })
+})
+
+describe('M2-2 BE-06 · 复核回归（同轮重放 / 动作绑定 / 空白问题）', () => {
+  it('同一 followupId 连续重放 3 次：轮数不变、候选卡不因重放出现、返回原回答', async () => {
+    resetAllFollowupSessions()
+    const first = await post({ question: '今晚吃什么', sessionId: 's-replay', followupId: 'fu-replay-1' })
+    expect(first.status).toBe(200)
+    expect(first.body.unresolvedRounds).toBe(1)
+    expect(first.body.candidates).toEqual([])
+    expect(first.body.duplicate).toBe(false)
+
+    for (let i = 0; i < 3; i += 1) {
+      const replay = await post({ question: '今晚吃什么', sessionId: 's-replay', followupId: 'fu-replay-1' })
+      expect(replay.status).toBe(200)
+      expect(replay.body.duplicate).toBe(true)
+      expect(replay.body.unresolvedRounds).toBe(1)
+      expect(replay.body.candidates).toEqual([])
+      expect(replay.body.answer?.text).toBe(first.body.answer?.text)
+      expect(replay.body.tracking).toMatchObject({ written: 0, skipped: 1 })
+    }
+
+    // 新的一轮仍正常累计：第 2 轮未解决才给候选卡，证明重放没有把计数推高
+    const second = await post({ question: '明天下雨吗', sessionId: 's-replay', followupId: 'fu-replay-2' })
+    expect(second.body.unresolvedRounds).toBe(2)
+    expect(second.body.candidates).toHaveLength(3)
+    expect(second.body.candidates.map((c) => c.action)).toEqual(['view_trend', 'handoff', 'save_to_visit'])
+    expect(second.body.candidates.every((c) => c.path.startsWith('/'))).toBe(true)
+  })
+
+  it('action 必须绑定已存在的 followupId：缺少 / 带新问题 / 不存在都拒绝', async () => {
+    resetAllFollowupSessions()
+
+    const missing = await post({ sessionId: 's-action', action: 'handoff' })
+    expect(missing.status).toBe(400)
+    expect((missing.body as unknown as { reason: string }).reason).toBe('action_requires_followup_id')
+
+    const mixed = await post({
+      sessionId: 's-action',
+      question: 'AHI 是什么',
+      followupId: 'fu-action-x',
+      action: 'handoff',
+    })
+    expect(mixed.status).toBe(400)
+    expect((mixed.body as unknown as { reason: string }).reason).toBe('action_with_question_unsupported')
+
+    const notFound = await post({ sessionId: 's-action', followupId: 'fu-not-exist', action: 'handoff' })
+    expect(notFound.status).toBe(404)
+    expect((notFound.body as unknown as { reason: string }).reason).toBe('followup_not_found')
+    expect((notFound.body as unknown as { tracking?: unknown }).tracking).toBeUndefined()
+
+    const rows = await followupRows()
+    expect(rows.some((r) => (r.props as { followup_id?: string }).followup_id === 'fu-not-exist')).toBe(false)
+  })
+
+  it('空白 question：trim 后 400，不返回 200 + answer=null', async () => {
+    resetAllFollowupSessions()
+    const blank = await post({ question: '   ', sessionId: 's-blank' })
+    expect(blank.status).toBe(400)
+    expect((blank.body as unknown as { reason: string }).reason).toBe('invalid_question')
   })
 })

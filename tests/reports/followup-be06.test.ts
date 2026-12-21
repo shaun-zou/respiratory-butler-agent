@@ -311,6 +311,9 @@ describe('M2-2 BE-06 · 越界与安全兜底沿用 guard 判定', () => {
     })
     expect(second.candidates).toEqual([...FOLLOWUP_CANDIDATES])
     expect(second.candidates).toHaveLength(3)
+    // FE-06 契约：候选卡带机器可读 action 与兜底 path
+    expect(second.candidates.map((c) => c.action)).toEqual(['view_trend', 'handoff', 'save_to_visit'])
+    expect(second.candidates.every((c) => c.path.startsWith('/'))).toBe(true)
 
     const resolved = buildFollowupAnswer({
       question: 'AHI 是什么意思',
@@ -321,6 +324,18 @@ describe('M2-2 BE-06 · 越界与安全兜底沿用 guard 判定', () => {
     })
     expect(resolved.candidates).toEqual([])
     expect(resolved.unresolvedRounds).toBe(0)
+
+    // 同轮重放：冻结上一轮计数，不因重放累加、不冒出候选卡
+    const replay = buildFollowupAnswer({
+      question: '今晚吃什么',
+      anchorReport: 'weekly',
+      nights: FOURTEEN,
+      ruleVersion: 'v1',
+      unresolvedBefore: 1,
+      frozenUnresolvedRounds: 1,
+    })
+    expect(replay.unresolvedRounds).toBe(1)
+    expect(replay.candidates).toEqual([])
   })
 })
 
@@ -340,6 +355,27 @@ describe('M2-2 BE-06 · 报告过期与 reportType 契约', () => {
     expect(answer.stale?.requestedNight).toBe('2025-12-01')
     expect(answer.text).toContain('超过 30 天')
     expect(answer.text).toContain('2026-03-14')
+  })
+
+  it('过期夜锚点指向实际取用的最新夜，不跳到不存在的夜晚', () => {
+    const answer = buildFollowupAnswer({
+      question: 'AHI 是什么意思',
+      anchorReport: 'weekly',
+      nights: FOURTEEN,
+      ruleVersion: 'v1',
+      // 调用方把用户点选的过期夜直接作为锚点传入
+      anchor: { nightDate: '2025-12-01' },
+      targetNight: '2025-12-01',
+      stale: {
+        requestedNight: '2025-12-01',
+        latestNight: '2026-03-14',
+        note: '你选的是 2025-12-01 的报告，已超过 30 天；我按最新的 2026-03-14 报告重新读取。',
+      },
+    })
+    expect(answer.anchor.nightDate).toBe('2026-03-14')
+    expect(answer.anchor.path).toBe('/reports/metric?m=ahi')
+    // 用户原始选择仍可在 stale 中追溯，不被覆盖
+    expect(answer.stale?.requestedNight).toBe('2025-12-01')
   })
 
   it('reportType 只表示数据本体；surface 只表示出现位置', () => {
@@ -442,5 +478,35 @@ describe('M2-2 BE-06 · 埋点幂等与后续动作取值', () => {
     expect(a).not.toBe(c)
     expect(a).not.toBe(d)
     expect(a.startsWith('fu-')).toBe(true)
+  })
+})
+
+describe('M2-2 BE-06 · RE-04 并入后的路由回放（10 条）', () => {
+  it('确定性路由与 PRD 场景一一对应，判定不交给模型', () => {
+    const cases = [
+      { q: 'AHI 是多少', kind: 'metric', metric: 'ahi' },
+      { q: '使用时长怎么样', kind: 'metric', metric: 'usage' },
+      { q: '漏气高不高', kind: 'metric', metric: 'leak' },
+      { q: '它是什么意思', kind: 'metric', metric: 'ahi', lastAnchor: { metric: 'ahi' as const } },
+      { q: '我和同龄人比怎么样', kind: 'population', metric: null },
+      { q: 'AHI 的依据是什么', kind: 'evidence', metric: 'ahi' },
+      { q: '我是不是得了睡眠呼吸暂停', kind: 'boundary', metric: null },
+      { q: '我昨晚胸痛', kind: 'urgent', metric: null },
+      { q: '今晚吃什么', kind: 'unrouted', metric: null },
+      { q: '帮我和家人比一下', kind: 'population', metric: null },
+    ] as const
+
+    for (const c of cases) {
+      const route = resolveFollowupRoute({
+        question: c.q,
+        anchor: null,
+        lastAnchor: 'lastAnchor' in c ? c.lastAnchor : null,
+      })
+      expect({ q: c.q, kind: route.kind, metric: route.metric }).toEqual({
+        q: c.q,
+        kind: c.kind,
+        metric: c.metric,
+      })
+    }
   })
 })

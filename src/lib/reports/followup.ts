@@ -179,8 +179,23 @@ export function resolveFollowupRoute(input: FollowupRouteInput): FollowupRoute {
   return { kind: 'unrouted', metric: null, matched: 'out_of_report_scope' }
 }
 
+/** 候选动作卡的动作类型（FE-06 按 action 决定行为，按 path 做兜底跳转） */
+export type FollowupCandidateAction = 'view_trend' | 'handoff' | 'save_to_visit'
+
+export interface FollowupCandidate {
+  label: string
+  /** 机器可读动作：FE-06 据此打开趋势 / 转人工 / 复诊清单 */
+  action: FollowupCandidateAction
+  /** 兜底页面路径：前端未实现该 action 时可直接跳转 */
+  path: string
+}
+
 /** 连续 2 轮未解决时给出的候选动作卡（PRD FR-RPT-08 异常分支） */
-export const FOLLOWUP_CANDIDATES: readonly string[] = ['看趋势', '找人工', '记入复诊问题清单']
+export const FOLLOWUP_CANDIDATES: readonly FollowupCandidate[] = [
+  { label: '看趋势', action: 'view_trend', path: '/reports' },
+  { label: '找人工', action: 'handoff', path: '/handoff' },
+  { label: '记入复诊问题清单', action: 'save_to_visit', path: '/reports/visit-pack' },
+]
 
 export interface StaleReportInfo {
   /** 用户想追问的夜晚 */
@@ -202,6 +217,8 @@ export interface FollowupAnswerInput {
   lastAnchor?: Partial<Pick<FollowupAnchor, 'metric' | 'nightDate' | 'kbId'>> | null
   /** 会话内累计未解决轮数（路由层维护） */
   unresolvedBefore?: number
+  /** 同轮重放时冻结为上一轮结果，不再累加（BE-06 复核 P1-1） */
+  frozenUnresolvedRounds?: number
   /** 人群快照：D-9 未确认时传 null，按「来源不可标注」降级 */
   population?: PopulationSnapshot | null
   deviceModel?: string | null
@@ -240,7 +257,7 @@ export interface FollowupAnswer {
   comparison: WeeklyComparisonPayload
   evidence: FollowupEvidenceView
   outOfReport: { routed: boolean; path: string; reason: string } | null
-  candidates: string[]
+  candidates: FollowupCandidate[]
   unresolvedRounds: number
   stale: StaleReportInfo | null
 }
@@ -359,11 +376,17 @@ export function buildFollowupAnswer(input: FollowupAnswerInput): FollowupAnswer 
     ruleVersion: input.ruleVersion,
   }) : null
 
-  const nightDate =
-    input.anchor?.nightDate ??
+  // 报告 >30 天时用户点选的夜晚可能已不在窗口内：锚点必须指向实际取用的最新夜，
+  // 否则「回到原图表」会跳到不存在的夜晚（BE-06 复核 P2-1）；requestedNight 仍在 stale 中保留
+  const latestAvailableNight =
     detail?.points[detail.points.length - 1]?.nightDate ??
-    input.targetNight ??
-    null
+    (comparison.window.to || input.stale?.latestNight || null)
+  const nightDate = input.stale
+    ? latestAvailableNight ?? input.stale.latestNight
+    : input.anchor?.nightDate ??
+      detail?.points[detail.points.length - 1]?.nightDate ??
+      input.targetNight ??
+      null
   const kbId = input.anchor?.kbId ?? detail?.termCard?.kbId ?? (route.metric ? METRIC_KB[route.metric] : null)
 
   const disclaimerContext: DisclaimerContext = {
@@ -377,9 +400,10 @@ export function buildFollowupAnswer(input: FollowupAnswerInput): FollowupAnswer 
     last_update: input.lastUpdate ?? undefined,
   }
 
-  const unresolvedRounds = route.kind === 'unrouted' ? (input.unresolvedBefore ?? 0) + 1 : 0
+  const unresolvedRounds =
+    input.frozenUnresolvedRounds ??
+    (route.kind === 'unrouted' ? (input.unresolvedBefore ?? 0) + 1 : 0)
   const candidates = unresolvedRounds >= 2 ? [...FOLLOWUP_CANDIDATES] : []
-
   const emptyEvidence: FollowupEvidenceView = { refs: [], note: null, noHit: false, scopeNote: '' }
 
   if (route.kind === 'urgent') {
