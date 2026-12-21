@@ -2,14 +2,15 @@
  * Postgres 驱动真机验证（阶段 1 / 无 Docker 替代路径）。
  *
  * 用 embedded-postgres 在本机拉起真实 PostgreSQL（不需 Docker），验证：
- * 1. drizzle 迁移可在真实 Postgres 上执行（19 张表）；
+ * 1. drizzle 迁移可在真实 Postgres 上执行（20 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
  * 4. 种子并发首请：两条连接同时写空库不撞 users_pkey，且只落一份（M2-2 收口 P1）；
  * 5. 治疗夜口径查询（is_nap=false）与质量分布可读；
  * 6. BE-02 联动落库：双连接并发同键只落 1 行（唯一索引兜底）；
  * 7. BE-02 升级路径：旧 0005 库（普通索引 + 重复行）跑 0006 后收敛为唯一索引；
- * 8. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）。
+ * 8. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）；
+ * 9. RE-03 提醒频控表迁移、夜间只落库、双连接并发同键只落 1 行与回滚演练。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -33,6 +34,7 @@ import {
   upsertFollowUpPlan,
 } from '@/lib/chronic/follow-up'
 import { loadFollowUpWindow } from '@/lib/chronic/follow-up-input'
+import { dispatchReminder, loadReminderCounts } from '@/lib/monitor/reminder-dispatch-store'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -144,7 +146,7 @@ async function main(): Promise<void> {
           sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
         )
         const tables = rows.rows.map((r) => String((r as { table_name: string }).table_name))
-        assert(tables.length === 19, `表数量应为 19，实际 ${tables.length}`)
+        assert(tables.length === 20, `表数量应为 20，实际 ${tables.length}`)
         assert(tables.includes('telemetry_segments'), '缺少 telemetry_segments')
         // 全新库也必须有 0006 的联动唯一索引（并发去重兜底）
         const freshIdx = await db.execute(
@@ -478,6 +480,85 @@ async function main(): Promise<void> {
         assert(window.status === 'insufficient_sample', `状态应为 insufficient_sample，实际 ${window.status}`)
         assert(window.range !== null, '有样本时区间不应为 null')
         return `${window.range!.from} 至 ${window.range!.to}：有效 ${window.usableNights}/14，排除 ${window.excludedNights}`
+      })
+
+      await run('RE-03 迁移：提醒频控表与唯一去重索引', async () => {
+        const names = await publicTables(db)
+        assert(names.includes('reminder_dispatch_records'), '缺少 reminder_dispatch_records')
+        const rows = await db.execute(
+          sql`select indexname, indexdef from pg_indexes where tablename = 'reminder_dispatch_records'`,
+        )
+        const defs = rows.rows.map(
+          (r) => `${String((r as { indexname: string }).indexname)}:${String((r as { indexdef: string }).indexdef)}`,
+        )
+        assert(
+          defs.some((d) => d.startsWith('reminder_dispatch_dedupe:') && /unique/i.test(d)),
+          `缺少提醒去重唯一索引：${defs.join(' | ')}`,
+        )
+        return `表 1 + 唯一索引 1（共 ${names.length} 张表）`
+      })
+
+      await run('RE-03 夜间只落库与重复请求幂等（真实驱动）', async () => {
+        const req = {
+          userId: 'u-re03-pg',
+          level: 'LA-3' as const,
+          type: 'spo2_drop',
+          nightDate: '2026-03-11',
+          at: new Date(2026, 2, 12, 2, 0),
+          quality: 'A' as const,
+        }
+        const first = await dispatchReminder(db, req)
+        assert(first.decision.suppressReason === 'silent', `夜间应为 silent，实际 ${first.decision.suppressReason}`)
+        assert(first.record.decision === 'recorded', `夜间应只落库，实际 ${first.record.decision}`)
+        const replay = await dispatchReminder(db, req)
+        assert(replay.record.duplicate === true, '重复请求应标 duplicate')
+        const counts = await loadReminderCounts(db, { userId: req.userId, type: req.type, at: req.at })
+        assert(counts.deliveredToday === 0, `夜间只落库不应占日预算，实际 ${counts.deliveredToday}`)
+        return '夜间 recorded、重放 duplicate、日预算 0'
+      })
+
+      await run('RE-03 并发：10 并发同键只落 1 行（双连接）', async () => {
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const at = new Date(2026, 2, 12, 10, 0)
+          const tasks = Array.from({ length: 10 }, (_, i) =>
+            dispatchReminder(i % 2 === 0 ? db : another.db, {
+              userId: 'u-re03-conc',
+              level: 'LA-2',
+              type: 'leak_nights',
+              nightDate: '2026-03-11',
+              at,
+              quality: 'A',
+            }),
+          )
+          const results = await Promise.all(tasks)
+          assert(results.length === 10, `并发成功数应为 10，实际 ${results.length}`)
+          assert(
+            results.filter((r) => r.record.action === 'inserted').length === 1,
+            `应只有 1 次真正落库，实际 ${results.filter((r) => r.record.action === 'inserted').length}`,
+          )
+          const rows = await db.execute(
+            sql`select count(*)::int as n from reminder_dispatch_records where user_id = 'u-re03-conc'`,
+          )
+          const n = Number((rows.rows[0] as { n: number }).n)
+          assert(n === 1, `并发后记录行数应为 1，实际 ${n}`)
+          return '10 并发（两条连接）全部成功；表 1 行'
+        } finally {
+          await another.client.close()
+        }
+      })
+
+      await run('RE-03 回滚演练：down 删表 → up 重放恢复', async () => {
+        const down = await runSqlFile(db, 'drizzle/rollback/0008_reminder_dispatch.down.sql')
+        const afterDown = await publicTables(db)
+        assert(!afterDown.includes('reminder_dispatch_records'), 'down 后仍存在 reminder_dispatch_records')
+        assert(afterDown.includes('chronic_tags'), 'down 不应影响既有慢病表')
+        const up = await runSqlFile(db, 'drizzle/0008_reminder_dispatch.sql')
+        assert(
+          (await publicTables(db)).includes('reminder_dispatch_records'),
+          'up 重放后缺少 reminder_dispatch_records',
+        )
+        return `down ${down} 条 → up ${up} 条，表数 ${afterDown.length} → ${(await publicTables(db)).length}`
       })
 
       await run('DATA-01 回滚演练：down 删三表 → up 重放恢复', async () => {

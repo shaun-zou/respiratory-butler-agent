@@ -1,0 +1,346 @@
+/**
+ * RE-03 提醒频控落库与配额计数（M2-3；FR-MON-08/09、§7.4）。
+ *
+ * 职责边界：
+ * - 记录「已触达」与「夜间只落库」两类最终动作，供跨请求 / 跨设备频控计数与复核；
+ * - 计数窗口固定为本地日 [00:00, 次日 00:00)，静默窗口 23:30–07:00 内只落库、不计数；
+ * - 去重键 `userId|type|nightDate|localDate|window` 由 rules/reminder-policy 提供，
+ *   唯一索引兜底：重复请求幂等、并发同键只落 1 行；
+ * - 计数 / 键 / 时间任一无法确定时返回 `null`，由决策层按「缺失即沉默」处理，不补 0。
+ *
+ * 本模块不改 `decideDelivery` 语义、不改阈值数值、不改 AR-09 夜间不穿透与血氧去重；
+ * 被档位/预算/冷却抑制的过程不落本表（由 BE-08 配额服务与埋点承接），避免占用去重键。
+ *
+ * 展示、提醒设置页与真实推送通道属 FE-03 / BE-08，本层不实现。
+ */
+
+import { and, desc, eq } from 'drizzle-orm'
+import type { Db } from '@/lib/db/client'
+import { reminderDispatchRecords } from '@/lib/db/schema'
+import type { AlertLevel, DataQuality } from '@/lib/types'
+import { defaultRegistry } from '@/lib/rules/thresholds'
+import type { ReminderFrequency } from '@/lib/profile/config'
+import {
+  decideReminder,
+  reminderDayKey,
+  reminderWindowOf,
+  resolveReminderPolicy,
+  type ReminderChannel,
+  type ReminderCounts,
+  type ReminderDecision,
+  type ReminderPolicy,
+  type ReminderWindow,
+} from '@/lib/rules/reminder-policy'
+
+/** 落库动作：delivered 已触达；recorded 夜间只落库 */
+export const REMINDER_RECORD_DECISIONS = ['delivered', 'recorded'] as const
+export type ReminderRecordDecision = (typeof REMINDER_RECORD_DECISIONS)[number]
+
+export interface ReminderCountQuery {
+  userId: string
+  /** 同类合并计数的类型；不传时 `sameTypeToday` 为 null */
+  type?: string | null
+  at: Date
+}
+
+/**
+ * 读取当日频控计数（本地日窗口）。
+ *
+ * - 只统计 `decision=delivered`：夜间只落库的 recorded 行不占用日预算（§7.4）；
+ * - LA-4 单独计数（每日穿透上限 1），与安全类豁免日预算的口径一致；
+ * - 时间为非法值或用户为空时返回全 null，不返回 0。
+ */
+export async function loadReminderCounts(
+  db: Db,
+  query: ReminderCountQuery,
+): Promise<ReminderCounts> {
+  const localDate = reminderDayKey(query.at)
+  const userId = query.userId?.trim() ?? ''
+  if (!localDate || userId === '') {
+    return { deliveredToday: null, urgentToday: null, sameTypeToday: null }
+  }
+
+  const rows = await db
+    .select({ alertType: reminderDispatchRecords.alertType, alertLevel: reminderDispatchRecords.alertLevel })
+    .from(reminderDispatchRecords)
+    .where(
+      and(
+        eq(reminderDispatchRecords.userId, userId),
+        eq(reminderDispatchRecords.localDate, localDate),
+        eq(reminderDispatchRecords.decision, 'delivered'),
+      ),
+    )
+
+  const nonUrgent = rows.filter((r) => r.alertLevel !== 'LA-4')
+  const type = typeof query.type === 'string' ? query.type.trim() : ''
+  return {
+    deliveredToday: nonUrgent.length,
+    urgentToday: rows.length - nonUrgent.length,
+    sameTypeToday: type === '' ? null : nonUrgent.filter((r) => r.alertType === type).length,
+  }
+}
+
+/** 同类上次触达时刻（冷却判定）；无记录或输入非法时为 null */
+export async function loadLastDeliveredAt(
+  db: Db,
+  query: { userId: string; type: string },
+): Promise<Date | null> {
+  const userId = query.userId?.trim() ?? ''
+  const type = query.type?.trim() ?? ''
+  if (userId === '' || type === '') return null
+  const rows = await db
+    .select({ decidedAt: reminderDispatchRecords.decidedAt })
+    .from(reminderDispatchRecords)
+    .where(
+      and(
+        eq(reminderDispatchRecords.userId, userId),
+        eq(reminderDispatchRecords.alertType, type),
+        eq(reminderDispatchRecords.decision, 'delivered'),
+      ),
+    )
+    .orderBy(desc(reminderDispatchRecords.decidedAt))
+    .limit(1)
+  return rows[0]?.decidedAt ?? null
+}
+
+export interface ReminderQuotaState {
+  localDate: string | null
+  /** 当日非安全类剩余条数；计数缺失（null）时为 null，不写 0 */
+  remaining: number | null
+  counts: ReminderCounts
+  /** 当日 LA-4 剩余穿透次数 */
+  urgentRemaining: number | null
+  policy: ReminderPolicy
+  window: ReminderWindow | null
+  lastDeliveredAt: Date | null
+}
+
+/** 配额快照（只读，不落库），供路由与设置页复核 */
+export async function loadReminderQuotaState(
+  db: Db,
+  input: { userId: string; type?: string | null; at: Date; frequency?: ReminderFrequency | null },
+): Promise<ReminderQuotaState> {
+  const policy = resolveReminderPolicy(input.frequency ?? null)
+  const counts = await loadReminderCounts(db, {
+    userId: input.userId,
+    type: input.type ?? null,
+    at: input.at,
+  })
+  const lastDeliveredAt =
+    input.type && input.type.trim() !== ''
+      ? await loadLastDeliveredAt(db, { userId: input.userId, type: input.type })
+      : null
+  const window = reminderWindowOf(input.at)
+  return {
+    localDate: reminderDayKey(input.at),
+    remaining: counts.deliveredToday === null ? null : Math.max(0, policy.dailyCap - counts.deliveredToday),
+    counts,
+    urgentRemaining:
+      counts.urgentToday === null ? null : Math.max(0, policy.urgentDailyCap - counts.urgentToday),
+    policy,
+    window,
+    lastDeliveredAt,
+  }
+}
+
+export interface DispatchReminderInput {
+  userId: string
+  level: AlertLevel
+  type: string
+  nightDate: string
+  at: Date
+  quality: DataQuality
+  /** 用户提醒频率设置；缺省按默认档 */
+  frequency?: ReminderFrequency | null
+  isSafety?: boolean
+  userRejected?: boolean
+}
+
+export interface ReminderRecordOutcome {
+  /** inserted 新落一行；duplicate 同键已有记录（重复/并发）；skipped 本次无需落库 */
+  action: 'inserted' | 'duplicate' | 'skipped'
+  recorded: boolean
+  duplicate: boolean
+  id: number | null
+  /** 落库行对应的最终动作；未落库为 null */
+  decision: ReminderRecordDecision | null
+}
+
+export interface DispatchReminderResult {
+  decision: ReminderDecision
+  record: ReminderRecordOutcome
+  /** 本次判定使用的计数（判定前后的并发窗口以本值为准，便于复核） */
+  counts: ReminderCounts
+}
+
+async function readByKey(db: Db, key: string): Promise<{ id: number; decision: string } | null> {
+  const rows = await db
+    .select({ id: reminderDispatchRecords.id, decision: reminderDispatchRecords.decision })
+    .from(reminderDispatchRecords)
+    .where(eq(reminderDispatchRecords.dedupeKey, key))
+    .limit(1)
+  return rows[0] ?? null
+}
+
+/**
+ * 提醒触达决策 + 幂等落库。
+ *
+ * 落库范围（唯一键兜底）：
+ * - `deliver=true` → `decision=delivered`，计入当日预算；
+ * - 静默窗口内 LA-1~LA-3 → `decision=recorded`，不计数、不触达（夜间只落库）；
+ * - 其它抑制（预算/冷却/合并/档位/数据缺失）不落库，返回给调用方与埋点。
+ *
+ * 重复或并发同键：第二次起返回 `duplicate=true`，不重复计数、不重复触达。
+ */
+export async function dispatchReminder(
+  db: Db,
+  input: DispatchReminderInput,
+): Promise<DispatchReminderResult> {
+  const policy = resolveReminderPolicy(input.frequency ?? null)
+  const counts = await loadReminderCounts(db, { userId: input.userId, type: input.type, at: input.at })
+  const lastDeliveredAt = await loadLastDeliveredAt(db, { userId: input.userId, type: input.type })
+
+  const decision = decideReminder(
+    {
+      userId: input.userId,
+      level: input.level,
+      type: input.type,
+      nightDate: input.nightDate,
+      at: input.at,
+      quality: input.quality,
+      isSafety: input.isSafety,
+    },
+    { counts, lastDeliveredAt, userRejected: input.userRejected, policy },
+  )
+
+  const shouldPersist = decision.deliver || decision.suppressReason === 'silent'
+
+  // 同一去重键已有记录：重复请求直接收敛，不重复计数、不重复触达
+  // （放在抑制判定之后仍要先查，避免「重放」被误报成冷却/合并等新告警原因）
+  if (decision.dedupeKey !== null) {
+    const existing = await readByKey(db, decision.dedupeKey)
+    if (existing !== null) {
+      // 已触达的同键请求按「同类合并」回显；夜间只落库的保持静默口径
+      const settled: ReminderDecision = {
+        ...decision,
+        deliver: false,
+        recordOnly: true,
+        suppressReason: existing.decision === 'recorded' ? 'silent' : 'merge',
+        channels: [],
+      }
+      return {
+        decision: settled,
+        record: {
+          action: 'duplicate',
+          recorded: false,
+          duplicate: true,
+          id: existing.id,
+          decision: existing.decision as ReminderRecordDecision,
+        },
+        counts,
+      }
+    }
+  }
+
+  if (!shouldPersist || decision.dedupeKey === null) {
+    return {
+      decision,
+      record: { action: 'skipped', recorded: false, duplicate: false, id: null, decision: null },
+      counts,
+    }
+  }
+
+  const finalDecision: ReminderRecordDecision = decision.deliver ? 'delivered' : 'recorded'
+  const channels: ReminderChannel[] = decision.deliver ? decision.channels : []
+
+  const inserted = await db
+    .insert(reminderDispatchRecords)
+    .values({
+      userId: input.userId.trim(),
+      alertType: input.type.trim(),
+      alertLevel: input.level,
+      nightDate: input.nightDate.trim(),
+      localDate: decision.localDate as string,
+      window: decision.window as ReminderWindow,
+      intensity: policy.intensity,
+      decision: finalDecision,
+      dedupeKey: decision.dedupeKey,
+      channels,
+      ruleVersion: defaultRegistry.ruleVersion,
+      decidedAt: input.at,
+    })
+    .onConflictDoNothing({ target: reminderDispatchRecords.dedupeKey })
+    .returning({ id: reminderDispatchRecords.id })
+
+  if (inserted.length > 0) {
+    return {
+      decision,
+      record: {
+        action: 'inserted',
+        recorded: true,
+        duplicate: false,
+        id: inserted[0]?.id ?? null,
+        decision: finalDecision,
+      },
+      counts,
+    }
+  }
+
+  // 唯一键冲突：重复请求或并发同键。已触达的再触达按「同类合并」收敛，夜间只落库保持静默口径
+  const existing = await readByKey(db, decision.dedupeKey)
+  const settled: ReminderDecision = decision.deliver
+    ? { ...decision, deliver: false, recordOnly: true, suppressReason: 'merge', channels: [] }
+    : decision
+  return {
+    decision: settled,
+    record: {
+      action: 'duplicate',
+      recorded: false,
+      duplicate: true,
+      id: existing?.id ?? null,
+      decision: (existing?.decision as ReminderRecordDecision | undefined) ?? finalDecision,
+    },
+    counts,
+  }
+}
+
+/** 读取某用户某本地日的落库记录（复核用；只读，不参与判定） */
+export async function listReminderDispatches(
+  db: Db,
+  query: { userId: string; localDate?: string | null },
+): Promise<
+  Array<{
+    id: number
+    alertType: string
+    alertLevel: string
+    nightDate: string
+    localDate: string
+    window: string
+    intensity: string
+    decision: string
+    channels: string[]
+    ruleVersion: string
+    decidedAt: Date
+  }>
+> {
+  const filters = [eq(reminderDispatchRecords.userId, query.userId.trim())]
+  if (query.localDate) filters.push(eq(reminderDispatchRecords.localDate, query.localDate))
+  const rows = await db
+    .select()
+    .from(reminderDispatchRecords)
+    .where(and(...filters))
+    .orderBy(desc(reminderDispatchRecords.decidedAt))
+  return rows.map((r) => ({
+    id: r.id,
+    alertType: r.alertType,
+    alertLevel: r.alertLevel,
+    nightDate: r.nightDate,
+    localDate: r.localDate,
+    window: r.window,
+    intensity: r.intensity,
+    decision: r.decision,
+    channels: r.channels ?? [],
+    ruleVersion: r.ruleVersion,
+    decidedAt: r.decidedAt,
+  }))
+}

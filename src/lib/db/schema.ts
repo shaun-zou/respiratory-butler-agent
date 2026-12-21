@@ -318,6 +318,49 @@ export const spo2LinkRecords = pgTable(
   ],
 )
 
+/**
+ * RE-03 提醒强度与频控落库（M2-3；FR-MON-08/09、§7.4）。
+ *
+ * 用途：跨请求/跨设备的频控计数与去重留痕。一行一次「已触达 / 夜间只落库」，
+ * 去重键 `userId|type|nightDate|localDate|window` 唯一，重复与并发请求收敛到同一行。
+ * 只落最终动作，不落被档位/预算抑制的过程（那部分由 BE-08 配额服务与埋点承接）；
+ * 夜间只落库的行 `decision=recorded`、不计入日预算，次日日间是另一个窗口、可正常触达。
+ */
+export const reminderDispatchRecords = pgTable(
+  'reminder_dispatch_records',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** 提醒类型（同类合并与冷却维度）；不做跨用户比较 */
+    alertType: text('alert_type').notNull(),
+    /** LA-1 ~ LA-4 */
+    alertLevel: text('alert_level').notNull(),
+    /** 治疗夜 YYYY-MM-DD */
+    nightDate: text('night_date').notNull(),
+    /** 本地日 YYYY-MM-DD：频控计数窗口的键 */
+    localDate: text('local_date').notNull(),
+    /** quiet（23:30–07:00）/ daytime */
+    window: text('window').notNull(),
+    /** low / normal / high：判定时的强度档位 */
+    intensity: text('intensity').notNull(),
+    /** delivered（已触达）/ recorded（夜间只落库） */
+    decision: text('decision').notNull(),
+    /** userId|type|nightDate|localDate|window */
+    dedupeKey: text('dedupe_key').notNull(),
+    /** 触达渠道；夜间只落库的 recorded 行为空数组 */
+    channels: jsonb('channels').$type<string[]>().notNull().default([]),
+    /** 判定时的规则版本（与 audit_logs.rule_version 同源） */
+    ruleVersion: text('rule_version').notNull(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // 同一用户同一类型同一治疗夜同一窗口只允许 1 行：并发请求由唯一索引兜底
+    uniqueIndex('reminder_dispatch_dedupe').on(t.dedupeKey),
+    index('reminder_dispatch_user_day').on(t.userId, t.localDate),
+  ],
+)
+
 /** 慢病域合并症标签码（FR-CHR-01：高血压、糖尿病、肥胖、COPD、心衰、房颤） */
 export const CHRONIC_TAG_CODES = [
   'hypertension',
