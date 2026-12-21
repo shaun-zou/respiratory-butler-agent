@@ -77,12 +77,13 @@ describe('PG-01 首页 · 分区顺序与入口落点（§4.4/§4.6）', () => {
     expect(home).toContain("href: '/using'")
     expect(home).toContain("href: '/reports/morning'")
     expect(home).toContain("href: '/reports/visit-pack'")
-    expect(home).toContain("href: '/capabilities'")
+    expect(home).toContain("href: '/lifestyle'")
     expect(home).toContain('也可以直接在下方输入框提问。')
   })
 
-  it('未开通的生活方式不灰置，只标「暂未开放」', () => {
-    expect(home).toMatch(/生活方式[^\n]*暂未开放/)
+  it('生活方式按 PG-16 打开独立页，不再标「暂未开放」', () => {
+    expect(home).toMatch(/href: '\/lifestyle'[^\n]*label: '生活方式'[^\n]*status: '本周计划'/)
+    expect(home).not.toMatch(/生活方式[^\n]*暂未开放/)
     expect(home).not.toMatch(/opacity-\d|pointer-events-none|cursor-not-allowed/)
   })
 

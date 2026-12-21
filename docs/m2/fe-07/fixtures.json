@@ -1,0 +1,2860 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-21T12:45:03.901Z",
+    "at": "2026-12-21T19:30:00+08:00",
+    "weekStart": "2026-12-21",
+    "source": "真实路由 /api/lifestyle/{factors,plans,tasks,checkins,tips,attributions} + 独立 PGlite 库（非手写页面数据）",
+    "user": "u-seed-1",
+    "note": "因素「3 晚以上」为用户自述（source=self_report），不是设备实测；观察到变化的归因夹具使用人工输入的三段对照，仅验证展示与非因果标注，不代表疗效。"
+  },
+  "factorsSave": {
+    "request": {
+      "factors": [
+        {
+          "factor": "weight",
+          "signal": "present",
+          "evidenceNights": 3,
+          "actionable": true,
+          "source": "self_report"
+        },
+        {
+          "factor": "position",
+          "signal": "insufficient",
+          "evidenceNights": null,
+          "actionable": true,
+          "source": "self_report"
+        }
+      ]
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "primaryFactor": "weight",
+      "observationFactors": [
+        "position"
+      ],
+      "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+      "parkedNote": "其他因素这周先不动。",
+      "rankingSource": "single_candidate",
+      "factors": [
+        {
+          "factor": "position",
+          "role": "observation",
+          "signal": "insufficient",
+          "evidenceNights": null,
+          "actionable": true,
+          "rank": null,
+          "selectionReason": "体位（侧卧）本周先观察，不单独安排主攻。",
+          "source": "self_report",
+          "doctorPriority": false,
+          "excludedUntil": null,
+          "excludedReason": null,
+          "updatedAt": "2026-12-21T12:45:03.699Z"
+        },
+        {
+          "factor": "weight",
+          "role": "primary",
+          "signal": "present",
+          "evidenceNights": 3,
+          "actionable": true,
+          "rank": null,
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "source": "self_report",
+          "doctorPriority": false,
+          "excludedUntil": null,
+          "excludedReason": null,
+          "updatedAt": "2026-12-21T12:45:03.699Z"
+        }
+      ],
+      "persisted": {
+        "userId": "u-seed-1",
+        "total": 2,
+        "inserted": 2,
+        "updated": 0,
+        "unchanged": 0,
+        "counts": {
+          "primary": 1,
+          "observation": 1,
+          "not_selected": 0,
+          "excluded": 0
+        }
+      },
+      "rankNote": null,
+      "catalog": [
+        {
+          "factor": "weight",
+          "label": "体重管理",
+          "boundaries": [
+            "只给行为层微任务",
+            "不提供热量、代餐、药物或手术方案",
+            "具体减重目标引导至医生或营养门诊"
+          ],
+          "levels": [
+            {
+              "taskKey": "weight-l1",
+              "abilityLevel": 1,
+              "actionText": "记下今天的晚餐时间",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "weight-l2",
+              "abilityLevel": 2,
+              "actionText": "把明天的晚餐时间定在今晚这个点",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "weight-l3",
+              "abilityLevel": 3,
+              "actionText": "晚饭后起身走动 2 分钟",
+              "estimatedMinutes": 2,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "alcohol_sedative",
+          "label": "饮酒与镇静类药物",
+          "boundaries": [
+            "只提示戴机与记录行为",
+            "不判断药物品类、剂量或能否服用",
+            "涉及药物问题引导至医生或药师"
+          ],
+          "levels": [
+            {
+              "taskKey": "alcohol_sedative-l1",
+              "abilityLevel": 1,
+              "actionText": "记下今晚是否饮酒",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "alcohol_sedative-l2",
+              "abilityLevel": 2,
+              "actionText": "饮酒当晚照常把面罩和管路准备好",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "alcohol_sedative-l3",
+              "abilityLevel": 3,
+              "actionText": "睡前查看今晚的记录是否完整",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "position",
+          "label": "体位（侧卧）",
+          "boundaries": [
+            "只做体位辅助行为",
+            "肩颈疼痛、反流或术后限制时不生成体位任务",
+            "不替代治疗参数"
+          ],
+          "levels": [
+            {
+              "taskKey": "position-l1",
+              "abilityLevel": 1,
+              "actionText": "睡前把靠背垫放到背后",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": true,
+              "itemType": "靠背垫"
+            },
+            {
+              "taskKey": "position-l2",
+              "abilityLevel": 2,
+              "actionText": "摘机后先侧卧 2 分钟",
+              "estimatedMinutes": 2,
+              "timeAnchor": "after_device_off",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "position-l3",
+              "abilityLevel": 3,
+              "actionText": "入睡前检查一次自己是不是侧卧",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "congestion_allergy",
+          "label": "鼻塞与过敏",
+          "boundaries": [
+            "只做环境与护理类行为",
+            "不推荐具体药物或鼻喷剂",
+            "警示症状转就医引导"
+          ],
+          "levels": [
+            {
+              "taskKey": "congestion_allergy-l1",
+              "abilityLevel": 1,
+              "actionText": "睡前把卧室窗户打开一条缝",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "congestion_allergy-l2",
+              "abilityLevel": 2,
+              "actionText": "本周清洗一次寝具",
+              "estimatedMinutes": 2,
+              "timeAnchor": "other",
+              "requiresItems": true,
+              "itemType": "寝具"
+            },
+            {
+              "taskKey": "congestion_allergy-l3",
+              "abilityLevel": 3,
+              "actionText": "睡前记下今天的鼻塞程度",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "sleep_regularity",
+          "label": "作息规律",
+          "boundaries": [
+            "只做作息与光照行为",
+            "夜班或轮班只给固定作息块方案",
+            "不诊断失眠"
+          ],
+          "levels": [
+            {
+              "taskKey": "sleep_regularity-l1",
+              "abilityLevel": 1,
+              "actionText": "设一个固定起床闹钟",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "sleep_regularity-l2",
+              "abilityLevel": 2,
+              "actionText": "睡前 1 小时把灯光调暗",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "sleep_regularity-l3",
+              "abilityLevel": 3,
+              "actionText": "记下今天的起床时间",
+              "estimatedMinutes": 1,
+              "timeAnchor": "morning_digest",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "exercise_timing",
+          "label": "运动时段",
+          "boundaries": [
+            "只调整运动时段与记录",
+            "不评估运动强度是否适合疾病状态",
+            "不适时引导至医生"
+          ],
+          "levels": [
+            {
+              "taskKey": "exercise_timing-l1",
+              "abilityLevel": 1,
+              "actionText": "把今天的运动安排到睡前 3 小时外",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "exercise_timing-l2",
+              "abilityLevel": 2,
+              "actionText": "晚饭后走动 2 分钟",
+              "estimatedMinutes": 2,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "exercise_timing-l3",
+              "abilityLevel": 3,
+              "actionText": "记下今天的运动时段",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        }
+      ],
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 本次只做确定性选择与落库，不计算医学排序权重。"
+    }
+  },
+  "factorsRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "selection": {
+        "userId": "u-seed-1",
+        "primaryFactor": "weight",
+        "observationFactors": [
+          "position"
+        ],
+        "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+        "parkedNote": "其他因素这周先不动。",
+        "factors": [
+          {
+            "factor": "position",
+            "role": "observation",
+            "signal": "insufficient",
+            "evidenceNights": null,
+            "actionable": true,
+            "rank": null,
+            "selectionReason": "体位（侧卧）本周先观察，不单独安排主攻。",
+            "source": "self_report",
+            "doctorPriority": false,
+            "excludedUntil": null,
+            "excludedReason": null,
+            "updatedAt": "2026-12-21T12:45:03.699Z"
+          },
+          {
+            "factor": "weight",
+            "role": "primary",
+            "signal": "present",
+            "evidenceNights": 3,
+            "actionable": true,
+            "rank": null,
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "source": "self_report",
+            "doctorPriority": false,
+            "excludedUntil": null,
+            "excludedReason": null,
+            "updatedAt": "2026-12-21T12:45:03.699Z"
+          }
+        ]
+      },
+      "catalog": [
+        {
+          "factor": "weight",
+          "label": "体重管理",
+          "boundaries": [
+            "只给行为层微任务",
+            "不提供热量、代餐、药物或手术方案",
+            "具体减重目标引导至医生或营养门诊"
+          ],
+          "levels": [
+            {
+              "taskKey": "weight-l1",
+              "abilityLevel": 1,
+              "actionText": "记下今天的晚餐时间",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "weight-l2",
+              "abilityLevel": 2,
+              "actionText": "把明天的晚餐时间定在今晚这个点",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "weight-l3",
+              "abilityLevel": 3,
+              "actionText": "晚饭后起身走动 2 分钟",
+              "estimatedMinutes": 2,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "alcohol_sedative",
+          "label": "饮酒与镇静类药物",
+          "boundaries": [
+            "只提示戴机与记录行为",
+            "不判断药物品类、剂量或能否服用",
+            "涉及药物问题引导至医生或药师"
+          ],
+          "levels": [
+            {
+              "taskKey": "alcohol_sedative-l1",
+              "abilityLevel": 1,
+              "actionText": "记下今晚是否饮酒",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "alcohol_sedative-l2",
+              "abilityLevel": 2,
+              "actionText": "饮酒当晚照常把面罩和管路准备好",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "alcohol_sedative-l3",
+              "abilityLevel": 3,
+              "actionText": "睡前查看今晚的记录是否完整",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "position",
+          "label": "体位（侧卧）",
+          "boundaries": [
+            "只做体位辅助行为",
+            "肩颈疼痛、反流或术后限制时不生成体位任务",
+            "不替代治疗参数"
+          ],
+          "levels": [
+            {
+              "taskKey": "position-l1",
+              "abilityLevel": 1,
+              "actionText": "睡前把靠背垫放到背后",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": true,
+              "itemType": "靠背垫"
+            },
+            {
+              "taskKey": "position-l2",
+              "abilityLevel": 2,
+              "actionText": "摘机后先侧卧 2 分钟",
+              "estimatedMinutes": 2,
+              "timeAnchor": "after_device_off",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "position-l3",
+              "abilityLevel": 3,
+              "actionText": "入睡前检查一次自己是不是侧卧",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "congestion_allergy",
+          "label": "鼻塞与过敏",
+          "boundaries": [
+            "只做环境与护理类行为",
+            "不推荐具体药物或鼻喷剂",
+            "警示症状转就医引导"
+          ],
+          "levels": [
+            {
+              "taskKey": "congestion_allergy-l1",
+              "abilityLevel": 1,
+              "actionText": "睡前把卧室窗户打开一条缝",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "congestion_allergy-l2",
+              "abilityLevel": 2,
+              "actionText": "本周清洗一次寝具",
+              "estimatedMinutes": 2,
+              "timeAnchor": "other",
+              "requiresItems": true,
+              "itemType": "寝具"
+            },
+            {
+              "taskKey": "congestion_allergy-l3",
+              "abilityLevel": 3,
+              "actionText": "睡前记下今天的鼻塞程度",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "sleep_regularity",
+          "label": "作息规律",
+          "boundaries": [
+            "只做作息与光照行为",
+            "夜班或轮班只给固定作息块方案",
+            "不诊断失眠"
+          ],
+          "levels": [
+            {
+              "taskKey": "sleep_regularity-l1",
+              "abilityLevel": 1,
+              "actionText": "设一个固定起床闹钟",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "sleep_regularity-l2",
+              "abilityLevel": 2,
+              "actionText": "睡前 1 小时把灯光调暗",
+              "estimatedMinutes": 1,
+              "timeAnchor": "before_bed",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "sleep_regularity-l3",
+              "abilityLevel": 3,
+              "actionText": "记下今天的起床时间",
+              "estimatedMinutes": 1,
+              "timeAnchor": "morning_digest",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        },
+        {
+          "factor": "exercise_timing",
+          "label": "运动时段",
+          "boundaries": [
+            "只调整运动时段与记录",
+            "不评估运动强度是否适合疾病状态",
+            "不适时引导至医生"
+          ],
+          "levels": [
+            {
+              "taskKey": "exercise_timing-l1",
+              "abilityLevel": 1,
+              "actionText": "把今天的运动安排到睡前 3 小时外",
+              "estimatedMinutes": 1,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "exercise_timing-l2",
+              "abilityLevel": 2,
+              "actionText": "晚饭后走动 2 分钟",
+              "estimatedMinutes": 2,
+              "timeAnchor": "after_dinner",
+              "requiresItems": false,
+              "itemType": null
+            },
+            {
+              "taskKey": "exercise_timing-l3",
+              "abilityLevel": 3,
+              "actionText": "记下今天的运动时段",
+              "estimatedMinutes": 1,
+              "timeAnchor": "bedtime_prep",
+              "requiresItems": false,
+              "itemType": null
+            }
+          ]
+        }
+      ],
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 排序权重未由本接口计算；rank 只回显调用方已确认结果。"
+    }
+  },
+  "planGenerate": {
+    "request": {
+      "action": "generate",
+      "at": "2026-12-21T19:30:00+08:00"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "weekStart": "2026-12-21",
+      "weekStartNormalized": false,
+      "action": "inserted",
+      "plan": {
+        "id": 1,
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "status": "active",
+        "statusReason": null,
+        "primaryFactor": "weight",
+        "observationFactors": [
+          "position"
+        ],
+        "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+        "parkedNote": "其他因素这周先不动。",
+        "abilityLevel": 1,
+        "revision": 1,
+        "adjustmentReason": null,
+        "taskCount": 2,
+        "previousSnapshot": null,
+        "revisionHistory": [],
+        "startedAt": "2026-12-21T12:45:03.720Z",
+        "pausedAt": null,
+        "completedAt": null,
+        "endedAt": null,
+        "updatedAt": "2026-12-21T12:45:03.720Z"
+      },
+      "tasks": [
+        {
+          "id": 2,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 1,
+          "taskKey": "position-l1",
+          "factor": "position",
+          "actionText": "睡前把靠背垫放到背后",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "before_bed",
+          "completionStandard": "躺下时背后有支撑",
+          "fallbackAction": "用枕头垫高一侧",
+          "requiresItems": true,
+          "itemType": "靠背垫",
+          "libraryTaskKey": "position-l1",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.720Z"
+        },
+        {
+          "id": 1,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 1,
+          "taskKey": "weight-l1",
+          "factor": "weight",
+          "actionText": "记下今天的晚餐时间",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "after_dinner",
+          "completionStandard": "写下当天晚餐开始时间",
+          "fallbackAction": "只在心里记一下大概时间",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "weight-l1",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.720Z"
+        }
+      ],
+      "currentTasks": [
+        {
+          "id": 2,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 1,
+          "taskKey": "position-l1",
+          "factor": "position",
+          "actionText": "睡前把靠背垫放到背后",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "before_bed",
+          "completionStandard": "躺下时背后有支撑",
+          "fallbackAction": "用枕头垫高一侧",
+          "requiresItems": true,
+          "itemType": "靠背垫",
+          "libraryTaskKey": "position-l1",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.720Z"
+        },
+        {
+          "id": 1,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 1,
+          "taskKey": "weight-l1",
+          "factor": "weight",
+          "actionText": "记下今天的晚餐时间",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "after_dinner",
+          "completionStandard": "写下当天晚餐开始时间",
+          "fallbackAction": "只在心里记一下大概时间",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "weight-l1",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.720Z"
+        }
+      ],
+      "abilityLevel": 1,
+      "carriedLockedTaskKeys": [],
+      "previousCompletionRate": null,
+      "adjustment": "none",
+      "copy": "本周先做这一件；其他因素这周先不动。",
+      "isPlaceholder": true
+    }
+  },
+  "planRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "weekStart": "2026-12-21",
+      "view": {
+        "userId": "u-seed-1",
+        "plan": {
+          "id": 1,
+          "userId": "u-seed-1",
+          "weekStart": "2026-12-21",
+          "status": "active",
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "observationFactors": [
+            "position"
+          ],
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 1,
+          "revision": 1,
+          "adjustmentReason": null,
+          "taskCount": 2,
+          "previousSnapshot": null,
+          "revisionHistory": [],
+          "startedAt": "2026-12-21T12:45:03.720Z",
+          "pausedAt": null,
+          "completedAt": null,
+          "endedAt": null,
+          "updatedAt": "2026-12-21T12:45:03.720Z"
+        },
+        "currentTasks": [
+          {
+            "id": 2,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.720Z"
+          },
+          {
+            "id": 1,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.720Z"
+          }
+        ],
+        "tasks": [
+          {
+            "id": 2,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.720Z"
+          },
+          {
+            "id": 1,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.720Z"
+          }
+        ],
+        "checkins": [],
+        "completion": {
+          "taskCount": 2,
+          "expectedTaskDays": 2,
+          "checkedCount": 0,
+          "doneCount": 0,
+          "alternativeCount": 0,
+          "notDoneCount": 0,
+          "completionRate": 0,
+          "elapsedDays": 1
+        },
+        "lockedTaskKeys": [],
+        "copy": "本周先做这一件；其他因素这周先不动。",
+        "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+      },
+      "plans": [
+        {
+          "id": 1,
+          "weekStart": "2026-12-21",
+          "status": "active",
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "observationFactors": [
+            "position"
+          ],
+          "revision": 1,
+          "taskCount": 2,
+          "abilityLevel": 1,
+          "revisions": [
+            1
+          ],
+          "updatedAt": "2026-12-21T12:45:03.720Z"
+        }
+      ],
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+    }
+  },
+  "checkin": {
+    "request": {
+      "taskId": 2,
+      "status": "done",
+      "hasDeviceData": false,
+      "at": "2026-12-21T19:30:00+08:00"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "action": "inserted",
+      "checkin": {
+        "id": 1,
+        "userId": "u-seed-1",
+        "planId": 1,
+        "taskId": 2,
+        "checkinDate": "2026-12-21",
+        "status": "done",
+        "note": null,
+        "evidenceStatus": "no_device_data",
+        "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+        "createdAt": "2026-12-21T12:45:03.737Z",
+        "updatedAt": "2026-12-21T12:45:03.737Z"
+      },
+      "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+      "planStatus": "active",
+      "copy": "已记录，可在计划卡里随时更正今天的打卡。",
+      "feedbackSentences": 2,
+      "isPlaceholder": true
+    }
+  },
+  "tip": {
+    "request": {
+      "at": "2026-12-21T19:30:00+08:00"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "localDate": "2026-12-21",
+      "tip": {
+        "taskId": 1,
+        "taskKey": "weight-l1",
+        "factor": "weight",
+        "factorLabel": "体重管理",
+        "actionText": "记下今天的晚餐时间",
+        "timeAnchor": "after_dinner",
+        "timeAnchorLabel": "晚饭后"
+      },
+      "delivered": true,
+      "suppressReason": null,
+      "copy": "晚饭后可以试一件小事：记下今天的晚餐时间，做不到也可以换成「只在心里记一下大概时间」。做到就算完成。 本条计入每日提醒总量，非安全类每日最多 2 条。",
+      "quota": {
+        "counts": {
+          "deliveredToday": 1,
+          "urgentToday": 0,
+          "sameTypeToday": 1
+        },
+        "remaining": 1,
+        "urgentRemaining": 1,
+        "intensity": "normal",
+        "dailyCap": 2,
+        "window": "daytime",
+        "localDate": "2026-12-21"
+      },
+      "decision": {
+        "policy": {
+          "intensity": "normal",
+          "source": "default",
+          "dailyCap": 2,
+          "urgentDailyCap": 1,
+          "minLevel": "LA-2",
+          "channels": [
+            "in_app",
+            "push"
+          ],
+          "nightChannels": [
+            "in_app",
+            "push"
+          ],
+          "deferToMorning": true,
+          "quietWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "default",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "level": "LA-3",
+        "window": "daytime",
+        "localDate": "2026-12-21",
+        "dedupeKey": "u-seed-1|lifestyle_tip:2026-12-21|2026-12-21|2026-12-21|daytime",
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": 0
+        },
+        "penetration": null,
+        "deliver": true,
+        "recordOnly": false,
+        "suppressReason": null,
+        "channels": [
+          "in_app",
+          "push"
+        ]
+      },
+      "record": {
+        "action": "inserted",
+        "recorded": true,
+        "duplicate": false,
+        "id": 1,
+        "decision": "delivered"
+      },
+      "delivery": {
+        "inApp": true,
+        "push": "not_configured",
+        "actuallyPushed": false
+      },
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 生活方式提示每日最多 1 条，并占用非安全类每日提醒额度。nightDate 不参与上限判定，响应 localDate 为服务端按 at 派生的实际值。"
+    }
+  },
+  "tipAgain": {
+    "request": {
+      "at": "2026-12-21T19:30:00+08:00"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "localDate": "2026-12-21",
+      "tip": {
+        "taskId": 1,
+        "taskKey": "weight-l1",
+        "factor": "weight",
+        "factorLabel": "体重管理",
+        "actionText": "记下今天的晚餐时间",
+        "timeAnchor": "after_dinner",
+        "timeAnchorLabel": "晚饭后"
+      },
+      "delivered": false,
+      "suppressReason": "lifestyle_daily_cap",
+      "copy": "今天已经有生活方式提示了，明天再按计划看看。",
+      "quota": null,
+      "decision": null,
+      "record": null,
+      "delivery": null,
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 生活方式提示每日最多 1 条，并占用非安全类每日提醒额度。nightDate 不参与上限判定，响应 localDate 为服务端按 at 派生的实际值。"
+    }
+  },
+  "checkinsRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "weekStart": "2026-12-21",
+      "checkins": [
+        {
+          "id": 1,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "taskId": 2,
+          "checkinDate": "2026-12-21",
+          "status": "done",
+          "note": null,
+          "evidenceStatus": "no_device_data",
+          "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+          "createdAt": "2026-12-21T12:45:03.737Z",
+          "updatedAt": "2026-12-21T12:45:03.737Z"
+        }
+      ],
+      "planStatus": "active",
+      "engagement": {
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "planStatus": "active",
+        "lastCheckinDate": "2026-12-21",
+        "lastActivitySource": "checkin",
+        "daysWithoutCheckin": 0,
+        "interrupted": false,
+        "moduleIdle": false,
+        "promptKind": null,
+        "ackKey": null,
+        "acknowledged": false,
+        "copy": null,
+        "options": [],
+        "historicalCompletionRateShown": false
+      },
+      "isPlaceholder": true
+    }
+  },
+  "attributionTrend": {
+    "request": {
+      "factor": "weight",
+      "weekStart": "2026-12-21",
+      "periodStart": "2026-12-21",
+      "periodEnd": "2026-12-21",
+      "computeExecutionFromCheckins": true,
+      "sampleNights": null,
+      "conclusion": "insufficient_sample",
+      "conclusionNote": "本期没有可用的同类样本晚数，只展示趋势，不判断效果。"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "attribution": {
+        "id": 1,
+        "factor": "weight",
+        "periodStart": "2026-12-21",
+        "periodEnd": "2026-12-21",
+        "execution": {
+          "doneCount": 1,
+          "taskCount": 2,
+          "checkedCount": 1,
+          "notDoneCount": 0,
+          "completionRate": 0.5,
+          "alternativeCount": 0,
+          "expectedTaskDays": 2
+        },
+        "intermediateMetrics": null,
+        "resultMetrics": null,
+        "sampleNights": null,
+        "executionWeeks": null,
+        "comparable": null,
+        "confounders": null,
+        "conclusion": "insufficient_sample",
+        "conclusionNote": "本期没有可用的同类样本晚数，只展示趋势，不判断效果。",
+        "nextAction": null,
+        "review": null,
+        "notCausal": true,
+        "causalLabel": "样本不足，只展示趋势，不构成因果结论。",
+        "conclusionLabel": "样本不足，只展示趋势",
+        "sampleNote": "样本晚数缺失，不判断效果。",
+        "confoundersNote": "混杂因素未评估。",
+        "missingFields": [
+          "intermediateMetrics",
+          "resultMetrics",
+          "sampleNights",
+          "executionWeeks",
+          "comparable",
+          "confounders",
+          "nextAction",
+          "review"
+        ],
+        "revision": 1,
+        "attributionKey": "u-seed-1|weight|2026-12-21|2026-12-21",
+        "updatedAt": "2026-12-21T12:45:03.781Z"
+      },
+      "action": "inserted",
+      "notCausalLabel": "观察到变化，不构成因果结论。",
+      "isPlaceholder": true
+    }
+  },
+  "attributionObserved": {
+    "request": {
+      "factor": "position",
+      "weekStart": "2026-12-21",
+      "periodStart": "2026-12-21",
+      "periodEnd": "2026-12-21",
+      "execution": {
+        "taskCount": 1,
+        "expectedTaskDays": 7,
+        "checkedCount": 6,
+        "doneCount": 5,
+        "alternativeCount": 1,
+        "notDoneCount": 0,
+        "completionRate": 0.857
+      },
+      "intermediateMetrics": {
+        "sideSleepRatio": 0.62
+      },
+      "resultMetrics": {
+        "ahi": 3.2,
+        "leakP95": 6
+      },
+      "sampleNights": 4,
+      "executionWeeks": 2,
+      "comparable": true,
+      "confounders": [],
+      "conclusion": "observed",
+      "conclusionNote": "执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "attribution": {
+        "id": 2,
+        "factor": "position",
+        "periodStart": "2026-12-21",
+        "periodEnd": "2026-12-21",
+        "execution": {
+          "doneCount": 5,
+          "taskCount": 1,
+          "checkedCount": 6,
+          "notDoneCount": 0,
+          "completionRate": 0.857,
+          "alternativeCount": 1,
+          "expectedTaskDays": 7
+        },
+        "intermediateMetrics": {
+          "sideSleepRatio": 0.62
+        },
+        "resultMetrics": {
+          "ahi": 3.2,
+          "leakP95": 6
+        },
+        "sampleNights": 4,
+        "executionWeeks": 2,
+        "comparable": true,
+        "confounders": [],
+        "conclusion": "observed",
+        "conclusionNote": "执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。",
+        "nextAction": null,
+        "review": null,
+        "notCausal": true,
+        "causalLabel": "观察到变化，不构成因果结论。",
+        "conclusionLabel": "观察到变化",
+        "sampleNote": "样本 4 晚。",
+        "confoundersNote": "未记录到混杂因素。",
+        "missingFields": [
+          "nextAction",
+          "review"
+        ],
+        "revision": 1,
+        "attributionKey": "u-seed-1|position|2026-12-21|2026-12-21",
+        "updatedAt": "2026-12-21T12:45:03.787Z"
+      },
+      "action": "inserted",
+      "notCausalLabel": "观察到变化，不构成因果结论。",
+      "isPlaceholder": true
+    }
+  },
+  "attributionsRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "attributions": [
+        {
+          "id": 1,
+          "factor": "weight",
+          "periodStart": "2026-12-21",
+          "periodEnd": "2026-12-21",
+          "execution": {
+            "doneCount": 1,
+            "taskCount": 2,
+            "checkedCount": 1,
+            "notDoneCount": 0,
+            "completionRate": 0.5,
+            "alternativeCount": 0,
+            "expectedTaskDays": 2
+          },
+          "intermediateMetrics": null,
+          "resultMetrics": null,
+          "sampleNights": null,
+          "executionWeeks": null,
+          "comparable": null,
+          "confounders": null,
+          "conclusion": "insufficient_sample",
+          "conclusionNote": "本期没有可用的同类样本晚数，只展示趋势，不判断效果。",
+          "nextAction": null,
+          "review": null,
+          "notCausal": true,
+          "causalLabel": "样本不足，只展示趋势，不构成因果结论。",
+          "conclusionLabel": "样本不足，只展示趋势",
+          "sampleNote": "样本晚数缺失，不判断效果。",
+          "confoundersNote": "混杂因素未评估。",
+          "missingFields": [
+            "intermediateMetrics",
+            "resultMetrics",
+            "sampleNights",
+            "executionWeeks",
+            "comparable",
+            "confounders",
+            "nextAction",
+            "review"
+          ],
+          "revision": 1,
+          "attributionKey": "u-seed-1|weight|2026-12-21|2026-12-21",
+          "updatedAt": "2026-12-21T12:45:03.781Z"
+        },
+        {
+          "id": 2,
+          "factor": "position",
+          "periodStart": "2026-12-21",
+          "periodEnd": "2026-12-21",
+          "execution": {
+            "doneCount": 5,
+            "taskCount": 1,
+            "checkedCount": 6,
+            "notDoneCount": 0,
+            "completionRate": 0.857,
+            "alternativeCount": 1,
+            "expectedTaskDays": 7
+          },
+          "intermediateMetrics": {
+            "sideSleepRatio": 0.62
+          },
+          "resultMetrics": {
+            "ahi": 3.2,
+            "leakP95": 6
+          },
+          "sampleNights": 4,
+          "executionWeeks": 2,
+          "comparable": true,
+          "confounders": [],
+          "conclusion": "observed",
+          "conclusionNote": "执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。",
+          "nextAction": null,
+          "review": null,
+          "notCausal": true,
+          "causalLabel": "观察到变化，不构成因果结论。",
+          "conclusionLabel": "观察到变化",
+          "sampleNote": "样本 4 晚。",
+          "confoundersNote": "未记录到混杂因素。",
+          "missingFields": [
+            "nextAction",
+            "review"
+          ],
+          "revision": 1,
+          "attributionKey": "u-seed-1|position|2026-12-21|2026-12-21",
+          "updatedAt": "2026-12-21T12:45:03.787Z"
+        }
+      ],
+      "notCausalLabel": "观察到变化，不构成因果结论。",
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 归因只写观察到/未观察到变化，不构成因果结论。"
+    }
+  },
+  "weightManual": {
+    "request": {
+      "measuredDate": "2026-12-21",
+      "weightKg": 72.4,
+      "source": "manual"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "inserted",
+      "record": {
+        "id": 1,
+        "measuredDate": "2026-12-21",
+        "weightKg": 72.4,
+        "source": "manual",
+        "createdAt": "2026-12-21T12:45:03.792Z"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "weightWearableMissing": {
+    "request": {
+      "measuredDate": "2026-12-20",
+      "weightKg": null,
+      "source": "wearable"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "inserted",
+      "record": {
+        "id": 2,
+        "measuredDate": "2026-12-20",
+        "weightKg": null,
+        "source": "wearable",
+        "createdAt": "2026-12-21T12:45:03.795Z"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "weightsRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "from": "2026-11-23",
+      "to": "2026-12-21",
+      "series": [
+        {
+          "id": 2,
+          "measuredDate": "2026-12-20",
+          "weightKg": null,
+          "source": "wearable",
+          "createdAt": "2026-12-21T12:45:03.795Z"
+        },
+        {
+          "id": 1,
+          "measuredDate": "2026-12-21",
+          "weightKg": 72.4,
+          "source": "manual",
+          "createdAt": "2026-12-21T12:45:03.792Z"
+        }
+      ],
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 缺失体重为 null，不写 0、不补点、不前向填充。"
+    }
+  },
+  "lockTask": {
+    "request": {
+      "taskId": 2,
+      "status": "active",
+      "locked": true
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "task": {
+        "id": 2,
+        "userId": "u-seed-1",
+        "planId": 1,
+        "planRevision": 1,
+        "taskKey": "position-l1",
+        "factor": "position",
+        "actionText": "睡前把靠背垫放到背后",
+        "abilityLevel": 1,
+        "estimatedMinutes": 1,
+        "timeAnchor": "before_bed",
+        "completionStandard": "躺下时背后有支撑",
+        "fallbackAction": "用枕头垫高一侧",
+        "requiresItems": true,
+        "itemType": "靠背垫",
+        "libraryTaskKey": "position-l1",
+        "status": "active",
+        "locked": true,
+        "updatedAt": "2026-12-21T12:45:03.801Z"
+      },
+      "action": "updated",
+      "planStatus": "active",
+      "isPlaceholder": true
+    }
+  },
+  "planAdjust": {
+    "request": {
+      "action": "adjust",
+      "weekStart": "2026-12-21",
+      "abilityLevel": 2,
+      "adjustmentReason": "验证版本恢复与锁定带入"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "updated",
+      "plan": {
+        "id": 1,
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "status": "active",
+        "statusReason": null,
+        "primaryFactor": "weight",
+        "observationFactors": [
+          "position"
+        ],
+        "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+        "parkedNote": "其他因素这周先不动。",
+        "abilityLevel": 2,
+        "revision": 2,
+        "adjustmentReason": "验证版本恢复与锁定带入",
+        "taskCount": 3,
+        "previousSnapshot": {
+          "status": "active",
+          "revision": 1,
+          "taskCount": 2,
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 1,
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "adjustmentReason": null,
+          "observationFactors": [
+            "position"
+          ]
+        },
+        "revisionHistory": [
+          {
+            "status": "active",
+            "revision": 1,
+            "taskCount": 2,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 1,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": null,
+            "observationFactors": [
+              "position"
+            ]
+          }
+        ],
+        "startedAt": "2026-12-21T12:45:03.720Z",
+        "pausedAt": null,
+        "completedAt": null,
+        "endedAt": null,
+        "updatedAt": "2026-12-21T12:45:03.807Z"
+      },
+      "tasks": [
+        {
+          "id": 5,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 2,
+          "taskKey": "position-l1",
+          "factor": "position",
+          "actionText": "睡前把靠背垫放到背后",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "before_bed",
+          "completionStandard": "躺下时背后有支撑",
+          "fallbackAction": "用枕头垫高一侧",
+          "requiresItems": true,
+          "itemType": "靠背垫",
+          "libraryTaskKey": "position-l1",
+          "status": "active",
+          "locked": true,
+          "updatedAt": "2026-12-21T12:45:03.807Z"
+        },
+        {
+          "id": 4,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 2,
+          "taskKey": "position-l2",
+          "factor": "position",
+          "actionText": "摘机后先侧卧 2 分钟",
+          "abilityLevel": 2,
+          "estimatedMinutes": 2,
+          "timeAnchor": "after_device_off",
+          "completionStandard": "连续侧卧满 2 分钟",
+          "fallbackAction": "先侧卧 30 秒",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "position-l2",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.807Z"
+        },
+        {
+          "id": 3,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 2,
+          "taskKey": "weight-l2",
+          "factor": "weight",
+          "actionText": "把明天的晚餐时间定在今晚这个点",
+          "abilityLevel": 2,
+          "estimatedMinutes": 1,
+          "timeAnchor": "after_dinner",
+          "completionStandard": "在日程里写下一个时间",
+          "fallbackAction": "只写下大概时段",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "weight-l2",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.807Z"
+        }
+      ],
+      "currentTasks": [
+        {
+          "id": 5,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 2,
+          "taskKey": "position-l1",
+          "factor": "position",
+          "actionText": "睡前把靠背垫放到背后",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "before_bed",
+          "completionStandard": "躺下时背后有支撑",
+          "fallbackAction": "用枕头垫高一侧",
+          "requiresItems": true,
+          "itemType": "靠背垫",
+          "libraryTaskKey": "position-l1",
+          "status": "active",
+          "locked": true,
+          "updatedAt": "2026-12-21T12:45:03.807Z"
+        },
+        {
+          "id": 4,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 2,
+          "taskKey": "position-l2",
+          "factor": "position",
+          "actionText": "摘机后先侧卧 2 分钟",
+          "abilityLevel": 2,
+          "estimatedMinutes": 2,
+          "timeAnchor": "after_device_off",
+          "completionStandard": "连续侧卧满 2 分钟",
+          "fallbackAction": "先侧卧 30 秒",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "position-l2",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.807Z"
+        },
+        {
+          "id": 3,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 2,
+          "taskKey": "weight-l2",
+          "factor": "weight",
+          "actionText": "把明天的晚餐时间定在今晚这个点",
+          "abilityLevel": 2,
+          "estimatedMinutes": 1,
+          "timeAnchor": "after_dinner",
+          "completionStandard": "在日程里写下一个时间",
+          "fallbackAction": "只写下大概时段",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "weight-l2",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.807Z"
+        }
+      ],
+      "carriedLockedTaskKeys": [
+        "position-l1"
+      ],
+      "copy": "本周先做这一件；其他因素这周先不动。",
+      "isPlaceholder": true
+    }
+  },
+  "planRestore": {
+    "request": {
+      "action": "restore",
+      "weekStart": "2026-12-21",
+      "targetRevision": 1
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "weekStart": "2026-12-21",
+      "targetRevision": 1,
+      "action": "updated",
+      "plan": {
+        "id": 1,
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "status": "active",
+        "statusReason": null,
+        "primaryFactor": "weight",
+        "observationFactors": [
+          "position"
+        ],
+        "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+        "parkedNote": "其他因素这周先不动。",
+        "abilityLevel": 1,
+        "revision": 3,
+        "adjustmentReason": "恢复 revision 1 版本",
+        "taskCount": 2,
+        "previousSnapshot": {
+          "status": "active",
+          "revision": 2,
+          "taskCount": 3,
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 2,
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "adjustmentReason": "验证版本恢复与锁定带入",
+          "observationFactors": [
+            "position"
+          ]
+        },
+        "revisionHistory": [
+          {
+            "status": "active",
+            "revision": 1,
+            "taskCount": 2,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 1,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": null,
+            "observationFactors": [
+              "position"
+            ]
+          },
+          {
+            "status": "active",
+            "revision": 2,
+            "taskCount": 3,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 2,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": "验证版本恢复与锁定带入",
+            "observationFactors": [
+              "position"
+            ]
+          }
+        ],
+        "startedAt": "2026-12-21T12:45:03.720Z",
+        "pausedAt": null,
+        "completedAt": null,
+        "endedAt": null,
+        "updatedAt": "2026-12-21T12:45:03.820Z"
+      },
+      "tasks": [
+        {
+          "id": 6,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 3,
+          "taskKey": "position-l1",
+          "factor": "position",
+          "actionText": "睡前把靠背垫放到背后",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "before_bed",
+          "completionStandard": "躺下时背后有支撑",
+          "fallbackAction": "用枕头垫高一侧",
+          "requiresItems": true,
+          "itemType": "靠背垫",
+          "libraryTaskKey": "position-l1",
+          "status": "active",
+          "locked": true,
+          "updatedAt": "2026-12-21T12:45:03.820Z"
+        },
+        {
+          "id": 7,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 3,
+          "taskKey": "weight-l1",
+          "factor": "weight",
+          "actionText": "记下今天的晚餐时间",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "after_dinner",
+          "completionStandard": "写下当天晚餐开始时间",
+          "fallbackAction": "只在心里记一下大概时间",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "weight-l1",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.820Z"
+        }
+      ],
+      "currentTasks": [
+        {
+          "id": 6,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 3,
+          "taskKey": "position-l1",
+          "factor": "position",
+          "actionText": "睡前把靠背垫放到背后",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "before_bed",
+          "completionStandard": "躺下时背后有支撑",
+          "fallbackAction": "用枕头垫高一侧",
+          "requiresItems": true,
+          "itemType": "靠背垫",
+          "libraryTaskKey": "position-l1",
+          "status": "active",
+          "locked": true,
+          "updatedAt": "2026-12-21T12:45:03.820Z"
+        },
+        {
+          "id": 7,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "planRevision": 3,
+          "taskKey": "weight-l1",
+          "factor": "weight",
+          "actionText": "记下今天的晚餐时间",
+          "abilityLevel": 1,
+          "estimatedMinutes": 1,
+          "timeAnchor": "after_dinner",
+          "completionStandard": "写下当天晚餐开始时间",
+          "fallbackAction": "只在心里记一下大概时间",
+          "requiresItems": false,
+          "itemType": null,
+          "libraryTaskKey": "weight-l1",
+          "status": "active",
+          "locked": false,
+          "updatedAt": "2026-12-21T12:45:03.820Z"
+        }
+      ],
+      "carriedLockedTaskKeys": [],
+      "copy": "本周先做这一件；其他因素这周先不动。",
+      "isPlaceholder": true
+    }
+  },
+  "planRestoredRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "weekStart": "2026-12-21",
+      "view": {
+        "userId": "u-seed-1",
+        "plan": {
+          "id": 1,
+          "userId": "u-seed-1",
+          "weekStart": "2026-12-21",
+          "status": "active",
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "observationFactors": [
+            "position"
+          ],
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 1,
+          "revision": 3,
+          "adjustmentReason": "恢复 revision 1 版本",
+          "taskCount": 2,
+          "previousSnapshot": {
+            "status": "active",
+            "revision": 2,
+            "taskCount": 3,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 2,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": "验证版本恢复与锁定带入",
+            "observationFactors": [
+              "position"
+            ]
+          },
+          "revisionHistory": [
+            {
+              "status": "active",
+              "revision": 1,
+              "taskCount": 2,
+              "parkedNote": "其他因素这周先不动。",
+              "abilityLevel": 1,
+              "statusReason": null,
+              "primaryFactor": "weight",
+              "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+              "adjustmentReason": null,
+              "observationFactors": [
+                "position"
+              ]
+            },
+            {
+              "status": "active",
+              "revision": 2,
+              "taskCount": 3,
+              "parkedNote": "其他因素这周先不动。",
+              "abilityLevel": 2,
+              "statusReason": null,
+              "primaryFactor": "weight",
+              "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+              "adjustmentReason": "验证版本恢复与锁定带入",
+              "observationFactors": [
+                "position"
+              ]
+            }
+          ],
+          "startedAt": "2026-12-21T12:45:03.720Z",
+          "pausedAt": null,
+          "completedAt": null,
+          "endedAt": null,
+          "updatedAt": "2026-12-21T12:45:03.820Z"
+        },
+        "currentTasks": [
+          {
+            "id": 6,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "active",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 7,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          }
+        ],
+        "tasks": [
+          {
+            "id": 2,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "retired",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.807Z"
+          },
+          {
+            "id": 1,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "retired",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.807Z"
+          },
+          {
+            "id": 5,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 2,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "retired",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 4,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 2,
+            "taskKey": "position-l2",
+            "factor": "position",
+            "actionText": "摘机后先侧卧 2 分钟",
+            "abilityLevel": 2,
+            "estimatedMinutes": 2,
+            "timeAnchor": "after_device_off",
+            "completionStandard": "连续侧卧满 2 分钟",
+            "fallbackAction": "先侧卧 30 秒",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "position-l2",
+            "status": "retired",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 3,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 2,
+            "taskKey": "weight-l2",
+            "factor": "weight",
+            "actionText": "把明天的晚餐时间定在今晚这个点",
+            "abilityLevel": 2,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "在日程里写下一个时间",
+            "fallbackAction": "只写下大概时段",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l2",
+            "status": "retired",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 6,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "active",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 7,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          }
+        ],
+        "checkins": [
+          {
+            "id": 1,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "taskId": 2,
+            "checkinDate": "2026-12-21",
+            "status": "done",
+            "note": null,
+            "evidenceStatus": "no_device_data",
+            "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+            "createdAt": "2026-12-21T12:45:03.737Z",
+            "updatedAt": "2026-12-21T12:45:03.737Z"
+          }
+        ],
+        "completion": {
+          "taskCount": 2,
+          "expectedTaskDays": 2,
+          "checkedCount": 0,
+          "doneCount": 0,
+          "alternativeCount": 0,
+          "notDoneCount": 0,
+          "completionRate": 0,
+          "elapsedDays": 1
+        },
+        "lockedTaskKeys": [
+          "position-l1"
+        ],
+        "copy": "本周先做这一件；其他因素这周先不动。",
+        "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+      },
+      "plans": [
+        {
+          "id": 1,
+          "weekStart": "2026-12-21",
+          "status": "active",
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "observationFactors": [
+            "position"
+          ],
+          "revision": 3,
+          "taskCount": 2,
+          "abilityLevel": 1,
+          "revisions": [
+            1,
+            2,
+            3
+          ],
+          "updatedAt": "2026-12-21T12:45:03.820Z"
+        }
+      ],
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+    }
+  },
+  "restoreInvalid": {
+    "request": {
+      "action": "restore",
+      "weekStart": "2026-12-21",
+      "targetRevision": 99
+    },
+    "status": 400,
+    "body": {
+      "error": "invalid_input",
+      "message": "revision 不存在：99（当前 revision 为 3）"
+    }
+  },
+  "interruptionEngagement": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-25T11:30:00.000Z",
+      "weekStart": "2026-12-21",
+      "checkins": [
+        {
+          "id": 1,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "taskId": 2,
+          "checkinDate": "2026-12-21",
+          "status": "done",
+          "note": null,
+          "evidenceStatus": "no_device_data",
+          "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+          "createdAt": "2026-12-21T12:45:03.737Z",
+          "updatedAt": "2026-12-21T12:45:03.737Z"
+        }
+      ],
+      "planStatus": "active",
+      "engagement": {
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "planStatus": "active",
+        "lastCheckinDate": "2026-12-21",
+        "lastActivitySource": "checkin",
+        "daysWithoutCheckin": 4,
+        "interrupted": true,
+        "moduleIdle": false,
+        "promptKind": "interruption",
+        "ackKey": "1|3|interruption_skip",
+        "acknowledged": false,
+        "copy": "最近是不是太忙？要不要把计划减到一件。",
+        "options": [
+          {
+            "key": "pause_week",
+            "label": "暂停一周"
+          },
+          {
+            "key": "smaller_task",
+            "label": "换个更小的任务"
+          },
+          {
+            "key": "skip_for_now",
+            "label": "这次先不做"
+          }
+        ],
+        "historicalCompletionRateShown": false
+      },
+      "isPlaceholder": true
+    }
+  },
+  "interruptionAck": {
+    "request": {
+      "action": "ack",
+      "weekStart": "2026-12-21",
+      "kind": "interruption_skip",
+      "ackKey": "1|3|interruption_skip"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "inserted",
+      "ackKey": "1|3|interruption_skip",
+      "kind": "interruption_skip",
+      "planId": 1,
+      "planRevision": 3,
+      "planStatus": "active",
+      "acknowledgedAt": "2026-12-21T12:45:03.851Z",
+      "isPlaceholder": true
+    }
+  },
+  "interruptionAcked": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-25T11:30:00.000Z",
+      "weekStart": "2026-12-21",
+      "checkins": [
+        {
+          "id": 1,
+          "userId": "u-seed-1",
+          "planId": 1,
+          "taskId": 2,
+          "checkinDate": "2026-12-21",
+          "status": "done",
+          "note": null,
+          "evidenceStatus": "no_device_data",
+          "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+          "createdAt": "2026-12-21T12:45:03.737Z",
+          "updatedAt": "2026-12-21T12:45:03.737Z"
+        }
+      ],
+      "planStatus": "active",
+      "engagement": {
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "planStatus": "active",
+        "lastCheckinDate": "2026-12-21",
+        "lastActivitySource": "checkin",
+        "daysWithoutCheckin": 4,
+        "interrupted": true,
+        "moduleIdle": false,
+        "promptKind": "interruption",
+        "ackKey": "1|3|interruption_skip",
+        "acknowledged": true,
+        "copy": null,
+        "options": [],
+        "historicalCompletionRateShown": false
+      },
+      "isPlaceholder": true
+    }
+  },
+  "pauseResumeEngagement": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-28T11:30:00.000Z",
+      "weekStart": "2026-12-28",
+      "checkins": [],
+      "planStatus": null,
+      "engagement": {
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "planStatus": "paused",
+        "lastCheckinDate": "2026-12-21",
+        "lastActivitySource": "checkin",
+        "daysWithoutCheckin": 7,
+        "interrupted": false,
+        "moduleIdle": false,
+        "promptKind": "pause_resume",
+        "ackKey": "1|3|pause_resume",
+        "acknowledged": false,
+        "copy": "计划暂停到本周末，想继续的话可以随时恢复。",
+        "options": [
+          {
+            "key": "resume_plan",
+            "label": "恢复计划"
+          },
+          {
+            "key": "keep_paused",
+            "label": "再暂停一周"
+          }
+        ],
+        "historicalCompletionRateShown": false
+      },
+      "isPlaceholder": true
+    }
+  },
+  "pauseResumeAck": {
+    "request": {
+      "action": "ack",
+      "weekStart": "2026-12-21",
+      "kind": "pause_resume",
+      "ackKey": "1|3|pause_resume"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "inserted",
+      "ackKey": "1|3|pause_resume",
+      "kind": "pause_resume",
+      "planId": 1,
+      "planRevision": 3,
+      "planStatus": "paused",
+      "acknowledgedAt": "2026-12-21T12:45:03.874Z",
+      "isPlaceholder": true
+    }
+  },
+  "pauseResumeAcked": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-28T11:30:00.000Z",
+      "weekStart": "2026-12-28",
+      "checkins": [],
+      "planStatus": null,
+      "engagement": {
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "planStatus": "paused",
+        "lastCheckinDate": "2026-12-21",
+        "lastActivitySource": "checkin",
+        "daysWithoutCheckin": 7,
+        "interrupted": false,
+        "moduleIdle": false,
+        "promptKind": "pause_resume",
+        "ackKey": "1|3|pause_resume",
+        "acknowledged": true,
+        "copy": null,
+        "options": [],
+        "historicalCompletionRateShown": false
+      },
+      "isPlaceholder": true
+    }
+  },
+  "planResume": {
+    "request": {
+      "action": "status",
+      "weekStart": "2026-12-21",
+      "status": "active",
+      "reason": "恢复后验证 ended"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "updated",
+      "plan": {
+        "id": 1,
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "status": "active",
+        "statusReason": "恢复后验证 ended",
+        "primaryFactor": "weight",
+        "observationFactors": [
+          "position"
+        ],
+        "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+        "parkedNote": "其他因素这周先不动。",
+        "abilityLevel": 1,
+        "revision": 3,
+        "adjustmentReason": "恢复 revision 1 版本",
+        "taskCount": 2,
+        "previousSnapshot": {
+          "status": "active",
+          "revision": 2,
+          "taskCount": 3,
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 2,
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "adjustmentReason": "验证版本恢复与锁定带入",
+          "observationFactors": [
+            "position"
+          ]
+        },
+        "revisionHistory": [
+          {
+            "status": "active",
+            "revision": 1,
+            "taskCount": 2,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 1,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": null,
+            "observationFactors": [
+              "position"
+            ]
+          },
+          {
+            "status": "active",
+            "revision": 2,
+            "taskCount": 3,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 2,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": "验证版本恢复与锁定带入",
+            "observationFactors": [
+              "position"
+            ]
+          }
+        ],
+        "startedAt": "2026-12-21T12:45:03.720Z",
+        "pausedAt": null,
+        "completedAt": null,
+        "endedAt": null,
+        "updatedAt": "2026-12-21T12:45:03.882Z"
+      },
+      "copy": "本周先做这一件；其他因素这周先不动。",
+      "isPlaceholder": true
+    }
+  },
+  "planEnded": {
+    "request": {
+      "action": "status",
+      "weekStart": "2026-12-21",
+      "status": "ended",
+      "reason": "用户在证据脚本中结束计划"
+    },
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "action": "updated",
+      "plan": {
+        "id": 1,
+        "userId": "u-seed-1",
+        "weekStart": "2026-12-21",
+        "status": "ended",
+        "statusReason": "用户在证据脚本中结束计划",
+        "primaryFactor": "weight",
+        "observationFactors": [
+          "position"
+        ],
+        "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+        "parkedNote": "其他因素这周先不动。",
+        "abilityLevel": 1,
+        "revision": 3,
+        "adjustmentReason": "恢复 revision 1 版本",
+        "taskCount": 2,
+        "previousSnapshot": {
+          "status": "active",
+          "revision": 2,
+          "taskCount": 3,
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 2,
+          "statusReason": null,
+          "primaryFactor": "weight",
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "adjustmentReason": "验证版本恢复与锁定带入",
+          "observationFactors": [
+            "position"
+          ]
+        },
+        "revisionHistory": [
+          {
+            "status": "active",
+            "revision": 1,
+            "taskCount": 2,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 1,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": null,
+            "observationFactors": [
+              "position"
+            ]
+          },
+          {
+            "status": "active",
+            "revision": 2,
+            "taskCount": 3,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 2,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": "验证版本恢复与锁定带入",
+            "observationFactors": [
+              "position"
+            ]
+          }
+        ],
+        "startedAt": "2026-12-21T12:45:03.720Z",
+        "pausedAt": null,
+        "completedAt": null,
+        "endedAt": "2026-12-21T12:45:03.887Z",
+        "updatedAt": "2026-12-21T12:45:03.887Z"
+      },
+      "copy": "计划已结束，内容与任务已冻结。",
+      "isPlaceholder": true
+    }
+  },
+  "planEndedRead": {
+    "request": null,
+    "status": 200,
+    "body": {
+      "userId": "u-seed-1",
+      "at": "2026-12-21T11:30:00.000Z",
+      "weekStart": "2026-12-21",
+      "view": {
+        "userId": "u-seed-1",
+        "plan": {
+          "id": 1,
+          "userId": "u-seed-1",
+          "weekStart": "2026-12-21",
+          "status": "ended",
+          "statusReason": "用户在证据脚本中结束计划",
+          "primaryFactor": "weight",
+          "observationFactors": [
+            "position"
+          ],
+          "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+          "parkedNote": "其他因素这周先不动。",
+          "abilityLevel": 1,
+          "revision": 3,
+          "adjustmentReason": "恢复 revision 1 版本",
+          "taskCount": 2,
+          "previousSnapshot": {
+            "status": "active",
+            "revision": 2,
+            "taskCount": 3,
+            "parkedNote": "其他因素这周先不动。",
+            "abilityLevel": 2,
+            "statusReason": null,
+            "primaryFactor": "weight",
+            "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+            "adjustmentReason": "验证版本恢复与锁定带入",
+            "observationFactors": [
+              "position"
+            ]
+          },
+          "revisionHistory": [
+            {
+              "status": "active",
+              "revision": 1,
+              "taskCount": 2,
+              "parkedNote": "其他因素这周先不动。",
+              "abilityLevel": 1,
+              "statusReason": null,
+              "primaryFactor": "weight",
+              "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+              "adjustmentReason": null,
+              "observationFactors": [
+                "position"
+              ]
+            },
+            {
+              "status": "active",
+              "revision": 2,
+              "taskCount": 3,
+              "parkedNote": "其他因素这周先不动。",
+              "abilityLevel": 2,
+              "statusReason": null,
+              "primaryFactor": "weight",
+              "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+              "adjustmentReason": "验证版本恢复与锁定带入",
+              "observationFactors": [
+                "position"
+              ]
+            }
+          ],
+          "startedAt": "2026-12-21T12:45:03.720Z",
+          "pausedAt": null,
+          "completedAt": null,
+          "endedAt": "2026-12-21T12:45:03.887Z",
+          "updatedAt": "2026-12-21T12:45:03.887Z"
+        },
+        "currentTasks": [
+          {
+            "id": 6,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "active",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 7,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          }
+        ],
+        "tasks": [
+          {
+            "id": 2,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "retired",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.807Z"
+          },
+          {
+            "id": 1,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 1,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "retired",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.807Z"
+          },
+          {
+            "id": 5,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 2,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "retired",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 4,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 2,
+            "taskKey": "position-l2",
+            "factor": "position",
+            "actionText": "摘机后先侧卧 2 分钟",
+            "abilityLevel": 2,
+            "estimatedMinutes": 2,
+            "timeAnchor": "after_device_off",
+            "completionStandard": "连续侧卧满 2 分钟",
+            "fallbackAction": "先侧卧 30 秒",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "position-l2",
+            "status": "retired",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 3,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 2,
+            "taskKey": "weight-l2",
+            "factor": "weight",
+            "actionText": "把明天的晚餐时间定在今晚这个点",
+            "abilityLevel": 2,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "在日程里写下一个时间",
+            "fallbackAction": "只写下大概时段",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l2",
+            "status": "retired",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 6,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "position-l1",
+            "factor": "position",
+            "actionText": "睡前把靠背垫放到背后",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "before_bed",
+            "completionStandard": "躺下时背后有支撑",
+            "fallbackAction": "用枕头垫高一侧",
+            "requiresItems": true,
+            "itemType": "靠背垫",
+            "libraryTaskKey": "position-l1",
+            "status": "active",
+            "locked": true,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          },
+          {
+            "id": 7,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "planRevision": 3,
+            "taskKey": "weight-l1",
+            "factor": "weight",
+            "actionText": "记下今天的晚餐时间",
+            "abilityLevel": 1,
+            "estimatedMinutes": 1,
+            "timeAnchor": "after_dinner",
+            "completionStandard": "写下当天晚餐开始时间",
+            "fallbackAction": "只在心里记一下大概时间",
+            "requiresItems": false,
+            "itemType": null,
+            "libraryTaskKey": "weight-l1",
+            "status": "active",
+            "locked": false,
+            "updatedAt": "2026-12-21T12:45:03.820Z"
+          }
+        ],
+        "checkins": [
+          {
+            "id": 1,
+            "userId": "u-seed-1",
+            "planId": 1,
+            "taskId": 2,
+            "checkinDate": "2026-12-21",
+            "status": "done",
+            "note": null,
+            "evidenceStatus": "no_device_data",
+            "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+            "createdAt": "2026-12-21T12:45:03.737Z",
+            "updatedAt": "2026-12-21T12:45:03.737Z"
+          }
+        ],
+        "completion": {
+          "taskCount": 2,
+          "expectedTaskDays": 2,
+          "checkedCount": 0,
+          "doneCount": 0,
+          "alternativeCount": 0,
+          "notDoneCount": 0,
+          "completionRate": 0,
+          "elapsedDays": 1
+        },
+        "lockedTaskKeys": [
+          "position-l1"
+        ],
+        "copy": "计划已结束，内容与任务已冻结。",
+        "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+      },
+      "plans": [
+        {
+          "id": 1,
+          "weekStart": "2026-12-21",
+          "status": "ended",
+          "statusReason": "用户在证据脚本中结束计划",
+          "primaryFactor": "weight",
+          "observationFactors": [
+            "position"
+          ],
+          "revision": 3,
+          "taskCount": 2,
+          "abilityLevel": 1,
+          "revisions": [
+            1,
+            2,
+            3
+          ],
+          "updatedAt": "2026-12-21T12:45:03.887Z"
+        }
+      ],
+      "isPlaceholder": true,
+      "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+    }
+  },
+  "endedAdjust": {
+    "request": {
+      "action": "adjust",
+      "weekStart": "2026-12-21",
+      "adjustmentReason": "结束后不应允许改版",
+      "abilityLevel": 2
+    },
+    "status": 409,
+    "body": {
+      "error": "plan_ended_frozen",
+      "message": "已结束的计划已冻结，不能修改内容、任务或状态"
+    }
+  },
+  "endedResume": {
+    "request": {
+      "action": "status",
+      "weekStart": "2026-12-21",
+      "status": "active"
+    },
+    "status": 400,
+    "body": {
+      "error": "invalid_input",
+      "message": "非法状态迁移：ended → active（ended 为终态）"
+    }
+  },
+  "endedCheckin": {
+    "request": {
+      "taskId": 2,
+      "status": "done",
+      "hasDeviceData": false,
+      "at": "2026-12-21T19:30:00+08:00"
+    },
+    "status": 400,
+    "body": {
+      "error": "invalid_input",
+      "message": "已归档的微任务不能再打卡，请使用当前版本的微任务"
+    }
+  },
+  "endedTaskPatch": {
+    "request": {
+      "taskId": 2,
+      "status": "paused"
+    },
+    "status": 409,
+    "body": {
+      "error": "plan_ended_frozen",
+      "message": "已结束的计划已冻结，不能修改内容、任务或状态"
+    }
+  },
+  "zeroNights": {
+    "request": {
+      "factors": [
+        {
+          "factor": "weight",
+          "signal": "present",
+          "evidenceNights": 0,
+          "actionable": true
+        }
+      ]
+    },
+    "status": 400,
+    "body": {
+      "error": [
+        {
+          "code": "too_small",
+          "minimum": 0,
+          "type": "number",
+          "inclusive": false,
+          "exact": false,
+          "message": "Number must be greater than 0",
+          "path": [
+            "factors",
+            0,
+            "evidenceNights"
+          ]
+        }
+      ]
+    }
+  }
+}

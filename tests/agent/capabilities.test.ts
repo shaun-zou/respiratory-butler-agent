@@ -42,11 +42,14 @@ describe('PG-06 · 能力入口清单（FR-CHAT-03，Q3 裁决）', () => {
     expect(chat.href).toContain('/chat?focus=input')
   })
 
-  it('未开通项标注「首发版本不含」并给替代路径', () => {
+  it('生活方式 P1 按 PG-16 开放，保留对话入口与直接打开页', () => {
     const lifestyle = capabilityList(BASE).find((i) => i.id === 'lifestyle')!
-    expect(lifestyle.available).toBe(false)
-    expect(lifestyle.status).toBe(UNAVAILABLE_STATUS)
-    expect(lifestyle.note).toBeTruthy()
+    expect(lifestyle.available).toBe(true)
+    expect(lifestyle.status).not.toBe(UNAVAILABLE_STATUS)
+    expect(lifestyle.pageHref).toBe('/lifestyle')
+    expect(lifestyle.href.startsWith('/chat')).toBe(true)
+    expect(lifestyle.boundary).toContain('不承诺')
+    expect(lifestyle.note).toBeUndefined()
   })
 
   it('状态来自真实数据：最近一夜、夜晚数、夜间简短模式', () => {

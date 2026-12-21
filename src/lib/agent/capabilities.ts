@@ -99,11 +99,11 @@ export function capabilityList(input: CapabilityStatusInput): CapabilityItem[] {
     {
       id: 'lifestyle',
       label: '生活方式',
-      boundary: '无独立模块；生活方式问题在对话里回答，不做打卡与家人协同。',
-      status: UNAVAILABLE_STATUS,
-      available: false,
+      boundary: '只做行为提示与打卡记录，不承诺改善指标；不做诊断，也不做跨用户比较。',
+      status: '本周计划 · 可打卡',
+      available: true,
       href: '/chat?q=睡前喝酒会影响呼吸吗',
-      note: '替代路径：直接在对话里问作息、运动与饮食。',
+      pageHref: '/lifestyle',
     },
     {
       id: 'chat',

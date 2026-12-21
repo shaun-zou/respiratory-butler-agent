@@ -67,7 +67,7 @@ function capabilities(noDevice: boolean) {
     { href: '/reports/morning', label: '昨夜报告', status: '看昨夜摘要' },
     // PB-3 未就诊用户不出现「复诊」字样
     { href: '/reports/visit-pack', label: '长期管理', status: noDevice ? '就诊材料' : '复诊材料' },
-    { href: '/capabilities', label: '生活方式', status: '暂未开放' },
+    { href: '/lifestyle', label: '生活方式', status: '本周计划' },
   ] as const
 }
 

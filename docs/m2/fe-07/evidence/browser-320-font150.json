@@ -1,0 +1,3064 @@
+{
+  "kind": "FE-07 真实浏览器证据",
+  "label": "320-font150",
+  "baseUrl": "http://127.0.0.1:3103",
+  "viewport": 320,
+  "fontScale": 150,
+  "at": {
+    "main": "2026-12-21T19:30:00+08:00",
+    "interruption": "2026-12-25T19:30:00+08:00",
+    "pause": "2026-12-28T19:30:00+08:00"
+  },
+  "serverAppNow": "2026-12-28T19:30:00+08:00",
+  "weekStart": "2026-12-21",
+  "browser": "headless Chrome via CDP（真实页面 + 真实 /api/lifestyle/*）",
+  "fixtures": {
+    "note": "除「观察到变化」归因使用人工三段对照夹具（sampleNights=4，仅验证展示与非因果标注）外，其余均为真实接口；错误态为真实网络阻断，不是手写响应体。",
+    "fixtureFile": "docs/m2/fe-07/fixtures.json"
+  },
+  "screenshots": [
+    {
+      "name": "01-empty",
+      "file": "docs/m2/fe-07/screenshots/320-font150-01-empty.png",
+      "width": 320,
+      "height": 6361,
+      "purpose": "空态：没有因素选择/周计划/归因/体重，显式「暂无数据」与入口",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素暂无数据观察项暂无数据为什么先做这一件暂无数据其他因素暂无数据下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划还没有本周计划先保存因素选择，再按服务端规则生成本周计划；最多 3 件微任务。生成本周计划没有数据的字段一律显示「暂无数据」，不写 0。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）需要先有本周计划与主攻因素，才能记录本期趋势。",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [],
+        "tasks": [],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "url": "http://127.0.0.1:3103/lifestyle?at=2026-12-21T19%3A30%3A00%2B08%3A00",
+      "api": {
+        "factors": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "selection": {
+              "userId": "u-seed-1",
+              "primaryFactor": null,
+              "observationFactors": [],
+              "selectionReason": null,
+              "parkedNote": null,
+              "factors": []
+            },
+            "catalog": [
+              {
+                "factor": "weight",
+                "label": "体重管理",
+                "boundaries": [
+                  "只给行为层微任务",
+                  "不提供热量、代餐、药物或手术方案",
+                  "具体减重目标引导至医生或营养门诊"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "weight-l1",
+                    "abilityLevel": 1,
+                    "actionText": "记下今天的晚餐时间",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "weight-l2",
+                    "abilityLevel": 2,
+                    "actionText": "把明天的晚餐时间定在今晚这个点",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "weight-l3",
+                    "abilityLevel": 3,
+                    "actionText": "晚饭后起身走动 2 分钟",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "alcohol_sedative",
+                "label": "饮酒与镇静类药物",
+                "boundaries": [
+                  "只提示戴机与记录行为",
+                  "不判断药物品类、剂量或能否服用",
+                  "涉及药物问题引导至医生或药师"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "alcohol_sedative-l1",
+                    "abilityLevel": 1,
+                    "actionText": "记下今晚是否饮酒",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "alcohol_sedative-l2",
+                    "abilityLevel": 2,
+                    "actionText": "饮酒当晚照常把面罩和管路准备好",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "alcohol_sedative-l3",
+                    "abilityLevel": 3,
+                    "actionText": "睡前查看今晚的记录是否完整",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "position",
+                "label": "体位（侧卧）",
+                "boundaries": [
+                  "只做体位辅助行为",
+                  "肩颈疼痛、反流或术后限制时不生成体位任务",
+                  "不替代治疗参数"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "position-l1",
+                    "abilityLevel": 1,
+                    "actionText": "睡前把靠背垫放到背后",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": true,
+                    "itemType": "靠背垫"
+                  },
+                  {
+                    "taskKey": "position-l2",
+                    "abilityLevel": 2,
+                    "actionText": "摘机后先侧卧 2 分钟",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "after_device_off",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "position-l3",
+                    "abilityLevel": 3,
+                    "actionText": "入睡前检查一次自己是不是侧卧",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "congestion_allergy",
+                "label": "鼻塞与过敏",
+                "boundaries": [
+                  "只做环境与护理类行为",
+                  "不推荐具体药物或鼻喷剂",
+                  "警示症状转就医引导"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "congestion_allergy-l1",
+                    "abilityLevel": 1,
+                    "actionText": "睡前把卧室窗户打开一条缝",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "congestion_allergy-l2",
+                    "abilityLevel": 2,
+                    "actionText": "本周清洗一次寝具",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "other",
+                    "requiresItems": true,
+                    "itemType": "寝具"
+                  },
+                  {
+                    "taskKey": "congestion_allergy-l3",
+                    "abilityLevel": 3,
+                    "actionText": "睡前记下今天的鼻塞程度",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "sleep_regularity",
+                "label": "作息规律",
+                "boundaries": [
+                  "只做作息与光照行为",
+                  "夜班或轮班只给固定作息块方案",
+                  "不诊断失眠"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "sleep_regularity-l1",
+                    "abilityLevel": 1,
+                    "actionText": "设一个固定起床闹钟",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "sleep_regularity-l2",
+                    "abilityLevel": 2,
+                    "actionText": "睡前 1 小时把灯光调暗",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "sleep_regularity-l3",
+                    "abilityLevel": 3,
+                    "actionText": "记下今天的起床时间",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "morning_digest",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "exercise_timing",
+                "label": "运动时段",
+                "boundaries": [
+                  "只调整运动时段与记录",
+                  "不评估运动强度是否适合疾病状态",
+                  "不适时引导至医生"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "exercise_timing-l1",
+                    "abilityLevel": 1,
+                    "actionText": "把今天的运动安排到睡前 3 小时外",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "exercise_timing-l2",
+                    "abilityLevel": 2,
+                    "actionText": "晚饭后走动 2 分钟",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "exercise_timing-l3",
+                    "abilityLevel": 3,
+                    "actionText": "记下今天的运动时段",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 排序权重未由本接口计算；rank 只回显调用方已确认结果。"
+          }
+        },
+        "plans": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": null,
+            "view": null,
+            "plans": [],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+          }
+        },
+        "weights": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "from": "2026-11-23",
+            "to": "2026-12-21",
+            "series": [],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 缺失体重为 null，不写 0、不补点、不前向填充。"
+          }
+        }
+      }
+    },
+    {
+      "name": "02-factors-saved",
+      "file": "docs/m2/fe-07/screenshots/320-font150-02-factors-saved.png",
+      "width": 320,
+      "height": 8060,
+      "purpose": "因素选择：自述 3 晚以上成为主攻，记录不足只观察",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划还没有本周计划先保存因素选择，再按服务端规则生成本周计划；最多 3 件微任务。生成本周计划没有数据的字段一律显示「暂无数据」，不写 0。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）需要先有本周计划与主攻因素，才能记录本期趋势。",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "已保存因素选择。",
+        "checkinButtons": [],
+        "tasks": [],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "factors": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "selection": {
+              "userId": "u-seed-1",
+              "primaryFactor": "weight",
+              "observationFactors": [
+                "position"
+              ],
+              "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+              "parkedNote": "其他因素这周先不动。",
+              "factors": [
+                {
+                  "factor": "position",
+                  "role": "observation",
+                  "signal": "insufficient",
+                  "evidenceNights": null,
+                  "actionable": true,
+                  "rank": null,
+                  "selectionReason": "体位（侧卧）本周先观察，不单独安排主攻。",
+                  "source": "self_report",
+                  "doctorPriority": false,
+                  "excludedUntil": null,
+                  "excludedReason": null,
+                  "updatedAt": "2026-12-21T12:52:30.048Z"
+                },
+                {
+                  "factor": "weight",
+                  "role": "primary",
+                  "signal": "present",
+                  "evidenceNights": 3,
+                  "actionable": true,
+                  "rank": null,
+                  "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                  "source": "self_report",
+                  "doctorPriority": false,
+                  "excludedUntil": null,
+                  "excludedReason": null,
+                  "updatedAt": "2026-12-21T12:52:30.048Z"
+                }
+              ]
+            },
+            "catalog": [
+              {
+                "factor": "weight",
+                "label": "体重管理",
+                "boundaries": [
+                  "只给行为层微任务",
+                  "不提供热量、代餐、药物或手术方案",
+                  "具体减重目标引导至医生或营养门诊"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "weight-l1",
+                    "abilityLevel": 1,
+                    "actionText": "记下今天的晚餐时间",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "weight-l2",
+                    "abilityLevel": 2,
+                    "actionText": "把明天的晚餐时间定在今晚这个点",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "weight-l3",
+                    "abilityLevel": 3,
+                    "actionText": "晚饭后起身走动 2 分钟",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "alcohol_sedative",
+                "label": "饮酒与镇静类药物",
+                "boundaries": [
+                  "只提示戴机与记录行为",
+                  "不判断药物品类、剂量或能否服用",
+                  "涉及药物问题引导至医生或药师"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "alcohol_sedative-l1",
+                    "abilityLevel": 1,
+                    "actionText": "记下今晚是否饮酒",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "alcohol_sedative-l2",
+                    "abilityLevel": 2,
+                    "actionText": "饮酒当晚照常把面罩和管路准备好",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "alcohol_sedative-l3",
+                    "abilityLevel": 3,
+                    "actionText": "睡前查看今晚的记录是否完整",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "position",
+                "label": "体位（侧卧）",
+                "boundaries": [
+                  "只做体位辅助行为",
+                  "肩颈疼痛、反流或术后限制时不生成体位任务",
+                  "不替代治疗参数"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "position-l1",
+                    "abilityLevel": 1,
+                    "actionText": "睡前把靠背垫放到背后",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": true,
+                    "itemType": "靠背垫"
+                  },
+                  {
+                    "taskKey": "position-l2",
+                    "abilityLevel": 2,
+                    "actionText": "摘机后先侧卧 2 分钟",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "after_device_off",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "position-l3",
+                    "abilityLevel": 3,
+                    "actionText": "入睡前检查一次自己是不是侧卧",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "congestion_allergy",
+                "label": "鼻塞与过敏",
+                "boundaries": [
+                  "只做环境与护理类行为",
+                  "不推荐具体药物或鼻喷剂",
+                  "警示症状转就医引导"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "congestion_allergy-l1",
+                    "abilityLevel": 1,
+                    "actionText": "睡前把卧室窗户打开一条缝",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "congestion_allergy-l2",
+                    "abilityLevel": 2,
+                    "actionText": "本周清洗一次寝具",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "other",
+                    "requiresItems": true,
+                    "itemType": "寝具"
+                  },
+                  {
+                    "taskKey": "congestion_allergy-l3",
+                    "abilityLevel": 3,
+                    "actionText": "睡前记下今天的鼻塞程度",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "sleep_regularity",
+                "label": "作息规律",
+                "boundaries": [
+                  "只做作息与光照行为",
+                  "夜班或轮班只给固定作息块方案",
+                  "不诊断失眠"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "sleep_regularity-l1",
+                    "abilityLevel": 1,
+                    "actionText": "设一个固定起床闹钟",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "sleep_regularity-l2",
+                    "abilityLevel": 2,
+                    "actionText": "睡前 1 小时把灯光调暗",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "before_bed",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "sleep_regularity-l3",
+                    "abilityLevel": 3,
+                    "actionText": "记下今天的起床时间",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "morning_digest",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              },
+              {
+                "factor": "exercise_timing",
+                "label": "运动时段",
+                "boundaries": [
+                  "只调整运动时段与记录",
+                  "不评估运动强度是否适合疾病状态",
+                  "不适时引导至医生"
+                ],
+                "levels": [
+                  {
+                    "taskKey": "exercise_timing-l1",
+                    "abilityLevel": 1,
+                    "actionText": "把今天的运动安排到睡前 3 小时外",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "exercise_timing-l2",
+                    "abilityLevel": 2,
+                    "actionText": "晚饭后走动 2 分钟",
+                    "estimatedMinutes": 2,
+                    "timeAnchor": "after_dinner",
+                    "requiresItems": false,
+                    "itemType": null
+                  },
+                  {
+                    "taskKey": "exercise_timing-l3",
+                    "abilityLevel": 3,
+                    "actionText": "记下今天的运动时段",
+                    "estimatedMinutes": 1,
+                    "timeAnchor": "bedtime_prep",
+                    "requiresItems": false,
+                    "itemType": null
+                  }
+                ]
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 排序权重未由本接口计算；rank 只回显调用方已确认结果。"
+          }
+        }
+      }
+    },
+    {
+      "name": "03-plan-generated",
+      "file": "docs/m2/fe-07/screenshots/320-font150-03-plan-generated.png",
+      "width": 320,
+      "height": 11014,
+      "purpose": "周计划：周一归一、2 件微任务（上限 3）、主攻/观察与理由",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。0%打卡完成率0已打卡次数2应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "已按因素选择生成本周计划（最多 3 件微任务）。",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "plans": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "view": {
+              "userId": "u-seed-1",
+              "plan": {
+                "id": 1,
+                "userId": "u-seed-1",
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                "parkedNote": "其他因素这周先不动。",
+                "abilityLevel": 1,
+                "revision": 1,
+                "adjustmentReason": null,
+                "taskCount": 2,
+                "previousSnapshot": null,
+                "revisionHistory": [],
+                "startedAt": "2026-12-21T12:52:31.117Z",
+                "pausedAt": null,
+                "completedAt": null,
+                "endedAt": null,
+                "updatedAt": "2026-12-21T12:52:31.117Z"
+              },
+              "currentTasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:31.117Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:31.117Z"
+                }
+              ],
+              "tasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:31.117Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:31.117Z"
+                }
+              ],
+              "checkins": [],
+              "completion": {
+                "taskCount": 2,
+                "expectedTaskDays": 2,
+                "checkedCount": 0,
+                "doneCount": 0,
+                "alternativeCount": 0,
+                "notDoneCount": 0,
+                "completionRate": 0,
+                "elapsedDays": 1
+              },
+              "lockedTaskKeys": [],
+              "copy": "本周先做这一件；其他因素这周先不动。",
+              "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+            },
+            "plans": [
+              {
+                "id": 1,
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "revision": 1,
+                "taskCount": 2,
+                "abilityLevel": 1,
+                "revisions": [
+                  1
+                ],
+                "updatedAt": "2026-12-21T12:52:31.117Z"
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+          }
+        }
+      }
+    },
+    {
+      "name": "04-task-locked",
+      "file": "docs/m2/fe-07/screenshots/320-font150-04-task-locked.png",
+      "width": 320,
+      "height": 11140,
+      "purpose": "锁定微任务：展示「已锁定 / 跨版本带入」",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。0%打卡完成率0已打卡次数2应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "已锁定这件微任务；调整计划时会跨版本带入。",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "plans": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "view": {
+              "userId": "u-seed-1",
+              "plan": {
+                "id": 1,
+                "userId": "u-seed-1",
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                "parkedNote": "其他因素这周先不动。",
+                "abilityLevel": 1,
+                "revision": 1,
+                "adjustmentReason": null,
+                "taskCount": 2,
+                "previousSnapshot": null,
+                "revisionHistory": [],
+                "startedAt": "2026-12-21T12:52:31.117Z",
+                "pausedAt": null,
+                "completedAt": null,
+                "endedAt": null,
+                "updatedAt": "2026-12-21T12:52:31.117Z"
+              },
+              "currentTasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:31.117Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:32.015Z"
+                }
+              ],
+              "tasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:31.117Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:32.015Z"
+                }
+              ],
+              "checkins": [],
+              "completion": {
+                "taskCount": 2,
+                "expectedTaskDays": 2,
+                "checkedCount": 0,
+                "doneCount": 0,
+                "alternativeCount": 0,
+                "notDoneCount": 0,
+                "completionRate": 0,
+                "elapsedDays": 1
+              },
+              "lockedTaskKeys": [
+                "weight-l1"
+              ],
+              "copy": "本周先做这一件；其他因素这周先不动。",
+              "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+            },
+            "plans": [
+              {
+                "id": 1,
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "revision": 1,
+                "taskCount": 2,
+                "abilityLevel": 1,
+                "revisions": [
+                  1
+                ],
+                "updatedAt": "2026-12-21T12:52:31.117Z"
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+          }
+        }
+      }
+    },
+    {
+      "name": "05-checkin-done",
+      "file": "docs/m2/fe-07/screenshots/320-font150-05-checkin-done.png",
+      "width": 320,
+      "height": 11201,
+      "purpose": "三态打卡：做到 + 即时反馈（无设备数据只回「已记录」）",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天的记录：做到了已记录。这次没有可对比的设备数据，下次有数据时再看变化。今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "checkins": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "checkins": [
+              {
+                "id": 1,
+                "userId": "u-seed-1",
+                "planId": 1,
+                "taskId": 2,
+                "checkinDate": "2026-12-21",
+                "status": "done",
+                "note": null,
+                "evidenceStatus": "no_device_data",
+                "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+                "createdAt": "2026-12-21T12:52:32.933Z",
+                "updatedAt": "2026-12-21T12:52:32.933Z"
+              }
+            ],
+            "planStatus": "active",
+            "engagement": {
+              "userId": "u-seed-1",
+              "weekStart": "2026-12-21",
+              "planStatus": "active",
+              "lastCheckinDate": "2026-12-21",
+              "lastActivitySource": "checkin",
+              "daysWithoutCheckin": 0,
+              "interrupted": false,
+              "moduleIdle": false,
+              "promptKind": null,
+              "ackKey": null,
+              "acknowledged": false,
+              "copy": null,
+              "options": [],
+              "historicalCompletionRateShown": false
+            },
+            "isPlaceholder": true
+          }
+        }
+      }
+    },
+    {
+      "name": "06-tip-delivered",
+      "file": "docs/m2/fe-07/screenshots/320-font150-06-tip-delivered.png",
+      "width": 320,
+      "height": 11851,
+      "purpose": "提示：每日 ≤1、计入全局非安全类配额、只在应用内显示",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天的记录：做到了已记录。这次没有可对比的设备数据，下次有数据时再看变化。今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "应用内提示：晚饭后可以试一件小事：记下今天的晚餐时间，做不到也可以换成「只在心里记一下大概时间」。做到就算完成。 本条计入每日提醒总量，非安全类每日最多 2 条。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：1 条（已含本条） · 当前强度 normal，每天最多 2 条下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": []
+    },
+    {
+      "name": "07-tip-daily-cap",
+      "file": "docs/m2/fe-07/screenshots/320-font150-07-tip-daily-cap.png",
+      "width": 320,
+      "height": 11667,
+      "purpose": "同一天第二次提示：lifestyle_daily_cap，不重复下发",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天的记录：做到了已记录。这次没有可对比的设备数据，下次有数据时再看变化。今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "本次未下发（今天已有生活方式提示）：今天已经有生活方式提示了，明天再按计划看看。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：暂无数据下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。还没有归因记录执行一段时间、同类样本 ≥3 晚后再看变化；样本不足时只展示趋势。记录本期趋势（不判断效果）",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": []
+    },
+    {
+      "name": "08-attribution-trend",
+      "file": "docs/m2/fe-07/screenshots/320-font150-08-attribution-trend.png",
+      "width": 320,
+      "height": 12645,
+      "purpose": "归因：样本缺失只展示趋势，固定「不构成因果结论」",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天的记录：做到了已记录。这次没有可对比的设备数据，下次有数据时再看变化。今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "本次未下发（今天已有生活方式提示）：今天已经有生活方式提示了，明天再按计划看看。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：暂无数据下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "已记录本期趋势：样本不足时只展示趋势，不判断效果。",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "attributions": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "attributions": [
+              {
+                "id": 1,
+                "factor": "weight",
+                "periodStart": "2026-12-21",
+                "periodEnd": "2026-12-21",
+                "execution": {
+                  "doneCount": 1,
+                  "taskCount": 2,
+                  "checkedCount": 1,
+                  "notDoneCount": 0,
+                  "completionRate": 0.5,
+                  "alternativeCount": 0,
+                  "expectedTaskDays": 2
+                },
+                "intermediateMetrics": null,
+                "resultMetrics": null,
+                "sampleNights": null,
+                "executionWeeks": null,
+                "comparable": null,
+                "confounders": null,
+                "conclusion": "insufficient_sample",
+                "conclusionNote": "本期没有可用的同类样本晚数，只展示趋势，不判断效果。",
+                "nextAction": null,
+                "review": null,
+                "notCausal": true,
+                "causalLabel": "样本不足，只展示趋势，不构成因果结论。",
+                "conclusionLabel": "样本不足，只展示趋势",
+                "sampleNote": "样本晚数缺失，不判断效果。",
+                "confoundersNote": "混杂因素未评估。",
+                "missingFields": [
+                  "intermediateMetrics",
+                  "resultMetrics",
+                  "sampleNights",
+                  "executionWeeks",
+                  "comparable",
+                  "confounders",
+                  "nextAction",
+                  "review"
+                ],
+                "revision": 1,
+                "attributionKey": "u-seed-1|weight|2026-12-21|2026-12-21",
+                "updatedAt": "2026-12-21T12:52:35.348Z"
+              }
+            ],
+            "notCausalLabel": "观察到变化，不构成因果结论。",
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 归因只写观察到/未观察到变化，不构成因果结论。"
+          }
+        }
+      }
+    },
+    {
+      "name": "09-attribution-observed-fixture",
+      "file": "docs/m2/fe-07/screenshots/320-font150-09-attribution-observed-fixture.png",
+      "width": 320,
+      "height": 11570,
+      "purpose": "归因展示夹具（人工三段对照）：观察到变化 + 固定非因果；不代表疗效",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天的记录：做到了已记录。这次没有可对比的设备数据，下次有数据时再看变化。今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天暂无数据：还没有体重记录。",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "fixture": "attributionObserved"
+    },
+    {
+      "name": "10-weight-series",
+      "file": "docs/m2/fe-07/screenshots/320-font150-10-weight-series.png",
+      "width": 320,
+      "height": 11746,
+      "purpose": "体重：手动 72.4 kg 与设备同步缺失分开显示，缺失「暂无数据」",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天的记录：做到了已记录。这次没有可对比的设备数据，下次有数据时再看变化。今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。暂无可恢复版本。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "weights": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "from": "2026-11-23",
+            "to": "2026-12-21",
+            "series": [
+              {
+                "id": 2,
+                "measuredDate": "2026-12-20",
+                "weightKg": null,
+                "source": "wearable",
+                "createdAt": "2026-12-21T12:52:38.647Z"
+              },
+              {
+                "id": 1,
+                "measuredDate": "2026-12-21",
+                "weightKg": 72.4,
+                "source": "manual",
+                "createdAt": "2026-12-21T12:52:38.041Z"
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 缺失体重为 null，不写 0、不补点、不前向填充。"
+          }
+        }
+      }
+    },
+    {
+      "name": "11-plan-adjusted",
+      "file": "docs/m2/fe-07/screenshots/320-font150-11-plan-adjusted.png",
+      "width": 320,
+      "height": 12622,
+      "purpose": "计划调整：写入原因、revision 递增，锁定任务仍在",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 2 版 · 难度 2 级本周共 3 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。本次调整原因：把难度调到 2 级，验证恢复上一版0%打卡完成率0已打卡次数3应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 摘机后先侧卧 2 分钟难度2 级预计用时2 分钟完成标准连续侧卧满 2 分钟做不到时先侧卧 30 秒需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除体重管理 · 把明天的晚餐时间定在今晚这个点难度2 级预计用时1 分钟完成标准在日程里写下一个时间做不到时只写下大概时段需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。第 1 版恢复上一版你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "已保存本周调整。",
+        "checkinButtons": [
+          "fe07-checkin-position-l2-done",
+          "fe07-checkin-position-l2-not_done",
+          "fe07-checkin-position-l2-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative",
+          "fe07-checkin-weight-l2-done",
+          "fe07-checkin-weight-l2-not_done",
+          "fe07-checkin-weight-l2-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l2",
+          "fe07-task-weight-l1",
+          "fe07-task-weight-l2"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "plans": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "view": {
+              "userId": "u-seed-1",
+              "plan": {
+                "id": 1,
+                "userId": "u-seed-1",
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                "parkedNote": "其他因素这周先不动。",
+                "abilityLevel": 2,
+                "revision": 2,
+                "adjustmentReason": "把难度调到 2 级，验证恢复上一版",
+                "taskCount": 3,
+                "previousSnapshot": {
+                  "status": "active",
+                  "revision": 1,
+                  "taskCount": 2,
+                  "parkedNote": "其他因素这周先不动。",
+                  "abilityLevel": 1,
+                  "statusReason": null,
+                  "primaryFactor": "weight",
+                  "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                  "adjustmentReason": null,
+                  "observationFactors": [
+                    "position"
+                  ]
+                },
+                "revisionHistory": [
+                  {
+                    "status": "active",
+                    "revision": 1,
+                    "taskCount": 2,
+                    "parkedNote": "其他因素这周先不动。",
+                    "abilityLevel": 1,
+                    "statusReason": null,
+                    "primaryFactor": "weight",
+                    "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                    "adjustmentReason": null,
+                    "observationFactors": [
+                      "position"
+                    ]
+                  }
+                ],
+                "startedAt": "2026-12-21T12:52:31.117Z",
+                "pausedAt": null,
+                "completedAt": null,
+                "endedAt": null,
+                "updatedAt": "2026-12-21T12:52:40.564Z"
+              },
+              "currentTasks": [
+                {
+                  "id": 4,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "position-l2",
+                  "factor": "position",
+                  "actionText": "摘机后先侧卧 2 分钟",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 2,
+                  "timeAnchor": "after_device_off",
+                  "completionStandard": "连续侧卧满 2 分钟",
+                  "fallbackAction": "先侧卧 30 秒",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "position-l2",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 5,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 3,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l2",
+                  "factor": "weight",
+                  "actionText": "把明天的晚餐时间定在今晚这个点",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "在日程里写下一个时间",
+                  "fallbackAction": "只写下大概时段",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l2",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                }
+              ],
+              "tasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "retired",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 4,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "position-l2",
+                  "factor": "position",
+                  "actionText": "摘机后先侧卧 2 分钟",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 2,
+                  "timeAnchor": "after_device_off",
+                  "completionStandard": "连续侧卧满 2 分钟",
+                  "fallbackAction": "先侧卧 30 秒",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "position-l2",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 5,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 3,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l2",
+                  "factor": "weight",
+                  "actionText": "把明天的晚餐时间定在今晚这个点",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "在日程里写下一个时间",
+                  "fallbackAction": "只写下大概时段",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l2",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                }
+              ],
+              "checkins": [
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "taskId": 2,
+                  "checkinDate": "2026-12-21",
+                  "status": "done",
+                  "note": null,
+                  "evidenceStatus": "no_device_data",
+                  "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+                  "createdAt": "2026-12-21T12:52:32.933Z",
+                  "updatedAt": "2026-12-21T12:52:32.933Z"
+                }
+              ],
+              "completion": {
+                "taskCount": 3,
+                "expectedTaskDays": 3,
+                "checkedCount": 0,
+                "doneCount": 0,
+                "alternativeCount": 0,
+                "notDoneCount": 0,
+                "completionRate": 0,
+                "elapsedDays": 1
+              },
+              "lockedTaskKeys": [
+                "weight-l1"
+              ],
+              "copy": "本周先做这一件；其他因素这周先不动。",
+              "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+            },
+            "plans": [
+              {
+                "id": 1,
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "revision": 2,
+                "taskCount": 3,
+                "abilityLevel": 2,
+                "revisions": [
+                  1,
+                  2
+                ],
+                "updatedAt": "2026-12-21T12:52:40.564Z"
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+          }
+        }
+      }
+    },
+    {
+      "name": "12-restore-previous",
+      "file": "docs/m2/fe-07/screenshots/320-font150-12-restore-previous.png",
+      "width": 320,
+      "height": 11888,
+      "purpose": "恢复上一版：生成新 revision，锁定任务跨版本带入",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 3 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。本次调整原因：恢复 revision 1 版本0%打卡完成率0已打卡次数2应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。第 1 版第 2 版恢复上一版你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "已恢复所选版本；当前锁定的微任务已按规则带入。",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "plans": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "view": {
+              "userId": "u-seed-1",
+              "plan": {
+                "id": 1,
+                "userId": "u-seed-1",
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                "parkedNote": "其他因素这周先不动。",
+                "abilityLevel": 1,
+                "revision": 3,
+                "adjustmentReason": "恢复 revision 1 版本",
+                "taskCount": 2,
+                "previousSnapshot": {
+                  "status": "active",
+                  "revision": 2,
+                  "taskCount": 3,
+                  "parkedNote": "其他因素这周先不动。",
+                  "abilityLevel": 2,
+                  "statusReason": null,
+                  "primaryFactor": "weight",
+                  "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                  "adjustmentReason": "把难度调到 2 级，验证恢复上一版",
+                  "observationFactors": [
+                    "position"
+                  ]
+                },
+                "revisionHistory": [
+                  {
+                    "status": "active",
+                    "revision": 1,
+                    "taskCount": 2,
+                    "parkedNote": "其他因素这周先不动。",
+                    "abilityLevel": 1,
+                    "statusReason": null,
+                    "primaryFactor": "weight",
+                    "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                    "adjustmentReason": null,
+                    "observationFactors": [
+                      "position"
+                    ]
+                  },
+                  {
+                    "status": "active",
+                    "revision": 2,
+                    "taskCount": 3,
+                    "parkedNote": "其他因素这周先不动。",
+                    "abilityLevel": 2,
+                    "statusReason": null,
+                    "primaryFactor": "weight",
+                    "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                    "adjustmentReason": "把难度调到 2 级，验证恢复上一版",
+                    "observationFactors": [
+                      "position"
+                    ]
+                  }
+                ],
+                "startedAt": "2026-12-21T12:52:31.117Z",
+                "pausedAt": null,
+                "completedAt": null,
+                "endedAt": null,
+                "updatedAt": "2026-12-21T12:52:41.786Z"
+              },
+              "currentTasks": [
+                {
+                  "id": 6,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 7,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                }
+              ],
+              "tasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "retired",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 4,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "position-l2",
+                  "factor": "position",
+                  "actionText": "摘机后先侧卧 2 分钟",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 2,
+                  "timeAnchor": "after_device_off",
+                  "completionStandard": "连续侧卧满 2 分钟",
+                  "fallbackAction": "先侧卧 30 秒",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "position-l2",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 5,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "retired",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 3,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l2",
+                  "factor": "weight",
+                  "actionText": "把明天的晚餐时间定在今晚这个点",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "在日程里写下一个时间",
+                  "fallbackAction": "只写下大概时段",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l2",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 6,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 7,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                }
+              ],
+              "checkins": [
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "taskId": 2,
+                  "checkinDate": "2026-12-21",
+                  "status": "done",
+                  "note": null,
+                  "evidenceStatus": "no_device_data",
+                  "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+                  "createdAt": "2026-12-21T12:52:32.933Z",
+                  "updatedAt": "2026-12-21T12:52:32.933Z"
+                }
+              ],
+              "completion": {
+                "taskCount": 2,
+                "expectedTaskDays": 2,
+                "checkedCount": 0,
+                "doneCount": 0,
+                "alternativeCount": 0,
+                "notDoneCount": 0,
+                "completionRate": 0,
+                "elapsedDays": 1
+              },
+              "lockedTaskKeys": [
+                "weight-l1"
+              ],
+              "copy": "本周先做这一件；其他因素这周先不动。",
+              "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+            },
+            "plans": [
+              {
+                "id": 1,
+                "weekStart": "2026-12-21",
+                "status": "active",
+                "statusReason": null,
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "revision": 3,
+                "taskCount": 2,
+                "abilityLevel": 1,
+                "revisions": [
+                  1,
+                  2,
+                  3
+                ],
+                "updatedAt": "2026-12-21T12:52:41.786Z"
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+          }
+        }
+      }
+    },
+    {
+      "name": "13-interruption-prompt",
+      "file": "docs/m2/fe-07/screenshots/320-font150-13-interruption-prompt.png",
+      "width": 320,
+      "height": 12265,
+      "purpose": "断签询问：只做一次 / 暂停一周 / 换个更小的任务，三项平级",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 3 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。本次调整原因：恢复 revision 1 版本0%打卡完成率0已打卡次数10应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。第 1 版第 2 版恢复上一版你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "计划可以先减一减最近是不是太忙？要不要把计划减到一件。只问这一件，不比较历史完成率，也不评价之前做得怎么样。暂停一周换个更小的任务这次先不做",
+        "notice": "",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "checkins": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-25T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "checkins": [
+              {
+                "id": 1,
+                "userId": "u-seed-1",
+                "planId": 1,
+                "taskId": 2,
+                "checkinDate": "2026-12-21",
+                "status": "done",
+                "note": null,
+                "evidenceStatus": "no_device_data",
+                "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+                "createdAt": "2026-12-21T12:52:32.933Z",
+                "updatedAt": "2026-12-21T12:52:32.933Z"
+              }
+            ],
+            "planStatus": "active",
+            "engagement": {
+              "userId": "u-seed-1",
+              "weekStart": "2026-12-21",
+              "planStatus": "active",
+              "lastCheckinDate": "2026-12-21",
+              "lastActivitySource": "checkin",
+              "daysWithoutCheckin": 4,
+              "interrupted": true,
+              "moduleIdle": false,
+              "promptKind": "interruption",
+              "ackKey": "1|3|interruption_skip",
+              "acknowledged": false,
+              "copy": "最近是不是太忙？要不要把计划减到一件。",
+              "options": [
+                {
+                  "key": "pause_week",
+                  "label": "暂停一周"
+                },
+                {
+                  "key": "smaller_task",
+                  "label": "换个更小的任务"
+                },
+                {
+                  "key": "skip_for_now",
+                  "label": "这次先不做"
+                }
+              ],
+              "historicalCompletionRateShown": false
+            },
+            "isPlaceholder": true
+          }
+        }
+      }
+    },
+    {
+      "name": "14-interruption-acked",
+      "file": "docs/m2/fe-07/screenshots/320-font150-14-interruption-acked.png",
+      "width": 320,
+      "height": 11888,
+      "purpose": "断签确认：interruption_skip 落库，本 revision 不再询问",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划进行中12月21日–12月27日 · 第 3 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。本次调整原因：恢复 revision 1 版本0%打卡完成率0已打卡次数10应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停锁定移除体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品今天做得怎么样（三个选项同一层，不做评价）做到了没做到换了个做法暂停解锁移除计划状态暂停计划标记本周完成结束计划调整本周计划调整内容必须说明为什么变；最多 3 件；锁定的微任务会跨版本带入。难度1 级（最低）2 级3 级为什么这样调整（必填）保存调整按最新因素选择更新版本恢复恢复会写成新版本；当前锁定的微任务会按规则带入，不丢锁定的那一件。第 1 版第 2 版恢复上一版你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "这次先不做，本周不再询问；计划还在，随时可以回来。",
+        "checkinButtons": [
+          "fe07-checkin-position-l1-done",
+          "fe07-checkin-position-l1-not_done",
+          "fe07-checkin-position-l1-alternative",
+          "fe07-checkin-weight-l1-done",
+          "fe07-checkin-weight-l1-not_done",
+          "fe07-checkin-weight-l1-alternative"
+        ],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "checkins": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-25T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "checkins": [
+              {
+                "id": 1,
+                "userId": "u-seed-1",
+                "planId": 1,
+                "taskId": 2,
+                "checkinDate": "2026-12-21",
+                "status": "done",
+                "note": null,
+                "evidenceStatus": "no_device_data",
+                "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+                "createdAt": "2026-12-21T12:52:32.933Z",
+                "updatedAt": "2026-12-21T12:52:32.933Z"
+              }
+            ],
+            "planStatus": "active",
+            "engagement": {
+              "userId": "u-seed-1",
+              "weekStart": "2026-12-21",
+              "planStatus": "active",
+              "lastCheckinDate": "2026-12-21",
+              "lastActivitySource": "checkin",
+              "daysWithoutCheckin": 4,
+              "interrupted": true,
+              "moduleIdle": false,
+              "promptKind": "interruption",
+              "ackKey": "1|3|interruption_skip",
+              "acknowledged": true,
+              "copy": null,
+              "options": [],
+              "historicalCompletionRateShown": false
+            },
+            "isPlaceholder": true
+          }
+        }
+      }
+    },
+    {
+      "name": "15-pause-resume-prompt",
+      "file": "docs/m2/fe-07/screenshots/320-font150-15-pause-resume-prompt.png",
+      "width": 320,
+      "height": 8998,
+      "purpose": "暂停到期恢复询问：只问一次，恢复计划 / 再暂停一周",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划还没有本周计划先保存因素选择，再按服务端规则生成本周计划；最多 3 件微任务。生成本周计划没有数据的字段一律显示「暂无数据」，不写 0。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）需要先有本周计划与主攻因素，才能记录本期趋势。体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "要不要恢复计划计划暂停到本周末，想继续的话可以随时恢复。只问这一次，确认后本周不再重复；恢复或继续暂停都由你决定。恢复计划再暂停一周",
+        "notice": "",
+        "checkinButtons": [],
+        "tasks": [],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "checkins": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-28T11:30:00.000Z",
+            "weekStart": "2026-12-28",
+            "checkins": [],
+            "planStatus": null,
+            "engagement": {
+              "userId": "u-seed-1",
+              "weekStart": "2026-12-21",
+              "planStatus": "paused",
+              "lastCheckinDate": "2026-12-21",
+              "lastActivitySource": "checkin",
+              "daysWithoutCheckin": 7,
+              "interrupted": false,
+              "moduleIdle": false,
+              "promptKind": "pause_resume",
+              "ackKey": "1|3|pause_resume",
+              "acknowledged": false,
+              "copy": "计划暂停到本周末，想继续的话可以随时恢复。",
+              "options": [
+                {
+                  "key": "resume_plan",
+                  "label": "恢复计划"
+                },
+                {
+                  "key": "keep_paused",
+                  "label": "再暂停一周"
+                }
+              ],
+              "historicalCompletionRateShown": false
+            },
+            "isPlaceholder": true
+          }
+        }
+      }
+    },
+    {
+      "name": "16-pause-resume-acked",
+      "file": "docs/m2/fe-07/screenshots/320-font150-16-pause-resume-acked.png",
+      "width": 320,
+      "height": 8636,
+      "purpose": "恢复询问确认：pause_resume 落库，本 revision 不再重复",
+      "dom": {
+        "factor": "本周先做什么因素与主攻主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择",
+        "plan": "本周计划还没有本周计划先保存因素选择，再按服务端规则生成本周计划；最多 3 件微任务。生成本周计划没有数据的字段一律显示「暂无数据」，不写 0。",
+        "ended": "",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）需要先有本周计划与主攻因素，才能记录本期趋势。体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "已确认继续暂停，本周不再询问。",
+        "checkinButtons": [],
+        "tasks": [],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": []
+    },
+    {
+      "name": "17-ended-readonly",
+      "file": "docs/m2/fe-07/screenshots/320-font150-17-ended-readonly.png",
+      "width": 320,
+      "height": 10355,
+      "purpose": "ended 只读：内容/任务/打卡冻结，不渲染打卡、调整与恢复入口",
+      "dom": {
+        "factor": "本周先做什么当前计划已结束主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择当前周计划已结束；因素选择仍可保存，留给下一周使用（本页暂不新建下一周计划）。",
+        "plan": "本周计划已结束12月21日–12月27日 · 第 3 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）状态说明：用户在本页结束计划本次调整原因：恢复 revision 1 版本计划已结束：内容、任务与打卡已冻结，只能回看。需要继续时请另起一周计划（本页暂不新建）。0%打卡完成率0已打卡次数2应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫计划已结束，打卡已冻结，只能回看。体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品计划已结束，打卡已冻结，只能回看。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "计划已结束：内容、任务与打卡已冻结，只能回看。需要继续时请另起一周计划（本页暂不新建）。",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "计划已结束，内容、任务与打卡已冻结。",
+        "checkinButtons": [],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": [],
+      "api": {
+        "plans": {
+          "status": 200,
+          "body": {
+            "userId": "u-seed-1",
+            "at": "2026-12-21T11:30:00.000Z",
+            "weekStart": "2026-12-21",
+            "view": {
+              "userId": "u-seed-1",
+              "plan": {
+                "id": 1,
+                "userId": "u-seed-1",
+                "weekStart": "2026-12-21",
+                "status": "ended",
+                "statusReason": "用户在本页结束计划",
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                "parkedNote": "其他因素这周先不动。",
+                "abilityLevel": 1,
+                "revision": 3,
+                "adjustmentReason": "恢复 revision 1 版本",
+                "taskCount": 2,
+                "previousSnapshot": {
+                  "status": "active",
+                  "revision": 2,
+                  "taskCount": 3,
+                  "parkedNote": "其他因素这周先不动。",
+                  "abilityLevel": 2,
+                  "statusReason": null,
+                  "primaryFactor": "weight",
+                  "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                  "adjustmentReason": "把难度调到 2 级，验证恢复上一版",
+                  "observationFactors": [
+                    "position"
+                  ]
+                },
+                "revisionHistory": [
+                  {
+                    "status": "active",
+                    "revision": 1,
+                    "taskCount": 2,
+                    "parkedNote": "其他因素这周先不动。",
+                    "abilityLevel": 1,
+                    "statusReason": null,
+                    "primaryFactor": "weight",
+                    "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                    "adjustmentReason": null,
+                    "observationFactors": [
+                      "position"
+                    ]
+                  },
+                  {
+                    "status": "active",
+                    "revision": 2,
+                    "taskCount": 3,
+                    "parkedNote": "其他因素这周先不动。",
+                    "abilityLevel": 2,
+                    "statusReason": null,
+                    "primaryFactor": "weight",
+                    "selectionReason": "按已确认的排序，本周先做体重管理这一件。",
+                    "adjustmentReason": "把难度调到 2 级，验证恢复上一版",
+                    "observationFactors": [
+                      "position"
+                    ]
+                  }
+                ],
+                "startedAt": "2026-12-21T12:52:31.117Z",
+                "pausedAt": null,
+                "completedAt": null,
+                "endedAt": "2026-12-21T12:52:51.425Z",
+                "updatedAt": "2026-12-21T12:52:51.425Z"
+              },
+              "currentTasks": [
+                {
+                  "id": 6,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 7,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                }
+              ],
+              "tasks": [
+                {
+                  "id": 2,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 1,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "retired",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:40.564Z"
+                },
+                {
+                  "id": 4,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "position-l2",
+                  "factor": "position",
+                  "actionText": "摘机后先侧卧 2 分钟",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 2,
+                  "timeAnchor": "after_device_off",
+                  "completionStandard": "连续侧卧满 2 分钟",
+                  "fallbackAction": "先侧卧 30 秒",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "position-l2",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 5,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "retired",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 3,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 2,
+                  "taskKey": "weight-l2",
+                  "factor": "weight",
+                  "actionText": "把明天的晚餐时间定在今晚这个点",
+                  "abilityLevel": 2,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "在日程里写下一个时间",
+                  "fallbackAction": "只写下大概时段",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l2",
+                  "status": "retired",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 6,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "position-l1",
+                  "factor": "position",
+                  "actionText": "睡前把靠背垫放到背后",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "before_bed",
+                  "completionStandard": "躺下时背后有支撑",
+                  "fallbackAction": "用枕头垫高一侧",
+                  "requiresItems": true,
+                  "itemType": "靠背垫",
+                  "libraryTaskKey": "position-l1",
+                  "status": "active",
+                  "locked": false,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                },
+                {
+                  "id": 7,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "planRevision": 3,
+                  "taskKey": "weight-l1",
+                  "factor": "weight",
+                  "actionText": "记下今天的晚餐时间",
+                  "abilityLevel": 1,
+                  "estimatedMinutes": 1,
+                  "timeAnchor": "after_dinner",
+                  "completionStandard": "写下当天晚餐开始时间",
+                  "fallbackAction": "只在心里记一下大概时间",
+                  "requiresItems": false,
+                  "itemType": null,
+                  "libraryTaskKey": "weight-l1",
+                  "status": "active",
+                  "locked": true,
+                  "updatedAt": "2026-12-21T12:52:41.786Z"
+                }
+              ],
+              "checkins": [
+                {
+                  "id": 1,
+                  "userId": "u-seed-1",
+                  "planId": 1,
+                  "taskId": 2,
+                  "checkinDate": "2026-12-21",
+                  "status": "done",
+                  "note": null,
+                  "evidenceStatus": "no_device_data",
+                  "feedback": "已记录。这次没有可对比的设备数据，下次有数据时再看变化。",
+                  "createdAt": "2026-12-21T12:52:32.933Z",
+                  "updatedAt": "2026-12-21T12:52:32.933Z"
+                }
+              ],
+              "completion": {
+                "taskCount": 2,
+                "expectedTaskDays": 2,
+                "checkedCount": 0,
+                "doneCount": 0,
+                "alternativeCount": 0,
+                "notDoneCount": 0,
+                "completionRate": 0,
+                "elapsedDays": 1
+              },
+              "lockedTaskKeys": [
+                "weight-l1"
+              ],
+              "copy": "计划已结束，内容与任务已冻结。",
+              "lockedNote": "你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。"
+            },
+            "plans": [
+              {
+                "id": 1,
+                "weekStart": "2026-12-21",
+                "status": "ended",
+                "statusReason": "用户在本页结束计划",
+                "primaryFactor": "weight",
+                "observationFactors": [
+                  "position"
+                ],
+                "revision": 3,
+                "taskCount": 2,
+                "abilityLevel": 1,
+                "revisions": [
+                  1,
+                  2,
+                  3
+                ],
+                "updatedAt": "2026-12-21T12:52:51.425Z"
+              }
+            ],
+            "isPlaceholder": true,
+            "note": "非医疗建议，不构成诊断或治疗建议。 完成率无数据时为 null，不写 0。"
+          }
+        }
+      }
+    },
+    {
+      "name": "18-error-degraded",
+      "file": "docs/m2/fe-07/screenshots/320-font150-18-error-degraded.png",
+      "width": 320,
+      "height": 1068,
+      "purpose": "错误态：阻断 /api/lifestyle/* 的真实网络失败，降级 + 重试，不显示半截结论",
+      "dom": {
+        "factor": "",
+        "plan": "",
+        "ended": "",
+        "tip": "",
+        "attribution": "",
+        "weight": "",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [],
+        "tasks": [],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": []
+    },
+    {
+      "name": "19-error-recovered",
+      "file": "docs/m2/fe-07/screenshots/320-font150-19-error-recovered.png",
+      "width": 320,
+      "height": 10254,
+      "purpose": "解除阻断后点「重试」恢复读取，ended 计划仍只读",
+      "dom": {
+        "factor": "本周先做什么当前计划已结束主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时本页不自行排序，会先保留观察并说明排序待确认。体重管理当前：主攻记录情况（自述）：有 3 晚以上记录（自述）本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。可能成为本周主攻；是否主攻仍按服务端确定性规则。有效晚数：3 晚 · 按已确认的排序，本周先做体重管理这一件。查看这个因素的行为边界· 只给行为层微任务· 不提供热量、代餐、药物或手术方案· 具体减重目标引导至医生或营养门诊查看可选微任务（按难度）· 难度 1：记下今天的晚餐时间（1 分钟 · 晚饭后）· 难度 2：把明天的晚餐时间定在今晚这个点（1 分钟 · 晚饭后）· 难度 3：晚饭后起身走动 2 分钟（2 分钟 · 晚饭后）饮酒与镇静类药物当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只提示戴机与记录行为· 不判断药物品类、剂量或能否服用· 涉及药物问题引导至医生或药师查看可选微任务（按难度）· 难度 1：记下今晚是否饮酒（1 分钟 · 睡前）· 难度 2：饮酒当晚照常把面罩和管路准备好（1 分钟 · 晚饭后）· 难度 3：睡前查看今晚的记录是否完整（1 分钟 · 睡前准备时）体位（侧卧）当前：观察记录情况（自述）：记录不足 3 晚本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。只进入观察，不下主攻结论。有效晚数：暂无数据 · 体位（侧卧）本周先观察，不单独安排主攻。查看这个因素的行为边界· 只做体位辅助行为· 肩颈疼痛、反流或术后限制时不生成体位任务· 不替代治疗参数查看可选微任务（按难度）· 难度 1：睡前把靠背垫放到背后（1 分钟 · 睡前 · 需要靠背垫）· 难度 2：摘机后先侧卧 2 分钟（2 分钟 · 摘机后）· 难度 3：入睡前检查一次自己是不是侧卧（1 分钟 · 睡前准备时）鼻塞与过敏当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做环境与护理类行为· 不推荐具体药物或鼻喷剂· 警示症状转就医引导查看可选微任务（按难度）· 难度 1：睡前把卧室窗户打开一条缝（1 分钟 · 睡前）· 难度 2：本周清洗一次寝具（2 分钟 · 今天 · 需要寝具）· 难度 3：睡前记下今天的鼻塞程度（1 分钟 · 睡前准备时）作息规律当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只做作息与光照行为· 夜班或轮班只给固定作息块方案· 不诊断失眠查看可选微任务（按难度）· 难度 1：设一个固定起床闹钟（1 分钟 · 睡前准备时）· 难度 2：睡前 1 小时把灯光调暗（1 分钟 · 睡前）· 难度 3：记下今天的起床时间（1 分钟 · 晨间摘要时）运动时段当前：暂无数据记录情况（自述）：本周不考虑本周不考虑不提交这个因素；已有记录保留。有 3 晚以上记录（自述）可能成为本周主攻；是否主攻仍按服务端确定性规则。记录不足 3 晚只进入观察，不下主攻结论。设备无法记录不生成该类微任务，也不下结论。本季度先不主动提会记录拒绝；本季度不再主动作为主攻或观察项。不提交这个因素；已有记录保留。有效晚数：暂无数据查看这个因素的行为边界· 只调整运动时段与记录· 不评估运动强度是否适合疾病状态· 不适时引导至医生查看可选微任务（按难度）· 难度 1：把今天的运动安排到睡前 3 小时外（1 分钟 · 晚饭后）· 难度 2：晚饭后走动 2 分钟（2 分钟 · 晚饭后）· 难度 3：记下今天的运动时段（1 分钟 · 睡前准备时）保存因素选择当前周计划已结束；因素选择仍可保存，留给下一周使用（本页暂不新建下一周计划）。",
+        "plan": "本周计划已结束12月21日–12月27日 · 第 3 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）状态说明：用户在本页结束计划本次调整原因：恢复 revision 1 版本计划已结束：内容、任务与打卡已冻结，只能回看。需要继续时请另起一周计划（本页暂不新建）。0%打卡完成率0已打卡次数2应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用枕头垫高一侧需要物品靠背垫计划已结束，打卡已冻结，只能回看。体重管理 · 记下今天的晚餐时间已锁定你锁定了这件：调整计划时会跨版本带入，不会被自动换掉。难度1 级预计用时1 分钟完成标准写下当天晚餐开始时间做不到时只在心里记一下大概时间需要物品不需要额外物品计划已结束，打卡已冻结，只能回看。你手动锁定的微任务会跨版本带入，不会因自动调整而丢失。",
+        "ended": "计划已结束：内容、任务与打卡已冻结，只能回看。需要继续时请另起一周计划（本页暂不新建）。",
+        "tip": "",
+        "attribution": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 1 件 · 应打卡 7 次 · 已打卡 6 次做到 5 次 · 换做法 1 次 · 没做到 0 次 · 完成率 86%中间指标侧卧占比：0.62结果指标AHI：3.2漏气 P95：6可比性：可比 · 执行周数：2未记录到混杂因素。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：下一步、阶段复盘体重管理 · 12月21日样本不足，只展示趋势样本不足，只展示趋势；不构成因果结论。样本晚数：暂无数据 · 样本晚数缺失，不判断效果。本期没有可用的同类样本晚数，只展示趋势，不判断效果。执行段任务 2 件 · 应打卡 2 次 · 已打卡 1 次做到 1 次 · 换做法 0 次 · 没做到 0 次 · 完成率 50%中间指标暂无数据结果指标暂无数据可比性：暂无数据 · 执行周数：暂无数据混杂因素未评估。下一步：暂无数据第 1 版 · 结论与样本提示来自服务端，页面不改写。本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘",
+        "weight": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步",
+        "interrupt": "",
+        "notice": "",
+        "checkinButtons": [],
+        "tasks": [
+          "fe07-task-position-l1",
+          "fe07-task-weight-l1"
+        ],
+        "font": "24px"
+      },
+      "overflow": {
+        "width": 320,
+        "rootFontSize": "24px",
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "overflow": false,
+        "offenders": []
+      },
+      "touch": []
+    }
+  ],
+  "checks": [
+    {
+      "id": "320-font150-01-empty-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-01-empty-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-空态",
+      "ok": true,
+      "detail": "本周计划还没有本周计划先保存因素选择，再按服务端规则生成本周计划；最多 3 件微任务。生成本周计划没有数据的字段一律显示「暂无数据」，不写 0。"
+    },
+    {
+      "id": "320-font150-02-factors-saved-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-02-factors-saved-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-因素保存",
+      "ok": true,
+      "detail": "{\"primary\":\"weight\"}"
+    },
+    {
+      "id": "320-font150-无原生select",
+      "ok": true,
+      "detail": "页面仍含 select"
+    },
+    {
+      "id": "320-font150-03-plan-generated-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-03-plan-generated-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-周计划",
+      "ok": true,
+      "detail": "{\"taskCount\":2}"
+    },
+    {
+      "id": "320-font150-04-task-locked-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-04-task-locked-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-锁定",
+      "ok": true,
+      "detail": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。0%打卡完成率0已打卡次数2应打卡次数做到 0 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时1 分钟完成标准躺下时背后有支撑做不到时用"
+    },
+    {
+      "id": "320-font150-05-checkin-done-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-05-checkin-done-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-打卡",
+      "ok": true,
+      "detail": "本周计划进行中12月21日–12月27日 · 第 1 版 · 难度 1 级本周共 2 件微任务（上限 3 件） · 主攻 体重管理 · 观察 体位（侧卧）本周先做这一件；其他因素这周先不动。50%打卡完成率1已打卡次数2应打卡次数做到 1 次 · 换做法 0 次 · 没做到 0 次微任务（最多 3 件）体位（侧卧） · 睡前把靠背垫放到背后难度1 级预计用时"
+    },
+    {
+      "id": "320-font150-06-tip-delivered-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-06-tip-delivered-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-提示下发",
+      "ok": true,
+      "detail": "应用内提示：晚饭后可以试一件小事：记下今天的晚餐时间，做不到也可以换成「只在心里记一下大概时间」。做到就算完成。 本条计入每日提醒总量，非安全类每日最多 2 条。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：1 条（已含本条） · 当前强度 normal，每天最多 2 条下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。"
+    },
+    {
+      "id": "320-font150-推送固定",
+      "ok": true,
+      "detail": "应用内提示：晚饭后可以试一件小事：记下今天的晚餐时间，做不到也可以换成「只在心里记一下大概时间」。做到就算完成。 本条计入每日提醒总量，非安全类每日最多 2 条。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：1 条（已含本条） · 当前强度 normal，每天最多 2 条下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。"
+    },
+    {
+      "id": "320-font150-07-tip-daily-cap-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-07-tip-daily-cap-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-提示每日上限",
+      "ok": true,
+      "detail": "本次未下发（今天已有生活方式提示）：今天已经有生活方式提示了，明天再按计划看看。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：暂无数据下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。"
+    },
+    {
+      "id": "320-font150-抑制推送固定",
+      "ok": true,
+      "detail": "本次未下发（今天已有生活方式提示）：今天已经有生活方式提示了，明天再按计划看看。对应微任务：体重管理 · 记下今天的晚餐时间 · 晚饭后今日非安全类提醒还剩：暂无数据下发方式：应用内消息；推送通道：not_configured（未接入，不能当作外部推送）。"
+    },
+    {
+      "id": "320-font150-08-attribution-trend-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-08-attribution-trend-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-归因趋势",
+      "ok": true,
+      "detail": "{\"sample\":null}"
+    },
+    {
+      "id": "320-font150-归因展示夹具写入",
+      "ok": true,
+      "detail": "{\"userId\":\"u-seed-1\",\"attribution\":{\"id\":2,\"factor\":\"position\",\"periodStart\":\"2026-12-21\",\"periodEnd\":\"2026-12-21\",\"execution\":{\"doneCount\":5,\"taskCount\":1,\"che"
+    },
+    {
+      "id": "320-font150-09-attribution-observed-fixture-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-09-attribution-observed-fixture-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-归因观察到",
+      "ok": true,
+      "detail": "效果归因只写「观察到变化 / 未观察到变化」，不写因果定论；样本晚数不足 3 晚只展示趋势，不判断效果。记录本期趋势（不判断效果）体位（侧卧） · 12月21日观察到变化观察到变化，不构成因果结论。样本晚数：4 晚 · 样本 4 晚。执行期侧卧占比上升，同期整夜 AHI 有变化；样本 4 晚，仅作观察记录。执行段任务 "
+    },
+    {
+      "id": "320-font150-设备同步缺失写入",
+      "ok": true,
+      "detail": "{\"userId\":\"u-seed-1\",\"action\":\"inserted\",\"record\":{\"id\":2,\"measuredDate\":\"2026-12-20\",\"weightKg\":null,\"source\":\"wearable\",\"createdAt\":\"2026-12-21T12:52:38.647Z\""
+    },
+    {
+      "id": "320-font150-10-weight-series-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-10-weight-series-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-体重",
+      "ok": true,
+      "detail": "体重记录只做行为层记录，不提供热量、代餐、药物或减重方案；手动录入和设备同步分开显示。 缺失日期不补点、不写 0。测量日（YYYY-MM-DD）体重（kg，必填）来源手动录入设备同步保存体重最近 28 天12月21日72.4 kg手动录入12月20日暂无数据设备同步"
+    },
+    {
+      "id": "320-font150-11-plan-adjusted-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-11-plan-adjusted-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-12-restore-previous-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-12-restore-previous-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-恢复",
+      "ok": true,
+      "detail": "{\"revision\":3,\"locked\":[\"weight-l1\"]}"
+    },
+    {
+      "id": "320-font150-13-interruption-prompt-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-13-interruption-prompt-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-断签三选项",
+      "ok": true,
+      "detail": "计划可以先减一减最近是不是太忙？要不要把计划减到一件。只问这一件，不比较历史完成率，也不评价之前做得怎么样。暂停一周换个更小的任务这次先不做"
+    },
+    {
+      "id": "320-font150-14-interruption-acked-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-14-interruption-acked-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-断签不再询问",
+      "ok": true,
+      "detail": "断签卡仍在"
+    },
+    {
+      "id": "320-font150-15-pause-resume-prompt-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-15-pause-resume-prompt-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-恢复询问",
+      "ok": true,
+      "detail": "要不要恢复计划计划暂停到本周末，想继续的话可以随时恢复。只问这一次，确认后本周不再重复；恢复或继续暂停都由你决定。恢复计划再暂停一周"
+    },
+    {
+      "id": "320-font150-16-pause-resume-acked-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-16-pause-resume-acked-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-17-ended-readonly-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-17-ended-readonly-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-ended只读",
+      "ok": true,
+      "detail": "{\"status\":\"ended\"}"
+    },
+    {
+      "id": "320-font150-18-error-degraded-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-18-error-degraded-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-错误态",
+      "ok": true,
+      "detail": "← 首页 转人工 生活方式 示例数据，待审核 证据模式：操作与判定时刻固定为 2026-12-21 19:30 (+08:00)（只把时间参数传给真实接口，不改变规则与判定）。 非医疗建议，不构成诊断或治疗建议。 只做行为提示与打卡记录，不承诺改善指标；不做诊断，也不做跨用户比较。 这次没加载出来，可以稍后再试。 重试 返回首页 页面只读取生活方式接口；接口没返回的数据一律显示「暂无数据」，不补 "
+    },
+    {
+      "id": "320-font150-19-error-recovered-无横向溢出",
+      "ok": true,
+      "detail": "{\"width\":320,\"rootFontSize\":\"24px\",\"scrollWidth\":320,\"clientWidth\":320,\"overflow\":false,\"offenders\":[]}"
+    },
+    {
+      "id": "320-font150-19-error-recovered-触控≥44",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "320-font150-错误态恢复",
+      "ok": true,
+      "detail": "本周先做什么当前计划已结束主攻因素体重管理观察项体位（侧卧）为什么先做这一件按已确认的排序，本周先做体重管理这一件。其他因素其他因素这周先不动。下面只记录你自己的选择与记录情况，不读取设备数据。有 3 晚以上记录才可能成为主攻； 多个都够时"
+    },
+    {
+      "id": "320-font150-无空值",
+      "ok": true,
+      "detail": "做法 0 次 · 没做到 0 次 · 完成率 50% 中间指标 暂无数据 结果指标 暂无数据 可比性：暂无数据 · 执行周数：暂无数据 混杂因素未评估。 下一步：暂无数据 第 1 版 · 结论与样本提示来自服务端，页面不改写。 本期暂无数据的字段：中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、下一步、阶段复盘 我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:3103/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "url": "http://127.0.0.1:3103/favicon.ico",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "errors": [],
+  "generatedAt": "2026-12-21T12:52:54.085Z"
+}
