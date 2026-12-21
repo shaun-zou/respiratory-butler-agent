@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { Disclaimer } from '@/components/Disclaimer'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { disclaimerText } from '@/lib/guard/disclaimers'
 import {
-  FREQUENCY_LABEL,
   GOAL_LABEL,
   STYLE_LABEL,
   type ProfileBlockKey,
@@ -27,6 +27,7 @@ interface LoadState {
  * 四块配置，每块保留上一版与理由，可一键回滚。
  */
 export default function ProfileSettingsPage() {
+  const router = useRouter()
   const [data, setData] = useState<LoadState | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -72,12 +73,16 @@ export default function ProfileSettingsPage() {
 
   function begin(block: ProfileBlockKey) {
     if (!data) return
+    // 提醒策略的强度/免打扰在 FE-03 提醒设置页调整，避免同一份设置出现两处入口与两套提示
+    if (block === 'reminder') {
+      router.push('/settings/reminders')
+      return
+    }
     setEditing(block)
     setReason('')
     const c = data.config
     if (block === 'sleep') setDraft({ ...c.sleep })
     else if (block === 'goal') setDraft({ type: c.goal.type })
-    else if (block === 'reminder') setDraft({ ...c.reminder })
     else setDraft({ style: c.style })
   }
 
@@ -157,6 +162,14 @@ export default function ProfileSettingsPage() {
               {block.warning}
             </p>
           ) : null}
+          {block.key === 'reminder' ? (
+            <Link
+              href="/settings/reminders"
+              className="mt-2 inline-flex min-h-touch items-center rounded-control border border-line-strong px-3 text-meta text-ink-700 transition-colors duration-[120ms] active:bg-surface-2"
+            >
+              打开提醒设置
+            </Link>
+          ) : null}
 
           {editing === block.key ? (
             <div className="mt-3 space-y-2 rounded-card border border-line p-2">
@@ -198,45 +211,6 @@ export default function ProfileSettingsPage() {
                     </button>
                   ))}
                 </div>
-              ) : null}
-
-              {block.key === 'reminder' ? (
-                <>
-                  <div className="flex gap-2">
-                    <label className="flex-1 text-meta text-ink-600">
-                      免打扰开始
-                      <input
-                        type="time"
-                        value={String(draft.quietStart ?? '23:30')}
-                        onChange={(e) => setDraft({ ...draft, quietStart: e.target.value })}
-                        className="mt-1 block w-full rounded-control border border-line-strong px-2 py-1 text-sm"
-                      />
-                    </label>
-                    <label className="flex-1 text-meta text-ink-600">
-                      免打扰结束
-                      <input
-                        type="time"
-                        value={String(draft.quietEnd ?? '07:00')}
-                        onChange={(e) => setDraft({ ...draft, quietEnd: e.target.value })}
-                        className="mt-1 block w-full rounded-control border border-line-strong px-2 py-1 text-sm"
-                      />
-                    </label>
-                  </div>
-                  <div className="flex gap-1">
-                    {(Object.keys(FREQUENCY_LABEL) as Array<keyof typeof FREQUENCY_LABEL>).map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setDraft({ ...draft, frequency: key })}
-                        className={`min-h-touch flex-1 rounded-control border px-2 text-meta ${
-                          draft.frequency === key ? 'border-brand-700 text-ink-900' : 'border-line-strong text-ink-600'
-                        } transition-colors duration-[120ms] active:bg-surface-2`}
-                      >
-                        {FREQUENCY_LABEL[key]}
-                      </button>
-                    ))}
-                  </div>
-                </>
               ) : null}
 
               {block.key === 'style' ? (

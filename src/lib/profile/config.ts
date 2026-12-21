@@ -6,10 +6,15 @@
  * 本模块只做配置数据的整理与校验，不涉及任何临床阈值。
  */
 
+import { NIGHT_QUIET_WINDOW } from '@/lib/rules/reminder-policy'
+
 export type ProfileBlockKey = 'sleep' | 'goal' | 'reminder' | 'style'
 export type GoalType = 'steady' | 'recommended' | 'challenge'
 export type ReminderFrequency = 'low' | 'normal' | 'high'
 export type GuideStyle = 'brief' | 'explanatory' | 'companion'
+
+/** 夜间安全底线的展示文案（与 `night-window` 同源，不在界面写死第二份） */
+const NIGHT_LABEL = `${NIGHT_QUIET_WINDOW.start}–${NIGHT_QUIET_WINDOW.end}`
 
 export interface SleepProfile {
   start: string
@@ -36,7 +41,7 @@ export interface ProfileConfig {
 export const PROFILE_BLOCKS: readonly { key: ProfileBlockKey; label: string; hint: string }[] = [
   { key: 'sleep', label: '作息画像', hint: '按你的入睡与起床节奏安排提醒时点。' },
   { key: 'goal', label: '目标', hint: '三档可选，冲突时以医嘱为准。' },
-  { key: 'reminder', label: '提醒策略', hint: '免打扰时段内非安全类提醒静默。' },
+  { key: 'reminder', label: '提醒策略', hint: `强度与免打扰在「提醒设置」里调整；夜间 ${NIGHT_LABEL} 仍静默。` },
   { key: 'style', label: '引导风格', hint: '只影响文案长度与追问次数，不影响安全提示与声明。' },
 ]
 
@@ -255,7 +260,12 @@ function summaryOf(config: ProfileConfig, block: ProfileBlockKey): string {
   if (block === 'sleep') return `入睡 ${config.sleep.start} · 起床 ${config.sleep.end}`
   if (block === 'goal') return GOAL_LABEL[config.goal.type]
   if (block === 'reminder') {
-    return `免打扰 ${config.reminder.quietStart}–${config.reminder.quietEnd} · 频率${FREQUENCY_LABEL[config.reminder.frequency]}`
+    const { quietStart, quietEnd, frequency } = config.reminder
+    // 起止相同 = 关闭自定义时段（不是全天静默）；夜间底线仍在，避免展示成「免打扰 07:00–07:00」
+    if (quietStart === quietEnd) {
+      return `自定义免打扰已关闭 · 夜间 ${NIGHT_LABEL} 仍静默 · 频率${FREQUENCY_LABEL[frequency]}`
+    }
+    return `免打扰 ${quietStart}–${quietEnd} · 频率${FREQUENCY_LABEL[frequency]}`
   }
   return STYLE_LABEL[config.style]
 }
@@ -266,6 +276,7 @@ export function buildProfileView(config: ProfileConfig): ProfileBlockView[] {
     const previousSummary = last
       ? summaryOf(applyBlock(config, block.key, last.before), block.key)
       : null
+    const closed = config.reminder.quietStart === config.reminder.quietEnd
     const hours = quietHours(config.reminder)
     return {
       key: block.key,
@@ -273,10 +284,15 @@ export function buildProfileView(config: ProfileConfig): ProfileBlockView[] {
       hint: block.hint,
       summary: summaryOf(config, block.key),
       previousSummary: previousSummary === summaryOf(config, block.key) ? null : previousSummary,
+      // C-9：关闭自定义（零长度）不再提示「不足 5 小时」；不足 5 小时时说明夜间仍静默，避免两条提示打架
       warning:
-        block.key === 'reminder' && hours < 5
-          ? '免打扰不足 5 小时，安全类提醒可能打扰睡眠；设置仍按你的选择生效。'
-          : null,
+        block.key !== 'reminder'
+          ? null
+          : closed
+            ? `自定义免打扰已关闭；夜间 ${NIGHT_LABEL} 仍静默（安全底线不可关闭）。`
+            : hours < 5
+              ? `自定义时段不足 5 小时；夜间 ${NIGHT_LABEL} 仍静默，实际静默不会缩短。`
+              : null,
     }
   })
 }

@@ -51,7 +51,26 @@ describe('PG-12 · 方案与画像配置（FR-PREP-06~09；AC-08/AC-11）', () =
     expect(updated.ok).toBe(true)
     const reminder = buildProfileView(updated.config).find((b) => b.key === 'reminder')!
     expect(reminder.warning).toContain('不足 5 小时')
+    // C-9：不足 5 小时的自定义不会缩短夜间底线，提示必须说明这一点，不能再说「可能打扰睡眠」
+    expect(reminder.warning).toContain('23:30–07:00')
+    expect(reminder.warning).not.toContain('可能打扰睡眠')
     expect(quietHours(updated.config.reminder)).toBe(3)
+  })
+
+  it('关闭自定义（07:00–07:00）不再按「不足 5 小时」告警，且说明夜间仍静默（C-9）', () => {
+    const updated = applyUpdate(
+      DEFAULT_CONFIG,
+      'reminder',
+      { quietStart: '07:00', quietEnd: '07:00', frequency: 'normal' },
+      '先关掉自定义',
+    )
+    expect(updated.ok).toBe(true)
+    const reminder = buildProfileView(updated.config).find((b) => b.key === 'reminder')!
+    expect(reminder.summary).toContain('自定义免打扰已关闭')
+    expect(reminder.summary).toContain('23:30–07:00')
+    expect(reminder.warning).not.toContain('不足 5 小时')
+    expect(reminder.warning).toContain('23:30–07:00')
+    expect(reminder.warning).toContain('不可关闭')
   })
 
   it('非法取值与坏数据回退默认', () => {

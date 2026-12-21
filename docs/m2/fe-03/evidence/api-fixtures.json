@@ -1,0 +1,924 @@
+{
+  "kind": "FE-03 接口证据（真实接口，非 mock）",
+  "baseUrl": "http://127.0.0.1:3000",
+  "generatedAt": "2026-12-21T09:10:03.324Z",
+  "endpoint": "GET /api/reminders/quota（BE-08）、POST /api/reminders/quota（BE-08）、POST /api/profile（既有配置）",
+  "note": "仅读取与写入 profile 设置；阈值、判定与接口口径均未修改。夜间 LA-3 用例的 type 为证据专用，不影响既有提醒类型。",
+  "scenarios": [
+    {
+      "id": "custom-0100-0500",
+      "profile": {
+        "quietStart": "01:00",
+        "quietEnd": "05:00",
+        "frequency": "normal"
+      },
+      "expectation": "自定义只能加严：夜间 23:30–07:00 仍静默，05:00 仍在夜间，07:00 恢复",
+      "checks": [
+        {
+          "requestedAt": "2026-12-20T23:45:00+08:00",
+          "at": "2026-12-20T15:45:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "01:00",
+              "end": "05:00"
+            },
+            "quietEnabled": true,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "01:00",
+            "end": "05:00",
+            "enabled": true,
+            "source": "profile",
+            "active": true,
+            "nextResumeAt": "2026-12-20T23:00:00.000Z",
+            "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（07:00 起恢复触达）。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        },
+        {
+          "requestedAt": "2026-12-21T02:00:00+08:00",
+          "at": "2026-12-20T18:00:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "01:00",
+              "end": "05:00"
+            },
+            "quietEnabled": true,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "01:00",
+            "end": "05:00",
+            "enabled": true,
+            "source": "profile",
+            "active": true,
+            "nextResumeAt": "2026-12-20T23:00:00.000Z",
+            "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（07:00 起恢复触达）。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        },
+        {
+          "requestedAt": "2026-12-21T05:00:00+08:00",
+          "at": "2026-12-20T21:00:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "01:00",
+              "end": "05:00"
+            },
+            "quietEnabled": true,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "01:00",
+            "end": "05:00",
+            "enabled": true,
+            "source": "profile",
+            "active": true,
+            "nextResumeAt": "2026-12-20T23:00:00.000Z",
+            "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（07:00 起恢复触达）。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        },
+        {
+          "requestedAt": "2026-12-21T07:00:00+08:00",
+          "at": "2026-12-20T23:00:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "01:00",
+              "end": "05:00"
+            },
+            "quietEnabled": true,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "01:00",
+            "end": "05:00",
+            "enabled": true,
+            "source": "profile",
+            "active": false,
+            "nextResumeAt": null,
+            "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前可正常触达。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "custom-off-0700-0700",
+      "profile": {
+        "quietStart": "07:00",
+        "quietEnd": "07:00",
+        "frequency": "normal"
+      },
+      "expectation": "零长度 = 关闭自定义时段；夜间 23:30–07:00 仍静默，日间立即恢复",
+      "checks": [
+        {
+          "requestedAt": "2026-12-21T02:30:00+08:00",
+          "at": "2026-12-20T18:30:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "07:00",
+              "end": "07:00"
+            },
+            "quietEnabled": false,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "07:00",
+            "end": "07:00",
+            "enabled": false,
+            "source": "profile",
+            "active": true,
+            "nextResumeAt": "2026-12-20T23:00:00.000Z",
+            "label": "自定义免打扰未设置；夜间 23:30–07:00 仍只记录不触达（安全底线），安全类每日最多穿透 1 次。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        },
+        {
+          "requestedAt": "2026-12-21T13:30:00+08:00",
+          "at": "2026-12-21T05:30:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "07:00",
+              "end": "07:00"
+            },
+            "quietEnabled": false,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "07:00",
+            "end": "07:00",
+            "enabled": false,
+            "source": "profile",
+            "active": false,
+            "nextResumeAt": null,
+            "label": "自定义免打扰未设置；夜间 23:30–07:00 仍只记录不触达（安全底线）。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "custom-day-1300-1400",
+      "profile": {
+        "quietStart": "13:00",
+        "quietEnd": "14:00",
+        "frequency": "normal"
+      },
+      "expectation": "日间自定义只在 13:00–14:00 加严，14:00 立即恢复",
+      "checks": [
+        {
+          "requestedAt": "2026-12-21T13:30:00+08:00",
+          "at": "2026-12-21T05:30:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "13:00",
+              "end": "14:00"
+            },
+            "quietEnabled": true,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "13:00",
+            "end": "14:00",
+            "enabled": true,
+            "source": "profile",
+            "active": true,
+            "nextResumeAt": "2026-12-21T06:00:00.000Z",
+            "label": "免打扰时段 13:00–14:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（14:00 起恢复触达）。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        },
+        {
+          "requestedAt": "2026-12-21T14:00:00+08:00",
+          "at": "2026-12-21T06:00:00.000Z",
+          "policy": {
+            "intensity": "normal",
+            "dailyCap": 2,
+            "quietWindow": {
+              "start": "13:00",
+              "end": "14:00"
+            },
+            "quietEnabled": true,
+            "quietSource": "profile",
+            "nightWindow": {
+              "start": "23:30",
+              "end": "07:00"
+            }
+          },
+          "quiet": {
+            "start": "13:00",
+            "end": "14:00",
+            "enabled": true,
+            "source": "profile",
+            "active": false,
+            "nextResumeAt": null,
+            "label": "免打扰时段 13:00–14:00；夜间 23:30–07:00 恒静默：当前可正常触达。"
+          },
+          "counts": {
+            "deliveredToday": 0,
+            "urgentToday": 0,
+            "sameTypeToday": null
+          },
+          "remaining": 2,
+          "urgentRemaining": 1,
+          "push": {
+            "available": false,
+            "transport": "not_configured",
+            "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "night-la3-record-only",
+      "request": {
+        "level": "LA-3",
+        "type": "fe03_evidence_night",
+        "nightDate": "2026-12-21",
+        "at": "2026-12-21T23:45:00+08:00",
+        "quality": "A"
+      },
+      "expectation": "夜间 23:45 的 LA-3 只落库（recorded / silent / 渠道为空），当日非安全类剩余仍为 2",
+      "response": {
+        "deliver": false,
+        "recordOnly": true,
+        "suppressReason": "silent",
+        "channels": [],
+        "window": "quiet",
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": 0
+        },
+        "remaining": 2,
+        "record": {
+          "action": "duplicate",
+          "recorded": false,
+          "duplicate": true,
+          "id": 1,
+          "decision": "recorded"
+        },
+        "quiet": {
+          "start": "23:30",
+          "end": "07:00",
+          "source": "profile",
+          "enabled": true,
+          "night": {
+            "start": "23:30",
+            "end": "07:00"
+          },
+          "active": true,
+          "nextResumeAt": "2026-12-21T23:00:00.000Z",
+          "label": "免打扰时段 23:30–07:00：非安全类只记录不触达；安全类每日最多穿透 1 次。"
+        },
+        "copy": "本条按频控口径未触达，也未落库；配额恢复或冷却结束后可按规则再次判定。",
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      },
+      "after": {
+        "at": "2026-12-21T15:45:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "23:30",
+          "end": "07:00",
+          "enabled": true,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-21T23:00:00.000Z",
+          "label": "免打扰时段 23:30–07:00：非安全类只记录不触达；安全类每日最多穿透 1 次。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": 0
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    }
+  ],
+  "finalState": {
+    "at": "2026-12-21T04:00:00.000Z",
+    "policy": {
+      "intensity": "normal",
+      "dailyCap": 2,
+      "quietWindow": {
+        "start": "23:30",
+        "end": "07:00"
+      },
+      "quietEnabled": true,
+      "quietSource": "profile",
+      "nightWindow": {
+        "start": "23:30",
+        "end": "07:00"
+      }
+    },
+    "quiet": {
+      "start": "23:30",
+      "end": "07:00",
+      "enabled": true,
+      "source": "profile",
+      "active": false,
+      "nextResumeAt": null,
+      "label": "免打扰时段 23:30–07:00：当前可正常触达。"
+    },
+    "counts": {
+      "deliveredToday": 0,
+      "urgentToday": 0,
+      "sameTypeToday": null
+    },
+    "remaining": 2,
+    "urgentRemaining": 1,
+    "push": {
+      "available": false,
+      "transport": "not_configured",
+      "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+    }
+  },
+  "assertions": [
+    {
+      "id": "自定义子集-23:45 夜间仍静默",
+      "ok": true,
+      "detail": {
+        "requestedAt": "2026-12-20T23:45:00+08:00",
+        "at": "2026-12-20T15:45:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "01:00",
+            "end": "05:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "01:00",
+          "end": "05:00",
+          "enabled": true,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-20T23:00:00.000Z",
+          "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（07:00 起恢复触达）。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "自定义子集-02:00 静默",
+      "ok": true,
+      "detail": {
+        "requestedAt": "2026-12-21T02:00:00+08:00",
+        "at": "2026-12-20T18:00:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "01:00",
+            "end": "05:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "01:00",
+          "end": "05:00",
+          "enabled": true,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-20T23:00:00.000Z",
+          "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（07:00 起恢复触达）。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "自定义子集-05:00 仍静默（夜间底线）",
+      "ok": true,
+      "detail": {
+        "requestedAt": "2026-12-21T05:00:00+08:00",
+        "at": "2026-12-20T21:00:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "01:00",
+            "end": "05:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "01:00",
+          "end": "05:00",
+          "enabled": true,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-20T23:00:00.000Z",
+          "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（07:00 起恢复触达）。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "自定义子集-07:00 恢复",
+      "ok": true,
+      "detail": {
+        "requestedAt": "2026-12-21T07:00:00+08:00",
+        "at": "2026-12-20T23:00:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "01:00",
+            "end": "05:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "01:00",
+          "end": "05:00",
+          "enabled": true,
+          "source": "profile",
+          "active": false,
+          "nextResumeAt": null,
+          "label": "免打扰时段 01:00–05:00；夜间 23:30–07:00 恒静默：当前可正常触达。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "关闭自定义-02:30 仍静默",
+      "ok": true,
+      "detail": {
+        "at": "2026-12-20T18:30:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "07:00",
+            "end": "07:00"
+          },
+          "quietEnabled": false,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "07:00",
+          "end": "07:00",
+          "enabled": false,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-20T23:00:00.000Z",
+          "label": "自定义免打扰未设置；夜间 23:30–07:00 仍只记录不触达（安全底线），安全类每日最多穿透 1 次。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "关闭自定义-13:30 恢复触达",
+      "ok": true,
+      "detail": {
+        "at": "2026-12-21T05:30:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "07:00",
+            "end": "07:00"
+          },
+          "quietEnabled": false,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "07:00",
+          "end": "07:00",
+          "enabled": false,
+          "source": "profile",
+          "active": false,
+          "nextResumeAt": null,
+          "label": "自定义免打扰未设置；夜间 23:30–07:00 仍只记录不触达（安全底线）。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "日间自定义-13:30 静默",
+      "ok": true,
+      "detail": {
+        "at": "2026-12-21T05:30:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "13:00",
+            "end": "14:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "13:00",
+          "end": "14:00",
+          "enabled": true,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-21T06:00:00.000Z",
+          "label": "免打扰时段 13:00–14:00；夜间 23:30–07:00 恒静默：当前只记录不触达；安全类每日最多穿透 1 次（14:00 起恢复触达）。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "日间自定义-14:00 恢复",
+      "ok": true,
+      "detail": {
+        "at": "2026-12-21T06:00:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "13:00",
+            "end": "14:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "13:00",
+          "end": "14:00",
+          "enabled": true,
+          "source": "profile",
+          "active": false,
+          "nextResumeAt": null,
+          "label": "免打扰时段 13:00–14:00；夜间 23:30–07:00 恒静默：当前可正常触达。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "夜间 LA-3 只落库",
+      "ok": true,
+      "detail": {
+        "deliver": false,
+        "recordOnly": true,
+        "suppressReason": "silent",
+        "channels": [],
+        "record": {
+          "action": "duplicate",
+          "recorded": false,
+          "duplicate": true,
+          "id": 1,
+          "decision": "recorded"
+        }
+      }
+    },
+    {
+      "id": "夜间 LA-3 不占日预算",
+      "ok": true,
+      "detail": {
+        "at": "2026-12-21T15:45:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "23:30",
+          "end": "07:00",
+          "enabled": true,
+          "source": "profile",
+          "active": true,
+          "nextResumeAt": "2026-12-21T23:00:00.000Z",
+          "label": "免打扰时段 23:30–07:00：非安全类只记录不触达；安全类每日最多穿透 1 次。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": 0
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    },
+    {
+      "id": "收尾恢复默认",
+      "ok": true,
+      "detail": {
+        "at": "2026-12-21T04:00:00.000Z",
+        "policy": {
+          "intensity": "normal",
+          "dailyCap": 2,
+          "quietWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          },
+          "quietEnabled": true,
+          "quietSource": "profile",
+          "nightWindow": {
+            "start": "23:30",
+            "end": "07:00"
+          }
+        },
+        "quiet": {
+          "start": "23:30",
+          "end": "07:00",
+          "enabled": true,
+          "source": "profile",
+          "active": false,
+          "nextResumeAt": null,
+          "label": "免打扰时段 23:30–07:00：当前可正常触达。"
+        },
+        "counts": {
+          "deliveredToday": 0,
+          "urgentToday": 0,
+          "sameTypeToday": null
+        },
+        "remaining": 2,
+        "urgentRemaining": 1,
+        "push": {
+          "available": false,
+          "transport": "not_configured",
+          "note": "本机未接入真实推送通道：channels 只表示规则允许的触达形态，push 一律标 not_configured，不表示已推送。"
+        }
+      }
+    }
+  ],
+  "passed": true
+}
