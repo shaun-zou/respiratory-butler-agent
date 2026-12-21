@@ -1149,14 +1149,14 @@ async function main(): Promise<void> {
 
         const tip = await dispatchLifestyleTip(db, {
           userId,
-          at: new Date(2026, 2, 12, 10, 0),
+          at: new Date(2026, 2, 12, 22, 0),
           taskId: carried!.id,
         })
         assert(tip.delivered === true, `首次提示应触达，实际 ${tip.suppressReason}`)
         assert(tip.quota?.counts.deliveredToday === 1, '提示应计入全局日预算')
         const second = await dispatchLifestyleTip(db, {
           userId,
-          at: new Date(2026, 2, 12, 18, 0),
+          at: new Date(2026, 2, 12, 22, 30),
           taskId: carried!.id,
         })
         assert(second.suppressReason === 'lifestyle_daily_cap', '同日第二次提示应被每日上限拦截')

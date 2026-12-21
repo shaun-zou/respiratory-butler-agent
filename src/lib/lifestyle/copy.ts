@@ -78,6 +78,9 @@ export function buildCheckinFeedback(
     return '已记录。这次没有可对比的设备数据，下次有数据时再看变化。'
   }
   if (status === 'done') {
+    if (evidenceStatus === 'mismatch') {
+      return '已记录今天的完成情况。设备数据和打卡不一致，这次以设备数据为准。'
+    }
     return evidenceStatus === 'consistent'
       ? '已记录今天的完成情况，设备数据与打卡一致。'
       : '已记录今天的完成情况。'

@@ -248,6 +248,44 @@ describe('BE-07 计划路由（FR-LIFE-02/12）', () => {
     expect(frozenTask.status).toBe(409)
   })
 
+  it('completed→active、ended→active 走非法迁移 400，不落到 500', async () => {
+    await seedFactors()
+    await generatePlan()
+    const completed = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'completed',
+      reason: '本周完成',
+    })
+    expect(completed.status).toBe(200)
+    const completedToActive = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'active',
+    })
+    expect(completedToActive.status).toBe(400)
+    expect(completedToActive.body.error).toBe('invalid_input')
+
+    const ended = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'ended',
+      reason: '用户结束',
+    })
+    expect(ended.status).toBe(200)
+    const endedToActive = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'active',
+    })
+    expect(endedToActive.status).toBe(400)
+    expect(endedToActive.body.error).toBe('invalid_input')
+  })
+
   it('计划不存在 404；超过 3 个微任务 400', async () => {
     const missing = await get(
       plansGet,
@@ -326,7 +364,7 @@ describe('BE-07 提示路由（FR-LIFE-05）', () => {
     const first = await post(tipsPost, {
       userId: SEED_USER_ID,
       taskId: task.id,
-      at: iso(12, 10),
+      at: iso(12, 21),
     })
     expect(first.status).toBe(200)
     expect(first.body.delivered).toBe(true)
@@ -337,7 +375,7 @@ describe('BE-07 提示路由（FR-LIFE-05）', () => {
     const second = await post(tipsPost, {
       userId: SEED_USER_ID,
       taskId: task.id,
-      at: iso(12, 18),
+      at: iso(12, 22),
     })
     expect(second.status).toBe(200)
     expect(second.body.delivered).toBe(false)

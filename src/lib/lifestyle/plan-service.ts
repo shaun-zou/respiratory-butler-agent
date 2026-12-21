@@ -34,12 +34,14 @@ import {
   type LifestyleTaskRow,
 } from '@/lib/lifestyle/plans'
 import { loadFactorSelection } from '@/lib/lifestyle/factor-service'
+import { listLifestyleFactors } from '@/lib/lifestyle/factors'
 import { pickLibraryTask, toTaskInput } from '@/lib/lifestyle/library'
 import { localDateKey, mondayOf } from '@/lib/lifestyle/calendar'
 import {
   NO_PRIMARY_NOTE,
   PARKED_NOTE,
   defaultSelectionReason,
+  factorLabel,
 } from '@/lib/lifestyle/copy'
 import {
   invalidInput,
@@ -272,6 +274,53 @@ export function computeCompletion(
   }
 }
 
+/**
+ * 按指定起止日计算完成率（归因执行段用），不读取当前时刻。
+ * 起止日均含；分母为「有效任务 × 期间天数」。
+ */
+export function computeCompletionForPeriod(
+  bundle: Pick<LifestylePlanBundle, 'plan' | 'currentTasks' | 'checkins'>,
+  periodStart: string,
+  periodEnd: string,
+): PlanCompletion {
+  const tasks = bundle.currentTasks.filter((task) => task.status !== 'retired')
+  const taskIds = new Set(tasks.map((task) => task.id))
+  const relevant = bundle.checkins.filter(
+    (checkin) =>
+      taskIds.has(checkin.taskId) &&
+      checkin.checkinDate >= periodStart &&
+      checkin.checkinDate <= periodEnd,
+  )
+  const doneCount = relevant.filter((row) => row.status === 'done').length
+  const alternativeCount = relevant.filter((row) => row.status === 'alternative').length
+  const notDoneCount = relevant.filter((row) => row.status === 'not_done').length
+
+  const days =
+    Math.round(
+      (new Date(`${periodEnd}T12:00:00`).getTime() - new Date(`${periodStart}T12:00:00`).getTime()) /
+        86400000,
+    ) + 1
+  const elapsedDays = days > 0 ? days : null
+  const taskCount = tasks.length
+  const expectedTaskDays =
+    taskCount === 0 || elapsedDays === null ? null : taskCount * elapsedDays
+  const completionRate =
+    expectedTaskDays === null || expectedTaskDays === 0
+      ? null
+      : Math.round(((doneCount + alternativeCount) / expectedTaskDays) * 1000) / 1000
+
+  return {
+    taskCount,
+    expectedTaskDays,
+    checkedCount: relevant.length,
+    doneCount,
+    alternativeCount,
+    notDoneCount,
+    completionRate,
+    elapsedDays,
+  }
+}
+
 function planCopy(status: LifestylePlanStatus): string {
   if (status === 'paused') return '计划已暂停，先保留记录，不生成新的微任务。'
   if (status === 'completed') return '本周计划已完成，内容保留，可随时回看打卡。'
@@ -359,6 +408,26 @@ function mergeLockedTasks(
 }
 
 /**
+ * 显式主攻必须尊重用户拒绝：role=excluded 且未过 excludedUntil 时拒绝。
+ * 未评估过的因素允许显式指定（调用方可能是人工确认），不在此扩权。
+ */
+async function assertPrimaryNotExcluded(
+  db: Db,
+  userId: string,
+  primary: LifestyleFactorCode | null,
+  at: Date,
+): Promise<void> {
+  if (!primary) return
+  const rows = await listLifestyleFactors(db, userId)
+  const row = rows.find((item) => item.factor === primary)
+  if (!row || row.role !== 'excluded') return
+  const today = localDateKey(at)
+  if (row.excludedUntil === null || row.excludedUntil >= today) {
+    throw invalidInput(`${factorLabel(primary)}已被用户拒绝，本季度不能指定为主攻因素`)
+  }
+}
+
+/**
  * 生成周计划（FR-LIFE-02）。
  *
  * 默认从因素选择读取主攻/观察项；首次生成能力级默认 1（门槛从低到高），
@@ -381,6 +450,7 @@ export async function generateLifestylePlan(
   const primary =
     input.primaryFactor !== undefined ? input.primaryFactor : selection.primaryFactor
   assertFactor(primary)
+  await assertPrimaryNotExcluded(db, input.userId, primary, at)
   const observations = normalizeObservations(
     primary,
     input.observationFactors !== undefined
@@ -523,12 +593,41 @@ export async function adjustLifestylePlan(
     weekStart: input.weekStart,
   })
   if (!bundle) throw planNotFound()
-  if (bundle.plan.status === 'ended') throw planEndedFrozen()
+  if (bundle.plan.status === 'ended') {
+    const nextStatus = input.status
+    const statusOnly =
+      nextStatus !== undefined &&
+      input.tasks === undefined &&
+      input.primaryFactor === undefined &&
+      input.observationFactors === undefined &&
+      input.abilityLevel === undefined &&
+      input.adjustmentReason === undefined
+    if (statusOnly && nextStatus !== undefined) {
+      const statusResult = await setPlanStatusService(db, {
+        userId: input.userId,
+        weekStart: input.weekStart,
+        status: nextStatus,
+        reason: input.statusReason,
+      })
+      return {
+        action: statusResult.action,
+        plan: statusResult.plan,
+        tasks: bundle.currentTasks,
+        currentTasks: bundle.currentTasks,
+        carriedLockedTaskKeys: bundle.currentTasks
+          .filter((task) => task.locked && task.status !== 'retired')
+          .map((task) => task.taskKey),
+        copy: planCopy(statusResult.plan.status),
+      }
+    }
+    throw planEndedFrozen()
+  }
 
   const current = bundle.plan
   const nextPrimary =
     input.primaryFactor !== undefined ? input.primaryFactor : current.primaryFactor
   assertFactor(nextPrimary)
+  await assertPrimaryNotExcluded(db, input.userId, nextPrimary, new Date())
   const nextObservations = normalizeObservations(
     nextPrimary,
     input.observationFactors !== undefined
@@ -583,7 +682,7 @@ export async function adjustLifestylePlan(
     )
 
   if (!contentChanged && input.status !== undefined) {
-    const statusResult = await setLifestylePlanStatus(db, {
+    const statusResult = await setPlanStatusService(db, {
       userId: input.userId,
       weekStart: input.weekStart,
       status: input.status,
@@ -630,6 +729,14 @@ export async function adjustLifestylePlan(
   }
 }
 
+/** 计划状态迁移失败：非法迁移按 400；ended 冻结按 409，避免落到 500 */
+function translatePlanStatusError(error: unknown): never {
+  const message = error instanceof Error ? error.message : String(error)
+  if (message.includes('非法状态迁移')) throw invalidInput(message)
+  if (message.includes('已结束的计划已冻结')) throw planEndedFrozen()
+  throw error
+}
+
 /** 只改计划状态（暂停/恢复/完成/结束）；ended 任何变更都拒绝 */
 export async function setPlanStatusService(
   db: Db,
@@ -644,11 +751,18 @@ export async function setPlanStatusService(
   const plan = await getLifestylePlan(db, input.userId, input.weekStart)
   if (!plan) throw planNotFound()
   if (plan.status === 'ended') {
-    const same = input.status === 'ended' && (input.reason === undefined || input.reason === plan.statusReason)
+    if (input.status !== 'ended') {
+      throw invalidInput(`非法状态迁移：ended → ${input.status}（ended 为终态）`)
+    }
+    const same = input.reason === undefined || input.reason === plan.statusReason
     if (!same) throw planEndedFrozen()
   }
-  const result = await setLifestylePlanStatus(db, input)
-  return { action: result.action, plan: result.plan, copy: planCopy(result.plan.status) }
+  try {
+    const result = await setLifestylePlanStatus(db, input)
+    return { action: result.action, plan: result.plan, copy: planCopy(result.plan.status) }
+  } catch (error) {
+    translatePlanStatusError(error)
+  }
 }
 
 /**

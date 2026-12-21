@@ -194,6 +194,91 @@ describe('BE-07 归因读取（FR-LIFE-13）', () => {
     expect(saved.attribution.notCausal).toBe(true)
   })
 
+  it('样本晚数门槛：1/2 晚禁止 observed/not_observed（400），3 晚允许', async () => {
+    const userId = 'u-be07-a-sample-boundary'
+    for (const sampleNights of [1, 2]) {
+      await expect(
+        saveLifestyleAttributionView(db, {
+          userId,
+          factor: 'position',
+          ...PERIOD,
+          sampleNights,
+          conclusion: 'observed',
+        }),
+      ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+      await expect(
+        saveLifestyleAttributionView(db, {
+          userId,
+          factor: 'position',
+          ...PERIOD,
+          sampleNights,
+          conclusion: 'not_observed',
+        }),
+      ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+    }
+    const saved = await saveLifestyleAttributionView(db, {
+      userId,
+      factor: 'position',
+      ...PERIOD,
+      sampleNights: 3,
+      conclusion: 'observed',
+    })
+    expect(saved.attribution.sampleNights).toBe(3)
+    expect(saved.attribution.conclusion).toBe('observed')
+    expect(saved.attribution.conclusionLabel).toBe('观察到变化')
+  })
+
+  it('执行段按 periodStart/periodEnd 计算，不读取当前时刻', async () => {
+    const userId = 'u-be07-a-execution-period'
+    await selectLifestyleFactors(db, {
+      userId,
+      factors: [
+        { factor: 'position', signal: 'present', evidenceNights: 7, actionable: true, rank: 1 },
+      ],
+    })
+    const plan = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 2, 2, 10, 0, 0),
+      weekStart: '2026-03-02',
+      primaryFactor: 'position',
+      observationFactors: [],
+      abilityLevel: 1,
+    })
+    const task = plan.tasks[0]!
+    await checkinLifestyleTask(db, {
+      userId,
+      taskId: task.id,
+      at: new Date(2026, 2, 2, 22, 0, 0),
+      checkinDate: '2026-03-02',
+      status: 'done',
+    })
+    await checkinLifestyleTask(db, {
+      userId,
+      taskId: task.id,
+      at: new Date(2026, 2, 3, 22, 0, 0),
+      checkinDate: '2026-03-03',
+      status: 'not_done',
+    })
+    const saved = await saveLifestyleAttributionView(db, {
+      userId,
+      factor: 'position',
+      weekStart: '2026-03-02',
+      periodStart: '2026-03-02',
+      periodEnd: '2026-03-03',
+      computeExecutionFromCheckins: true,
+      sampleNights: 2,
+      conclusion: 'insufficient_sample',
+    })
+    expect(saved.attribution.execution).toMatchObject({
+      taskCount: 1,
+      expectedTaskDays: 2,
+      checkedCount: 2,
+      doneCount: 1,
+      notDoneCount: 1,
+      completionRate: 0.5,
+    })
+  })
+
   it('计算执行段时计划不存在：返回 plan_not_found，不补 0', async () => {
     await expect(
       saveLifestyleAttributionView(db, {

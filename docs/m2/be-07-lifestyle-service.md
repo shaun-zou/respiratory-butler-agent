@@ -35,7 +35,7 @@
 约定：
 
 - 用户缺省为 `SEED_USER_ID`，与既有 M1/M2 演示口径一致。
-- 错误码：校验 400 `invalid_input`；计划/任务不存在 404；超出 3 个微任务 400 `task_limit_exceeded`；已结束冻结 409 `plan_ended_frozen`；锁定任务无法带入 409 `locked_task_dropped`（当前实现为自动带入，超限时以 `task_limit_exceeded` 拒绝改版）。
+- 错误码：校验失败与非法状态迁移 400 `invalid_input`；计划/任务不存在 404；超出 3 个微任务 400 `task_limit_exceeded`；已结束计划的**内容/任务/新打卡**冻结 409 `plan_ended_frozen`。`completed → active`、`ended → active` 等非法状态迁移统一 400，不允许落到 500。
 - `at` 为 ISO 时间，缺省 `resolveNow()`；`weekStart` 为本地日 `YYYY-MM-DD`，生成时归一到周一。
 
 ## 3. 关键契约
@@ -50,6 +50,7 @@
 4. 多候选但没有 `rank`：**不计算权重**，主攻为 `null`，返回 `rankNote` 说明待确认（DATA-03 §9 A-9、D-10）。
 5. 有效晚数 <3、单晚孤例、设备不支持：不进入主攻；可进入观察（最多 2 个）。
 6. 无主攻：`selectionReason=null`；只有确实存在 <3 晚时 `parkedNote` 才说「有效数据不足 3 晚」，否则说「排序权重待确认」。
+7. 显式 `primaryFactor`（`generate` / `adjust`）必须尊重用户拒绝：落库 `role=excluded` 且 `excludedUntil` 未过期时返回 400，不因调用方显式指定而绕过。
 
 ### 3.2 计划 ≤3 与 locked 跨版本（FR-LIFE-02/12）
 
@@ -67,7 +68,7 @@
 - BE-07 决策：**任务级变更同样冻结**。依据 DATA-03 §4.1「`ended` 同时冻结内容：任何内容/状态/原因变更都拒绝」——任务状态、`locked`、以及已结束计划的新打卡都视为已关闭计划的内容/记录变更。
 - 表现：
   - `adjust` 内容修改 → 409；
-  - `status` 从 `ended` 恢复 → 409；
+  - `status` 从 `ended` 恢复为 `active` / `paused` / `completed` → 400 `invalid_input`（非法状态迁移，ended 为终态）；
   - `PATCH /tasks` 改状态或锁定 → 409；
   - `POST /checkins` 新打卡 → 409。
 - 历史打卡与历史任务保留只读回看，不删除、不重写。
@@ -83,6 +84,9 @@
 - 提示类型按本地日派生（`lifestyle_tip:YYYY-MM-DD`）：避免 RE-03 同类 48h 冷却把「每日可提示一次」变成「每两天才提示」；档位、静默、去重、日预算仍全部复用 RE-03。
 - 夜间 23:30–07:00（含用户自定义加严窗口）：直接返回 `quiet_hours`，**不落库、不占配额**。
 - 全局额度用尽：返回 `budget`，不产生 delivered 记录；已触达记录中 `push=not_configured`，不声称已推送。
+- `nightDate` 不参与上限判定：服务端按 `at` 派生本地日，响应 `localDate` 为实际值；调用方传任意 `nightDate` 都绕不开每日 ≤1。
+- 显式 `taskId` 同样校验：任务必须 active、当前时间在任务锚点内、且当天未打卡；否则返回 `no_task` / `no_due_task` / `already_checked_in`，不能绕过 FR-LIFE-05。
+- 夜间免打扰优先于任务选择：夜间直接 `quiet_hours`，不因锚点不匹配改返回 `no_due_task`。
 - 复制类提示文案不承诺疗效，不出现诊断/因果词。
 
 ### 3.5 三态打卡与断签（FR-LIFE-04/06）
@@ -90,15 +94,17 @@
 - 三态：`done` / `not_done` / `alternative`；不评分、不排名。
 - 同任务同日同状态幂等 `unchanged`；改状态视为当天更正，保留首次 `created_at`，更新 `updated_at`。
 - 反馈最多 2 句：
+  - `done + mismatch`：温和指出「设备数据和打卡不一致，这次以设备数据为准」，不指责；
   - 有设备数据且一致/不一致才提「设备数据」；
   - 无设备数据只回「已记录」，并说明下次有数据再看变化；
   - 没做到不说教，给更小版本。
+- `retired` 任务拒绝打卡：返回 400 `invalid_input`，不写新记录。
 - 断签：
+  - 只对 `active` 计划出询问；`completed` / `ended` 不出，`paused` 每次 GET 返回 `copy=null`，不重复暂停文案；
   - 以最近打卡日（无打卡则计划开始日）计算天数；≥3 天触发低压询问，≥7 天标记模块闲置；
   - 文案固定「最近是不是太忙？要不要把计划减到一件。」；
   - 三个平级选项：暂停一周 / 换个更小的任务 / 这次先不做；
-  - 不展示历史完成率对比，不使用「连续中断 / 失败 / 又没做」等负向词；
-  - 计划暂停后不再催办，只保留期末一次恢复询问口径。
+  - 不展示历史完成率对比，不使用「连续中断 / 失败 / 又没做」等负向词。
 
 ### 3.6 归因（FR-LIFE-13/14）
 
@@ -106,8 +112,9 @@
 - 结论只允许：观察到变化 / 未观察到变化 / 本期无法单独归因 / 样本不足只展示趋势。
 - 缺失一律 `null`：执行段、中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、结论、下一步、复盘均可为 `null`，并回显 `missingFields`。
 - 样本 <3 晚只标注「只展示趋势」，不判断效果。
+- **服务层强制**：`sampleNights < 3` 时禁止写 `observed` / `not_observed`，只允许 `insufficient_sample` / `cannot_attribute`；违反返回 400，读取历史脏数据时也归一为 `insufficient_sample`，不允许「观察到变化」与「样本不足」并存。
 - 混杂因素 `null` 表示未评估，`[]` 表示已评估但没有记录到；两者不混用。
-- 执行段可按打卡计算（真实计数）；无计划时返回 404，不补 0。
+- 执行段按 `periodStart/periodEnd` 计算完成率，不读取当前时刻；无计划时返回 404，不补 0。
 
 ## 4. 文件
 
@@ -141,17 +148,17 @@
 | FR-LIFE-01 可干预因素与主攻 | `factor-service.ts`；`POST/GET /api/lifestyle/factors` | `be-07-factors.test.ts`：医嘱优先、不足 3 晚只观察、无 rank 不计算、拒绝留痕、旧观察降级、10 并发 |
 | FR-LIFE-02 周计划 | `plan-service.ts`；`POST /plans action=generate` | `be-07-plans.test.ts`：周一归一、3 任务、幂等、仅观察计划、10 并发 |
 | FR-LIFE-03 微任务库/状态 | `library.ts`；`tasks` 路由 | `be-07-factors.test.ts`：6×3 库；`be-07-plans.test.ts`：active↔paused、retired 终态 |
-| FR-LIFE-04 三态打卡 | `checkin-service.ts`；`POST /checkins` | `be-07-checkins.test.ts`：三态、≤2 句、无设备数据、更正、10 并发、ended 冻结 |
+| FR-LIFE-04 三态打卡 | **部分**：`checkin-service.ts` 服务层完成；页面三态交互与设备数据接入由 FE-07 承接 | `be-07-checkins.test.ts`：三态、≤2 句、无设备数据、done+mismatch、retired 拒绝、更正、10 并发、ended 冻结 |
 | FR-LIFE-05 提示时机/打扰 | `tip-service.ts`；`POST /tips` | `be-07-tips.test.ts`：每日 ≤1、全局配额、budget、夜间静默、次日可提示、10 并发 |
 | FR-LIFE-06 断签挫败保护 | `checkin-service.ts`；`GET /checkins` | `be-07-checkins.test.ts`：≥3 天低压询问、3 平级选项、不展示完成率、暂停不催办 |
-| FR-LIFE-07 饮酒/镇静 | 库 `alcohol_sedative-*`、边界文案 | `be-07-factors.test.ts`：3 级；`be-07-plans.test.ts`：主攻可生成 |
+| FR-LIFE-07 饮酒/镇静 | **部分**：服务层库/边界文案；页面与个体化话术由 FE-07 承接 | `be-07-factors.test.ts`：3 级；`be-07-plans.test.ts`：主攻可生成 |
 | FR-LIFE-08 体位 | 库 `position-*`、靠背垫物品类型 | 同上；计划主链路默认使用体位 |
 | FR-LIFE-09 体重 | 库 `weight-*`、观察项生成 | 同上；体重序列仍由 DATA-03 `recordWeight` 提供，BE-07 不重复 |
-| FR-LIFE-10 鼻塞/过敏 | 库 `congestion_allergy-*`、环境护理边界 | 同上 |
+| FR-LIFE-10 鼻塞/过敏 | **部分**：服务层库/环境护理边界；页面与量表由 FE-07 承接 | 同上 |
 | FR-LIFE-11 作息/运动 | 库 `sleep_regularity-*`、`exercise_timing-*` | 同上，六类因素逐一生成 |
-| FR-LIFE-12 动态调整 | `plan-service.ts`：<30% 降级、30–80% 维持、连续两周 ≥80% 升级；locked 带入 | `be-07-plans.test.ts`：降级、升级、locked 带入、超限拒绝、ended 冻结 |
+| FR-LIFE-12 动态调整 | **部分**：服务层完成 <30% 降级、30–80% 维持、连续两周 ≥80% 升级与 locked 带入；调整交互与解释由 FE-07 承接 | `be-07-plans.test.ts`：降级、升级、locked 带入、超限拒绝、ended 冻结、状态迁移 400 |
 | FR-LIFE-13 归因读取 | `attribution-service.ts`；`GET/POST /attributions` | `be-07-attributions.test.ts`：固定 notCausal、缺失 null、样本 <3、混杂语义、revision |
-| FR-LIFE-14 阶段复盘（P2） | 归因写入支持 `nextAction` / `review` 并回读 | `be-07-attributions.test.ts`：nextAction/review 往返；P2 不额外扩面 |
+| FR-LIFE-14 阶段复盘（P2） | **部分**：服务层支持 `nextAction` / `review` 字段与回读；阶段复盘页面与文案由 FE-07 承接 | `be-07-attributions.test.ts`：nextAction/review 往返；P2 不额外扩面 |
 
 ## 6. AC 追溯
 
@@ -163,12 +170,17 @@
 | AC-28 归因可追溯/无因果措辞 | 固定 `not_causal` + 固定标注；结论枚举；样本晚数说明 | `be-07-attributions.test.ts`、`be-07-tips.test.ts` 文案自检 |
 | AC-09 不拿 0 冒充缺失 | 完成率/样本/指标无数据为 null；真实计数 0 保留为 0 | `be-07-plans.test.ts`：仅观察计划 completionRate=null；归因缺失 null |
 | DATA-03 §4.6 locked 契约 | 自动显式带入；超限拒绝改版；同键强制 locked | `be-07-plans.test.ts`、路由契约测试、`verify:pg` |
-| DATA-03 §4.1 ended 冻结 | 计划/任务/状态/打卡全部 409 | `be-07-plans.test.ts`、`be-07-checkins.test.ts`、路由测试 |
+| DATA-03 §4.1 ended 冻结 | 内容/任务/打卡冻结 409；`ended→active` 按非法迁移 400 | `be-07-plans.test.ts`、`be-07-checkins.test.ts`、路由测试 |
 | D-10 / A-9 不计算排序权重 | 只接受 `rank`；无 rank 不指定主攻 | `be-07-factors.test.ts` |
 | A-6 微任务库不入库 | `library.ts` 内存维护，仅存 key + 快照 | `be-07-factors.test.ts` 六表外无库表；DATA-03 迁移未改 |
-| A-2 / P2-5 周计划周一归一 | `mondayOf`，非周一输入回显 `weekStartNormalized` | `be-07-plans.test.ts` |
+| A-2 / DATA-03 P2-5 周计划周一归一 | `mondayOf`，非周一输入回显 `weekStartNormalized` | `be-07-plans.test.ts` |
 | A-3 打卡本地日 | `checkinDate` 独立于治疗夜 | `be-07-checkins.test.ts` |
 | A-5 归因固定 not_causal | 数据层 + 服务层双重固定 | `be-07-attributions.test.ts`、`verify:pg` |
+| P1-1 状态迁移错误码 | 非法迁移统一 400；冻结内容 409；禁止 500 | `be-07-plans.test.ts` 的 completed→active / ended→active；路由测试 |
+| P1-2 拒绝因素显式指定 | `generate` / `adjust` 校验 `excluded` 与 `excludedUntil` | `be-07-plans.test.ts` 两例 |
+| P1-3 样本门槛 | `<3` 晚拒绝 observed/not_observed；读侧归一 | `be-07-attributions.test.ts` 1/2/3 晚边界 |
+| P2-8 归因执行段周期 | 按 periodStart/periodEnd，不读当前时刻 | `be-07-attributions.test.ts` 2 天周期 |
+| P2-9 多医嘱无 rank | 不按因素码取舍，保留 rankNote | `be-07-factors.test.ts` |
 
 ## 7. 验证
 
@@ -176,7 +188,7 @@ Linux 下均带 `--script-shell=/bin/bash`：
 
 ```bash
 npm test --script-shell=/bin/bash
-# 178 files / 2558 tests 全部通过
+# 178 files / 2574 tests 全部通过
 
 npm run typecheck --script-shell=/bin/bash
 # tsc --noEmit 通过
@@ -199,5 +211,15 @@ npm run verify:pg --script-shell=/bin/bash
 3. **提示类型按日派生**：为避免 RE-03 同类 48h 冷却导致「每两天才提示」，提示类型使用 `lifestyle_tip:<localDate>`；档位/日预算/静默/去重仍复用 RE-03。需负责人确认该解释是否符合「同类冷却」原意。
 4. **ended 任务级冻结**：BE-07 按 DATA-03 §4.1「任何内容变更都拒绝」把任务状态、locked、新打卡也冻结，比数据层更严格。需确认是否保留该更严格口径。
 5. **真实推送**：当前 `push=not_configured`，只做应用内消息与落库；接入真实通道前不能对用户声称已推送。
-6. **多进程提示竞态**：单进程内已串行化；若未来多进程/多实例部署，同日不同窗口的极端并发仍可能各落一条。届时可用 0013 加局部唯一索引（本期无表/列变更，未执行）。
+6. **多进程提示竞态**：单进程内已串行化；若未来多进程/多实例部署，同日不同窗口的极端并发仍可能各落一条。已登记为遗留项 P2-10，由 FE-07 / M2-5 承接。
 7. **FR-LIFE-09 体重序列**：仍由 DATA-03 `recordWeight` / `listWeightSeries` 提供，BE-07 只把体重作为因素与观察项，不重复实现体重记录。
+
+## 9. 遗留项与承接
+
+P2-2/P2-12 已清理：移除不可达的 `locked_task_dropped` / `no_primary_factor` 错误码，文档错误码表与实际路由一一对应；locked 超限统一 `task_limit_exceeded`，无主攻不报错而返回 `primaryFactor=null + rankNote`。
+
+| 编号 | 遗留问题 | 影响 | 承接 |
+| --- | --- | --- | --- |
+| P2-5 | 同一用户“不同内容”并发编辑仍是最后写入者胜；同内容并发已收敛 | 极端并发下可能覆盖另一版内容 | FE-07 串行化编辑 / 乐观锁；M2-5 多版本合并 |
+| P2-10 | 多进程/多实例部署时，同日不同窗口的提示并发理论上可各落一条 | 每日 ≤1 在单进程严格成立，多实例需数据库兜底 | FE-07 / M2-5 增加局部唯一索引或分布式锁 |
+| P2-11 | 真实推送通道未接入，`push=not_configured` | 只能应用内消息与落库，不能声称已推送 | FE-07 / M2-5 接入推送通道与回执 |

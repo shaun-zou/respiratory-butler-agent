@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ...result,
       isPlaceholder: true,
-      note: `${LIFESTYLE_GENERAL_NOTE} 生活方式提示每日最多 1 条，并占用非安全类每日提醒额度。`,
+      note: `${LIFESTYLE_GENERAL_NOTE} 生活方式提示每日最多 1 条，并占用非安全类每日提醒额度。nightDate 不参与上限判定，响应 localDate 为服务端按 at 派生的实际值。`,
     })
   } catch (error) {
     return lifestyleErrorResponse(error)

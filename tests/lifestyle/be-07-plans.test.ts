@@ -198,6 +198,30 @@ describe('BE-07 周计划生成（FR-LIFE-02）', () => {
     expect(view!.completion.completionRate).toBeNull()
   })
 
+  it('用户已拒绝的因素：显式指定为主攻被 400 拒绝', async () => {
+    const userId = 'u-be07-p-excluded'
+    await selectLifestyleFactors(db, {
+      userId,
+      factors: [
+        { factor: 'position', signal: 'present', evidenceNights: 7, actionable: true, rank: 1 },
+        {
+          factor: 'alcohol_sedative',
+          excluded: true,
+          excludedUntil: '2027-03-31',
+          excludedReason: '用户明确不愿记录饮酒',
+        },
+      ],
+    })
+    await expect(
+      generateLifestylePlan(db, {
+        userId,
+        at: new Date(2026, 11, 21, 10, 0, 0),
+        weekStart: '2026-12-21',
+        primaryFactor: 'alcohol_sedative',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+  })
+
   it('10 并发同周生成：只落 1 个计划、任务不重复', async () => {
     const userId = 'u-be07-p-concurrent'
     await seedFactors(userId)
@@ -329,7 +353,7 @@ describe('BE-07 计划调整与 locked 契约（FR-LIFE-12）', () => {
     ).rejects.toThrow(/已结束/)
     await expect(
       setPlanStatusService(db, { userId, weekStart: '2026-12-21', status: 'active' }),
-    ).rejects.toThrow(/已结束/)
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
     await expect(
       setTaskStatusService(db, {
         userId,
@@ -369,6 +393,147 @@ describe('BE-07 计划调整与 locked 契约（FR-LIFE-12）', () => {
     await expect(
       setTaskStatusService(db, { userId, taskId: target.id, status: 'active' }),
     ).rejects.toThrow(/非法状态迁移/)
+  })
+})
+
+describe('BE-07 状态迁移错误码（P1-1）', () => {
+  it('active → paused → active：合法迁移仍 200，不被错误码收紧误伤', async () => {
+    const userId = 'u-be07-p-legal-status'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    const paused = await setPlanStatusService(db, {
+      userId,
+      weekStart: generated.weekStart,
+      status: 'paused',
+      reason: '出差',
+    })
+    expect(paused.plan.status).toBe('paused')
+    const resumed = await setPlanStatusService(db, {
+      userId,
+      weekStart: generated.weekStart,
+      status: 'active',
+    })
+    expect(resumed.plan.status).toBe('active')
+    expect(resumed.action).toBe('updated')
+  })
+
+  it('completed → active：非法迁移返回 400，不落到 500', async () => {
+    const userId = 'u-be07-p-completed-active'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: generated.weekStart,
+      status: 'completed',
+      reason: '本周完成',
+    })
+    await expect(
+      setPlanStatusService(db, {
+        userId,
+        weekStart: generated.weekStart,
+        status: 'active',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+  })
+
+  it('ended → active：非法迁移返回 400，不落到 500', async () => {
+    const userId = 'u-be07-p-ended-active'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: generated.weekStart,
+      status: 'ended',
+      reason: '用户结束',
+    })
+    await expect(
+      setPlanStatusService(db, {
+        userId,
+        weekStart: generated.weekStart,
+        status: 'active',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+  })
+
+  it('adjust 走状态分支时同样返回 400，而不是 500', async () => {
+    const userId = 'u-be07-p-adjust-status-error'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: generated.weekStart,
+      status: 'completed',
+      reason: '本周完成',
+    })
+    await expect(
+      adjustLifestylePlan(db, {
+        userId,
+        weekStart: generated.weekStart,
+        status: 'active',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+  })
+
+  it('adjust 对 ended 计划只改状态：ended→active 返回 400', async () => {
+    const userId = 'u-be07-p-adjust-ended-status'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: generated.weekStart,
+      status: 'ended',
+      reason: '用户结束',
+    })
+    await expect(
+      adjustLifestylePlan(db, {
+        userId,
+        weekStart: generated.weekStart,
+        status: 'active',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+  })
+
+  it('用户已拒绝的因素：adjust 显式指定为主攻被 400 拒绝', async () => {
+    const userId = 'u-be07-p-adjust-excluded'
+    await selectLifestyleFactors(db, {
+      userId,
+      factors: [
+        { factor: 'position', signal: 'present', evidenceNights: 7, actionable: true, rank: 1 },
+        {
+          factor: 'alcohol_sedative',
+          excluded: true,
+          excludedUntil: '2027-03-31',
+          excludedReason: '用户明确不愿记录饮酒',
+        },
+      ],
+    })
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    await expect(
+      adjustLifestylePlan(db, {
+        userId,
+        weekStart: generated.weekStart,
+        primaryFactor: 'alcohol_sedative',
+        adjustmentReason: '改为饮酒主攻',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
   })
 })
 

@@ -23,7 +23,7 @@ import {
   type LifestyleAttributionRow,
 } from '@/lib/lifestyle/attributions'
 import { loadLifestylePlanBundle } from '@/lib/lifestyle/plans'
-import { computeCompletion } from '@/lib/lifestyle/plan-service'
+import { computeCompletionForPeriod } from '@/lib/lifestyle/plan-service'
 import { NO_CAUSAL_LABEL } from '@/lib/lifestyle/copy'
 import { invalidInput, planNotFound } from '@/lib/lifestyle/errors'
 import { assertDateRange, assertFactor } from '@/lib/lifestyle/shared'
@@ -89,6 +89,12 @@ function viewOf(row: LifestyleAttributionRow): AttributionView {
       : row.sampleNights < 3
         ? '样本晚数不足 3 晚，只展示趋势。'
         : `样本 ${row.sampleNights} 晚。`
+  const sampleTooSmall = row.sampleNights !== null && row.sampleNights < 3
+  const contradictoryConclusion =
+    sampleTooSmall && (row.conclusion === 'observed' || row.conclusion === 'not_observed')
+  const conclusion = contradictoryConclusion ? 'insufficient_sample' : row.conclusion
+  const conclusionNote = contradictoryConclusion ? null : row.conclusionNote
+  if (conclusionNote === null && row.conclusionNote !== null) missingFields.push('conclusionNote')
 
   const confoundersNote =
     row.confounders === null
@@ -109,13 +115,13 @@ function viewOf(row: LifestyleAttributionRow): AttributionView {
     executionWeeks: row.executionWeeks,
     comparable: row.comparable,
     confounders: row.confounders,
-    conclusion: row.conclusion,
-    conclusionNote: row.conclusionNote,
+    conclusion,
+    conclusionNote,
     nextAction: row.nextAction,
     review: row.review,
     notCausal: true,
     causalLabel: NO_CAUSAL_LABEL,
-    conclusionLabel: row.conclusion === null ? null : CONCLUSION_LABELS[row.conclusion],
+    conclusionLabel: conclusion === null ? null : CONCLUSION_LABELS[conclusion],
     sampleNote,
     confoundersNote,
     missingFields,
@@ -181,6 +187,15 @@ export async function saveLifestyleAttributionView(
     throw invalidInput(error instanceof Error ? error.message : String(error))
   }
 
+  const sampleNights = input.sampleNights ?? null
+  if (
+    sampleNights !== null &&
+    sampleNights < 3 &&
+    (input.conclusion === 'observed' || input.conclusion === 'not_observed')
+  ) {
+    throw invalidInput('样本晚数不足 3 晚时只允许 insufficient_sample / cannot_attribute，不能判断观察到变化')
+  }
+
   let planId = input.planId ?? null
   let execution = input.execution ?? null
   if (input.computeExecutionFromCheckins) {
@@ -191,9 +206,14 @@ export async function saveLifestyleAttributionView(
     })
     if (!bundle) throw planNotFound()
     planId = bundle.plan.id
-    const completion = computeCompletion(bundle)
+    const completion = computeCompletionForPeriod(
+      bundle,
+      input.periodStart,
+      input.periodEnd,
+    )
     execution = {
       taskCount: completion.taskCount,
+      expectedTaskDays: completion.expectedTaskDays,
       checkedCount: completion.checkedCount,
       doneCount: completion.doneCount,
       alternativeCount: completion.alternativeCount,
@@ -211,7 +231,7 @@ export async function saveLifestyleAttributionView(
     execution,
     intermediateMetrics: input.intermediateMetrics ?? null,
     resultMetrics: input.resultMetrics ?? null,
-    sampleNights: input.sampleNights ?? null,
+    sampleNights,
     executionWeeks: input.executionWeeks ?? null,
     comparable: input.comparable ?? null,
     confounders: input.confounders ?? null,

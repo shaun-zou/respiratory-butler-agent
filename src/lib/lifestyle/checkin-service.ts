@@ -87,6 +87,9 @@ export async function checkinLifestyleTask(
     .limit(1)
   if (taskRows.length === 0) throw taskNotFound()
   const task = taskRows[0]!
+  if (task.status === 'retired') {
+    throw invalidInput('已归档的微任务不能再打卡，请使用当前版本的微任务')
+  }
 
   const planRows = await db
     .select({ status: lifestylePlans.status })
@@ -191,7 +194,8 @@ export async function assessLifestyleEngagement(
   const lastActivity = lastCheckinDate ?? localDateKey(latest.startedAt)
   const daysWithoutCheckin = Math.max(0, diffDays(lastActivity, today))
 
-  if (latest.status === 'paused') {
+  if (latest.status !== 'active') {
+    // 断签询问只针对 active 计划；暂停/完成/结束不再返回催办或暂停文案，避免每次 GET 重复。
     return {
       userId: input.userId,
       weekStart: latest.weekStart,
@@ -201,7 +205,7 @@ export async function assessLifestyleEngagement(
       daysWithoutCheckin,
       interrupted: false,
       moduleIdle: false,
-      copy: '计划已暂停，记录会保留；期末再问一次要不要恢复。',
+      copy: null,
       options: [],
       historicalCompletionRateShown: false,
     }

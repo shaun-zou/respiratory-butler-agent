@@ -164,9 +164,15 @@ export function choosePrimaryFactor(inputs: FactorAssessmentInput[]): {
   rankingSource: FactorSelectionResult['rankingSource']
 } {
   const eligible = inputs.filter(eligibleForPrimary)
-  const doctor = eligible.filter((item) => item.doctorPriority === true).sort(byRankThenFactor)
-  if (doctor.length > 0) {
+  const doctor = eligible.filter((item) => item.doctorPriority === true)
+  if (doctor.length === 1) {
     return { primary: doctor[0]!, rankingSource: 'doctor' }
+  }
+  if (doctor.length > 1) {
+    const rankedDoctor = doctor.filter((item) => typeof item.rank === 'number').sort(byRankThenFactor)
+    // 多个医嘱重点且都无 rank：不静默按因素码取舍，保留 rankNote 等人工确认
+    if (rankedDoctor.length === 0) return { primary: null, rankingSource: 'none' }
+    return { primary: rankedDoctor[0]!, rankingSource: 'doctor' }
   }
   if (eligible.length === 0) return { primary: null, rankingSource: 'none' }
   if (eligible.length === 1) {

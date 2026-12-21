@@ -15,7 +15,7 @@
 
 import { and, eq } from 'drizzle-orm'
 import type { Db } from '@/lib/db/client'
-import { reminderDispatchRecords } from '@/lib/db/schema'
+import { reminderDispatchRecords, lifestyleCheckins } from '@/lib/db/schema'
 import type { LifestyleTaskRow } from '@/lib/lifestyle/plans'
 import { reminderDayKey, isQuietAt } from '@/lib/rules/reminder-policy'
 import {
@@ -38,6 +38,7 @@ export function lifestyleTipType(localDate: string): string {
 
 export type LifestyleTipSuppressReason =
   | 'lifestyle_daily_cap'
+  | 'already_checked_in'
   | 'quiet_hours'
   | 'no_task'
   | 'no_due_task'
@@ -123,21 +124,33 @@ function chooseTask(
   view: PlanView,
   input: LifestyleTipInput,
   at: Date,
+  checkedTaskIds: Set<number>,
 ): { task: LifestyleTaskRow | null; reason: LifestyleTipSuppressReason | null } {
   const active = view.currentTasks.filter((task) => task.status === 'active')
   if (active.length === 0) return { task: null, reason: 'no_task' }
   if (input.taskId !== undefined && input.taskId !== null) {
     const task = active.find((item) => item.id === input.taskId) ?? null
-    return task ? { task, reason: null } : { task: null, reason: 'no_task' }
+    if (!task) return { task: null, reason: 'no_task' }
+    // 显式 taskId 也不能绕过时间锚点与当天未打卡
+    if (!isAnchorDue(task.timeAnchor, at)) return { task: null, reason: 'no_due_task' }
+    if (checkedTaskIds.has(task.id)) return { task: null, reason: 'already_checked_in' }
+    return { task, reason: null }
   }
-  const due = active.filter((task) => isAnchorDue(task.timeAnchor, at))
-  if (due.length === 0) return { task: null, reason: 'no_due_task' }
+  const unchecked = active.filter((task) => !checkedTaskIds.has(task.id))
+  const due = unchecked.filter((task) => isAnchorDue(task.timeAnchor, at))
+  if (due.length === 0) {
+    const checkedDue = active.some(
+      (task) => checkedTaskIds.has(task.id) && isAnchorDue(task.timeAnchor, at),
+    )
+    return { task: null, reason: checkedDue ? 'already_checked_in' : 'no_due_task' }
+  }
   const primary = due.find((task) => task.factor === view.plan.primaryFactor) ?? due[0]!
   return { task: primary, reason: null }
 }
 
 function suppressedCopy(reason: LifestyleTipSuppressReason): string {
   if (reason === 'lifestyle_daily_cap') return '今天已经有生活方式提示了，明天再按计划看看。'
+  if (reason === 'already_checked_in') return '今天这件事已经记过了，不重复提醒。'
   if (reason === 'quiet_hours') return '现在是夜间免打扰时段，这条提示不下发；日间再按规则判定。'
   if (reason === 'no_task') return '本周计划里暂时没有可提示的微任务。'
   if (reason === 'no_due_task') return '现在没有到时间的微任务，下个时间点再看。'
@@ -182,6 +195,7 @@ export async function dispatchLifestyleTip(
 
 async function dispatchTipInQueue(db: Db, input: LifestyleTipInput): Promise<LifestyleTipResult> {
   const at = input.at ?? new Date()
+  // 不接受调用方 nightDate 改变本地日/去重键：统一按 at 派生，结果 localDate 为实际值
   const localDate = reminderDayKey(at)
   const base: LifestyleTipResult = {
     userId: input.userId,
@@ -204,7 +218,26 @@ async function dispatchTipInQueue(db: Db, input: LifestyleTipInput): Promise<Lif
     return { ...base, suppressReason: reason, copy: suppressedCopy(reason) }
   }
 
-  const { task, reason: taskReason } = chooseTask(view, input, at)
+  // 夜间免打扰优先于任务选择：不下发、不落库、不占日预算（FR-LIFE-05）
+  const preference = await loadReminderPreference(db, input.userId)
+  if (isQuietAt(at, preference.quiet.window)) {
+    return { ...base, suppressReason: 'quiet_hours', copy: suppressedCopy('quiet_hours') }
+  }
+
+  const checkedRows = localDate
+    ? await db
+        .select({ taskId: lifestyleCheckins.taskId })
+        .from(lifestyleCheckins)
+        .where(
+          and(
+            eq(lifestyleCheckins.userId, input.userId),
+            eq(lifestyleCheckins.checkinDate, localDate),
+          ),
+        )
+    : []
+  const checkedTaskIds = new Set(checkedRows.map((row) => row.taskId))
+
+  const { task, reason: taskReason } = chooseTask(view, input, at, checkedTaskIds)
   if (!task) {
     const reason = taskReason ?? 'no_task'
     return { ...base, suppressReason: reason, copy: suppressedCopy(reason) }
@@ -242,18 +275,13 @@ async function dispatchTipInQueue(db: Db, input: LifestyleTipInput): Promise<Lif
     return { ...base, tip, suppressReason: 'lifestyle_daily_cap', copy: suppressedCopy('lifestyle_daily_cap') }
   }
 
-  // 夜间免打扰：直接把提示拦下，不落库、不占日预算（FR-LIFE-05「夜间免打扰时段不下发」）
-  const preference = await loadReminderPreference(db, input.userId)
-  if (isQuietAt(at, preference.quiet.window)) {
-    return { ...base, tip, suppressReason: 'quiet_hours', copy: suppressedCopy('quiet_hours') }
-  }
-
+  // 夜间免打扰已在任务选择前拦截；此处只做全局配额派发
   const result = await dispatchNotification(db, {
     userId: input.userId,
     level: 'LA-3',
     type,
     reason: 'LIFESTYLE_TIP',
-    nightDate: input.nightDate ?? localDate,
+    nightDate: localDate,
     at,
     quality: 'A',
     isSafety: false,

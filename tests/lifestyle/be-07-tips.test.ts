@@ -16,6 +16,7 @@ import { createDb, type Db } from '@/lib/db/client'
 import { reminderDispatchRecords } from '@/lib/db/schema'
 import { dispatchLifestyleTip } from '@/lib/lifestyle/tip-service'
 import { generateLifestylePlan, setPlanStatusService } from '@/lib/lifestyle/plan-service'
+import { checkinLifestyleTask } from '@/lib/lifestyle/checkin-service'
 import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
 import { dispatchNotification } from '@/lib/monitor/notification-quota'
 import { assertCompliantLifestyleCopy } from '@/lib/lifestyle/copy'
@@ -35,7 +36,8 @@ afterAll(async () => {
 })
 
 const WEEK = '2026-03-09'
-const AT_DAY = new Date(2026, 2, 12, 10, 0, 0)
+// 体位任务锚点是睡前（21–24），提示测试统一用 21:30
+const AT_DAY = new Date(2026, 2, 12, 21, 30, 0)
 
 async function planFor(userId: string): Promise<{ planId: number; task: LifestyleTaskRow }> {
   await selectLifestyleFactors(db, {
@@ -72,7 +74,7 @@ async function records(userId: string, localDate: string) {
 }
 
 describe('BE-07 生活方式提示（FR-LIFE-05）', () => {
-  it('白天首次提示触达：计入全局配额，剩余额度下降；文案不含疗效承诺', async () => {
+  it('晚间首次提示触达：计入全局配额，剩余额度下降；文案不含疗效承诺', async () => {
     const userId = 'u-be07-t-first'
     const { task } = await planFor(userId)
     const result = await dispatchLifestyleTip(db, { userId, at: AT_DAY, taskId: task.id })
@@ -100,7 +102,7 @@ describe('BE-07 生活方式提示（FR-LIFE-05）', () => {
     expect(first.delivered).toBe(true)
     const second = await dispatchLifestyleTip(db, {
       userId,
-      at: new Date(2026, 2, 12, 18, 0, 0),
+      at: new Date(2026, 2, 12, 22, 0, 0),
       taskId: task.id,
     })
     expect(second.delivered).toBe(false)
@@ -117,7 +119,7 @@ describe('BE-07 生活方式提示（FR-LIFE-05）', () => {
     expect(day1.delivered).toBe(true)
     const day2 = await dispatchLifestyleTip(db, {
       userId,
-      at: new Date(2026, 2, 13, 10, 0, 0),
+      at: new Date(2026, 2, 13, 21, 30, 0),
       taskId: task.id,
     })
     expect(day2.delivered).toBe(true)
@@ -210,6 +212,55 @@ describe('BE-07 生活方式提示（FR-LIFE-05）', () => {
     const none = await dispatchLifestyleTip(db, { userId: 'u-be07-t-noplan', at: AT_DAY })
     expect(none.suppressReason).toBe('no_task')
     expect(planId).toBeGreaterThan(0)
+  })
+
+  it('显式 taskId 也不能绕过时间锚点：未到点返回 no_due_task', async () => {
+    const userId = 'u-be07-t-anchor'
+    const { task } = await planFor(userId)
+    const result = await dispatchLifestyleTip(db, {
+      userId,
+      at: new Date(2026, 2, 12, 10, 0, 0),
+      taskId: task.id,
+    })
+    expect(result.delivered).toBe(false)
+    expect(result.suppressReason).toBe('no_due_task')
+    expect(await records(userId, '2026-03-12')).toHaveLength(0)
+  })
+
+  it('显式 taskId 也不能绕过当天未打卡：已打卡返回 already_checked_in', async () => {
+    const userId = 'u-be07-t-checked'
+    const { task } = await planFor(userId)
+    await checkinLifestyleTask(db, {
+      userId,
+      taskId: task.id,
+      at: AT_DAY,
+      checkinDate: '2026-03-12',
+      status: 'done',
+    })
+    const result = await dispatchLifestyleTip(db, { userId, at: AT_DAY, taskId: task.id })
+    expect(result.delivered).toBe(false)
+    expect(result.suppressReason).toBe('already_checked_in')
+    expect(result.copy).toContain('已经记过')
+    expect(await records(userId, '2026-03-12')).toHaveLength(0)
+  })
+
+  it('不同 nightDate 并发：服务端按 at 派生本地日，仍只触达 1 条', async () => {
+    const userId = 'u-be07-t-nightdate'
+    const { task } = await planFor(userId)
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, index) =>
+        dispatchLifestyleTip(db, {
+          userId,
+          at: AT_DAY,
+          taskId: task.id,
+          nightDate: index % 2 === 0 ? '2026-03-01' : '2026-12-31',
+        }),
+      ),
+    )
+    expect(results.filter((item) => item.delivered)).toHaveLength(1)
+    expect(results.every((item) => item.localDate === '2026-03-12')).toBe(true)
+    expect(results.filter((item) => item.suppressReason === 'lifestyle_daily_cap')).toHaveLength(5)
+    expect(await records(userId, '2026-03-12')).toHaveLength(1)
   })
 
   it('10 并发同键只触达 1 条，其余为 lifestyle_daily_cap', async () => {

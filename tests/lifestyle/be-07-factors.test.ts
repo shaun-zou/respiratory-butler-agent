@@ -92,6 +92,19 @@ describe('BE-07 因素选择（FR-LIFE-01）', () => {
     expect(result.observationFactors).toHaveLength(2)
   })
 
+  it('多个医嘱重点且都无 rank：不静默按因素码取舍，保留 rankNote', async () => {
+    const result = await selectLifestyleFactors(db, {
+      userId: 'u-be07-f1-doctor-norank',
+      factors: [
+        item({ factor: 'weight', doctorPriority: true, source: 'doctor' }),
+        item({ factor: 'position', doctorPriority: true, source: 'doctor' }),
+      ],
+    })
+    expect(result.primaryFactor).toBeNull()
+    expect(result.rankingSource).toBe('none')
+    expect(result.rankNote).toContain('未由本服务计算')
+  })
+
   it('多候选有已确认 rank：取最小位次；同内容第二次幂等', async () => {
     const input = {
       userId: 'u-be07-f1-rank',

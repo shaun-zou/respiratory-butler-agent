@@ -16,7 +16,7 @@ import {
   assessLifestyleEngagement,
   checkinLifestyleTask,
 } from '@/lib/lifestyle/checkin-service'
-import { generateLifestylePlan, setPlanStatusService } from '@/lib/lifestyle/plan-service'
+import { generateLifestylePlan, setPlanStatusService, setTaskStatusService } from '@/lib/lifestyle/plan-service'
 import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
 import {
   assertCompliantLifestyleCopy,
@@ -222,7 +222,7 @@ describe('BE-07 断签与挫败保护（FR-LIFE-06）', () => {
     expect(result.options).toEqual([])
   })
 
-  it('计划暂停：不再催办，只保留期末恢复询问口径', async () => {
+  it('计划暂停/完成/结束：不再催办，也不在每次 GET 重复暂停文案', async () => {
     const userId = 'u-be07-c-paused'
     const plan = await planFor(userId)
     await setPlanStatusService(db, {
@@ -231,14 +231,31 @@ describe('BE-07 断签与挫败保护（FR-LIFE-06）', () => {
       status: 'paused',
       reason: '用户出差',
     })
-    const result = await assessLifestyleEngagement(db, {
-      userId,
+    const at = parseLocalDate(addDays(localDateKey(new Date()), 10))
+    const first = await assessLifestyleEngagement(db, { userId, at })
+    const second = await assessLifestyleEngagement(db, { userId, at })
+    expect(first.planStatus).toBe('paused')
+    expect(first.interrupted).toBe(false)
+    expect(first.copy).toBeNull()
+    expect(second.copy).toBeNull()
+    expect(first.options).toEqual([])
+
+    const completedUser = 'u-be07-c-completed'
+    const completed = await planFor(completedUser)
+    await setPlanStatusService(db, {
+      userId: completedUser,
+      weekStart: completed.weekStart,
+      status: 'completed',
+      reason: '本周完成',
+    })
+    const completedResult = await assessLifestyleEngagement(db, {
+      userId: completedUser,
       at: parseLocalDate(addDays(localDateKey(new Date()), 10)),
     })
-    expect(result.planStatus).toBe('paused')
-    expect(result.interrupted).toBe(false)
-    expect(result.copy).toContain('期末再问一次')
-    assertCompliantLifestyleCopy(result.copy!)
+    expect(completedResult.planStatus).toBe('completed')
+    expect(completedResult.interrupted).toBe(false)
+    expect(completedResult.copy).toBeNull()
+    expect(completedResult.options).toEqual([])
   })
 
   it('没有计划：字段一律 null，不写 0', async () => {
@@ -271,5 +288,46 @@ describe('BE-07 反馈长度与文案合规', () => {
       expect(sentenceCount(result.feedback)).toBeLessThanOrEqual(2)
       assertCompliantLifestyleCopy(result.feedback)
     }
+  })
+
+  it('done + mismatch：温和指出不一致，以设备数据为准，不指责', async () => {
+    const userId = 'u-be07-c-mismatch'
+    const plan = await planFor(userId)
+    const today = localDateKey(new Date())
+    const result = await checkinLifestyleTask(db, {
+      userId,
+      taskId: plan.tasks[0]!.id,
+      at: parseLocalDate(today),
+      checkinDate: today,
+      status: 'done',
+      evidenceStatus: 'mismatch',
+    })
+    expect(result.feedback).toContain('设备数据和打卡不一致')
+    expect(result.feedback).toContain('以设备数据为准')
+    expect(result.feedback).not.toMatch(/失败|又没做|不诚实|骗/)
+    expect(sentenceCount(result.feedback)).toBeLessThanOrEqual(2)
+    assertCompliantLifestyleCopy(result.feedback)
+  })
+
+  it('retired 任务拒绝打卡：400，不落新记录', async () => {
+    const userId = 'u-be07-c-retired'
+    const plan = await planFor(userId)
+    const task = plan.tasks[0]!
+    await setTaskStatusService(db, { userId, taskId: task.id, status: 'retired' })
+    const today = localDateKey(new Date())
+    await expect(
+      checkinLifestyleTask(db, {
+        userId,
+        taskId: task.id,
+        at: parseLocalDate(today),
+        checkinDate: today,
+        status: 'done',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+    const rows = await db
+      .select()
+      .from(lifestyleCheckins)
+      .where(eq(lifestyleCheckins.taskId, task.id))
+    expect(rows).toHaveLength(0)
   })
 })

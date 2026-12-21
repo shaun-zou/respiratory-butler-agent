@@ -9,9 +9,7 @@ export type LifestyleErrorCode =
   | 'plan_not_found'
   | 'task_not_found'
   | 'plan_ended_frozen'
-  | 'locked_task_dropped'
   | 'task_limit_exceeded'
-  | 'no_primary_factor'
 
 export class LifestyleServiceError extends Error {
   constructor(
@@ -38,14 +36,6 @@ export function taskNotFound(): LifestyleServiceError {
 
 export function planEndedFrozen(): LifestyleServiceError {
   return new LifestyleServiceError('已结束的计划已冻结，不能修改内容、任务或状态', 'plan_ended_frozen', 409)
-}
-
-export function lockedTaskDropped(): LifestyleServiceError {
-  return new LifestyleServiceError(
-    '用户锁定的微任务必须显式带入新版本，否则不得改版',
-    'locked_task_dropped',
-    409,
-  )
 }
 
 export function taskLimitExceeded(count: number): LifestyleServiceError {
