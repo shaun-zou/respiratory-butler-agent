@@ -128,4 +128,4 @@ npm run verify:pg --script-shell=/bin/bash
 
 1. `docs/m2/m2-architecture-review.md#L170` / `#L182` / `#L297` 把 `FE-05` 与 `BE-06` 一起记为「报告内追问下钻」（旧编号）；`docs/m2/m2-task-breakdown.md#L38` 已把 FE-05 定为「对比基线展示」。本分支按任务表与任务指令执行，差异建议 M2-5 门禁统一。
 2. 任务表 FE-05 的 AC 列写 `AC-16`；因 T-1 测量口径未定，本文件只记录 AC-16 相关事实（并行取数、不阻塞首屏），不判定通过，最终归 QA-01。
-3. BE-03 文档 §9 P2-3 指出 `surface=morning/user_ask` 回显 `reportType=weekly`；FE-05 只消费 `surface=weekly`，不涉及该字段语义，留待 BE-06 / FE-06 对齐。
+3. BE-03 文档 §9 P2-3 指出 `surface=morning/user_ask` 回显 `reportType=weekly`；FE-05 只消费 `surface=weekly`，不涉及该字段语义。**BE-06 已收口**：comparison 载荷新增 `reportTypeScope='underlying_report'` / `surfaceRole='placement'` / `reportTypeNote`，既有字段与取值不变；FE-05 不读取新字段，行为不变（见 `docs/m2/be-06-followup-drilldown.md` §4.4）。

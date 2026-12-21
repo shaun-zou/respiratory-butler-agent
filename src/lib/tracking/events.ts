@@ -136,7 +136,9 @@ export const REQUIRED_PROPS: Partial<Record<EventName, readonly string[]>> = {
   mon_alert_suppressed: ['suppress_reason', 'channel'],
   mon_alert_delivered: ['channel'],
   rpt_generated: ['report_type', 'sample_nights', 'quality'],
-  // 报告后追问：PRD 要求「追问类型 + 是否产生后续动作」；后续动作由承接方回填，缺失即拦截
+  // 报告后追问：PRD 要求「追问类型 + 是否产生后续动作」；
+  // followup_action 自 BE-06 起显式三值 unknown / action_taken / no_action（不再用 null 承担两种含义），
+  // followup_id 为同一轮追问的幂等键（BE-06 两类 builder 必带；此处不设为必填以兼容 BE-03 既有调用）。
   rpt_insight_followup: ['followup_type', 'followup_action'],
   iot_data_ingested: ['quality', 'model', 'completeness'],
   iot_data_silent: ['reason'],

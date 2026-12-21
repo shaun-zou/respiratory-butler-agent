@@ -43,7 +43,8 @@ GET /api/reports/weekly/comparison?surface=weekly|morning|user_ask&device=SIM-00
 
 | 字段 | 说明 |
 |---|---|
-| `reportType` | 固定 `weekly`（月报未实现；`morning` / `user_ask` 同样回显 `weekly`，契约语义见 §9 P2-3） |
+| `reportType` | 固定 `weekly`（月报未实现）；`morning` / `user_ask` 同样回显 `weekly`，契约语义见 §9 P2-3 与 BE-06 新增的 `reportTypeScope` / `surfaceRole` / `reportTypeNote` |
+| `reportTypeScope` / `surfaceRole` / `reportTypeNote` | BE-06 新增（向后兼容）：`reportType` 只表示数据本体（周报 14 晚），`surface` 只表示对比出现位置；取值分别为 `underlying_report` / `placement` / 白话说明 |
 | `surface` | 回显对比位置，决定人群对比是否放开（只有 `user_ask` 放开） |
 | `window` / `windowNights` / `sampleNights` | 数据范围、固定 14 晚、A/B 级有效晚数（与 `/api/reports/weekly` 一致） |
 | `self[]` | `windowAverage`、`baseline{p50,p90,source,isAbsoluteFallback,nightsNeeded}`、`baselineDeviation`、`trend`、`text`、`note` |
@@ -73,7 +74,7 @@ GET /api/reports/weekly/comparison?surface=weekly|morning|user_ask&device=SIM-00
 | 7 | 月报 30 天未落地：明确 400，不用 14 晚冒充 | 路由在取数前拦截 `monthly`，返回 `reason=monthly_not_available` 且无 `comparison`；服务入参类型排除 `monthly` | `tests/db/weekly-comparison-route-be03.test.ts#L152-L165`；`tests/reports/weekly-comparison-be03.test.ts#L253-L262` | FR-RPT-05 第 1) 条（月报部分）、接口契约 |
 | 8 | 缺失一律 `null`，不写 0、不推测 | 无值指标 `windowAverage / baselineDeviation / 分位` 均 `null`；无设备返回 `empty` 且不补 0 | `tests/reports/weekly-comparison-be03.test.ts#L137-L148`；`tests/db/weekly-comparison-route-be03.test.ts#L97-L109` | **AC-12（回归）** |
 | 9 | 只做趋势与对比呈现，无因果 / 诊断化措辞 | 全量文案 `hasCausalTerm=false`，无「正常 / 异常 / 严重 / 轻度 / 确诊 / 治愈」 | `tests/reports/weekly-comparison-be03.test.ts#L277-L295` | **AC-28（回归）**、报告章设计约束 |
-| 10 | AC-19：BE-03 可闭环的埋点属性齐全，缺失可被运行时拦截 | 仅用户主动追问落 `rpt_insight_followup`（PRD 报告后追问事件）。BE-03 可确定并上报：`followup_type`、`followup_action`（本次固定 `null`，后续动作由 BE-06 回填）、`report_type`、`surface`、`population_status`、`population_sample_size`、`population_source`、`window_nights`、`sample_nights`、`quality`（跨多夜无单一等级，固定 `null`，原因见模块头）、`rule_version`。`followup_type` / `followup_action` 已登记为**必填**，缺失在 `Tracker` 运行时抛 `TrackingError`。周报生成 / 查看事件（MB-3）归 BE-01；「是否产生后续动作」的取值与回填归 BE-06 | `tests/reports/weekly-comparison-be03.test.ts#L298-L341`；`tests/db/weekly-comparison-route-be03.test.ts#L120-L150` | **AC-19** |
+| 10 | AC-19：BE-03 可闭环的埋点属性齐全，缺失可被运行时拦截 | 仅用户主动追问落 `rpt_insight_followup`（PRD 报告后追问事件）。BE-03 可确定并上报：`followup_type`、`followup_action`（BE-06 起显式三值：`unknown` / `action_taken` / `no_action`，本服务发起追问时写 `unknown`）、`followup_id`（BE-06 幂等键）、`report_type`、`surface`、`population_status`、`population_sample_size`、`population_source`、`window_nights`、`sample_nights`、`quality`（跨多夜无单一等级，固定 `null`，原因见模块头）、`rule_version`。`followup_type` / `followup_action` 已登记为**必填**，缺失在 `Tracker` 运行时抛 `TrackingError`。周报生成 / 查看事件（MB-3）归 BE-01；「是否产生后续动作」的取值与回填归 BE-06 | `tests/reports/weekly-comparison-be03.test.ts#L301-L348`；`tests/db/weekly-comparison-route-be03.test.ts#L130-L161` | **AC-19** |
 | 11 | 非法 surface 不静默降级 | `parseComparisonSurface` 返回 `null` → 400 | `tests/reports/weekly-comparison-be03.test.ts#L264-L274`；`tests/db/weekly-comparison-route-be03.test.ts#L167-L170` | 接口契约 |
 
 明确不在本任务：AC-16（性能，无界面 / 无新首屏）、AC-20a（无障碍，无界面）、AC-25（溯源，属 FR-RPT-08/BE-06）。
@@ -106,10 +107,10 @@ npm run verify:pg --script-shell=/bin/bash # 14/14 通过，19 张表未变
 2. 同复核文 `#L51`（A-6）称 FR-RPT-05 无任务，属任务表补齐前的旧结论；本任务已补 BE-03（服务）与 FE-05（展示，另分支）。
 3. FR-RPT-05 的月报 30 天口径与 PRD 待确认问题 1（人群数据来源）均未闭环；前者由 FR-RPT-03 承接（§6 第 4 项），后者由 D-9 承接（§6 第 1 项）。本节是编号与文档差异的唯一登记处。
 
-## 9. 遗留 P2 / 承接任务（本轮不修，登记待办）
+## 9. 遗留 P2 / 承接任务（BE-06 已收口，登记结果）
 
-| # | 遗留项 | 现状与原因 | 承接方 |
+| # | 遗留项 | 现状与原因 | 承接方与收口 |
 |---|---|---|---|
-| P2-1 | 追问事件未按请求幂等去重 | `persistTrackingEvents` 的 `dedupeKey` 含 `ts_client`，同一逻辑追问被重复调用（重试 / 刷新）会重复落事件；BE-03 只做单次请求上报，不做会话级幂等 | BE-06 在会话层提供幂等键（如 `followup_id`）并回填 `followup_action` |
-| P2-2 | `device` 参数无归属校验 | 任意设备序列号都可查询对比结果；MVP 单用户 / 仿真数据下不构成越权，但多用户前必须收口 | BE-06 / 账号与权限任务（FR-CHAT-09 域） |
-| P2-3 | `surface=morning/user_ask` 回显 `reportType=weekly` | 月报关闭后 `reportType` 固定 `weekly`；`morning` / `user_ask` 是「对比出现位置」而非报告类型，字段语义需在契约层说明 | BE-06 / FE-05 对齐调用方语义（如在响应中区分 `surface` 与 `reportType`） |
+| P2-1 | 追问事件未按请求幂等 | 原 `dedupeKey` 含 `ts_client`，同一逻辑追问重复调用会重复落库 | **BE-06 已收口**：`rpt_insight_followup` 去重键改为 `事件名|user|session|followup_id`；BE-03 `user_ask` 同步带派生 `followup_id`；`followup_action` 由 `null` 改为显式 `unknown`，并支持后续回填 `action_taken` / `no_action`。见 `docs/m2/be-06-followup-drilldown.md` §4.1–§4.2 |
+| P2-2 | `device` 参数无归属校验 | 任意设备序列号都可查询对比结果 | **BE-06 已收口**：未登记 404 `device_not_found`、与显式 user 不符 403 `device_not_owned`；comparison 与 followup 接口均生效。其他报告接口未覆盖，登记在 BE-06 文档 §8 第 7 项 |
+| P2-3 | `surface=morning/user_ask` 回显 `reportType=weekly` | 字段语义未在契约层说明 | **BE-06 已收口**：新增 `reportTypeScope='underlying_report'`、`surfaceRole='placement'`、`reportTypeNote`；既有字段与取值不变，向后兼容。见 `docs/m2/be-06-followup-drilldown.md` §4.4 |

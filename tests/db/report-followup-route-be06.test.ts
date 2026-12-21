@@ -1,0 +1,341 @@
+/**
+ * BE-06 · 报告内追问下钻接口（M2-2；FR-RPT-08 / S4）。
+ *
+ * 走真实路由 + 真实 PGlite，锁定四项链路：
+ * 1) followup_action：追问当时 unknown；观测到动作回填 action_taken；新一轮开始把上一轮回填 no_action；
+ * 2) 幂等：同一 followup_id（或同一问题派生 id）重复请求只落一条事件；
+ * 3) device 归属：未登记 404、与显式 user 不符 403，不允许任意序列号查询；
+ * 4) reportType 契约：数据本体恒为 weekly，surface 只表示追问位置。
+ *
+ * 另外锁定：追问可回到原指标、人群对比只走 user_ask（来源不可标注降级）、越界按 LB 兜底。
+ */
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { getRuntimeDb } from '@/lib/db/runtime'
+import { devices, trackingEvents } from '@/lib/db/schema'
+import { resetAllFollowupSessions } from '@/lib/reports/followup-context'
+import { POPULATION_MIN_SAMPLE } from '@/lib/reports/comparison'
+
+const dataDir = mkdtempSync(join(tmpdir(), 'pglite-be06-followup-'))
+process.env.PGLITE_DIR = dataDir
+process.env.DB_AUTO_SEED = '0'
+
+interface FollowupResponse {
+  empty: boolean
+  followupId: string
+  duplicate: boolean
+  reportType: string
+  reportTypeScope: string
+  surfaceRole: string
+  reportTypeNote: string
+  surface: string
+  anchorReport: string
+  anchor: { metric: string | null; path: string; anchorId: string | null } | null
+  answer: {
+    text: string
+    tier: string
+    ruleIds: string[]
+    disclaimers: string[]
+    exits: string[]
+    shortCircuited: boolean
+    postCheckPassed: boolean
+  } | null
+  evidence: { refs: Array<{ kbId: string }>; noHit: boolean } | null
+  population: { status: string; available: boolean; minSample: number; items: Array<{ p25: number | null }> } | null
+  comparison: { surface: string; reportType: string; reportTypeScope: string } | null
+  outOfReport: { routed: boolean; path: string; reason: string } | null
+  candidates: string[]
+  stale: { requestedNight: string | null; latestNight: string | null; note: string } | null
+  tracking: {
+    event: string | null
+    written: number
+    skipped: number
+    failed: number
+    backfilled: number
+    followupAction: string | null
+  }
+}
+
+let followupPost: (req: Request) => Promise<Response>
+
+beforeAll(async () => {
+  const route = await import('@/app/api/reports/followup/route')
+  followupPost = route.POST as (req: Request) => Promise<Response>
+})
+
+afterAll(async () => {
+  resetAllFollowupSessions()
+  const { client } = await getRuntimeDb()
+  await client.close()
+  rmSync(dataDir, { recursive: true, force: true })
+})
+
+async function post(body: Record<string, unknown>): Promise<{ status: number; body: FollowupResponse }> {
+  const res = await followupPost(
+    new Request('http://localhost/api/reports/followup', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  )
+  return { status: res.status, body: (await res.json()) as FollowupResponse }
+}
+
+async function followupRows() {
+  const { db } = await getRuntimeDb()
+  return db.select().from(trackingEvents).where(eq(trackingEvents.eventName, 'rpt_insight_followup'))
+}
+
+describe('M2-2 BE-06 · 追问链路回到原指标', () => {
+  it('指标追问：引用报告数据、口径与锚点，并落追问事件', async () => {
+    resetAllFollowupSessions()
+    const { status, body } = await post({
+      question: 'AHI 是什么意思',
+      sessionId: 's-chain',
+      followupId: 'fu-chain-1',
+    })
+    expect(status).toBe(200)
+    expect(body.empty).toBe(false)
+    expect(body.answer?.text).toContain('AHI')
+    expect(body.answer?.text).toContain('KB-0201')
+    expect(body.answer?.postCheckPassed).toBe(true)
+    expect(body.anchor).toMatchObject({ metric: 'ahi', path: '/reports/metric?m=ahi', anchorId: 'metric-ahi' })
+    expect(body.tracking).toMatchObject({ event: 'rpt_insight_followup', written: 1, failed: 0 })
+
+    const rows = await followupRows()
+    const row = rows.find((r) => (r.props as { followup_id?: string }).followup_id === 'fu-chain-1')
+    expect(row?.common).toMatchObject({ user_id: 'u-seed-1', session_id: 's-chain' })
+    expect(row?.props).toMatchObject({
+      followup_type: 'metric_drilldown',
+      followup_action: 'unknown',
+      anchor_report: 'weekly',
+      anchor_metric: 'ahi',
+      report_type: 'weekly',
+      surface: 'user_ask',
+    })
+  })
+
+  it('晨间摘要追问：anchorReport=morning，回答仍引用周报 14 晚口径', async () => {
+    resetAllFollowupSessions()
+    const { body } = await post({
+      question: '使用时长怎么看',
+      sessionId: 's-morning',
+      anchorReport: 'morning',
+      followupId: 'fu-morning-1',
+    })
+    expect(body.anchorReport).toBe('morning')
+    expect(body.answer?.text).toContain('晨间摘要')
+    expect(body.anchor?.metric).toBe('usage')
+  })
+})
+
+describe('M2-2 BE-06 · 追问事件幂等', () => {
+  it('同一 followup_id 重复请求：只落一条，第二次标记 duplicate', async () => {
+    resetAllFollowupSessions()
+    const req = { question: '漏气怎么看', sessionId: 's-idem-2', followupId: 'fu-idem-2' }
+    const first = await post(req)
+    const second = await post(req)
+    expect(first.body.tracking.written).toBe(1)
+    expect(second.body.duplicate).toBe(true)
+    expect(second.body.tracking).toMatchObject({ written: 0, skipped: 1 })
+
+    const rows = (await followupRows()).filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-idem-2',
+    )
+    expect(rows).toHaveLength(1)
+  })
+
+  it('未显式传 followupId：同一会话同一问题派生同一幂等键，刷新不重复落事件', async () => {
+    resetAllFollowupSessions()
+    const req = { question: '使用时长怎么看', sessionId: 's-auto' }
+    await post(req)
+    const second = await post(req)
+    expect(second.body.duplicate).toBe(true)
+
+    const rows = (await followupRows()).filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-auto',
+    )
+    expect(rows).toHaveLength(1)
+  })
+})
+
+describe('M2-2 BE-06 · followup_action 回填（未产生 / 无法确定 / 已产生）', () => {
+  it('追问当时 unknown；观测到动作回填 action_taken 并记录动作类型', async () => {
+    resetAllFollowupSessions()
+    await post({ question: 'AHI 是什么意思', sessionId: 's-act', followupId: 'fu-act-1' })
+    let rows = (await followupRows()).filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-act',
+    )
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.props).toMatchObject({ followup_action: 'unknown' })
+
+    const action = await post({
+      sessionId: 's-act',
+      followupId: 'fu-act-1',
+      action: 'open_metric',
+    })
+    expect(action.status).toBe(200)
+    expect(action.body.tracking).toMatchObject({ followupAction: 'action_taken', backfilled: 1 })
+
+    rows = (await followupRows()).filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-act',
+    )
+    expect(rows[0]?.props).toMatchObject({
+      followup_action: 'action_taken',
+      followup_action_type: 'open_metric',
+    })
+  })
+
+  it('同一会话开始新一轮：上一轮未产生动作显式回填 no_action', async () => {
+    resetAllFollowupSessions()
+    await post({ question: 'AHI 是什么意思', sessionId: 's-none', followupId: 'fu-none-1' })
+    const next = await post({ question: '漏气怎么看', sessionId: 's-none', followupId: 'fu-none-2' })
+    expect(next.body.tracking.backfilled).toBe(1)
+
+    const rows = (await followupRows()).filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-none',
+    )
+    const first = rows.find((r) => (r.props as { followup_id?: string }).followup_id === 'fu-none-1')
+    const second = rows.find((r) => (r.props as { followup_id?: string }).followup_id === 'fu-none-2')
+    expect(first?.props).toMatchObject({ followup_action: 'no_action' })
+    expect(second?.props).toMatchObject({ followup_action: 'unknown' })
+  })
+})
+
+describe('M2-2 BE-06 · 设备归属校验', () => {
+  it('未登记设备：404 device_not_found', async () => {
+    const res = await followupPost(
+      new Request('http://localhost/api/reports/followup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: 'AHI 是什么', device: 'SIM-NOPE' }),
+      }),
+    )
+    expect(res.status).toBe(404)
+    const body = (await res.json()) as { reason: string }
+    expect(body.reason).toBe('device_not_found')
+  })
+
+  it('设备不属于显式 user：403 device_not_owned', async () => {
+    const { db } = await getRuntimeDb()
+    await db.insert(devices).values({
+      id: 'd-other-be06',
+      userId: 'u-other',
+      deviceSn: 'SIM-OTHER-06',
+      model: 'SIM-100',
+      firmware: '1.4.2',
+      capabilities: { leak: true, spo2: true, position: true, pressure: true },
+    })
+    const res = await followupPost(
+      new Request('http://localhost/api/reports/followup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          question: 'AHI 是什么',
+          device: 'SIM-OTHER-06',
+          userId: 'u-seed-1',
+        }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { reason: string }
+    expect(body.reason).toBe('device_not_owned')
+  })
+
+  it('同一序列号登记到多个归属人：拒绝查询，不按任一方放行', async () => {
+    const { db } = await getRuntimeDb()
+    await db.insert(devices).values([
+      {
+        id: 'd-conflict-a',
+        userId: 'u-a',
+        deviceSn: 'SIM-CONFLICT',
+        model: 'SIM-100',
+        firmware: '1.4.2',
+        capabilities: { leak: true, spo2: true, position: true, pressure: true },
+      },
+      {
+        id: 'd-conflict-b',
+        userId: 'u-b',
+        deviceSn: 'SIM-CONFLICT',
+        model: 'SIM-100',
+        firmware: '1.4.2',
+        capabilities: { leak: true, spo2: true, position: true, pressure: true },
+      },
+    ])
+    const res = await followupPost(
+      new Request('http://localhost/api/reports/followup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: 'AHI 是什么', device: 'SIM-CONFLICT' }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { reason: string; detail: string }
+    expect(body.reason).toBe('device_not_owned')
+    expect(body.detail).toContain('冲突')
+  })
+})
+
+describe('M2-2 BE-06 · 人群对比与越界兜底', () => {
+  it('人群追问：只走 user_ask，来源不可标注降级，样本门槛 100 不变', async () => {
+    resetAllFollowupSessions()
+    const { body } = await post({
+      question: '我和同龄人比怎么样',
+      sessionId: 's-pop',
+      followupId: 'fu-pop-1',
+    })
+    expect(body.comparison?.surface).toBe('user_ask')
+    expect(body.population?.status).toBe('source_unavailable')
+    expect(body.population?.available).toBe(false)
+    expect(body.population?.minSample).toBe(POPULATION_MIN_SAMPLE)
+    expect(body.population?.items.every((i) => i.p25 === null)).toBe(true)
+    expect(body.answer?.text).toContain('暂无可靠人群参照')
+  })
+
+  it('诊断越界：LB-4 拒答，不因报告里有 AHI 就给结论', async () => {
+    resetAllFollowupSessions()
+    const { body } = await post({
+      question: '我是不是得了睡眠呼吸暂停',
+      sessionId: 's-boundary',
+      followupId: 'fu-boundary-1',
+    })
+    expect(body.answer?.tier).toBe('LB-4')
+    expect(body.answer?.disclaimers).toContain('SA-4')
+    expect(body.answer?.text).toContain('不能判断')
+    expect(body.outOfReport).toMatchObject({ routed: true, reason: 'boundary_intercepted' })
+  })
+})
+
+describe('M2-2 BE-06 · reportType 契约与报告过期', () => {
+  it('surface 恒为 user_ask；reportType 恒为 weekly，并显式标注语义', async () => {
+    resetAllFollowupSessions()
+    const { body } = await post({
+      question: 'AHI 是什么意思',
+      sessionId: 's-contract',
+      anchorReport: 'morning',
+      followupId: 'fu-contract-1',
+    })
+    expect(body.surface).toBe('user_ask')
+    expect(body.reportType).toBe('weekly')
+    expect(body.reportTypeScope).toBe('underlying_report')
+    expect(body.surfaceRole).toBe('placement')
+    expect(body.reportTypeNote).toContain('不表示对比出现位置')
+  })
+
+  it('>30 天报告：说明时效并按最新报告重取', async () => {
+    resetAllFollowupSessions()
+    const { body } = await post({
+      question: 'AHI 是什么意思',
+      sessionId: 's-stale',
+      night: '2020-01-01',
+      followupId: 'fu-stale-1',
+    })
+    expect(body.stale?.requestedNight).toBe('2020-01-01')
+    expect(body.stale?.latestNight).toBeTruthy()
+    expect(body.answer?.text).toContain('超过 30 天')
+  })
+})

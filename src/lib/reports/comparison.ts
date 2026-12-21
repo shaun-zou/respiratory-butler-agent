@@ -44,6 +44,19 @@ export type ComparisonInputSurface = (typeof COMPARISON_INPUT_SURFACES)[number]
 export const MONTHLY_NOT_AVAILABLE_REASON = 'monthly_not_available' as const
 
 /**
+ * reportType 的契约范围（BE-06 收口 BE-03 §9 P2-3）。
+ *
+ * `reportType` 只表示「数据所属报告本体」——当前只有周报近 14 晚口径；
+ * `surface` 表示「这次对比出现在哪里」（周报页 / 晨间摘要 / 用户主动追问），
+ * 关系统一为 `surfaceRole = 'placement'`。因此 `surface=morning/user_ask` 时
+ * `reportType` 仍为 `weekly`，不是把晨间摘要或追问当成一种新报告类型。
+ */
+export const REPORT_TYPE_SCOPE = 'underlying_report' as const
+export const SURFACE_ROLE = 'placement' as const
+export const REPORT_TYPE_NOTE =
+  'reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。'
+
+/**
  * 人群对比允许出现的报告位：PRD FR-RPT-05 第 3) 条——
  * 只出现于月报与用户主动追问，不进入晨间摘要，周报默认只做自身历史。
  * 月报（30 天）未实现，当前只有用户主动追问会放开人群对比。
@@ -163,6 +176,12 @@ export interface SelfComparisonItem {
 export interface WeeklyComparisonPayload {
   /** 月报（30 天）未实现，本服务只产出周报近 14 天口径 */
   reportType: 'weekly'
+  /** reportType 的契约范围：数据所属报告本体，不随 surface 改变 */
+  reportTypeScope: typeof REPORT_TYPE_SCOPE
+  /** surface 的契约语义：对比出现位置，不是报告类型 */
+  surfaceRole: typeof SURFACE_ROLE
+  /** 面向调用方的契约说明（与 reportTypeScope / surfaceRole 同义的白话版） */
+  reportTypeNote: string
   surface: ComparisonInputSurface
   window: { from: string; to: string }
   windowNights: number
@@ -386,6 +405,9 @@ export function buildWeeklyComparison(input: WeeklyComparisonInput): WeeklyCompa
 
   return {
     reportType: 'weekly',
+    reportTypeScope: REPORT_TYPE_SCOPE,
+    surfaceRole: SURFACE_ROLE,
+    reportTypeNote: REPORT_TYPE_NOTE,
     surface,
     window: { from, to },
     windowNights: DEFAULT_WINDOW_NIGHTS,

@@ -1,14 +1,16 @@
 /**
  * 周报对比基线接口（BE-03，M2-2；FR-RPT-05 / M2 范围 S2）。
  *
- * GET ?surface=weekly|monthly|morning|user_ask&device=SIM-001&user=&cohort=&session=
+ * GET ?surface=weekly|monthly|morning|user_ask&device=SIM-001&user=&cohort=&session=&followup_id=
  * - 只取最近 14 个治疗夜（与 M1 周报、个人基线同口径），指标由规则引擎计算，页面不重算；
  * - 自身历史对比默认开启，不足 14 晚的回退与标注沿用 M1，不改动；
  * - 人群对比只在 user_ask 下尝试；样本 <100 或来源不可标注时只给自身历史；
  * - 月报（FR-RPT-05 的近 30 天口径）本体未落地：`surface=monthly` 返回 400 +
  *   `reason=monthly_not_available`，绝不用 14 晚冒充 30 天月报（承接任务 FR-RPT-03）；
  * - 人群数据来源（D-9）未确认，本轮不内置任何人群样本：一律按「暂无可靠人群参照」降级；
- * - 用户主动追问人群对比落 rpt_insight_followup（AC-19）；周报生成事件归 BE-01，不在此重复上报。
+ * - BE-06 收口：`device` 必须已登记且与显式 `user` 归属一致（403/404，不再允许任意序列号查询）；
+ *   追问事件以 `followup_id` 幂等（重试/刷新只落一条），`followup_action` 显式 `unknown`；
+ * - `reportType=weekly` 只表示数据所属报告本体，`surface` 只表示对比出现位置（见 reportTypeNote）。
  */
 
 import { NextResponse } from 'next/server'
@@ -20,6 +22,7 @@ import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { DEFAULT_WINDOW_NIGHTS } from '@/lib/rules/baseline'
 import { parseComparisonSurface, buildWeeklyComparison, MONTHLY_NOT_AVAILABLE_REASON } from '@/lib/reports/comparison'
+import { resolveDeviceAccess } from '@/lib/reports/device-access'
 import { buildComparisonEvents } from '@/lib/tracking/report-comparison-events'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import { resolveTrackingIdentity } from '@/lib/tracking/identity'
@@ -87,9 +90,23 @@ export async function GET(req: Request) {
     )
   }
   // 多设备家庭按设备隔离；缺省取种子设备（与周报接口一致）
-  const deviceSn = searchParams.get('device') ?? SEED_DEVICE_SN
+  const requestedUser = searchParams.get('user') ?? searchParams.get('userId')
 
   const { db } = await getDb()
+  // BE-06：设备必须是已登记设备，且与显式 user 的归属一致，禁止任意序列号查询他人报告
+  const access = await resolveDeviceAccess(db, {
+    deviceSn: searchParams.get('device'),
+    userId: requestedUser,
+    defaultDeviceSn: SEED_DEVICE_SN,
+  })
+  if (!access.ok) {
+    return NextResponse.json(
+      { error: '设备归属校验未通过', reason: access.reason, detail: access.detail },
+      { status: access.status },
+    )
+  }
+  const deviceSn = access.deviceSn
+
   const rows = await db.execute(
     sql`select * from telemetry_segments where device_sn = ${deviceSn} and is_nap = false`,
   )
@@ -110,7 +127,8 @@ export async function GET(req: Request) {
   // AC-19：只有用户主动追问人群对比才落报告后追问事件；埋点失败不影响返回（AC-21 不断供）
   try {
     const identity = await resolveTrackingIdentity(db, {
-      userId: searchParams.get('user') ?? searchParams.get('userId'),
+      // 归属校验已确认：未显式传 user 时用设备归属人，避免把埋点记到任意用户
+      userId: requestedUser ?? access.userId,
       cohort: searchParams.get('cohort'),
       sessionId: searchParams.get('session') ?? searchParams.get('sessionId'),
       deviceSn,
@@ -126,7 +144,16 @@ export async function GET(req: Request) {
         ts_client: Date.now(),
         ts_server: Date.now(),
       }
-      await persistTrackingEvents(db, buildComparisonEvents({ common, payload: comparison }))
+      await persistTrackingEvents(
+        db,
+        buildComparisonEvents({
+          common,
+          payload: comparison,
+          // BE-06：追问事件以 followup_id 幂等；调用方可显式传，缺省按会话 + 窗口派生
+          followupId:
+            searchParams.get('followup_id') ?? searchParams.get('followupId') ?? undefined,
+        }),
+      )
     }
   } catch {
     // 埋点失败不阻塞对比结果

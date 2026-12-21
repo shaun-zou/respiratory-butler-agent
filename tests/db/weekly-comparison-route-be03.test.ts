@@ -15,7 +15,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { getRuntimeDb } from '@/lib/db/runtime'
-import { trackingEvents } from '@/lib/db/schema'
+import { devices, trackingEvents } from '@/lib/db/schema'
 import { DEFAULT_WINDOW_NIGHTS } from '@/lib/rules/baseline'
 import { MONTHLY_NOT_AVAILABLE_REASON, type WeeklyComparisonPayload } from '@/lib/reports/comparison'
 import type { WeeklyReportPayload } from '@/lib/reports/weekly'
@@ -95,7 +95,17 @@ describe('BE-03 · 14 晚口径与周报同源', () => {
   })
 
   it('无治疗夜设备：缺失一律 null，不写 0', async () => {
-    const { body } = await fetchComparison({ device: 'SIM-404' })
+    // BE-06：设备必须已登记；这里登记一台没有遥测的设备，保留「缺失不写 0」口径
+    const { db } = await getRuntimeDb()
+    await db.insert(devices).values({
+      id: 'd-empty-1',
+      userId: 'u-seed-1',
+      deviceSn: 'SIM-EMPTY',
+      model: 'SIM-100',
+      firmware: '1.4.2',
+      capabilities: { leak: true, spo2: true, position: true, pressure: true },
+    })
+    const { body } = await fetchComparison({ device: 'SIM-EMPTY' })
     expect(body.empty).toBe(true)
     expect(body.comparison.window).toEqual({ from: '', to: '' })
     expect(body.comparison.sampleNights).toBe(0)
@@ -139,8 +149,9 @@ describe('BE-03 · 人群对比门槛（AC-19 / FR-RPT-05）', () => {
     expect(rows[0]?.common).toMatchObject({ user_id: 'u-seed-1', cohort: 'PB-2', session_id: 's-unspecified' })
     expect(rows[0]?.props).toMatchObject({
       followup_type: 'population_compare',
-      // 后续动作由 BE-06 回填；本次未发生，固定 null
-      followup_action: null,
+      // BE-06：后续动作由 null 改为显式 unknown（尚未观测到动作）
+      followup_action: 'unknown',
+      followup_id: expect.stringMatching(/^fu-[0-9a-f]{8}$/),
       report_type: 'weekly',
       surface: 'user_ask',
       population_status: 'source_unavailable',
@@ -167,5 +178,62 @@ describe('BE-03 · 人群对比门槛（AC-19 / FR-RPT-05）', () => {
   it('非法 surface 直接拒绝，不静默降级', async () => {
     const res = await comparisonGet(new Request('http://localhost/api/reports/weekly/comparison?surface=dashboard'))
     expect(res.status).toBe(400)
+  })
+})
+
+describe('M2-2 BE-06 收口 · 设备归属、追问幂等与 reportType 契约', () => {
+  it('未登记设备拒绝查询（404），不再返回空对比', async () => {
+    const res = await comparisonGet(
+      new Request('http://localhost/api/reports/weekly/comparison?device=SIM-404'),
+    )
+    expect(res.status).toBe(404)
+    const body = (await res.json()) as { reason: string; detail: string }
+    expect(body.reason).toBe('device_not_found')
+    expect(body.detail).toContain('未登记')
+  })
+
+  it('显式 user 与设备归属不一致：403，不返回任何报告数据', async () => {
+    const { db } = await getRuntimeDb()
+    await db.insert(devices).values({
+      id: 'd-other-1',
+      userId: 'u-other',
+      deviceSn: 'SIM-OTHER',
+      model: 'SIM-100',
+      firmware: '1.4.2',
+      capabilities: { leak: true, spo2: true, position: true, pressure: true },
+    })
+    const res = await comparisonGet(
+      new Request('http://localhost/api/reports/weekly/comparison?device=SIM-OTHER&user=u-seed-1'),
+    )
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { reason: string; comparison?: unknown }
+    expect(body.reason).toBe('device_not_owned')
+    expect(body).not.toHaveProperty('comparison')
+  })
+
+  it('同一轮追问重复请求（相同 followup_id）只落一条事件', async () => {
+    const before = await followupRows()
+    const qs = 'surface=user_ask&session=s-idem&followup_id=fu-idem-1'
+    await comparisonGet(new Request(`http://localhost/api/reports/weekly/comparison?${qs}`))
+    await comparisonGet(new Request(`http://localhost/api/reports/weekly/comparison?${qs}`))
+
+    const rows = await followupRows()
+    const added = rows.filter(
+      (r) => (r.common as { session_id?: string }).session_id === 's-idem',
+    )
+    expect(rows.length - before.length).toBe(1)
+    expect(added).toHaveLength(1)
+    expect(added[0]?.props).toMatchObject({ followup_id: 'fu-idem-1', followup_action: 'unknown' })
+  })
+
+  it('surface=morning/user_ask：reportType 仍为 weekly，surface 只表示出现位置', async () => {
+    const { body } = await fetchComparison({ surface: 'morning' })
+    expect(body.comparison.surface).toBe('morning')
+    expect(body.comparison.reportType).toBe('weekly')
+    expect(body.comparison.reportTypeScope).toBe('underlying_report')
+    expect(body.comparison.surfaceRole).toBe('placement')
+    expect(body.comparison.reportTypeNote).toContain('不表示对比出现位置')
+    // 晨间摘要位不放开人群对比
+    expect(body.comparison.population.status).toBe('not_requested')
   })
 })

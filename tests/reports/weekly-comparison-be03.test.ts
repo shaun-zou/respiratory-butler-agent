@@ -258,6 +258,10 @@ describe('M2-2 BE-03 · 人群对照门槛与降级（FR-RPT-05 第 2)~3) 条）
 
     const payload = buildWeeklyComparison({ nights: FOURTEEN, surface: 'user_ask', population: POPULATION_100 })
     expect(payload.reportType).toBe('weekly')
+    // BE-06：reportType 只表示数据本体，surface 只表示出现位置
+    expect(payload.reportTypeScope).toBe('underlying_report')
+    expect(payload.surfaceRole).toBe('placement')
+    expect(payload.reportTypeNote).toContain('不表示对比出现位置')
     expect(payload.population.status).toBe('available')
   })
 
@@ -300,7 +304,7 @@ describe('M2-2 BE-03 · AC-19 埋点属性（用户主动追问人群对比）',
     expect(buildComparisonEvents({ common: common(), payload })).toEqual([])
   })
 
-  it('用户主动追问：属性齐全、后续动作显式 null、可被 Tracker 校验通过', () => {
+  it('用户主动追问：属性齐全、后续动作显式 unknown、可被 Tracker 校验通过', () => {
     const payload = buildWeeklyComparison({ nights: FOURTEEN, surface: 'user_ask' })
     const events = buildComparisonEvents({ common: common(), payload })
     expect(events).toHaveLength(1)
@@ -308,8 +312,10 @@ describe('M2-2 BE-03 · AC-19 埋点属性（用户主动追问人群对比）',
     expect(event.name).toBe('rpt_insight_followup')
     expect(event.props).toMatchObject({
       followup_type: 'population_compare',
-      // 后续动作由 BE-06 回填；本次未发生，固定 null
-      followup_action: null,
+      // BE-06 收口：由 null 改为显式 unknown（尚未观测到后续动作）；动作发生/轮次结束再回填
+      followup_action: 'unknown',
+      // BE-06 幂等键：同一轮重复请求只落一条事件
+      followup_id: expect.stringMatching(/^fu-[0-9a-f]{8}$/),
       report_type: 'weekly',
       surface: 'user_ask',
       population_status: 'source_unavailable',
