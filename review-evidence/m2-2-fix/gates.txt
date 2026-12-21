@@ -1,0 +1,24 @@
+M2-2 收口复验 @ 4a42eda（父 0f44c1c）· 门禁记录
+
+== npm test ==
+ Test Files  163 passed (163)
+      Tests  2300 passed (2300)
+exit=0
+
+== npm run typecheck ==
+> tsc --noEmit
+
+exit=0
+
+== npm run acceptance ==
+P0 门禁：通过；AC-16~AC-28 可执行项通过率 1
+exit=0
+
+== npm run build ==
+ ✓ Compiled successfully in 4.2s
+exit=0
+
+== npm run verify:pg ==
+✅ 种子并发首请：两条连接同时写空库，不撞 users_pkey 且只落一份（377ms）：两连接并发首请均成功；用户 / 设备各 1 行，87 段无重复
+Postgres 真机验证：15/15 通过（端口 55432）
+exit=0

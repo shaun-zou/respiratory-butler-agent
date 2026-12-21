@@ -1,0 +1,24 @@
+M2-2 收口复验 · FE-06 P2 修复实测（真实 Chrome + 真实接口）@ 4a42eda
+
+A. 空白提交（先用真实接口问一次 AHI 成功，再提交空格）
+   按钮列表：["问一句"]                      → 无「重新提交」（修复前会出现并重发旧问题）
+   请求记录：1 次（仅第一次真实提问）；空白提交 0 请求
+   文案：「问题不能是空白。改一下再提交，这一轮不会被计入未解决轮数。」+「回到周报」
+
+B. 失败请求仍可重试，且只重试本次（mock 500，响应被拦截）
+   首次：{"question":"AHI 是什么意思","followupId":"fu-fe-31c33401","status":500}
+   按钮：["问一句","重试"]
+   点「重试」后：同一 question + 同一 followupId 再发一次 500，界面仍为错误态（无回答文本）
+   → 重试目标 = 本次失败请求，不是上一轮
+
+C. 候选卡前后翻页（真实接口，接口给 3 张）
+   第 1 屏：["看趋势","找人工"] + 按钮「换一批建议」
+   第 2 屏：["记入复诊问题清单"] + 按钮「上一批建议」
+   点「上一批建议」→ 回到 ["看趋势","找人工"] + 「换一批建议」
+   单屏始终 ≤2，候选总数 3 不变
+
+D. aria-live（DOM 实测）
+   连续未解决：role=status aria-live=polite class="break-words text-meta text-ink-600"
+   重复提示：  role=status aria-live=polite class="mt-2 break-words text-meta text-ink-600"
+   已记下：    role=status aria-live=polite class="mt-3 rounded-card border border-line bg-surface-2 p-3"
+   → 视觉 class 与修复前一致，只新增 role/aria 属性

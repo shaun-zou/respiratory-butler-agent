@@ -1,0 +1,25 @@
+M2-2 收口复验 · 种子并发（空库首请）实测 @ 4a42eda
+独立脚本 / 独立 PGlite 目录，不采信工程自证。
+
+1) dev server（next dev）+ 空库，weekly 与 comparison 并发首请，跑 5 轮（每轮删库重启）：
+   run 1: w=200 c=200
+   run 2: w=200 c=200
+   run 3: w=200 c=200
+   run 4: w=200 c=200
+   run 5: w=200 c=200
+   服务端日志：无 users_pkey / duplicate key（与修复前 dev 1/1 必现 500 形成对照）
+
+2) 同一轮结束后直接查库（PGlite）：
+   users.n = 1
+   devices.n = 1
+   telemetry_segments.total = 87 / distinct = 87  → 种子只有一份、无重复段
+   /api/reports/weekly sampleNights = 11（不是 404 / 半库）
+
+3) 宽面并发：空库上同时首请 19 个已改造路由（15 GET + 4 POST）：
+   GET 200 ×15；POST 400 ×3（chat/followup/disconnect 的入参校验）、churn/scan 200
+   零 5xx；随后查库仍是 users 1 / devices 1 / segments 87（87 distinct），未重复 seed
+
+4) 混合并发：空库上 POST /api/setup/cohort + GET /api/reports/weekly 并发 → 200 / 200，无 pkey 错误
+5) 单测：tests/db/seed-concurrency.test.ts 3 例通过（5 并发首请 200、单飞同一 promise、seedDatabase 幂等）
+6) verify:pg 新增检查真实：新建 breath_seed_race 库 + 两条独立连接并发 ensureSeeded →
+   「两连接并发首请均成功；用户 / 设备各 1 行，87 段无重复」
