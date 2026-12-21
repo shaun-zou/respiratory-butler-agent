@@ -121,7 +121,7 @@ export default function MorningPage() {
         />
       ) : null}
 
-      {/* FE-02：血氧联动置顶卡。排在「指标 / 结论 / 建议」主线之前，但只有 1 句事实 + 2 个出口 */}
+      {/* FE-02：血氧联动置顶卡。排在「指标 / 结论 / 建议」主线之前，但只有 1 句事实 + 唯一转人工出口 */}
       {spo2Card ? <Spo2LinkCard view={spo2Card} /> : null}
 
       {view ? (

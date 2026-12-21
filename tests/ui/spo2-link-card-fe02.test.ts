@@ -1,8 +1,12 @@
 /**
- * FE-02 血氧联动置顶卡（M2-1；AR-09 / AR-10，AC-32 回归）。
+ * M2-1 FE-02 血氧联动置顶卡（PRD AR-09；AC-12 缺失沉默 / AC-20a 无障碍）。
  *
- * 覆盖任务表 FE-02 的交互口径：
- * - 有卡：placement.slot=morning_top 时在摘要顶部出卡，给累计分钟 + 就医 / 转人工出口；
+ * 验收编号追溯见 docs/m2/fe-02-ac-trace.md：本用例只按实际覆盖挂 AR-09、AC-12（缺失沉默、
+ * 不写 0）与 AC-20a（320 / 1.5 倍字号不溢出、44pt），不挂 PB-3 无设备入口相关编号
+ * （那属 M1 独立门禁，与本卡无关）。
+ *
+ * 覆盖 FE-02 的交互口径：
+ * - 有卡：placement.slot=morning_top 时在摘要顶部出卡，给累计分钟 + 唯一转人工出口；
  * - 无卡 / 夜间不显示 / 五类缺失：night_record_only、below_threshold、unsupported、parse_error、null；
  * - 重复保留：status=duplicate 且 record.delivered=true 仍出卡（刷新不消失），FE 不发事件；
  * - 只做站内强标记：push=false，不出现推送与埋点调用。
@@ -83,7 +87,7 @@ function nightRecordOnly(): Spo2LinkPayload {
   })
 }
 
-describe('FE-02 置顶卡 · 有卡', () => {
+describe('M2-1 FE-02 置顶卡 · 有卡（AR-09，唯一转人工出口）', () => {
   it('linked + placement=morning_top：出卡，展示累计分钟与 AR-09 话术', () => {
     const view = buildSpo2LinkCard(link())
     expect(view).not.toBeNull()
@@ -123,7 +127,7 @@ describe('FE-02 置顶卡 · 有卡', () => {
   })
 })
 
-describe('FE-02 置顶卡 · 无卡与五类缺失（缺失不当 0）', () => {
+describe('M2-1 FE-02 置顶卡 · 无卡与五类缺失（AC-12 缺失沉默，缺失不当 0）', () => {
   it('没有联动载荷（null）不出卡', () => {
     expect(buildSpo2LinkCard(null)).toBeNull()
     expect(buildSpo2LinkCard(undefined)).toBeNull()
@@ -204,7 +208,7 @@ describe('FE-02 置顶卡 · 无卡与五类缺失（缺失不当 0）', () => {
   })
 })
 
-describe('FE-02 置顶卡 · 重复保留（duplicate + delivered）', () => {
+describe('M2-1 FE-02 置顶卡 · 重复保留（duplicate + delivered，同夜合并为 1 条）', () => {
   it('同一治疗夜重复打开：卡片仍保留，文案与首次一致（刷新后不消失）', () => {
     const first = buildSpo2LinkCard(link())
     const again = buildSpo2LinkCard(
@@ -252,7 +256,7 @@ describe('FE-02 置顶卡 · 重复保留（duplicate + delivered）', () => {
   })
 })
 
-describe('FE-02 置顶卡 · 组件渲染（无障碍与不抢主线）', () => {
+describe('M2-1 FE-02 置顶卡 · 组件渲染（AC-20a 无障碍与不抢主线）', () => {
   const view = buildSpo2LinkCard(link())!
   const html = renderToStaticMarkup(createElement(Spo2LinkCard, { view }))
 
@@ -300,7 +304,7 @@ describe('FE-02 置顶卡 · 组件渲染（无障碍与不抢主线）', () => 
   })
 })
 
-describe('FE-02 页面落点 · 晨间摘要首屏顶部', () => {
+describe('M2-1 FE-02 页面落点 · 晨间摘要首屏顶部（placement.slot=morning_top）', () => {
   const page = readFileSync(join(process.cwd(), 'src/app/reports/morning/page.tsx'), 'utf8')
 
   it('读取 spo2Link 后出卡，卡片排在指标 / 结论 / 建议主线之前', () => {

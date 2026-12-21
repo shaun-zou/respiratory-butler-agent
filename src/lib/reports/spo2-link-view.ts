@@ -1,5 +1,8 @@
 /**
- * FE-02 血氧联动置顶卡展示口径（M2-1；PRD AR-09 / AR-10，M2 范围 S3，AC-32 回归）。
+ * FE-02 血氧联动置顶卡展示口径（M2-1；PRD AR-09，M2 范围 S3；AC-12 缺失沉默 / AC-20a 无障碍）。
+ *
+ * 验收编号追溯见 docs/m2/fe-02-ac-trace.md：本模块只参与 AC-12（缺失沉默、不写 0）与
+ * AC-20a（渲染侧无障碍）的证据链，与 PB-3 无设备最小支持无关，不借其验收编号。
  *
  * 只读 `MorningReportPayload.spo2Link`，不在前端重算 88% / 12 分钟、不改 guard/ 判定：
  * - 只认 `placement.slot = morning_top` 且 `push = false`（站内强标记，不新增推送）；
@@ -43,7 +46,7 @@ export interface Spo2LinkCardView {
   note: string
   /** AR-09 强制声明 SA-3（短版，页面末尾仍保留完整 SA-3） */
   disclaimer: string
-  /** 就医 / 转人工出口 */
+  /** 唯一转人工出口（就医层级由 AR-09 正文承担，不再挂就医指引） */
   exits: MorningActionView[]
 }
 
