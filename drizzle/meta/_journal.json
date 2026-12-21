@@ -85,6 +85,13 @@
       "when": 1797375000000,
       "tag": "0011_lifestyle_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797380000000,
+      "tag": "0012_lifestyle_weight",
+      "breakpoints": true
     }
   ]
 }

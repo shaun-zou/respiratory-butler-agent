@@ -491,7 +491,7 @@ export async function saveLifestylePlan(
       throw new Error(`非法状态迁移：${current.status} → ${nextStatus}`)
     }
     const nextStatusReason =
-      input.status === undefined ? current.statusReason : (input.statusReason ?? null)
+      input.statusReason === undefined ? current.statusReason : input.statusReason
     const nextMeta = {
       primaryFactor: input.primaryFactor ?? null,
       observationFactors: input.observationFactors ?? [],
@@ -512,6 +512,14 @@ export async function saveLifestylePlan(
       ) === planContentSignature(nextMeta, input.tasks)
     const statusSame = current.status === nextStatus
     const statusReasonSame = (current.statusReason ?? null) === (nextStatusReason ?? null)
+
+    // P2-2：ended 是状态终态，同时冻结内容；只允许原样 unchanged
+    if (current.status === 'ended') {
+      if (!contentSame || !statusSame || !statusReasonSame) {
+        throw new Error('已结束的计划已冻结，不能修改内容或状态')
+      }
+      return { plan: current, tasks: currentTasks, action: 'unchanged' as const }
+    }
 
     if (contentSame) {
       if (statusSame && statusReasonSame) {
@@ -538,7 +546,9 @@ export async function saveLifestylePlan(
       throw new Error('计划内容变更必须提供 adjustmentReason（为什么变）')
     }
 
-    // 旧 revision 任务标记 retired，历史行保留；打卡仍指向旧任务，不被覆盖
+    // 旧 revision 任务标记 retired，历史行保留；打卡仍指向旧任务，不被覆盖。
+    // 契约（P2-1）：locked 任务不会自动跨 revision 保留，BE-07 必须把 locked 任务带入
+    // 新 revision（见 docs/m2/data-03-lifestyle-model.md §4.6），数据层不替调用方补任务。
     await tx
       .update(lifestyleTasks)
       .set({ status: 'retired', updatedAt: now })
@@ -584,8 +594,7 @@ export async function setLifestylePlanStatus(
   assertUserId(input.userId)
   assertDate(input.weekStart, 'weekStart')
   assertEnum(input.status, LIFESTYLE_PLAN_STATUSES, '计划状态')
-  const reason = input.reason ?? null
-  assertNullableString(reason, 'statusReason')
+  if (input.reason !== undefined) assertNullableString(input.reason, 'statusReason')
 
   return db.transaction(async (tx) => {
     const rows = await tx
@@ -604,6 +613,14 @@ export async function setLifestylePlanStatus(
     const current = toPlanRow(rows[0]!)
     if (!canTransitionPlan(current.status, input.status)) {
       throw new Error(`非法状态迁移：${current.status} → ${input.status}（ended 为终态）`)
+    }
+    // P2-3：显式传 status 但省略 reason 时保留原原因，不置 null（显式 null 才清空）
+    const reason = input.reason === undefined ? current.statusReason : input.reason
+    if (current.status === 'ended') {
+      if (input.status !== 'ended' || reason !== current.statusReason) {
+        throw new Error('已结束的计划已冻结，不能修改内容或状态')
+      }
+      return { plan: current, action: 'unchanged' as const }
     }
     if (current.status === input.status && (current.statusReason ?? null) === reason) {
       return { plan: current, action: 'unchanged' as const }

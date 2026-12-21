@@ -189,13 +189,18 @@ function toAttributionRow(
   }
 }
 
+/** 归因键段内转义：先 % 再 |，避免用户标识里的分隔符破坏 key 口径 */
+function escapeAttributionSegment(value: string): string {
+  return value.replace(/%/g, '%25').replace(/\|/g, '%7C')
+}
+
 export function lifestyleAttributionKey(
   userId: string,
   factor: LifestyleFactorCode,
   periodStart: string,
   periodEnd: string,
 ): string {
-  return `${userId}|${factor}|${periodStart}|${periodEnd}`
+  return [userId, factor, periodStart, periodEnd].map(escapeAttributionSegment).join('|')
 }
 
 /**

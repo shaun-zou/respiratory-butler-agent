@@ -7,14 +7,14 @@
 
 ## 1. 范围与边界
 
-DATA-03 交付「因素选择 → 周计划 → 微任务 → 打卡 → 归因/阶段复盘」五张表与数据层函数，
-供 **BE-07** 调用。本分支：
+DATA-03 交付「因素选择 → 周计划 → 微任务 → 打卡 → 归因/阶段复盘」五张表、体重序列表
+与数据层函数，供 **BE-07** 调用。本分支：
 
 | 交付 | 说明 |
 |---|---|
-| 五张表 + 索引 + 迁移 0011 + 回滚脚本 | 只做加法，不改 0000–0010 |
-| 数据层函数 | 因素、计划/微任务、打卡、归因的幂等读写与状态机 |
-| 测试与文档 | 迁移前滚/回滚、唯一索引、幂等/并发、状态机、缺失 null、13 个 FR 映射 |
+| 五张表 + 体重序列表 + 索引 + 迁移 0011/0012 + 回滚脚本 | 只做加法，不改 0000–0010 |
+| 数据层函数 | 因素、计划/微任务、打卡、归因、体重序列的幂等读写与状态机 |
+| 测试与文档 | 迁移前滚/回滚、唯一索引、幂等/并发、状态机、缺失 null、13 个 FR 映射、4 周体重序列 |
 
 明确不做：
 
@@ -22,7 +22,7 @@ DATA-03 交付「因素选择 → 周计划 → 微任务 → 打卡 → 归因/
 - 不计算「证据强度 × 可控度 ÷ 执行成本」排序、不生成微任务文案、不计算完成率；
 - 不做疗效承诺、不给药物/剂量/减重处方、不做症状诊断；
 - 不修改 `guard/**`、`rules/thresholds.ts`、AR-09、88/12、血氧去重、RE-03 判定；
-- 不改 14 张核心表与既有 schema。
+- 不改既有 21 张表与既有字段；0011 后共 26 张业务表，0012 后共 27 张业务表。
 
 ## 2. 字段字典
 
@@ -140,10 +140,24 @@ CHECK：`ability_level IS NULL OR 1..3`。
 | `review` | jsonb | 是 | 阶段复盘卡结构（完成率、有效/无效任务）；未生成 `null` | FR-LIFE-14 |
 | `not_causal` | boolean | 否 | 固定 true，界面必须标注「不构成因果结论」 | FR-LIFE-13 合规 |
 | `revision` | integer | 否 | 归因内容版本 | — |
-| `attribution_key` | text | 否 | `userId\|factor\|periodStart\|periodEnd` 幂等键 | — |
+| `attribution_key` | text | 否 | `userId\|factor\|periodStart\|periodEnd` 幂等键；段内 `%`→`%25`、`\|`→`%7C` | — |
 | `created_at` / `updated_at` | timestamptz | 否 | 写入/变更时刻 | — |
 
 唯一键 `(attribution_key)`；索引 `(user_id, factor, period_start)`。
+
+### 2.6 `lifestyle_weight_records`（FR-LIFE-09 体重序列）
+
+| 列 | 类型 | 可空 | 说明 | PRD 对应 |
+|---|---|---|---|---|
+| `id` | serial | 否 | 主键 | — |
+| `user_id` | text | 否 | 用户标识 | — |
+| `measured_date` | text | 否 | 测量日 `YYYY-MM-DD` | FR-LIFE-09 |
+| `weight_kg` | double precision | 是 | 体重 kg；缺失 `null`，不写 0；有值必须 > 0 | FR-LIFE-09 |
+| `source` | text | 否 | `manual` / `wearable` | FR-LIFE-09 数据来源 |
+| `created_at` | timestamptz | 否 | 首次写入时刻（更正不覆盖） | — |
+
+唯一键 `(user_id, measured_date, source)`；索引 `(user_id, measured_date)`；
+CHECK `weight_kg IS NULL OR weight_kg > 0`。同日同来源重复录入幂等收敛；同日手动与可穿戴各保留一行。
 
 ## 3. FR-LIFE-01~13 字段映射
 
@@ -157,7 +171,7 @@ CHECK：`ability_level IS NULL OR 1..3`。
 | FR-LIFE-06 | 连续中断与挫败保护 | `lifestyle_plans.status='paused'/status_reason` | 只存暂停与原因；低压询问、低意愿标记由 BE-07 执行 |
 | FR-LIFE-07 | 饮酒与镇静类药物 | `factor='alcohol_sedative'` 的 `signal/evidence_nights` | 只存信号与理由；不判断药物/剂量 |
 | FR-LIFE-08 | 体位（侧卧）干预 | `factor='position'` + 任务/打卡 | 体位数据缺失时 `signal=unsupported/insufficient`，不生成任务由 BE-07 决定 |
-| FR-LIFE-09 | 体重管理轻干预 | `factor='weight'` | 只存行为层任务；不存热量/代餐/药物方案 |
+| FR-LIFE-09 | 体重管理轻干预 | `factor='weight'` + `lifestyle_weight_records.measured_date/weight_kg/source` | 体重序列按日回放（连续 4 周上升可判定）；只存行为层任务与体重，不存热量/代餐/药物方案 |
 | FR-LIFE-10 | 鼻塞与过敏管理 | `factor='congestion_allergy'` | 只存环境/护理类任务；警示症状转就医由 BE-07/guard 执行 |
 | FR-LIFE-11 | 作息与运动节律 | `factor='sleep_regularity'/'exercise_timing'` | 只存因素与任务；夜班等适用性由 BE-07 标注 |
 | FR-LIFE-12 | 成功率驱动的动态调整 | `lifestyle_plans.revision/adjustment_reason/previous_snapshot/ability_level` + `lifestyle_tasks.locked` | 内容变更必填原因；旧任务 retired、历史打卡保留；一键恢复上一版本 |
@@ -177,9 +191,11 @@ FR-LIFE-14（阶段复盘，P2）不在 DATA-03 的 13 条范围内，但 `lifes
 | `completed` | ❌ 拒绝 | ❌ 拒绝 | ✅ 保持 | ✅ 结束 |
 | `ended` | ❌ 拒绝 | ❌ 拒绝 | ❌ 拒绝 | ✅ 保持 |
 
-- `ended` 为终态，不能复活；`completed` 不回 active/paused，新一周用新的 `week_start` 建行。
+- `ended` 为终态，不能复活；同时**冻结内容**：任何内容/状态/原因变更都拒绝，只允许原样 `unchanged`。
+- `completed` 不回 active/paused，新一周用新的 `week_start` 建行。
 - 仅状态变化不升 `revision`、不动任务；内容变化升 `revision` 并写 `previous_snapshot`。
 - 内容变化必须提供 `adjustment_reason`，否则抛「计划内容变更必须提供 adjustmentReason」。
+- 显式传 `status` 但省略 `statusReason` 时保留原原因；只有显式传 `null` 才清空。
 
 ### 4.2 微任务状态迁移
 
@@ -200,6 +216,7 @@ FR-LIFE-14（阶段复盘，P2）不在 DATA-03 的 13 条范围内，但 `lifes
 | `lifestyle_tasks` | `(plan_id, plan_revision, task_key)` | 同 revision 同键不重复插入 |
 | `lifestyle_checkins` | `(task_id, checkin_date)` | 同状态 unchanged；改状态更正 |
 | `lifestyle_attributions` | `attribution_key` | 同内容 unchanged；内容变化 revision+1 |
+| `lifestyle_weight_records` | `(user_id, measured_date, source)` | 同值 unchanged；数值更正更新同一行 |
 
 ### 4.5 并发收敛
 
@@ -207,10 +224,20 @@ FR-LIFE-14（阶段复盘，P2）不在 DATA-03 的 13 条范围内，但 `lifes
 不抛 23505。同一键 10 并发只落 1 行：
 
 - PGlite 单连接并发：`tests/db/lifestyle-data-03.test.ts`；
-- 真实 Postgres 双连接 10 并发：`npm run verify:pg` 的「DATA-03 并发」项。
+- 真实 Postgres 双连接 10 并发：`npm run verify:pg` 的「DATA-03 并发」「DATA-03 体重序列」项。
 
 > 说明：并发的「同内容」写入完全收敛；并发「不同内容」属于最后写入者胜，当前不提供多版本合并，
-> 由 BE-07 串行化同一用户的计划编辑（见 §11 P2-2）。
+> 由 BE-07 串行化同一用户的计划编辑（见 §10 P2-2）。
+
+### 4.6 locked 任务跨计划改版契约
+
+数据层**不会**自动把旧 revision 的 `locked` 任务带入新 revision；改版时旧任务统一标记 `retired`，
+新 revision 只写 BE-07 传入的任务。因此：
+
+- **BE-07 必须把用户锁定的任务（`locked=true`）显式带入新 revision**，否则锁定标记会随旧 revision 一起失效；
+- 数据层只保证：同一任务在新 revision 带 `locked=true` 时原样保存；旧 revision 的历史行与打卡仍可回放；
+- 该行为由 `tests/db/lifestyle-data-03.test.ts` 的「P2-1 契约基线」用例固定：
+  未带入 → 旧 locked 任务 retired；显式带入 → 新 revision `locked=true`。
 
 ## 5. 缺失 `null` 与「≤3 微任务」约束位置
 
@@ -218,8 +245,8 @@ FR-LIFE-14（阶段复盘，P2）不在 DATA-03 的 13 条范围内，但 `lifes
 
 - 标量：`signal`、`evidence_nights`、`actionable`、`rank`、`ability_level`、`estimated_minutes`、
   `requires_items`、`sample_nights`、`execution_weeks`、`comparable`、`conclusion` 等在无数据/未评估时为 `null`；
-- 传 0 给 `evidence_nights` / `rank` / `estimated_minutes` / `sample_nights` / `execution_weeks` 会直接报错，
-  避免「0 冒充缺失」；
+- 传 0 给 `evidence_nights` / `rank` / `estimated_minutes` / `sample_nights` / `execution_weeks` /
+  `weight_kg` 会直接报错，避免「0 冒充缺失」；
 - `observation_factors=[]` 表示「本次没有观察项」，`confounders=[]` 表示「已评估且无混杂」，
   `task_count=0` 表示「仅观察/暂停计划没有任务」——三者都是真实结果，不是缺失；
 - `primary_factor`、`selection_reason`、`parked_note` 在数据不足/仅观察时为 `null`，不推测。
@@ -237,24 +264,26 @@ FR-LIFE-14（阶段复盘，P2）不在 DATA-03 的 13 条范围内，但 `lifes
 
 ## 6. 迁移、升级与回滚
 
-- 前滚：`drizzle/0011_lifestyle_domain.sql`，`drizzle/meta/_journal.json` 追加 `idx=11`；
-- 只做加法（新增表/索引/CHECK），不修改 0000–0010 与既有表；旧版本应用可先回退；
+- 前滚：`drizzle/0011_lifestyle_domain.sql`（idx=11）+ `drizzle/0012_lifestyle_weight.sql`（idx=12），
+  `drizzle/meta/_journal.json` 只追加；
+- 只做加法（新增表/索引/CHECK），不修改 0000–0011 与既有表；旧版本应用可先回退；
 - PGlite 与真实 Postgres 共用同一 SQL；不使用数据库特有语法（无部分索引、无触发器、无 `regclass` 依赖）；
-- 回滚演练：`drizzle/rollback/0011_lifestyle_domain.down.sql`，按
-  `checkins → tasks → attributions → plans → factors` 顺序删除。执行入口：
+- 回滚演练：`drizzle/rollback/0012_lifestyle_weight.down.sql` 先删体重表，再
+  `drizzle/rollback/0011_lifestyle_domain.down.sql` 按
+  `checkins → tasks → attributions → plans → factors` 删除；重放按 0011 → 0012 顺序。执行入口：
 
   ```bash
   npm run db:rollback --script-shell=/bin/bash -- \
-    --file drizzle/rollback/0011_lifestyle_domain.down.sql --pglite --data-dir ./.pglite --reapply
+    --file drizzle/rollback/0012_lifestyle_weight.down.sql --pglite --data-dir ./.pglite --reapply
   ```
 
-  `--reapply` 会在 down 后重放 0011，用于演练；生产回滚仍按 `docs/staging-runbook.md` §6 快照恢复。
-- 迁移记录不回退：回滚后直接重启应用不会自动重跑 0011，必须 `--reapply` 或从快照恢复
+  `--reapply` 会在 down 后重放对应迁移，用于演练；生产回滚仍按 `docs/staging-runbook.md` §6 快照恢复。
+- 迁移记录不回退：回滚后直接重启应用不会自动重跑 0011/0012，必须 `--reapply` 或从快照恢复
   （与 DATA-01 的既有约束一致）。
 
 ## 7. PHI 与合规边界
 
-- 五张表不含姓名、手机号、邮箱、证件号、地址等身份字段；
+- 六张表不含姓名、手机号、邮箱、证件号、地址等身份字段；
 - `selection_reason` / `feedback` / `conclusion_note` 为自由文本，入口不打印内容，避免日志外泄；
 - `item_type` 只允许写物品类型，不写品牌、链接或购买引导；
 - `not_causal` 固定 true；任何归因展示必须带「观察到变化，不构成因果结论」；
@@ -265,20 +294,24 @@ FR-LIFE-14（阶段复盘，P2）不在 DATA-03 的 13 条范围内，但 `lifes
 
 | 验收点 | 测试 |
 |---|---|
-| 迁移前滚：五表、唯一索引、CHECK、无身份字段 | `tests/db/lifestyle-data-03.test.ts`（「迁移：前滚」） |
+| 迁移前滚：六表、唯一索引、CHECK、无身份字段 | `tests/db/lifestyle-data-03.test.ts`（「迁移：前滚」） |
+| schema 声明与迁移/实际库 CHECK 一致 | 同上（`getTableConfig` + 迁移 SQL + `information_schema`） |
 | 重复迁移安全 | 同上（临时数据目录二次打开） |
-| 回滚演练：down 删五表、up 重放可写 | 同上（「迁移：回滚演练」）；`scripts/verify-postgres.ts` |
-| 唯一索引拦截重复行 | 同上（打卡 / 归因直接重复插入） |
+| 回滚演练：down 0012 → 0011 删六表、up 0011 → 0012 重放可写 | 同上（「迁移：回滚演练」）；`scripts/verify-postgres.ts` |
+| 唯一索引拦截重复行 | 同上（打卡 / 归因 / 体重直接重复插入） |
 | 因素：六类、唯一主攻、缺失 null、幂等、并发 | 同上（「因素」6 项） |
 | 计划：新建/同内容幂等/仅观察 null/≤3 校验 | 同上（「计划与微任务」） |
-| 计划状态机：paused/completed/ended、终态拒绝 | 同上 |
+| 计划状态机：paused/completed/ended、终态拒绝、ended 内容冻结 | 同上 |
+| 显式 status 省略 statusReason 保留原原因 | 同上（「P2-3」） |
 | 微任务状态机：active↔paused、retired 终态、locked | 同上 |
+| locked 任务跨 revision 契约基线 | 同上（「P2-1 契约基线」） |
 | 内容变更：revision、旧任务 retired、历史打卡保留 | 同上 |
 | 一键恢复上一版本 | 同上 |
 | 打卡：三态、同状态幂等、当天更正、并发 | 同上（「打卡」6 项） |
-| 归因：三段对照、not_causal、样本/混杂、缺失 null | 同上（「归因与复盘」6 项） |
-| 13 个 FR 字段可映射 | 同上（「FR-LIFE-01~13 字段映射」） |
-| 真实 Postgres：迁移/幂等/双连接并发/回滚 | `npm run verify:pg` 的「DATA-03」4 项 |
+| 体重：同日同来源幂等、0 拒绝、缺失 null、并发、4 周上升回放 | 同上（「体重序列」4 项） |
+| 归因：三段对照、not_causal、样本/混杂、缺失 null、key 转义 | 同上（「归因与复盘」7 项） |
+| 13 个 FR 字段可映射（含 requires_items/item_type/library_task_key 等读回） | 同上（「FR-LIFE-01~13 字段映射」） |
+| 真实 Postgres：迁移/幂等/双连接并发/体重序列/回滚 | `npm run verify:pg` 的「DATA-03」5 项 |
 
 ### 8.1 AC-19 追溯说明
 
@@ -309,8 +342,13 @@ npm run verify:pg --script-shell=/bin/bash
 | A-5 | `not_causal` 固定 true，归因只存「观察到/未观察到」 | 界面文案需带「不构成因果结论」 | 合规 |
 | A-6 | 微任务库内容不入库，只存 `library_task_key` | 库维护在 BE-07/配置；数据层不含具体文案版本 | 产品 |
 | A-7 | 归因表同时预留 FR-LIFE-14 的 `next_action/review` | 若 M3 复盘字段变化，可加列或扩 jsonb，不影响 13 条验收 | 产品 |
+| A-8 | 不新增「按夜饮酒/镇静药/自评事件」明细表：FR-LIFE-07 只落因素 `signal/evidence_nights/selection_reason`，体重只落 `lifestyle_weight_records` | BE-07 不得把具体药物、剂量、饮酒量写入本层；若 M3 需要按夜对照，另建事件表并走 schema 评审 | 产品 + 医学 |
+| A-9 | 排序权重「证据强度 × 可控度 ÷ 执行成本」不由本层计算 | `rank` 仅存 BE-07/医学按 D-10 确认后的结果；本层不实现权重公式，避免把未确认阈值写成代码 | 医学 + 产品 |
 
 ## 10. 遗留与后续（P2）
+
+复核本轮已修：ended 计划内容冻结（P2-2）、显式 status 省略 statusReason 保留原原因（P2-3）、
+`attribution_key` 段内转义（P2-5）、locked 任务跨改版契约（P2-1）。仍遗留：
 
 | # | 遗留项 | 现状 | 处理建议 |
 |---|---|---|---|
@@ -320,3 +358,4 @@ npm run verify:pg --script-shell=/bin/bash
 | P2-4 | 微任务库不在库内 | 只存 `library_task_key`，无法回放库版本 | BE-07 维护库版本号；需要时新增 `task_library` 表 |
 | P2-5 | 未校验 `week_start` 是否周一 | 只做日期格式校验，避免替产品决定周口径 | BE-07 统一按周一生成 |
 | P2-6 | CLI 未加 DATA-03 专项参数 | `db:rollback` 为通用脚本，靠 `--file` 指定 | 复用既有 CLI；`verify:pg` 已覆盖 down/up |
+| P2-7 | 体重同日 manual 与 wearable 可能给出不同值 | 两行都保留，数据层不择一、不取平均 | BE-07 展示时标注来源；需要「主口径」时由产品确认 |

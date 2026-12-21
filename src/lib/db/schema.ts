@@ -5,8 +5,10 @@
  * 不可用写 "unsupported"，禁止用 0 / -1 / "" 冒充。
  */
 
+import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   doublePrecision,
   index,
   integer,
@@ -749,6 +751,12 @@ export const lifestylePlans = pgTable(
   (t) => [
     uniqueIndex('lifestyle_plan_user_week').on(t.userId, t.weekStart),
     index('lifestyle_plan_user_status').on(t.userId, t.status),
+    // 与 0011 迁移逐字一致，避免 drizzle-kit push 丢掉 CHECK 约束
+    check('lifestyle_plan_task_count_check', sql`${t.taskCount} >= 0 AND ${t.taskCount} <= 3`),
+    check(
+      'lifestyle_plan_ability_level_check',
+      sql`${t.abilityLevel} IS NULL OR (${t.abilityLevel} BETWEEN 1 AND 3)`,
+    ),
   ],
 )
 
@@ -797,6 +805,11 @@ export const lifestyleTasks = pgTable(
     uniqueIndex('lifestyle_task_plan_revision_key').on(t.planId, t.planRevision, t.taskKey),
     index('lifestyle_task_user_factor').on(t.userId, t.factor),
     index('lifestyle_task_plan_revision').on(t.planId, t.planRevision),
+    // 与 0011 迁移逐字一致，避免 drizzle-kit push 丢掉 CHECK 约束
+    check(
+      'lifestyle_task_ability_level_check',
+      sql`${t.abilityLevel} IS NULL OR (${t.abilityLevel} BETWEEN 1 AND 3)`,
+    ),
   ],
 )
 
@@ -875,7 +888,7 @@ export const lifestyleAttributions = pgTable(
     /** 固定 true：归因只写观察到/未观察到，不写因果定论 */
     notCausal: boolean('not_causal').notNull().default(true),
     revision: integer('revision').notNull().default(1),
-    /** userId|factor|periodStart|periodEnd */
+    /** userId|factor|periodStart|periodEnd（段内 % → %25、| → %7C） */
     attributionKey: text('attribution_key').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -883,6 +896,36 @@ export const lifestyleAttributions = pgTable(
   (t) => [
     uniqueIndex('lifestyle_attribution_key').on(t.attributionKey),
     index('lifestyle_attribution_user_factor').on(t.userId, t.factor, t.periodStart),
+  ],
+)
+
+/** 体重来源：手动录入 / 可穿戴设备（FR-LIFE-09） */
+export const LIFESTYLE_WEIGHT_SOURCES = ['manual', 'wearable'] as const
+export type LifestyleWeightSource = (typeof LIFESTYLE_WEIGHT_SOURCES)[number]
+
+/**
+ * DATA-03 增补：体重序列（FR-LIFE-09「BMI/体重趋势连续 4 周上升」）。
+ *
+ * 一行一个「用户 × 测量日 × 来源」，同日同来源唯一；重复录入幂等收敛。
+ * `weight_kg` 缺失时写 null（不写 0）；有值时必须 > 0。只做行为层体重记录，
+ * 不存热量、代餐、药物与减重处方。
+ */
+export const lifestyleWeightRecords = pgTable(
+  'lifestyle_weight_records',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** 测量日 YYYY-MM-DD */
+    measuredDate: text('measured_date').notNull(),
+    /** 体重 kg；缺失为 null，不写 0 */
+    weightKg: doublePrecision('weight_kg'),
+    source: text('source').$type<LifestyleWeightSource>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_weight_user_date_source').on(t.userId, t.measuredDate, t.source),
+    index('lifestyle_weight_user_date').on(t.userId, t.measuredDate),
+    check('lifestyle_weight_kg_check', sql`${t.weightKg} IS NULL OR ${t.weightKg} > 0`),
   ],
 )
 

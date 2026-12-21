@@ -8,11 +8,13 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
+import { getTableConfig } from 'drizzle-orm/pg-core'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createDb, type Db } from '@/lib/db/client'
 import { SEED_USER_ID } from '@/lib/db/seed'
+import { lifestylePlans, lifestyleTasks } from '@/lib/db/schema'
 import {
   listLifestyleFactors,
   listLifestyleFactorsByRole,
@@ -34,8 +36,10 @@ import {
 } from '@/lib/lifestyle/checkins'
 import {
   listLifestyleAttributions,
+  lifestyleAttributionKey,
   saveLifestyleAttribution,
 } from '@/lib/lifestyle/attributions'
+import { listWeightSeries, recordWeight } from '@/lib/lifestyle/weights'
 
 const LIFESTYLE_TABLES = [
   'lifestyle_factors',
@@ -44,9 +48,12 @@ const LIFESTYLE_TABLES = [
   'lifestyle_checkins',
   'lifestyle_attributions',
 ]
+const WEIGHT_TABLE = 'lifestyle_weight_records'
 
 const UP_SQL = 'drizzle/0011_lifestyle_domain.sql'
 const DOWN_SQL = 'drizzle/rollback/0011_lifestyle_domain.down.sql'
+const WEIGHT_UP_SQL = 'drizzle/0012_lifestyle_weight.sql'
+const WEIGHT_DOWN_SQL = 'drizzle/rollback/0012_lifestyle_weight.down.sql'
 
 let db: Db
 let close: () => Promise<void>
@@ -75,7 +82,7 @@ async function tableNames(target: Db, filter?: string[]): Promise<string[]> {
 async function indexDefs(target: Db, tables: string[]): Promise<string[]> {
   const rows = await target.execute(
     sql`select tablename, indexname, indexdef from pg_indexes
-        where tablename in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions')`,
+        where tablename in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions','lifestyle_weight_records')`,
   )
   return rows.rows
     .map((r) => {
@@ -113,27 +120,48 @@ afterAll(async () => {
 })
 
 describe('DATA-03 迁移：前滚', () => {
-  it('生活方式五表就绪，且不影响既有表', async () => {
+  it('生活方式六表就绪，且不影响既有表', async () => {
     const names = await tableNames(db)
-    for (const table of LIFESTYLE_TABLES) expect(names).toContain(table)
+    for (const table of [...LIFESTYLE_TABLES, WEIGHT_TABLE]) expect(names).toContain(table)
     expect(names).toContain('telemetry_segments')
     expect(names).toContain('chronic_tags')
     expect(names).toContain('reminder_dispatch_records')
   })
 
-  it('关键唯一索引存在：因素 / 计划 / 微任务 / 打卡 / 归因', async () => {
-    const defs = await indexDefs(db, LIFESTYLE_TABLES)
+  it('关键唯一索引存在：因素 / 计划 / 微任务 / 打卡 / 归因 / 体重', async () => {
+    const defs = await indexDefs(db, [...LIFESTYLE_TABLES, WEIGHT_TABLE])
     expect(hasUnique(defs, 'lifestyle_factor_user_factor')).toBe(true)
     expect(hasUnique(defs, 'lifestyle_plan_user_week')).toBe(true)
     expect(hasUnique(defs, 'lifestyle_task_plan_revision_key')).toBe(true)
     expect(hasUnique(defs, 'lifestyle_checkin_task_date')).toBe(true)
     expect(hasUnique(defs, 'lifestyle_attribution_key')).toBe(true)
+    expect(hasUnique(defs, 'lifestyle_weight_user_date_source')).toBe(true)
+  })
+
+  it('schema 声明与迁移 CHECK 逐字一致（防止 db:push 丢约束）', async () => {
+    const planChecks = getTableConfig(lifestylePlans).checks.map((c) => c.name)
+    const taskChecks = getTableConfig(lifestyleTasks).checks.map((c) => c.name)
+    expect(planChecks).toContain('lifestyle_plan_task_count_check')
+    expect(planChecks).toContain('lifestyle_plan_ability_level_check')
+    expect(taskChecks).toContain('lifestyle_task_ability_level_check')
+
+    const upSql = readFileSync(UP_SQL, 'utf8')
+    for (const name of [
+      'lifestyle_plan_task_count_check',
+      'lifestyle_plan_ability_level_check',
+      'lifestyle_task_ability_level_check',
+    ]) {
+      expect(upSql).toContain(name)
+    }
+
+    const weightSql = readFileSync(WEIGHT_UP_SQL, 'utf8')
+    expect(weightSql).toContain('lifestyle_weight_kg_check')
   })
 
   it('无身份字段列（无 PHI 明文外泄风险）', async () => {
     const rows = await db.execute(
       sql`select table_name, column_name from information_schema.columns
-          where table_name in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions')`,
+          where table_name in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions','lifestyle_weight_records')`,
     )
     const columns = rows.rows.map((r) => String((r as { column_name: string }).column_name))
     for (const banned of ['name', 'phone', 'mobile', 'email', 'id_card', 'id_number', 'address']) {
@@ -166,6 +194,22 @@ describe('DATA-03 迁移：前滚', () => {
               values ('u-check', '2026-12-22', 4)`,
         ),
       /lifestyle_plan_ability_level_check|check constraint/i,
+    )
+
+    const weightConstraints = await db.execute(
+      sql`select constraint_name from information_schema.table_constraints
+          where table_name = 'lifestyle_weight_records' and constraint_type = 'CHECK'`,
+    )
+    expect(
+      weightConstraints.rows.map((r) => String((r as { constraint_name: string }).constraint_name)),
+    ).toContain('lifestyle_weight_kg_check')
+    await expectDbFailure(
+      () =>
+        db.execute(
+          sql`insert into lifestyle_weight_records (user_id, measured_date, weight_kg, source)
+              values ('u-check', '2026-12-21', 0, 'manual')`,
+        ),
+      /lifestyle_weight_kg_check|check constraint/i,
     )
   })
 
@@ -216,7 +260,7 @@ describe('DATA-03 迁移：前滚', () => {
       const second = await createDb({ dataDir: dir, migrateOnCreate: true })
       const names = await tableNames(second.db)
       await second.client.close()
-      for (const table of LIFESTYLE_TABLES) expect(names).toContain(table)
+      for (const table of [...LIFESTYLE_TABLES, WEIGHT_TABLE]) expect(names).toContain(table)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -224,13 +268,16 @@ describe('DATA-03 迁移：前滚', () => {
 })
 
 describe('DATA-03 迁移：回滚演练', () => {
-  it('down 删除五表，up 可重放恢复且可写入', async () => {
+  it('down 0012 → 0011 删六表，up 0011 → 0012 可重放恢复且可写入', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'data03-rollback-'))
     const created = await createDb({ dataDir: dir, migrateOnCreate: true })
     try {
-      expect(await tableNames(created.db, LIFESTYLE_TABLES)).toEqual(
-        expect.arrayContaining(LIFESTYLE_TABLES),
+      expect(await tableNames(created.db, [...LIFESTYLE_TABLES, WEIGHT_TABLE])).toEqual(
+        expect.arrayContaining([...LIFESTYLE_TABLES, WEIGHT_TABLE]),
       )
+
+      await runStatements(created.db, WEIGHT_DOWN_SQL)
+      expect(await tableNames(created.db)).not.toContain(WEIGHT_TABLE)
 
       await runStatements(created.db, DOWN_SQL)
       const afterDown = await tableNames(created.db)
@@ -240,6 +287,10 @@ describe('DATA-03 迁移：回滚演练', () => {
       await runStatements(created.db, UP_SQL)
       const afterUp = await tableNames(created.db)
       for (const table of LIFESTYLE_TABLES) expect(afterUp).toContain(table)
+      expect(afterUp).not.toContain(WEIGHT_TABLE)
+
+      await runStatements(created.db, WEIGHT_UP_SQL)
+      expect(await tableNames(created.db)).toContain(WEIGHT_TABLE)
 
       // 重放后仍可写入，证明结构与索引完整
       const factors = await saveLifestyleFactors(created.db, 'u-rollback', [
@@ -255,6 +306,13 @@ describe('DATA-03 迁移：回滚演练', () => {
         },
       ])
       expect(factors.counts.primary).toBe(1)
+      const weight = await recordWeight(created.db, {
+        userId: 'u-rollback',
+        measuredDate: '2026-12-21',
+        weightKg: 80.5,
+        source: 'manual',
+      })
+      expect(weight.action).toBe('inserted')
     } finally {
       await created.client.close()
       rmSync(dir, { recursive: true, force: true })
@@ -715,6 +773,48 @@ describe('DATA-03 计划与微任务：状态机、≤3 约束与回放', () => 
     expect(ended.plan.endedAt).toBeInstanceOf(Date)
     expect(ended.plan.completedAt).toBeInstanceOf(Date)
 
+    // P2-2：ended 同时冻结内容，只允许原样 unchanged
+    const unchanged = await saveLifestylePlan(db, 'u-life-ended', {
+      weekStart: weekEnded,
+      primaryFactor: 'position',
+      observationFactors: [],
+      abilityLevel: 1,
+      tasks: [
+        {
+          taskKey: 'position-l1',
+          factor: 'position',
+          actionText: '睡前靠背垫',
+          abilityLevel: 1,
+        },
+      ],
+    })
+    expect(unchanged.action).toBe('unchanged')
+    await expect(
+      saveLifestylePlan(db, 'u-life-ended', {
+        weekStart: weekEnded,
+        primaryFactor: 'position',
+        observationFactors: [],
+        abilityLevel: 1,
+        adjustmentReason: '结束后不应再改内容',
+        tasks: [
+          {
+            taskKey: 'position-l1',
+            factor: 'position',
+            actionText: '结束后不应再改内容',
+            abilityLevel: 1,
+          },
+        ],
+      }),
+    ).rejects.toThrow(/已冻结/)
+    await expect(
+      setLifestylePlanStatus(db, {
+        userId: 'u-life-ended',
+        weekStart: weekEnded,
+        status: 'ended',
+        reason: '结束后不应再改原因',
+      }),
+    ).rejects.toThrow(/已冻结/)
+
     await expect(
       setLifestylePlanStatus(db, {
         userId: 'u-life-ended',
@@ -725,6 +825,120 @@ describe('DATA-03 计划与微任务：状态机、≤3 约束与回放', () => 
     await expect(
       restoreLifestylePlanRevision(db, { userId: 'u-life-ended', weekStart: weekEnded }),
     ).rejects.toThrow(/已结束/)
+  })
+
+  it('P2-3：显式 status 省略 statusReason 保留原原因，显式 null 才清空', async () => {
+    const userId = 'u-life-reason'
+    const weekStart = '2026-12-21'
+    await saveLifestylePlan(db, userId, { weekStart, tasks: [] })
+    const paused = await setLifestylePlanStatus(db, {
+      userId,
+      weekStart,
+      status: 'paused',
+      reason: '感冒恢复期',
+    })
+    expect(paused.plan.statusReason).toBe('感冒恢复期')
+
+    const viaSave = await saveLifestylePlan(db, userId, {
+      weekStart,
+      status: 'paused',
+      tasks: [],
+    })
+    expect(viaSave.action).toBe('unchanged')
+    expect(viaSave.plan.statusReason).toBe('感冒恢复期')
+
+    const viaSet = await setLifestylePlanStatus(db, {
+      userId,
+      weekStart,
+      status: 'paused',
+    })
+    expect(viaSet.action).toBe('unchanged')
+    expect(viaSet.plan.statusReason).toBe('感冒恢复期')
+
+    const cleared = await setLifestylePlanStatus(db, {
+      userId,
+      weekStart,
+      status: 'paused',
+      reason: null,
+    })
+    expect(cleared.action).toBe('updated')
+    expect(cleared.plan.statusReason).toBeNull()
+  })
+
+  it('P2-1 契约基线：locked 任务不自动跨 revision，BE-07 必须显式带入', async () => {
+    const userId = 'u-life-locked'
+    const weekStart = '2026-12-21'
+    const created = await saveLifestylePlan(db, userId, {
+      weekStart,
+      primaryFactor: 'position',
+      observationFactors: [],
+      abilityLevel: 1,
+      tasks: [
+        {
+          taskKey: 'position-l1',
+          factor: 'position',
+          actionText: '睡前靠背垫',
+          abilityLevel: 1,
+          locked: true,
+        },
+        {
+          taskKey: 'weight-l1',
+          factor: 'weight',
+          actionText: '固定晚餐时间',
+          abilityLevel: 1,
+        },
+      ],
+    })
+    expect(created.tasks.find((t) => t.taskKey === 'position-l1')?.locked).toBe(true)
+
+    // 改版时 BE-07 未带入 locked 任务：数据层按输入写新 revision，旧任务 retired
+    const withoutLocked = await saveLifestylePlan(db, userId, {
+      weekStart,
+      primaryFactor: 'weight',
+      observationFactors: [],
+      abilityLevel: 1,
+      adjustmentReason: '改为主攻体重（示例：未带入 locked 任务）',
+      tasks: [
+        {
+          taskKey: 'weight-l1',
+          factor: 'weight',
+          actionText: '固定晚餐时间',
+          abilityLevel: 1,
+        },
+      ],
+    })
+    expect(withoutLocked.plan.revision).toBe(2)
+    expect(withoutLocked.tasks.map((t) => t.taskKey)).toEqual(['weight-l1'])
+    const oldLocked = (await listLifestyleTasksByPlan(db, created.plan.id, 1)).find(
+      (t) => t.taskKey === 'position-l1',
+    )!
+    expect(oldLocked.status).toBe('retired')
+
+    // BE-07 显式带入 locked 任务：新 revision 保留 locked 标记
+    const withLocked = await saveLifestylePlan(db, userId, {
+      weekStart,
+      primaryFactor: 'weight',
+      observationFactors: [],
+      abilityLevel: 1,
+      adjustmentReason: '恢复用户锁定的体位任务',
+      tasks: [
+        {
+          taskKey: 'weight-l1',
+          factor: 'weight',
+          actionText: '固定晚餐时间',
+          abilityLevel: 1,
+        },
+        {
+          taskKey: 'position-l1',
+          factor: 'position',
+          actionText: '睡前靠背垫',
+          abilityLevel: 1,
+          locked: true,
+        },
+      ],
+    })
+    expect(withLocked.plan.revision).toBe(3)
+    expect(withLocked.tasks.find((t) => t.taskKey === 'position-l1')?.locked).toBe(true)
   })
 
   it('计划按周倒序列出', async () => {
@@ -1073,6 +1287,25 @@ describe('DATA-03 归因与复盘：三段对照、样本标注与 not_causal', 
     expect(Number((rows.rows[0] as { n: number }).n)).toBe(1)
   })
 
+  it('P2-5：attribution_key 段内转义 % 与 |，避免分隔符破坏幂等键', async () => {
+    const userId = 'u|a%b'
+    const key = lifestyleAttributionKey(userId, 'position', '2026-12-01', '2026-12-14')
+    expect(key).toBe('u%7Ca%25b|position|2026-12-01|2026-12-14')
+
+    const saved = await saveLifestyleAttribution(db, {
+      userId,
+      factor: 'position',
+      periodStart: '2026-12-01',
+      periodEnd: '2026-12-14',
+      conclusion: 'insufficient_sample',
+      sampleNights: 3,
+    })
+    expect(saved.attribution.attributionKey).toBe(key)
+    const rows = await listLifestyleAttributions(db, userId)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.attributionKey).toBe(key)
+  })
+
   it('按用户列出归因，按周期升序', async () => {
     await saveLifestyleAttribution(db, {
       userId,
@@ -1085,6 +1318,137 @@ describe('DATA-03 归因与复盘：三段对照、样本标注与 not_causal', 
       '2026-12-01',
       '2026-12-15',
     ])
+  })
+})
+
+describe('DATA-03 体重序列（FR-LIFE-09）', () => {
+  const userId = 'u-life-weight'
+
+  it('同日同来源幂等、数值更正保留 created_at；同日不同来源分行', async () => {
+    const first = await recordWeight(db, {
+      userId,
+      measuredDate: '2026-12-21',
+      weightKg: 80.5,
+      source: 'manual',
+    })
+    expect(first.action).toBe('inserted')
+    expect(first.record.weightKg).toBe(80.5)
+
+    const same = await recordWeight(db, {
+      userId,
+      measuredDate: '2026-12-21',
+      weightKg: 80.5,
+      source: 'manual',
+    })
+    expect(same.action).toBe('unchanged')
+    expect(same.record.id).toBe(first.record.id)
+
+    const corrected = await recordWeight(db, {
+      userId,
+      measuredDate: '2026-12-21',
+      weightKg: 81.2,
+      source: 'manual',
+    })
+    expect(corrected.action).toBe('updated')
+    expect(corrected.record.id).toBe(first.record.id)
+    expect(corrected.record.weightKg).toBe(81.2)
+    expect(corrected.record.createdAt.getTime()).toBe(first.record.createdAt.getTime())
+
+    const wearable = await recordWeight(db, {
+      userId,
+      measuredDate: '2026-12-21',
+      weightKg: 81.0,
+      source: 'wearable',
+    })
+    expect(wearable.action).toBe('inserted')
+    expect(wearable.record.id).not.toBe(first.record.id)
+
+    const series = await listWeightSeries(db, { userId })
+    expect(series.filter((r) => r.measuredDate === '2026-12-21')).toHaveLength(2)
+  })
+
+  it('缺失写 null、0 拒绝、日期严格校验；唯一索引拦截重复行', async () => {
+    const missing = await recordWeight(db, {
+      userId,
+      measuredDate: '2026-12-22',
+      weightKg: null,
+      source: 'manual',
+    })
+    expect(missing.record.weightKg).toBeNull()
+
+    await expect(
+      recordWeight(db, {
+        userId,
+        measuredDate: '2026-12-23',
+        weightKg: 0,
+        source: 'manual',
+      }),
+    ).rejects.toThrow(/正数或 null/)
+
+    await expect(
+      recordWeight(db, {
+        userId,
+        measuredDate: '2026-02-31',
+        weightKg: 80,
+        source: 'manual',
+      }),
+    ).rejects.toThrow(/measuredDate/)
+
+    await expectDbFailure(
+      () =>
+        db.execute(
+          sql`insert into lifestyle_weight_records (user_id, measured_date, weight_kg, source)
+              values (${userId}, '2026-12-21', 79.9, 'manual')`,
+        ),
+      /lifestyle_weight_user_date_source|duplicate key|unique constraint/i,
+    )
+  })
+
+  it('10 并发同键写入全部成功且只落 1 行', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        recordWeight(db, {
+          userId: 'u-life-weight-conc',
+          measuredDate: '2026-12-21',
+          weightKg: 82.3,
+          source: 'manual',
+        }),
+      ),
+    )
+    expect(results).toHaveLength(10)
+    expect(results.filter((r) => r.action === 'inserted')).toHaveLength(1)
+    const rows = await db.execute(
+      sql`select count(*)::int as n from lifestyle_weight_records where user_id = 'u-life-weight-conc'`,
+    )
+    expect(Number((rows.rows[0] as { n: number }).n)).toBe(1)
+  })
+
+  it('连续 4 周上升序列可回放（FR-LIFE-09 触发条件）', async () => {
+    const seriesUser = 'u-life-weight-series'
+    const points = [
+      { measuredDate: '2026-11-23', weightKg: 80.2 },
+      { measuredDate: '2026-11-30', weightKg: 80.9 },
+      { measuredDate: '2026-12-07', weightKg: 81.6 },
+      { measuredDate: '2026-12-14', weightKg: 82.4 },
+    ]
+    for (const point of points) {
+      await recordWeight(db, { userId: seriesUser, ...point, source: 'manual' })
+    }
+    const series = await listWeightSeries(db, { userId: seriesUser })
+    expect(series.map((r) => r.measuredDate)).toEqual(points.map((p) => p.measuredDate))
+    expect(series.map((r) => r.weightKg)).toEqual(points.map((p) => p.weightKg))
+
+    const rising = series.every(
+      (row, index) => index === 0 || (row.weightKg ?? 0) > (series[index - 1]!.weightKg ?? 0),
+    )
+    expect(rising).toBe(true)
+
+    const windowed = await listWeightSeries(db, {
+      userId: seriesUser,
+      from: '2026-11-30',
+      to: '2026-12-07',
+    })
+    expect(windowed.map((r) => r.measuredDate)).toEqual(['2026-11-30', '2026-12-07'])
   })
 })
 
@@ -1170,6 +1534,23 @@ describe('DATA-03 FR-LIFE-01~13 字段映射', () => {
     expect(plan.tasks.map((t) => t.timeAnchor)).toEqual(['before_bed', 'after_dinner'])
     expect(plan.tasks.every((t) => t.abilityLevel !== null)).toBe(true)
 
+    // FR-LIFE-02/03 字段读回：估算耗时、完成标准、替代版、物品类型、库条目键
+    const weightTask = plan.tasks.find((t) => t.taskKey === 'weight-l1')!
+    expect(weightTask.estimatedMinutes).toBe(2)
+    expect(weightTask.completionStandard).toBe('晚餐时间与昨天相差不超过 30 分钟')
+    expect(weightTask.fallbackAction).toBe('只记录晚餐时间')
+    expect(weightTask.requiresItems).toBe(false)
+    expect(weightTask.itemType).toBeNull()
+    expect(weightTask.libraryTaskKey).toBe('weight-l1')
+
+    const positionTask = plan.tasks.find((t) => t.taskKey === 'position-l1')!
+    expect(positionTask.estimatedMinutes).toBe(2)
+    expect(positionTask.completionStandard).toBe('靠背垫放到背后')
+    expect(positionTask.fallbackAction).toBe('前 30 分钟侧卧')
+    expect(positionTask.requiresItems).toBe(true)
+    expect(positionTask.itemType).toBe('靠背垫')
+    expect(positionTask.libraryTaskKey).toBe('position-l1')
+
     const checkin = await recordLifestyleCheckin(db, {
       userId,
       taskId: plan.tasks[0]!.id,
@@ -1179,6 +1560,16 @@ describe('DATA-03 FR-LIFE-01~13 字段映射', () => {
       feedback: '晚餐时间比上周稳定',
     })
     expect(checkin.checkin.status).toBe('done')
+
+    await recordWeight(db, {
+      userId,
+      measuredDate: '2026-12-21',
+      weightKg: 82.4,
+      source: 'manual',
+    })
+    const weightSeries = await listWeightSeries(db, { userId })
+    expect(weightSeries).toHaveLength(1)
+    expect(weightSeries[0]!.weightKg).toBe(82.4)
 
     const attribution = await saveLifestyleAttribution(db, {
       userId,

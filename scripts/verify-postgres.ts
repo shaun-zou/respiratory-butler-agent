@@ -2,7 +2,7 @@
  * Postgres 驱动真机验证（阶段 1 / 无 Docker 替代路径）。
  *
  * 用 embedded-postgres 在本机拉起真实 PostgreSQL（不需 Docker），验证：
- * 1. drizzle 迁移可在真实 Postgres 上执行（26 张表）；
+ * 1. drizzle 迁移可在真实 Postgres 上执行（27 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
  * 4. 种子并发首请：两条连接同时写空库不撞 users_pkey，且只落一份（M2-2 收口 P1）；
@@ -14,8 +14,8 @@
  *    双连接交替不同键只发 2 条 LA-2 与 1 条 LA-4（串行语义 + 唯一约束，非多进程并行），
  *    以及 0010 → 0009 → 0008 回滚演练；
  * 10. BE-08 有效静默（固定夜间 ∪ 自定义，只能加严）与跨设备同键并发（无新增表，复用 RE-03 表结构）。
- * 11. DATA-03 生活方式五表迁移、唯一索引/CHECK、因素/计划/微任务/打卡/归因幂等、
- *     双连接并发同键只落 1 行，以及 0011 回滚演练（down → up 可重放）。
+ * 11. DATA-03 生活方式五表 + 体重序列表迁移、唯一索引/CHECK、因素/计划/微任务/打卡/归因幂等、
+ *     双连接并发同键只落 1 行，以及 0012 → 0011 回滚演练（down → up 可重放）。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -49,6 +49,7 @@ import {
 } from '@/lib/lifestyle/plans'
 import { recordLifestyleCheckin } from '@/lib/lifestyle/checkins'
 import { saveLifestyleAttribution } from '@/lib/lifestyle/attributions'
+import { listWeightSeries, recordWeight } from '@/lib/lifestyle/weights'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -160,7 +161,7 @@ async function main(): Promise<void> {
           sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
         )
         const tables = rows.rows.map((r) => String((r as { table_name: string }).table_name))
-        assert(tables.length === 26, `表数量应为 26，实际 ${tables.length}`)
+        assert(tables.length === 27, `表数量应为 27，实际 ${tables.length}`)
         assert(tables.includes('telemetry_segments'), '缺少 telemetry_segments')
         // 全新库也必须有 0006 的联动唯一索引（并发去重兜底）
         const freshIdx = await db.execute(
@@ -496,7 +497,7 @@ async function main(): Promise<void> {
         return `${window.range!.from} 至 ${window.range!.to}：有效 ${window.usableNights}/14，排除 ${window.excludedNights}`
       })
 
-      await run('DATA-03 迁移：生活方式五表、唯一索引与 CHECK', async () => {
+      await run('DATA-03 迁移：生活方式六表、唯一索引与 CHECK', async () => {
         const names = await publicTables(db)
         for (const table of [
           'lifestyle_factors',
@@ -504,12 +505,13 @@ async function main(): Promise<void> {
           'lifestyle_tasks',
           'lifestyle_checkins',
           'lifestyle_attributions',
+          'lifestyle_weight_records',
         ]) {
           assert(names.includes(table), `缺少 ${table}`)
         }
         const rows = await db.execute(
           sql`select indexname, indexdef from pg_indexes
-              where tablename in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions')`,
+              where tablename in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions','lifestyle_weight_records')`,
         )
         const defs = rows.rows.map(
           (r) => `${String((r as { indexname: string }).indexname)}:${String((r as { indexdef: string }).indexdef)}`,
@@ -520,6 +522,7 @@ async function main(): Promise<void> {
           'lifestyle_task_plan_revision_key',
           'lifestyle_checkin_task_date',
           'lifestyle_attribution_key',
+          'lifestyle_weight_user_date_source',
         ]) {
           assert(
             defs.some((d) => d.startsWith(`${index}:`) && /unique/i.test(d)),
@@ -527,21 +530,22 @@ async function main(): Promise<void> {
           )
         }
         const constraints = await db.execute(
-          sql`select constraint_name from information_schema.table_constraints
-              where table_name = 'lifestyle_plans' and constraint_type = 'CHECK'`,
+          sql`select table_name, constraint_name from information_schema.table_constraints
+              where table_name in ('lifestyle_plans','lifestyle_tasks','lifestyle_weight_records')
+                and constraint_type = 'CHECK'`,
         )
         const checkNames = constraints.rows.map(
           (r) => String((r as { constraint_name: string }).constraint_name),
         )
-        assert(
-          checkNames.includes('lifestyle_plan_task_count_check'),
-          `缺少 task_count CHECK：${checkNames.join(',')}`,
-        )
-        assert(
-          checkNames.includes('lifestyle_plan_ability_level_check'),
-          `缺少 ability_level CHECK：${checkNames.join(',')}`,
-        )
-        return `${names.length} 张表；五表 + 5 个唯一索引 + 2 个 CHECK 就绪`
+        for (const check of [
+          'lifestyle_plan_task_count_check',
+          'lifestyle_plan_ability_level_check',
+          'lifestyle_task_ability_level_check',
+          'lifestyle_weight_kg_check',
+        ]) {
+          assert(checkNames.includes(check), `缺少 CHECK ${check}：${checkNames.join(',')}`)
+        }
+        return `${names.length} 张表；六表 + 6 个唯一索引 + 4 个 CHECK 就绪`
       })
 
       await run('DATA-03 幂等：因素/计划/微任务/打卡/归因重复写入不新增', async () => {
@@ -719,6 +723,71 @@ async function main(): Promise<void> {
         } finally {
           await another.client.close()
         }
+      })
+
+      await run('DATA-03 体重序列：幂等、连续 4 周回放、双连接并发只落 1 行', async () => {
+        const userId = 'u-data03-weight'
+        const first = await recordWeight(db, {
+          userId,
+          measuredDate: '2026-12-21',
+          weightKg: 80.5,
+          source: 'manual',
+        })
+        const same = await recordWeight(db, {
+          userId,
+          measuredDate: '2026-12-21',
+          weightKg: 80.5,
+          source: 'manual',
+        })
+        const corrected = await recordWeight(db, {
+          userId,
+          measuredDate: '2026-12-21',
+          weightKg: 81.2,
+          source: 'manual',
+        })
+        assert(first.action === 'inserted', `首次体重应 inserted，实际 ${first.action}`)
+        assert(same.action === 'unchanged', `同值重复应 unchanged，实际 ${same.action}`)
+        assert(corrected.action === 'updated', `数值更正应 updated，实际 ${corrected.action}`)
+
+        const seriesUser = 'u-data03-weight-series'
+        const points = [
+          { measuredDate: '2026-11-23', weightKg: 80.2 },
+          { measuredDate: '2026-11-30', weightKg: 80.9 },
+          { measuredDate: '2026-12-07', weightKg: 81.6 },
+          { measuredDate: '2026-12-14', weightKg: 82.4 },
+        ]
+        for (const point of points) {
+          await recordWeight(db, { userId: seriesUser, ...point, source: 'manual' })
+        }
+        const series = await listWeightSeries(db, { userId: seriesUser })
+        assert(series.length === 4, `体重序列应为 4 行，实际 ${series.length}`)
+        const rising = series.every(
+          (row, index) => index === 0 || (row.weightKg ?? 0) > (series[index - 1]!.weightKg ?? 0),
+        )
+        assert(rising, `体重序列应连续上升：${JSON.stringify(series.map((r) => r.weightKg))}`)
+
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const results = await Promise.all(
+            Array.from({ length: 10 }, (_, i) =>
+              recordWeight(i % 2 === 0 ? db : another.db, {
+                userId: 'u-data03-weight-conc',
+                measuredDate: '2026-12-21',
+                weightKg: 82.3,
+                source: 'manual',
+              }),
+            ),
+          )
+          assert(results.length === 10, `体重并发成功数应为 10，实际 ${results.length}`)
+          const rows = await db.execute(
+            sql`select count(*)::int as n from lifestyle_weight_records where user_id = 'u-data03-weight-conc'`,
+          )
+          const n = Number((rows.rows[0] as { n: number }).n)
+          assert(n === 1, `并发后体重行数应为 1，实际 ${n}`)
+        } finally {
+          await another.client.close()
+        }
+        return '同日同来源 unchanged/updated；4 周序列连续上升；10 并发（两条连接）1 行'
       })
 
       await run('RE-03 迁移：提醒频控表、配额槽位、抑制原因列与唯一索引', async () => {
@@ -1010,7 +1079,12 @@ async function main(): Promise<void> {
         return '自定义 01:00–05:00 的 02:00/05:00 与关闭自定义的 02:30 均 silent；07:00 恢复；两台设备 6 并发同键只落 1 行'
       })
 
-      await run('DATA-03 回滚演练：down 0011 → up 0011', async () => {
+      await run('DATA-03 回滚演练：down 0012 → 0011 → up 0011 → 0012', async () => {
+        const downWeight = await runSqlFile(db, 'drizzle/rollback/0012_lifestyle_weight.down.sql')
+        assert(
+          !(await publicTables(db)).includes('lifestyle_weight_records'),
+          '0012 down 后仍存在 lifestyle_weight_records',
+        )
         const down = await runSqlFile(db, 'drizzle/rollback/0011_lifestyle_domain.down.sql')
         const afterDown = await publicTables(db)
         for (const table of [
@@ -1019,11 +1093,13 @@ async function main(): Promise<void> {
           'lifestyle_tasks',
           'lifestyle_checkins',
           'lifestyle_attributions',
+          'lifestyle_weight_records',
         ]) {
           assert(!afterDown.includes(table), `down 后仍存在 ${table}`)
         }
         assert(afterDown.includes('chronic_tags'), 'down 不应影响既有慢病表')
         const up = await runSqlFile(db, 'drizzle/0011_lifestyle_domain.sql')
+        const upWeight = await runSqlFile(db, 'drizzle/0012_lifestyle_weight.sql')
         const afterUp = await publicTables(db)
         for (const table of [
           'lifestyle_factors',
@@ -1031,10 +1107,11 @@ async function main(): Promise<void> {
           'lifestyle_tasks',
           'lifestyle_checkins',
           'lifestyle_attributions',
+          'lifestyle_weight_records',
         ]) {
           assert(afterUp.includes(table), `up 重放后缺少 ${table}`)
         }
-        return `down ${down} 条 → up ${up} 条，表数 ${afterDown.length} → ${afterUp.length}`
+        return `down ${downWeight + down} 条 → up ${up + upWeight} 条，表数 ${afterDown.length} → ${afterUp.length}`
       })
 
       await run('RE-03 回滚演练：down 0010 → 0009 → 0008 → up 0008 → 0009 → 0010', async () => {
