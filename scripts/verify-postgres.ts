@@ -13,7 +13,7 @@
  * 9. RE-03 提醒频控表/配额槽位/抑制原因列迁移、夜间只落库（含 AR-21 不穿透与重放原因）、
  *    双连接交替不同键只发 2 条 LA-2 与 1 条 LA-4（串行语义 + 唯一约束，非多进程并行），
  *    以及 0010 → 0009 → 0008 回滚演练；
- * 10. BE-08 自定义免打扰窗口（profile 驱动）与跨设备同键并发（无新增表，复用 RE-03 表结构）。
+ * 10. BE-08 有效静默（固定夜间 ∪ 自定义，只能加严）与跨设备同键并发（无新增表，复用 RE-03 表结构）。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -675,7 +675,7 @@ async function main(): Promise<void> {
               on conflict ("user_id") do update set "reminder_rules" = excluded."reminder_rules"`,
         )
 
-        // 自定义窗口内：只落库；窗口右边界 05:00 起恢复触达
+        // 自定义 01:00–05:00 是夜间子集：02:00 只落库；05:00 仍在固定夜间，不能触达
         const quiet = await dispatchNotification(db, {
           userId,
           level: 'LA-2',
@@ -690,18 +690,50 @@ async function main(): Promise<void> {
           `自定义窗口内应 silent，实际 ${quiet.dispatch.decision.suppressReason}`,
         )
         assert(quiet.quota.quiet.source === 'profile', '免打扰窗口来源应为 profile')
+        assert(quiet.quota.quiet.night.start === '23:30', '应回显固定夜间底线 23:30')
         assert(quiet.dispatch.record.decision === 'recorded', '夜间应只落库')
 
+        const beforeNightEnd = await dispatchNotification(db, {
+          userId,
+          level: 'LA-2',
+          type: 'be08-night-floor',
+          nightDate: '2026-03-11',
+          at: new Date(2026, 2, 12, 5, 0),
+          quality: 'A',
+        })
+        assert(
+          beforeNightEnd.dispatch.decision.deliver === false,
+          '05:00 已过自定义窗口但仍在夜间底线内，不应触达',
+        )
+
+        // 关闭自定义（07:00–07:00）也不能解除夜间静默
+        await db.execute(
+          sql`update profile set "reminder_rules" = ${JSON.stringify({
+            config: { reminder: { quietStart: '07:00', quietEnd: '07:00', frequency: 'normal' } },
+          })}::jsonb where "user_id" = ${userId}`,
+        )
+        const closed = await dispatchNotification(db, {
+          userId,
+          level: 'LA-3',
+          type: 'be08-closed-night',
+          nightDate: '2026-03-11',
+          at: new Date(2026, 2, 12, 2, 30),
+          quality: 'A',
+        })
+        assert(closed.dispatch.decision.deliver === false, '关闭自定义后夜间 LA-3 仍不应触达')
+        assert(closed.dispatch.decision.suppressReason === 'silent', '关闭自定义后应为 silent')
+
+        // 07:00 起恢复触达
         const resumed = await dispatchNotification(db, {
           userId,
           level: 'LA-2',
           type: 'be08-day',
           nightDate: '2026-03-11',
-          at: new Date(2026, 2, 12, 5, 0),
+          at: new Date(2026, 2, 12, 7, 0),
           quality: 'A',
         })
-        assert(resumed.dispatch.decision.deliver === true, '05:00 起应立即恢复触达')
-        assert(resumed.quota.quiet.active === false, '05:00 后不应仍处于免打扰')
+        assert(resumed.dispatch.decision.deliver === true, '07:00 起应恢复触达')
+        assert(resumed.quota.quiet.active === false, '07:00 后不应仍处于静默')
         assert(resumed.quota.remaining === 1, `余量应为 1，实际 ${resumed.quota.remaining}`)
 
         // 两台设备并发同键：只落 1 行、只占 1 个槽位
@@ -740,7 +772,7 @@ async function main(): Promise<void> {
         } finally {
           await another.client.close()
         }
-        return 'profile 自定义窗口 01:00–05:00：02:00 silent、05:00 恢复；两台设备 6 并发同键只落 1 行'
+        return '自定义 01:00–05:00 的 02:00/05:00 与关闭自定义的 02:30 均 silent；07:00 恢复；两台设备 6 并发同键只落 1 行'
       })
 
       await run('RE-03 回滚演练：down 0010 → 0009 → 0008 → up 0008 → 0009 → 0010', async () => {

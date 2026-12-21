@@ -3,8 +3,8 @@
  *
  * 口径来源（不新增阈值数值，只读既有权衡表）：
  * - 静默窗口缺省 23:30–07:00：LA-1~LA-3 只落库不触达；LA-4 可穿透、每日 ≤1（`urgentPenetrationDailyMax`）；
- * - BE-08：窗口可由用户 `profile.reminder.quiet{Start,End}` 自定义，缺省/非法回落 23:30–07:00；
- *   起止相同视为「免打扰关闭」（零长度），关闭后立即恢复触达；
+ * - BE-08：用户可以自定义 `quiet{Start,End}`，但**有效静默 = 固定夜间 ∪ 自定义**（只能加严）；
+ *   起止相同视为未设置/关闭自定义时段，23:30–07:00 的夜间底线仍然生效；
  * - 非安全类主动推送每日 ≤2 条（`dailyAlertBudget`），跨渠道同因只算 1 条；
  * - 强度三档（少/默认/多）只决定「哪些级别允许主动打扰 + 每日上限 + 渠道」，不改变医学判定与话术；
  * - 低档用户按 FR-MON-08 可把 LA-4 降级为「仅站内强提醒不推送」，不可全关。
@@ -44,17 +44,19 @@ export type ReminderChannel = (typeof REMINDER_CHANNELS)[number]
 export const REMINDER_WINDOWS = ['quiet', 'daytime'] as const
 export type ReminderWindow = (typeof REMINDER_WINDOWS)[number]
 
-/** 免打扰时段（HH:MM，可跨零点）；起止相同表示免打扰关闭 */
+/** 免打扰时段（HH:MM，可跨零点）；自定义窗口起止相同表示未设置/关闭 */
 export interface ReminderQuietWindow {
   start: string
   end: string
 }
 
 /**
- * 解析后的免打扰设置：
+ * 解析后的自定义免打扰设置：
  * - `source=profile` 表示用户显式设置（含与缺省值相同）；
  * - `source=default` 表示无档案/取值非法，回落缺省窗口；
- * - `enabled=false` 表示起止相同（零长度），视为用户关闭免打扰。
+ * - `enabled=false` 表示起止相同（零长度），视为用户未设置/关闭自定义时段。
+ *
+ * 注意：`enabled=false` 只关闭「自定义时段」，**不关闭**固定夜间底线（见 `NIGHT_QUIET_WINDOW`）。
  */
 export interface ResolvedReminderQuiet {
   window: ReminderQuietWindow
@@ -66,11 +68,19 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-/** 缺省免打扰窗口：与 `night-window.ts` 同源（23:30–07:00），不复制常量数值 */
-export const DEFAULT_QUIET_WINDOW: ReminderQuietWindow = {
+/**
+ * 固定夜间安全底线（2026-12-21 用户裁决）：23:30–07:00 内 LA-1~LA-3 恒只落库。
+ *
+ * 与 `night-window.ts` 同源，不复制常量数值；用户自定义窗口只能在此之上「加严」，
+ * 不能通过关闭自定义时段或设置不含夜间的时段来放宽。
+ */
+export const NIGHT_QUIET_WINDOW: ReminderQuietWindow = {
   start: `${pad2(SILENT_START_HOUR)}:${pad2(SILENT_START_MINUTE)}`,
   end: `${pad2(SILENT_END_HOUR)}:00`,
 }
+
+/** 缺省自定义窗口：等于夜间底线；用于无档案/非法取值时的回退展示 */
+export const DEFAULT_QUIET_WINDOW: ReminderQuietWindow = NIGHT_QUIET_WINDOW
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
@@ -80,16 +90,25 @@ function minutesOfDay(value: string): number | null {
   return h! * 60 + m!
 }
 
-/** 免打扰是否生效：起止相同即零长度 = 已关闭（不新增开关字段） */
+/** 自定义时段是否生效：起止相同即零长度 = 未设置/关闭（不影响夜间底线） */
 export function quietWindowEnabled(window: ReminderQuietWindow): boolean {
   return window.start !== window.end
 }
 
+/** 单窗口判定（分钟粒度，左闭右开，可跨零点）；零长度返回 false，取值非法返回 null */
+function minuteInWindow(minutes: number, window: ReminderQuietWindow): boolean | null {
+  if (!quietWindowEnabled(window)) return false
+  const start = minutesOfDay(window.start)
+  const end = minutesOfDay(window.end)
+  if (start === null || end === null) return null
+  return start <= end ? minutes >= start && minutes < end : minutes >= start || minutes < end
+}
+
 /**
- * 解析用户免打扰设置并标记来源。
+ * 解析用户自定义免打扰设置并标记来源。
  *
  * 非法/缺失一律回落缺省 23:30–07:00 并标 `default`，不猜用户意图；
- * 起止相同保留用户取值但 `enabled=false`（关闭免打扰），便于设置页回显。
+ * 起止相同保留用户取值但 `enabled=false`（关闭自定义时段），便于设置页回显。
  */
 export function resolveQuietWindow(
   input: { quietStart?: unknown; quietEnd?: unknown } | null | undefined,
@@ -102,37 +121,57 @@ export function resolveQuietWindow(
   return { window: { ...DEFAULT_QUIET_WINDOW }, source: 'default', enabled: true }
 }
 
-/** 某一时刻是否落在免打扰窗口内；时间非法或窗口取值非法时为 null（缺失一律 null） */
+/**
+ * 某一时刻是否处于**有效静默窗口**：固定夜间 23:30–07:00 ∪ 用户自定义窗口。
+ *
+ * 并集意味着自定义只能加严、不能放宽：关闭自定义（07:00–07:00）或设置 01:00–05:00
+ * 都不会让 23:30–07:00 内的 LA-1~LA-3 恢复触达。时间非法或取值非法时为 null（缺失即 null）。
+ */
 export function isQuietAt(
   at: Date | null | undefined,
   quiet: ReminderQuietWindow = DEFAULT_QUIET_WINDOW,
 ): boolean | null {
   if (!(at instanceof Date) || Number.isNaN(at.getTime())) return null
-  if (!quietWindowEnabled(quiet)) return false
-  const start = minutesOfDay(quiet.start)
-  const end = minutesOfDay(quiet.end)
-  if (start === null || end === null) return null
   const minutes = at.getHours() * 60 + at.getMinutes()
-  // 区间可跨零点：start > end 表示跨零点；end 为开区间（07:00 已恢复触达）
-  return start <= end ? minutes >= start && minutes < end : minutes >= start || minutes < end
+  const custom = minuteInWindow(minutes, quiet)
+  const night = minuteInWindow(minutes, NIGHT_QUIET_WINDOW)
+  if (custom === null || night === null) return null
+  return night || custom
 }
 
 /**
- * 免打扰结束（恢复触达）时刻：只在当前处于免打扰时返回，否则 null。
- * 跨零点时给次日结束时刻；用于设置页/接口回显「何时恢复」。
+ * 免打扰结束（恢复触达）时刻：只在当前处于有效静默窗口时返回，否则 null。
+ *
+ * 有效窗口是「夜间 + 自定义」的并集，可能不是单一连续区间，因此按分钟向前找
+ * 第一个既不在夜间也不在自定义时段的分钟；跨零点时自动顺延到次日。
  */
 export function nextQuietResumeAt(
   at: Date | null | undefined,
   quiet: ReminderQuietWindow = DEFAULT_QUIET_WINDOW,
 ): Date | null {
   if (!(at instanceof Date) || Number.isNaN(at.getTime())) return null
-  if (!quietWindowEnabled(quiet)) return null
   if (isQuietAt(at, quiet) !== true) return null
-  const end = minutesOfDay(quiet.end)
-  if (end === null) return null
-  const resume = new Date(at.getFullYear(), at.getMonth(), at.getDate(), Math.floor(end / 60), end % 60, 0, 0)
-  if (resume.getTime() <= at.getTime()) resume.setDate(resume.getDate() + 1)
-  return resume
+  const startMinute = at.getHours() * 60 + at.getMinutes()
+  for (let step = 1; step <= 1440 * 2; step += 1) {
+    const total = startMinute + step
+    const minute = total % 1440
+    const custom = minuteInWindow(minute, quiet)
+    const night = minuteInWindow(minute, NIGHT_QUIET_WINDOW)
+    if (custom === null || night === null) return null
+    if (!night && !custom) {
+      const dayOffset = Math.floor(total / 1440)
+      return new Date(
+        at.getFullYear(),
+        at.getMonth(),
+        at.getDate() + dayOffset,
+        Math.floor(minute / 60),
+        minute % 60,
+        0,
+        0,
+      )
+    }
+  }
+  return null
 }
 
 /** 去重键分隔符：`userId|type|nightDate|localDate|window` */
@@ -206,12 +245,14 @@ export interface ReminderPolicy {
   nightChannels: ReminderChannel[]
   /** 非安全类在静默窗口内一律只落库、次日再触达（D-3 / §7.4） */
   deferToMorning: true
-  /** 免打扰窗口起止（用户自定义或缺省，判定与展示同源） */
+  /** 用户自定义免打扰窗口（缺省等于夜间底线；判定时与夜间取并集） */
   quietWindow: ReminderQuietWindow
-  /** 免打扰是否生效；false = 起止相同（用户关闭） */
+  /** 自定义时段是否生效；false = 起止相同（未设置），夜间底线仍然生效 */
   quietEnabled: boolean
   /** 窗口来源：用户设置 / 缺省回落 */
   quietSource: 'profile' | 'default'
+  /** 固定夜间安全底线（23:30–07:00），任何自定义都不能缩小 */
+  nightWindow: ReminderQuietWindow
 }
 
 function isIntensity(v: unknown): v is ReminderIntensity {
@@ -222,8 +263,8 @@ function isIntensity(v: unknown): v is ReminderIntensity {
  * 由用户频率设置解析确定性策略。
  * 未设置或取值非法时回退默认档（normal），并在 `source` 上标出来源，便于复核。
  *
- * 第三参数只替换「何时算静默」的窗口（BE-08 用户自定义免打扰）；不传时与 RE-03 完全一致，
- * 缺省 23:30–07:00 直接从 `night-window.ts` 派生，避免同一数值出现两套。
+ * 第三参数是**用户自定义**免打扰设置；判定时与固定夜间底线取并集（自定义只能加严）。
+ * 不传时与 RE-03 完全一致，缺省 23:30–07:00 直接从 `night-window.ts` 派生，避免同一数值出现两套。
  */
 export function resolveReminderPolicy(
   setting: ReminderFrequency | string | null | undefined,
@@ -250,6 +291,7 @@ export function resolveReminderPolicy(
     quietWindow: { ...resolvedQuiet.window },
     quietEnabled: resolvedQuiet.enabled,
     quietSource: resolvedQuiet.source,
+    nightWindow: { ...NIGHT_QUIET_WINDOW },
   }
 }
 
@@ -511,8 +553,19 @@ export function decideReminder(c: ReminderCandidateInput, ctx: ReminderContext):
   }
 
   // 5. 日间 LA-4 每日上限（夜间已在穿透判定里按同一阈值处理）
+  //    日间不套白名单，但被上限拦下时仍给出穿透结论（penetrate=false / daily_cap），
+  //    避免调用方把 null 误读成「未判定」。
   if (isUrgent && counts.urgentToday >= policy.urgentDailyCap) {
-    return suppress('urgent_cap', base)
+    return {
+      ...suppress('urgent_cap', base),
+      penetration: {
+        penetrate: false,
+        suppressedReason: 'daily_cap',
+        allowedForms: [],
+        strongAlertDelaySeconds: 0,
+        raiseSecurityAlert: c.reason === 'ACUTE_SYMPTOM' || c.reason === 'SELF_HARM',
+      },
+    }
   }
 
   // 走到这里只可能是日间（夜间的 LA-1~LA-3 已在第 2 步静默、LA-4 已在第 3 步穿透判定）

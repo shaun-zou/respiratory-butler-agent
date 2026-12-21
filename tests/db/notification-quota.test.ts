@@ -2,8 +2,8 @@
  * BE-08 · 通知配额与免打扰服务（M2-3；FR-MON-08/09、FR-PREP-08；AC-19）。
  *
  * 走真实 PGlite + 真实迁移，锁定：
- * - 免打扰读取 profile 自定义窗口，缺省/非法回落 23:30–07:00，边界左闭右开；
- * - 关闭免打扰（起止相同）后下一次请求立即恢复触达，再打开恢复静默；
+ * - 有效静默 = 固定夜间 23:30–07:00 ∪ 自定义窗口（2026-12-21 裁决，自定义只能加严）；
+ * - 关闭自定义（起止相同）后 02:00 的 LA-2/LA-3 仍只落库；日间自定义关闭后立即恢复触达；
  * - 超限降级复用 RE-03 档位/配额槽位/LA-4 上限，不另起一套；
  * - 跨设备一致性按服务端数据库口径：并发同键只落 1 行、不同键不超发、两设备读到同一份余量；
  * - 自定义窗口内夜间 LA-4 仍只按穿透白名单判定；
@@ -103,24 +103,29 @@ describe('BE-08 自定义免打扰边界（profile 驱动）', () => {
     expect(res.quota.counts.deliveredToday).toBe(0)
   })
 
-  it('自定义 01:00–05:00：00:59 触达 / 01:00 静默 / 04:59 静默 / 05:00 触达', async () => {
+  it('自定义 01:00–05:00（夜间子集）：23:29 触达 / 23:30 静默 / 04:59 静默 / 07:00 触达', async () => {
     await setProfile('01:00', '05:00')
 
-    const before = await dispatchNotification(db, input({ type: 't-0059', at: at(0, 59) }))
+    const before = await dispatchNotification(db, input({ type: 't-2329', at: at(23, 29) }))
     expect(before.dispatch.decision.deliver).toBe(true)
     expect(before.dispatch.decision.window).toBe('daytime')
 
-    const start = await dispatchNotification(db, input({ type: 't-0100', at: at(1, 0) }))
-    expect(start.dispatch.decision.suppressReason).toBe('silent')
-    expect(start.dispatch.decision.window).toBe('quiet')
+    const nightStart = await dispatchNotification(db, input({ type: 't-2330', at: at(23, 30) }))
+    expect(nightStart.dispatch.decision.suppressReason).toBe('silent')
+    expect(nightStart.dispatch.decision.window).toBe('quiet')
 
-    const lastMinute = await dispatchNotification(db, input({ type: 't-0459', at: at(4, 59) }))
-    expect(lastMinute.dispatch.decision.suppressReason).toBe('silent')
+    const customInside = await dispatchNotification(db, input({ type: 't-0459', at: at(4, 59) }))
+    expect(customInside.dispatch.decision.suppressReason).toBe('silent')
 
-    const end = await dispatchNotification(db, input({ type: 't-0500', at: at(5, 0) }))
-    expect(end.dispatch.decision.deliver).toBe(true)
-    expect(end.dispatch.decision.window).toBe('daytime')
-    expect(end.quota.remaining).toBe(0)
+    // 05:00 已过自定义窗口，但仍在固定夜间区间内：不得触达（只能加严）
+    const beforeNightEnd = await dispatchNotification(db, input({ type: 't-0500', at: at(5, 0) }))
+    expect(beforeNightEnd.dispatch.decision.deliver).toBe(false)
+    expect(beforeNightEnd.dispatch.decision.suppressReason).toBe('silent')
+
+    const afterNightEnd = await dispatchNotification(db, input({ type: 't-0700', at: at(7, 0) }))
+    expect(afterNightEnd.dispatch.decision.deliver).toBe(true)
+    expect(afterNightEnd.dispatch.decision.window).toBe('daytime')
+    expect(afterNightEnd.quota.remaining).toBe(0)
 
     const state = await loadNotificationQuotaState(db, { userId: USER, at: at(2) })
     expect(state.quiet).toMatchObject({
@@ -129,14 +134,28 @@ describe('BE-08 自定义免打扰边界（profile 驱动）', () => {
       source: 'profile',
       enabled: true,
       active: true,
+      night: { start: '23:30', end: '07:00' },
     })
-    expect(state.quiet.nextResumeAt?.getTime()).toBe(at(5, 0).getTime())
+    expect(state.quiet.nextResumeAt?.getTime()).toBe(at(7, 0).getTime())
     expect(state.window).toBe('quiet')
 
-    const resumeState = await loadNotificationQuotaState(db, { userId: USER, at: at(6) })
+    const resumeState = await loadNotificationQuotaState(db, { userId: USER, at: at(8) })
     expect(resumeState.quiet.active).toBe(false)
     expect(resumeState.quiet.nextResumeAt).toBeNull()
     expect(resumeState.window).toBe('daytime')
+  })
+
+  it('日间自定义 13:00–14:00 加严：13:30 只落库，14:00 恢复触达', async () => {
+    await setProfile('13:00', '14:00')
+
+    const quiet = await dispatchNotification(db, input({ type: 'day-1330', at: at(13, 30) }))
+    expect(quiet.dispatch.decision.suppressReason).toBe('silent')
+    expect(quiet.dispatch.decision.window).toBe('quiet')
+    expect(quiet.dispatch.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+
+    const open = await dispatchNotification(db, input({ type: 'day-1400', at: at(14, 0) }))
+    expect(open.dispatch.decision.deliver).toBe(true)
+    expect(open.dispatch.decision.window).toBe('daytime')
   })
 
   it('非法自定义取值：整体回落缺省并标 default', async () => {
@@ -155,27 +174,38 @@ describe('BE-08 自定义免打扰边界（profile 驱动）', () => {
   })
 })
 
-describe('BE-08 免打扰可恢复（关闭后立即恢复触达）', () => {
-  it('关闭（起止相同）后同一请求立即触达；重新打开后恢复静默', async () => {
-    const silent = await dispatchNotification(db, input({ type: 'recover', at: at(2) }))
-    expect(silent.dispatch.decision.suppressReason).toBe('silent')
-    expect(await rows()).toHaveLength(1)
+describe('BE-08 免打扰可恢复（日间关闭立即恢复，夜间底线不解除）', () => {
+  it('关闭自定义后 02:00 的 LA-2/LA-3 仍只落库；13:30 的自定义时段关闭后立即触达', async () => {
+    await setProfile('13:00', '14:00')
+
+    // 夜间底线：关闭自定义也照常静默
+    await setProfile('07:00', '07:00')
+    for (const level of ['LA-2', 'LA-3'] as const) {
+      const res = await dispatchNotification(db, input({ level, type: `closed-${level}`, at: at(2) }))
+      expect(res.dispatch.decision.deliver).toBe(false)
+      expect(res.dispatch.decision.suppressReason).toBe('silent')
+      expect(res.dispatch.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+      expect(res.quota.quiet).toMatchObject({ enabled: false, active: true })
+      expect(res.quota.window).toBe('quiet')
+    }
+
+    // 日间自定义：关闭前后同一请求从静默变为立即触达
+    await setProfile('13:00', '14:00')
+    const quiet = await dispatchNotification(db, input({ type: 'recover-day', at: at(13, 30) }))
+    expect(quiet.dispatch.decision.suppressReason).toBe('silent')
+    expect(await rows()).toHaveLength(3)
 
     await setProfile('07:00', '07:00')
-    const resumed = await dispatchNotification(db, input({ type: 'recover', at: at(2) }))
+    const resumed = await dispatchNotification(db, input({ type: 'recover-day', at: at(13, 30) }))
     expect(resumed.dispatch.decision.deliver).toBe(true)
     expect(resumed.dispatch.decision.window).toBe('daytime')
     expect(resumed.quota.quiet).toMatchObject({ enabled: false, active: false, source: 'profile' })
     expect(resumed.quota.quiet.nextResumeAt).toBeNull()
     expect(resumed.dispatch.record).toMatchObject({ action: 'inserted', decision: 'delivered' })
 
-    // 夜间静默与关闭后的日间是两个去重键：互不占用，共 2 行
-    const stored = await rows()
-    expect(stored).toHaveLength(2)
-    expect(stored.map((r) => r.decision).sort()).toEqual(['delivered', 'recorded'])
-
-    await setProfile('23:30', '07:00')
-    const back = await dispatchNotification(db, input({ type: 'recover-back', at: at(3) }))
+    // 重新打开日间自定义：同一时刻恢复静默
+    await setProfile('13:00', '14:00')
+    const back = await dispatchNotification(db, input({ type: 'recover-day-back', at: at(13, 30) }))
     expect(back.dispatch.decision.suppressReason).toBe('silent')
     expect(back.quota.quiet).toMatchObject({ enabled: true, active: true })
   })
@@ -289,7 +319,7 @@ describe('BE-08 自定义窗口内夜间 LA-4 仍受白名单约束', () => {
         level: 'LA-4',
         type: 'param_request_day',
         reason: 'PARAM_REQUEST',
-        at: at(6, 30, 13),
+        at: at(7, 30, 13),
         nightDate: '2026-03-12',
       }),
     )

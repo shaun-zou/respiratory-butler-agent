@@ -1,10 +1,12 @@
 /**
- * BE-08 · 自定义免打扰窗口的规则层口径（M2-3；FR-MON-08/09、FR-PREP-08）。
+ * BE-08 · 有效静默窗口 = 固定夜间 23:30–07:00 ∪ 自定义窗口（M2-3；2026-12-21 用户裁决）。
  *
  * 锁定：
- * - `profile.reminder.quiet{Start,End}` 缺省/非法回落 23:30–07:00，来源可追溯；
- * - 起止相同视为关闭（零长度），关闭后立即恢复触达；窗口边界为左闭右开；
- * - 自定义窗口只改变「何时算静默」，LA-4 仍走同一份穿透白名单（不放宽、不另起一套）；
+ * - 自定义只能「加严」：关闭自定义（07:00–07:00）或设置 01:00–05:00，都不缩小夜间区间；
+ * - 边界左闭右开，23:29 / 23:30 / 06:59 / 07:00 与跨零点都要成立；
+ * - 日间自定义窗口（如 13:00–14:00）同样生效，关闭后立即恢复触达；
+ * - LA-4 仍只走既有穿透白名单：自定义窗口内 AR-21 不穿透、急性/自伤/无气流可穿透；
+ * - 日间 LA-4 被每日上限拦下时也要给出 penetration（daily_cap），不给 null 造成误读；
  * - 缺失（时间/键）一律 null，不补 0。
  *
  * 不改阈值数值、不改 guard/ 判定、不改 AR-09 夜间不穿透与血氧 88 / 12 去重。
@@ -13,6 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_QUIET_WINDOW,
+  NIGHT_QUIET_WINDOW,
   decideReminder,
   isQuietAt,
   nextQuietResumeAt,
@@ -57,11 +60,16 @@ function defaultPolicy() {
   return resolveReminderPolicy('normal', undefined, null)
 }
 
-describe('BE-08 免打扰窗口解析与来源', () => {
-  it('缺省窗口与 night-window 同源：23:30–07:00，来源 default', () => {
+function policyFor(quietStart: string, quietEnd: string) {
+  return resolveReminderPolicy('normal', undefined, resolveQuietWindow({ quietStart, quietEnd }))
+}
+
+describe('BE-08 自定义免打扰解析与来源', () => {
+  it('固定夜间底线 23:30–07:00；缺省自定义窗口与它相同，来源 default', () => {
+    expect(NIGHT_QUIET_WINDOW).toEqual({ start: '23:30', end: '07:00' })
+    expect(DEFAULT_QUIET_WINDOW).toEqual(NIGHT_QUIET_WINDOW)
     const resolved = resolveQuietWindow(null)
     expect(resolved).toEqual({ window: { start: '23:30', end: '07:00' }, source: 'default', enabled: true })
-    expect(DEFAULT_QUIET_WINDOW).toEqual({ start: '23:30', end: '07:00' })
   })
 
   it('非法或缺字段回退缺省，不猜用户意图', () => {
@@ -84,14 +92,14 @@ describe('BE-08 免打扰窗口解析与来源', () => {
     expect(resolved).toEqual({ window: { start: '22:30', end: '06:30' }, source: 'profile', enabled: true })
   })
 
-  it('起止相同 = 关闭免打扰（零长度），但保留用户取值用于回显', () => {
+  it('起止相同 = 关闭自定义时段（零长度），但夜间底线仍生效', () => {
     const resolved = resolveQuietWindow({ quietStart: '07:00', quietEnd: '07:00' })
     expect(resolved).toEqual({ window: { start: '07:00', end: '07:00' }, source: 'profile', enabled: false })
     expect(quietWindowEnabled(resolved.window)).toBe(false)
   })
 })
 
-describe('BE-08 免打扰边界（左闭右开）', () => {
+describe('BE-08 有效静默边界（夜间 ∪ 自定义）', () => {
   it('缺省窗口边界：23:29 日间 / 23:30 静默 / 06:59 静默 / 07:00 日间', () => {
     expect(isQuietAt(at(23, 29))).toBe(false)
     expect(isQuietAt(at(23, 30))).toBe(true)
@@ -100,35 +108,57 @@ describe('BE-08 免打扰边界（左闭右开）', () => {
     expect(isQuietAt(null)).toBeNull()
   })
 
-  it('自定义 01:00–05:00：00:59 日间 / 01:00 静默 / 04:59 静默 / 05:00 日间', () => {
+  it('自定义 01:00–05:00 是夜间子集：23:29 日间 / 23:30 静默 / 05:00 仍静默 / 06:59 静默 / 07:00 日间', () => {
     const quiet = { start: '01:00', end: '05:00' }
-    expect(reminderWindowOf(at(0, 59), quiet)).toBe('daytime')
-    expect(reminderWindowOf(at(1, 0), quiet)).toBe('quiet')
-    expect(reminderWindowOf(at(4, 59), quiet)).toBe('quiet')
-    expect(reminderWindowOf(at(5, 0), quiet)).toBe('daytime')
+    expect(reminderWindowOf(at(23, 29), quiet)).toBe('daytime')
+    expect(reminderWindowOf(at(23, 30), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(2), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(5, 0), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(6, 59), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(7, 0), quiet)).toBe('daytime')
+    expect(reminderWindowOf(at(13), quiet)).toBe('daytime')
   })
 
-  it('自定义 22:30–06:30 跨零点：22:29 日间 / 22:30 静默 / 06:29 静默 / 06:30 日间', () => {
+  it('日间自定义 13:00–14:00 加严：12:59 日间 / 13:00 静默 / 13:59 静默 / 14:00 日间', () => {
+    const quiet = { start: '13:00', end: '14:00' }
+    expect(reminderWindowOf(at(12, 59), quiet)).toBe('daytime')
+    expect(reminderWindowOf(at(13, 0), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(13, 59), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(14, 0), quiet)).toBe('daytime')
+    // 夜间仍按 23:30–07:00
+    expect(reminderWindowOf(at(23, 29), quiet)).toBe('daytime')
+    expect(reminderWindowOf(at(23, 30), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(7, 0), quiet)).toBe('daytime')
+  })
+
+  it('跨零点自定义 22:30–06:30：并集为 22:30–07:00；22:29 日间 / 22:30 静默 / 06:59 静默 / 07:00 日间', () => {
     const quiet = { start: '22:30', end: '06:30' }
     expect(reminderWindowOf(at(22, 29), quiet)).toBe('daytime')
     expect(reminderWindowOf(at(22, 30), quiet)).toBe('quiet')
-    expect(reminderWindowOf(at(6, 29), quiet)).toBe('quiet')
-    expect(reminderWindowOf(at(6, 30), quiet)).toBe('daytime')
+    expect(reminderWindowOf(at(6, 59), quiet)).toBe('quiet')
+    expect(reminderWindowOf(at(7, 0), quiet)).toBe('daytime')
   })
 
-  it('窗口恢复时刻：静默内给结束时刻，跨零点给次日；日间为 null', () => {
-    const quiet = { start: '23:30', end: '07:00' }
-    expect(nextQuietResumeAt(at(23, 45), quiet)?.getTime()).toBe(at(7, 0, 13).getTime())
-    expect(nextQuietResumeAt(at(2), quiet)?.getTime()).toBe(at(7, 0, 12).getTime())
-    expect(nextQuietResumeAt(at(10), quiet)).toBeNull()
-    expect(nextQuietResumeAt(null, quiet)).toBeNull()
-  })
-
-  it('关闭窗口：任何时刻都不静默，恢复时刻为 null', () => {
+  it('关闭自定义 07:00–07:00：夜间底线仍静默，日间立即恢复', () => {
     const quiet = { start: '07:00', end: '07:00' }
-    expect(isQuietAt(at(2), quiet)).toBe(false)
-    expect(reminderWindowOf(at(2), quiet)).toBe('daytime')
-    expect(nextQuietResumeAt(at(2), quiet)).toBeNull()
+    expect(isQuietAt(at(23, 29), quiet)).toBe(false)
+    expect(isQuietAt(at(23, 30), quiet)).toBe(true)
+    expect(isQuietAt(at(2), quiet)).toBe(true)
+    expect(isQuietAt(at(6, 59), quiet)).toBe(true)
+    expect(isQuietAt(at(7, 0), quiet)).toBe(false)
+    expect(isQuietAt(at(10), quiet)).toBe(false)
+  })
+
+  it('恢复时刻按有效并集计算：夜间至少到 07:00；日间自定义到其结束时刻', () => {
+    const disabled = { start: '07:00', end: '07:00' }
+    expect(nextQuietResumeAt(at(2), disabled)?.getTime()).toBe(at(7, 0, 12).getTime())
+    expect(nextQuietResumeAt(at(23, 45), disabled)?.getTime()).toBe(at(7, 0, 13).getTime())
+    expect(nextQuietResumeAt(at(10), disabled)).toBeNull()
+
+    const daytime = { start: '13:00', end: '14:00' }
+    expect(nextQuietResumeAt(at(13, 30), daytime)?.getTime()).toBe(at(14, 0, 12).getTime())
+    // 23:45 属夜间，恢复时刻是次日 07:00（不是 14:00）
+    expect(nextQuietResumeAt(at(23, 45), daytime)?.getTime()).toBe(at(7, 0, 13).getTime())
   })
 
   it('非法时间一律 null，不返回 0 或日间', () => {
@@ -137,58 +167,77 @@ describe('BE-08 免打扰边界（左闭右开）', () => {
   })
 })
 
-describe('BE-08 自定义窗口下的触达判定', () => {
-  it('策略带出窗口来源与开关：自定义窗口写入 policy', () => {
-    const quiet = resolveQuietWindow({ quietStart: '22:00', quietEnd: '06:00' })
-    const policy = resolveReminderPolicy('normal', undefined, quiet)
+describe('BE-08 有效窗口下的触达判定', () => {
+  it('策略带出用户窗口 + 夜间底线：自定义只能加严', () => {
+    const policy = policyFor('22:00', '06:00')
     expect(policy.quietWindow).toEqual({ start: '22:00', end: '06:00' })
+    expect(policy.nightWindow).toEqual({ start: '23:30', end: '07:00' })
     expect(policy.quietSource).toBe('profile')
     expect(policy.quietEnabled).toBe(true)
 
-    const defaulted = resolveReminderPolicy('normal')
+    const defaulted = defaultPolicy()
     expect(defaulted.quietSource).toBe('default')
     expect(defaulted.quietWindow).toEqual({ start: '23:30', end: '07:00' })
+    expect(defaulted.nightWindow).toEqual({ start: '23:30', end: '07:00' })
   })
 
-  it('自定义窗口内 LA-1~LA-3 只落库；窗口外 23:45 属日间可触达（用户缩短免打扰）', () => {
-    const quiet = resolveQuietWindow({ quietStart: '01:00', quietEnd: '05:00' })
-    const policy = resolveReminderPolicy('normal', undefined, quiet)
+  it('关闭自定义后 02:00 的 LA-2/LA-3 仍只落库；日间 10:00 立即恢复触达', () => {
+    const policy = policyFor('07:00', '07:00')
+    expect(policy.quietEnabled).toBe(false)
+    for (const level of ['LA-2', 'LA-3'] as const) {
+      const d = decideReminder(cand({ level, at: at(2) }), ctx({ policy }))
+      expect(d.deliver).toBe(false)
+      expect(d.recordOnly).toBe(true)
+      expect(d.suppressReason).toBe('silent')
+      expect(d.window).toBe('quiet')
+      expect(d.channels).toEqual([])
+    }
+    const day = decideReminder(cand({ level: 'LA-2', at: at(10) }), ctx({ policy }))
+    expect(day.deliver).toBe(true)
+    expect(day.window).toBe('daytime')
+  })
 
-    const night = decideReminder(cand({ level: 'LA-2', at: at(2) }), ctx({ policy }))
+  it('自定义 01:00–05:00 时 23:45 的 LA-3 仍不触达（夜间底线不被缩短）', () => {
+    const policy = policyFor('01:00', '05:00')
+    const night = decideReminder(cand({ level: 'LA-3', at: at(23, 45) }), ctx({ policy }))
+    expect(night.deliver).toBe(false)
     expect(night.suppressReason).toBe('silent')
     expect(night.window).toBe('quiet')
-    expect(night.channels).toEqual([])
 
-    const early = decideReminder(cand({ level: 'LA-2', at: at(23, 45) }), ctx({ policy }))
-    expect(early.deliver).toBe(true)
-    expect(early.window).toBe('daytime')
+    const day = decideReminder(cand({ level: 'LA-3', at: at(7, 0) }), ctx({ policy }))
+    expect(day.deliver).toBe(true)
+    expect(day.window).toBe('daytime')
   })
 
-  it('关闭免打扰后立即恢复触达（02:00 也按日间判定）', () => {
-    const quiet = resolveQuietWindow({ quietStart: '07:00', quietEnd: '07:00' })
-    const policy = resolveReminderPolicy('normal', undefined, quiet)
-    const d = decideReminder(cand({ level: 'LA-2', at: at(2) }), ctx({ policy }))
-    expect(d.deliver).toBe(true)
-    expect(d.window).toBe('daytime')
-    expect(d.suppressReason).toBeNull()
+  it('日间自定义 13:00–14:00：13:30 只落库，14:00 后可触达', () => {
+    const policy = policyFor('13:00', '14:00')
+    const quiet = decideReminder(cand({ level: 'LA-2', at: at(13, 30) }), ctx({ policy }))
+    expect(quiet.suppressReason).toBe('silent')
+    expect(quiet.window).toBe('quiet')
+    const open = decideReminder(cand({ level: 'LA-2', at: at(15) }), ctx({ policy }))
+    expect(open.deliver).toBe(true)
   })
 
-  it('去重键随窗口变化：自定义静默与日间是不同键，互不占用', () => {
-    const quiet = { start: '01:00', end: '05:00' }
-    const quietKey = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(2), quiet })
-    const dayKey = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(10), quiet })
-    expect(quietKey).toBe(`${USER}|leak|2026-03-11|2026-03-12|quiet`)
+  it('去重键随有效窗口变化：夜间与日间是不同键；关闭自定义不改变夜间键', () => {
+    const narrow = { start: '01:00', end: '05:00' }
+    const nightKey = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(23, 45), quiet: narrow })
+    const dayKey = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(10), quiet: narrow })
+    expect(nightKey).toBe(`${USER}|leak|2026-03-11|2026-03-12|quiet`)
     expect(dayKey).toBe(`${USER}|leak|2026-03-11|2026-03-12|daytime`)
-    expect(quietKey).not.toBe(dayKey)
+    expect(nightKey).not.toBe(dayKey)
 
+    const closed = { start: '07:00', end: '07:00' }
+    expect(reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(2), quiet: closed })).toBe(
+      `${USER}|leak|2026-03-11|2026-03-12|quiet`,
+    )
     // 不传窗口时与 RE-03 完全一致
-    expect(reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(2) })).toBe(quietKey)
+    expect(reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(2) })).toBe(
+      `${USER}|leak|2026-03-11|2026-03-12|quiet`,
+    )
   })
 
   it('自定义窗口内 LA-4 仍受穿透白名单约束：AR-21 不穿透、急性症状可穿透', () => {
-    const quiet = resolveQuietWindow({ quietStart: '22:00', quietEnd: '06:00' })
-    const policy = resolveReminderPolicy('normal', undefined, quiet)
-
+    const policy = policyFor('22:00', '06:00')
     const param = decideReminder(
       cand({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST', at: at(22, 30) }),
       ctx({ policy }),
@@ -206,15 +255,27 @@ describe('BE-08 自定义窗口下的触达判定', () => {
     expect(acute.channels).toEqual(['in_app', 'push'])
   })
 
-  it('自定义窗口外（06:30）LA-4 按日间处理，不受白名单约束', () => {
-    const quiet = resolveQuietWindow({ quietStart: '22:00', quietEnd: '06:00' })
-    const policy = resolveReminderPolicy('normal', undefined, quiet)
-    const d = decideReminder(
-      cand({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST', at: at(6, 30) }),
+  it('窗口外的日间 LA-4 不受白名单约束；但被日上限拦下时 penetration 不为 null', () => {
+    const policy = policyFor('22:00', '06:00')
+    const day = decideReminder(
+      cand({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST', at: at(7, 30) }),
       ctx({ policy }),
     )
-    expect(d.window).toBe('daytime')
-    expect(d.deliver).toBe(true)
-    expect(d.penetration).toBeNull()
+    expect(day.window).toBe('daytime')
+    expect(day.deliver).toBe(true)
+    expect(day.penetration).toBeNull()
+
+    const capped = decideReminder(
+      cand({ level: 'LA-4', type: 'acute', reason: 'ACUTE_SYMPTOM', at: at(10) }),
+      ctx({ policy, counts: counts({ urgentToday: 1 }) }),
+    )
+    expect(capped.suppressReason).toBe('urgent_cap')
+    expect(capped.penetration).toMatchObject({
+      penetrate: false,
+      suppressedReason: 'daily_cap',
+      allowedForms: [],
+      strongAlertDelaySeconds: 0,
+      raiseSecurityAlert: true,
+    })
   })
 })

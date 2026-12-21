@@ -3,7 +3,9 @@
  *
  * 职责边界：
  * - 读取用户 `profile.reminder_rules.config.reminder` 的 `quietStart/quietEnd`，缺省/非法回落 23:30–07:00；
- * - 免打扰可恢复：起止相同视为关闭（零长度），关闭后下一次判定立即恢复触达，不留抑制记忆；
+ * - **有效静默 = 固定夜间 23:30–07:00 ∪ 自定义窗口**（2026-12-21 裁决：自定义只能加严）：
+ *   关闭自定义（起止相同）或设置不含夜间的时段，都不会让夜间 LA-1~LA-3 恢复触达；
+ *   日间自定义时段关闭后立即恢复触达，不留抑制记忆；
  * - 配额与去重全部复用 RE-03：强度档位、`dailyCap`、`reminder_quota_slots` 槽位、`urgentPenetrationDailyMax`、
  *   夜间穿透白名单（`decidePenetration`）都不另起一套，本模块只做「读设置 + 调判定 + 回显快照」；
  * - 跨设备一致性按可验证范围实现：计数、去重键、配额槽位、唯一索引都以服务端数据库为准，
@@ -30,6 +32,7 @@ import {
   resolveReminderPolicy,
   type ReminderCounts,
   type ReminderPolicy,
+  type ReminderQuietWindow,
   type ReminderWindow,
   type ResolvedReminderQuiet,
 } from '@/lib/rules/reminder-policy'
@@ -110,11 +113,13 @@ export interface NotificationQuotaState {
     start: string
     end: string
     source: 'profile' | 'default'
-    /** false = 起止相同（用户关闭免打扰） */
+    /** 自定义时段是否生效；false = 起止相同（未设置），夜间底线仍生效 */
     enabled: boolean
-    /** 当前是否处于免打扰；时间非法为 null */
+    /** 固定夜间安全底线（23:30–07:00），任何自定义都不能缩小 */
+    night: ReminderQuietWindow
+    /** 当前是否处于有效静默窗口（夜间 ∪ 自定义）；时间非法为 null */
     active: boolean | null
-    /** 免打扰结束（立即恢复触达）时刻；不在免打扰内或已关闭为 null */
+    /** 有效静默结束（恢复触达）时刻；不在静默内为 null */
     nextResumeAt: Date | null
   }
   push: {
@@ -170,6 +175,7 @@ export async function loadNotificationQuotaState(
         end: policy.quietWindow.end,
         source: policy.quietSource,
         enabled: policy.quietEnabled,
+        night: { ...policy.nightWindow },
         active: null,
         nextResumeAt: null,
       },
@@ -201,6 +207,7 @@ export async function loadNotificationQuotaState(
       end: policy.quietWindow.end,
       source: policy.quietSource,
       enabled: policy.quietEnabled,
+      night: { ...policy.nightWindow },
       active,
       nextResumeAt: nextQuietResumeAt(at, policy.quietWindow),
     },

@@ -126,7 +126,7 @@ npm run db:rollback --script-shell=/bin/bash -- \
 | **AC-18** 副作用动作可撤销 | 任务表标注 AC | **不贡献**。本分支只提供偏好读取与固定默认策略（`defaultReminderPolicy`），不属于五类副作用动作，也不构成撤销凭据；设置类动作的确认/撤销由 QA-04 按五类登记演练 | `src/lib/agent/side-effects.ts` 未改动；`tests/agent/side-effects.test.ts` 全绿 | **N/A（由 QA-04 承接）** |
 | **AC-19** 埋点与口径一致 | RE-03 测试门禁列 AC-18，本层不产生埋点 | 本层不定义事件名，只落 `ruleVersion` 与判定留痕（delivered/recorded/missing），供 BE-08 生成事件；MB 映射仍待 T-2 | `reminderDispatchRecords.ruleVersion`；路由返回 `ruleVersion=v3` | **N/A（不判过）** |
 | **AC-12 / AR-09** 夜间不穿透 | 硬约束 | 夜间 LA-1~LA-3 一律 `silent` 只落库，AR-09（LA-3）同此路径；LA-4 走穿透白名单，AR-21 不穿透 | `tests/rules/night-penetration.test.ts` 未改且全绿；`tests/rules/reminder-policy.test.ts` §夜间 LA-4 穿透白名单 | **不回归** |
-| **AC-17** 预算与设置不串号 | 依赖 RE-03 | 计数、去重键、配额槽位均带 `userId`，按用户隔离；单测覆盖不同用户互不影响 | `tests/db/reminder-dispatch.test.ts`「不同用户互不影响」 | **不回归**（无跨用户比较） |
+| 用户隔离（RE-03 口径，**不对应 AC-17**） | — | 计数、去重键、配额槽位均带 `userId`，按用户隔离；单测覆盖不同用户互不影响。AC-17 本身是「意图与澄清效率」，与预算/设置串号无关 | `tests/db/reminder-dispatch.test.ts`「不同用户互不影响」 | **不回归**（无跨用户比较） |
 
 ## 7. 测试对照
 
@@ -153,7 +153,7 @@ npm run db:rollback --script-shell=/bin/bash -- \
 
 | # | 假设 | 现值 | 影响 | 说明 |
 |---|---|---|---|---|
-| A-1 | 静默窗口口径 | **23:30–07:00** | 夜间触达面 | 按 PRD §7.4 与既有 `night-window.ts`；架构复核提到的 D-3「23:00–06:00」与代码/PRD 冲突，本分支**未**采用 23:00–06:00 |
+| A-1 | 静默窗口口径 | **夜间固定 23:30–07:00（安全底线）∪ 用户自定义窗口** | 夜间触达面 | 按 PRD §7.4 与既有 `night-window.ts`，并遵 **2026-12-21 用户裁决：夜间安全底线优先，自定义只能加严**；架构复核提到的 D-3「23:00–06:00」与代码/PRD 冲突，本分支**未**采用 23:00–06:00 |
 | A-2 | 强度三档语义 | low=LA-3 起 / 1 条 / 仅站内；normal=LA-2 起 / 2 条；high=LA-1 起 / 2 条 | 哪些提醒会主动触达 | PRD 只给「少/默认/多」与每日 ≤2，未给准入级别；本分支取工程最小口径，**待运营 + 合规确认** |
 | A-3 | low 档 LA-4 降级 | 仅站内强标记，不推送 | 夜间安全触达形态 | 依据 FR-MON-08「用户可把 LA-4 降级为仅站内强提醒、不可全关」；未改 `decideDelivery` 的 LA-4 放行事实 |
 | A-4 | LA-4 每日上限 | `urgentPenetrationDailyMax = 1` | 安全类穿透次数 | 沿用既有阈值，未新增数值；跨渠道同因合并仍由 BE-08 在事件侧处理 |
@@ -170,7 +170,7 @@ npm run db:rollback --script-shell=/bin/bash -- \
 
 | # | 项 | 现状 | 承接 |
 |---|---|---|---|
-| U-1 | **自定义免打扰时段** | `profile.reminder.quiet{Start,End}` 可存可回滚，但频控判定固定按 23:30–07:00 全局静默，不读用户自定义窗口 | BE-08 打通「用户设置 → 判定窗口」；确认 D-3 后本层再改 `reminderWindowOf` 入参（需 AC-11 回归） |
+| U-1 | **自定义免打扰时段** | `profile.reminder.quiet{Start,End}` 可存可回滚，但频控判定固定按 23:30–07:00 全局静默，不读用户自定义窗口 | **BE-08 已打通（PASS）**：有效静默 = 固定夜间 23:30–07:00 ∪ 自定义窗口（2026-12-21 裁决，自定义只能加严）；关闭自定义不解除夜间静默；AC-11 / AR-09 回归全绿 |
 | U-2 | **LA-2 次日 07:00–09:00 顺延触达** | 夜间 LA-2 只落库（`recorded`），次日何时发未实现 | BE-08 的次日队列 / 摘要置顶；本层只提供 `deferToMorning` 口径与窗口键 |
 | U-3 | **LA-3 次日置顶 + 一条推送** | 夜间 LA-3 只落库；「置顶卡片 + 一条推送」未实现（AR-09 依赖 BE-02 已有晨间置顶） | BE-08 + BE-02；本层不新增推送通道 |
 | U-4 | 真实推送通道 / 跨设备一致 | 只有渠道枚举（`in_app` / `push`） | BE-08 |

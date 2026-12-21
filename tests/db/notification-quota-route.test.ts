@@ -2,8 +2,8 @@
  * BE-08 · 通知配额与免打扰接口（M2-3；FR-MON-08/09、FR-PREP-08；AC-19）。
  *
  * 走真实路由 + 真实 PGlite（`getSeededRuntimeDb()`），锁定：
- * - GET 返回配额余量、免打扰窗口（profile 自定义 / 缺省回落）与恢复时刻；
- * - 关闭免打扰（起止相同）后同一请求立即触达；
+ * - GET 返回配额余量、有效静默窗口（夜间 ∪ 自定义）与恢复时刻；
+ * - 关闭自定义（起止相同）后 02:00 的 LA-2/LA-3 仍只落库；日间自定义关闭后立即触达；
  * - POST 超限降级为 budget，配额余量为 0；并发同键只落 1 行；
  * - 无真实推送通道：push 恒为 not_configured、actuallyPushed=false，文案不声称已推送；
  * - 缺失一律 null；非法入参 400；不做跨用户比较。
@@ -27,6 +27,7 @@ interface QuietBody {
   end: string
   source: 'profile' | 'default'
   enabled: boolean
+  night: { start: string; end: string }
   active: boolean | null
   nextResumeAt: string | null
   label: string
@@ -102,6 +103,7 @@ function iso(h: number, m = 0, day = 12): string {
 
 async function setProfile(quietStart: string, quietEnd: string, frequency = 'normal'): Promise<void> {
   const { db } = await getRuntimeDb()
+  await db.delete(profile).where(eq(profile.userId, SEED_USER_ID))
   await db.insert(profile).values({
     userId: SEED_USER_ID,
     reminderRules: {
@@ -161,29 +163,45 @@ describe('BE-08 GET · 免打扰与配额', () => {
     expect(body.ruleVersion).toBe('v3')
   })
 
-  it('自定义 01:00–05:00：来源 profile；02:00 静默、06:00 已恢复；设备标识只回显', async () => {
+  it('自定义 01:00–05:00：来源 profile；02:00 静默、08:00 已恢复；夜间底线到 07:00', async () => {
     await setProfile('01:00', '05:00')
 
     const night = await get(`at=${encodeURIComponent(iso(2))}&deviceId=dev-a`)
-    expect(night.body.quiet).toMatchObject({ start: '01:00', end: '05:00', source: 'profile', active: true })
-    expect(night.body.quiet.nextResumeAt).toBe(new Date(2026, 2, 12, 5, 0, 0, 0).toISOString())
+    expect(night.body.quiet).toMatchObject({
+      start: '01:00',
+      end: '05:00',
+      source: 'profile',
+      active: true,
+      night: { start: '23:30', end: '07:00' },
+    })
+    expect(night.body.quiet.nextResumeAt).toBe(new Date(2026, 2, 12, 7, 0, 0, 0).toISOString())
     expect(night.body.deviceId).toBe('dev-a')
     expect(night.body.device).toEqual({ id: 'dev-a', persisted: false })
 
-    const morning = await get(`at=${encodeURIComponent(iso(6))}`)
+    // 06:00 已过自定义窗口，但仍在固定夜间区间：仍然静默
+    const beforeNightEnd = await get(`at=${encodeURIComponent(iso(6))}`)
+    expect(beforeNightEnd.body.quiet.active).toBe(true)
+    expect(beforeNightEnd.body.window).toBe('quiet')
+
+    const morning = await get(`at=${encodeURIComponent(iso(8))}`)
     expect(morning.body.quiet.active).toBe(false)
     expect(morning.body.quiet.nextResumeAt).toBeNull()
     expect(morning.body.window).toBe('daytime')
   })
 
-  it('关闭免打扰（起止相同）：enabled=false、任何时刻都不静默', async () => {
+  it('关闭自定义（起止相同）：enabled=false，但 02:00 仍静默到 07:00', async () => {
     await setProfile('07:00', '07:00')
     const { body } = await get(`at=${encodeURIComponent(iso(2))}`)
-    expect(body.quiet).toMatchObject({ enabled: false, active: false, source: 'profile' })
-    expect(body.quiet.nextResumeAt).toBeNull()
-    expect(body.window).toBe('daytime')
+    expect(body.quiet).toMatchObject({ enabled: false, active: true, source: 'profile' })
+    expect(body.quiet.nextResumeAt).toBe(new Date(2026, 2, 12, 7, 0, 0, 0).toISOString())
+    expect(body.window).toBe('quiet')
     expect(body.policy.quietEnabled).toBe(false)
-    expect(body.quiet.label).toContain('已关闭')
+    expect(body.quiet.label).toContain('安全底线')
+    expect(body.quiet.label).toContain('23:30–07:00')
+
+    const day = await get(`at=${encodeURIComponent(iso(10))}`)
+    expect(day.body.quiet.active).toBe(false)
+    expect(day.body.window).toBe('daytime')
   })
 
   it('非法入参：强度 / 时间 400', async () => {
@@ -213,19 +231,58 @@ describe('BE-08 POST · 免打扰与恢复', () => {
     expect(body.copy).not.toContain('已推送')
   })
 
-  it('关闭免打扰后同一请求立即触达，站内记录但推送未接入', async () => {
-    const req = { level: 'LA-2', type: 'leak_nights', nightDate: '2026-03-11', at: iso(2) }
-    const silent = await post(req)
-    expect(silent.body.suppressReason).toBe('silent')
+  it('关闭自定义后：02:00 的 LA-2/LA-3 仍只落库；日间 13:30 的自定义时段关闭后立即触达', async () => {
+    await setProfile('07:00', '07:00')
+    for (const level of ['LA-2', 'LA-3'] as const) {
+      const night = await post({
+        level,
+        type: `closed-${level}`,
+        nightDate: '2026-03-11',
+        at: iso(2),
+      })
+      expect(night.body.deliver).toBe(false)
+      expect(night.body.suppressReason).toBe('silent')
+      expect(night.body.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+      expect(night.body.quiet).toMatchObject({ enabled: false, active: true })
+    }
+
+    const dayReq = { level: 'LA-2', type: 'recover-day', nightDate: '2026-03-11', at: iso(13, 30) }
+    await setProfile('13:00', '14:00')
+    const quiet = await post(dayReq)
+    expect(quiet.body.suppressReason).toBe('silent')
+    expect(quiet.body.window).toBe('quiet')
 
     await setProfile('07:00', '07:00')
-    const resumed = await post(req)
+    const resumed = await post(dayReq)
     expect(resumed.body.deliver).toBe(true)
     expect(resumed.body.window).toBe('daytime')
     expect(resumed.body.quiet).toMatchObject({ enabled: false, active: false })
     expect(resumed.body.record).toMatchObject({ action: 'inserted', decision: 'delivered' })
     expect(resumed.body.delivery).toEqual({ inApp: true, push: 'not_configured', actuallyPushed: false })
-    expect(await rowCount()).toBe(2)
+  })
+
+  it('自定义 01:00–05:00 时 23:45 的 LA-3 仍不触达（夜间底线不被缩短）', async () => {
+    await setProfile('01:00', '05:00')
+    const { body } = await post({
+      level: 'LA-3',
+      type: 'night-floor',
+      nightDate: '2026-03-11',
+      at: iso(23, 45),
+    })
+    expect(body.deliver).toBe(false)
+    expect(body.suppressReason).toBe('silent')
+    expect(body.window).toBe('quiet')
+    expect(body.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+  })
+
+  it('budget 抑制（skipped）时 copy 不写「只记录」；不指向未交付设置页', async () => {
+    const base = { level: 'LA-2', nightDate: '2026-03-11', at: iso(10) }
+    await post({ ...base, type: 'c-1' })
+    await post({ ...base, type: 'c-2' })
+    const third = await post({ ...base, type: 'c-3' })
+    expect(third.body.record.action).toBe('skipped')
+    expect(third.body.copy).not.toContain('只记录')
+    expect(third.body.copy).not.toContain('设置')
   })
 
   it('自定义窗口内 LA-4 仍受白名单：AR-21 不穿透，急性症状可穿透', async () => {
