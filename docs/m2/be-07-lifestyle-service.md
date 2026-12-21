@@ -50,7 +50,7 @@
 4. 多候选但没有 `rank`：**不计算权重**，主攻为 `null`，返回 `rankNote` 说明待确认（DATA-03 §9 A-9、D-10）。
 5. 有效晚数 <3、单晚孤例、设备不支持：不进入主攻；可进入观察（最多 2 个）。
 6. 无主攻：`selectionReason=null`；只有确实存在 <3 晚时 `parkedNote` 才说「有效数据不足 3 晚」，否则说「排序权重待确认」。
-7. 显式 `primaryFactor`（`generate` / `adjust`）必须尊重用户拒绝：落库 `role=excluded` 且 `excludedUntil` 未过期时返回 400，不因调用方显式指定而绕过。
+7. 显式 `primaryFactor` 与 `observationFactors`（`generate` / `adjust`）都必须尊重用户拒绝：落库 `role=excluded` 且 `excludedUntil` 未过期时返回 400；过期放行。拒绝判断统一用服务端当前时间，不使用调用方 `at`，避免未来日期绕过。
 
 ### 3.2 计划 ≤3 与 locked 跨版本（FR-LIFE-02/12）
 
@@ -101,6 +101,7 @@
 - `retired` 任务拒绝打卡：返回 400 `invalid_input`，不写新记录。
 - 断签：
   - 只对 `active` 计划出询问；`completed` / `ended` 不出，`paused` 每次 GET 返回 `copy=null`，不重复暂停文案；
+  - 暂停后的「期末一次恢复询问」属 FR-LIFE-06 例外，本轮不实现，登记为遗留项由 FE-07 承接；
   - 以最近打卡日（无打卡则计划开始日）计算天数；≥3 天触发低压询问，≥7 天标记模块闲置；
   - 文案固定「最近是不是太忙？要不要把计划减到一件。」；
   - 三个平级选项：暂停一周 / 换个更小的任务 / 这次先不做；
@@ -112,7 +113,7 @@
 - 结论只允许：观察到变化 / 未观察到变化 / 本期无法单独归因 / 样本不足只展示趋势。
 - 缺失一律 `null`：执行段、中间指标、结果指标、样本晚数、执行周数、可比性、混杂因素、结论、下一步、复盘均可为 `null`，并回显 `missingFields`。
 - 样本 <3 晚只标注「只展示趋势」，不判断效果。
-- **服务层强制**：`sampleNights < 3` 时禁止写 `observed` / `not_observed`，只允许 `insufficient_sample` / `cannot_attribute`；违反返回 400，读取历史脏数据时也归一为 `insufficient_sample`，不允许「观察到变化」与「样本不足」并存。
+- **服务层强制**：`sampleNights` 为 `null` 或 `< 3` 时禁止写 `observed` / `not_observed`，只允许 `insufficient_sample` / `cannot_attribute`；违反返回 400。读取历史脏数据时同样归一为 `insufficient_sample` 并清空 `conclusionNote`，不允许「观察到变化」与「样本缺失/不足」并存。
 - 混杂因素 `null` 表示未评估，`[]` 表示已评估但没有记录到；两者不混用。
 - 执行段按 `periodStart/periodEnd` 计算完成率，不读取当前时刻；无计划时返回 404，不补 0。
 
@@ -177,8 +178,8 @@
 | A-3 打卡本地日 | `checkinDate` 独立于治疗夜 | `be-07-checkins.test.ts` |
 | A-5 归因固定 not_causal | 数据层 + 服务层双重固定 | `be-07-attributions.test.ts`、`verify:pg` |
 | P1-1 状态迁移错误码 | 非法迁移统一 400；冻结内容 409；禁止 500 | `be-07-plans.test.ts` 的 completed→active / ended→active；路由测试 |
-| P1-2 拒绝因素显式指定 | `generate` / `adjust` 校验 `excluded` 与 `excludedUntil` | `be-07-plans.test.ts` 两例 |
-| P1-3 样本门槛 | `<3` 晚拒绝 observed/not_observed；读侧归一 | `be-07-attributions.test.ts` 1/2/3 晚边界 |
+| P1-2 拒绝因素显式指定 | 主攻与观察项都校验 `excluded` 与 `excludedUntil`，服务端时间判断 | `be-07-plans.test.ts` generate/adjust 各一例（未过期 400、过期放行、正常观察不变） |
+| P1-3 样本门槛 | `null` 或 `<3` 晚拒绝 observed/not_observed；读侧归一 | `be-07-attributions.test.ts` null/1/2/3 晚边界 |
 | P2-8 归因执行段周期 | 按 periodStart/periodEnd，不读当前时刻 | `be-07-attributions.test.ts` 2 天周期 |
 | P2-9 多医嘱无 rank | 不按因素码取舍，保留 rankNote | `be-07-factors.test.ts` |
 
@@ -188,7 +189,7 @@ Linux 下均带 `--script-shell=/bin/bash`：
 
 ```bash
 npm test --script-shell=/bin/bash
-# 178 files / 2574 tests 全部通过
+# 178 files / 2577 tests 全部通过
 
 npm run typecheck --script-shell=/bin/bash
 # tsc --noEmit 通过
@@ -223,3 +224,6 @@ P2-2/P2-12 已清理：移除不可达的 `locked_task_dropped` / `no_primary_fa
 | P2-5 | 同一用户“不同内容”并发编辑仍是最后写入者胜；同内容并发已收敛 | 极端并发下可能覆盖另一版内容 | FE-07 串行化编辑 / 乐观锁；M2-5 多版本合并 |
 | P2-10 | 多进程/多实例部署时，同日不同窗口的提示并发理论上可各落一条 | 每日 ≤1 在单进程严格成立，多实例需数据库兜底 | FE-07 / M2-5 增加局部唯一索引或分布式锁 |
 | P2-11 | 真实推送通道未接入，`push=not_configured` | 只能应用内消息与落库，不能声称已推送 | FE-07 / M2-5 接入推送通道与回执 |
+| FR-LIFE-06 例外 | 暂停后的「期末一次恢复询问」未实现；当前 paused 返回 `copy=null`，避免每次 GET 重复 | 暂停期缺少一次恢复确认 | FE-07 承接暂停态恢复询问 |
+| `excludedUntil` 过期边界 | 过期只解除显式主攻/观察的 400 拦截；`role` 仍保持 `excluded`，不会自动重新纳入主攻或观察，需重新评估选择 | 过期后用户仍需主动重新选择 | BE-07 保持现状；FE-07 在页面提示重新评估 |
+| `locked` / 任务级冻结 | 保持现状：locked 跨 revision 显式带入；ended 内容、任务状态、locked、新打卡冻结 | 无 | 本轮不调整 |

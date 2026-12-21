@@ -408,22 +408,24 @@ function mergeLockedTasks(
 }
 
 /**
- * 显式主攻必须尊重用户拒绝：role=excluded 且未过 excludedUntil 时拒绝。
- * 未评估过的因素允许显式指定（调用方可能是人工确认），不在此扩权。
+ * 主攻与观察项都必须尊重用户拒绝：role=excluded 且 excludedUntil 未过期时拒绝。
+ * 统一用服务端当前时间判断，不受调用方 at 影响，避免未来日期绕过。
  */
-async function assertPrimaryNotExcluded(
+async function assertFactorsNotExcluded(
   db: Db,
   userId: string,
-  primary: LifestyleFactorCode | null,
-  at: Date,
+  factors: Array<LifestyleFactorCode | null>,
 ): Promise<void> {
-  if (!primary) return
+  const targets = [...new Set(factors.filter((factor): factor is LifestyleFactorCode => factor !== null))]
+  if (targets.length === 0) return
   const rows = await listLifestyleFactors(db, userId)
-  const row = rows.find((item) => item.factor === primary)
-  if (!row || row.role !== 'excluded') return
-  const today = localDateKey(at)
-  if (row.excludedUntil === null || row.excludedUntil >= today) {
-    throw invalidInput(`${factorLabel(primary)}已被用户拒绝，本季度不能指定为主攻因素`)
+  const today = localDateKey(new Date())
+  for (const factor of targets) {
+    const row = rows.find((item) => item.factor === factor)
+    if (!row || row.role !== 'excluded') continue
+    if (row.excludedUntil === null || row.excludedUntil >= today) {
+      throw invalidInput(`${factorLabel(factor)}已被用户拒绝，本季度不能指定为主攻或观察项`)
+    }
   }
 }
 
@@ -450,13 +452,13 @@ export async function generateLifestylePlan(
   const primary =
     input.primaryFactor !== undefined ? input.primaryFactor : selection.primaryFactor
   assertFactor(primary)
-  await assertPrimaryNotExcluded(db, input.userId, primary, at)
   const observations = normalizeObservations(
     primary,
     input.observationFactors !== undefined
       ? input.observationFactors
       : selection.observationFactors,
   )
+  await assertFactorsNotExcluded(db, input.userId, [primary, ...observations])
 
   const previous = existing ? null : await previousPlan(db, input.userId, weekStart)
   const previousCompletion =
@@ -627,13 +629,13 @@ export async function adjustLifestylePlan(
   const nextPrimary =
     input.primaryFactor !== undefined ? input.primaryFactor : current.primaryFactor
   assertFactor(nextPrimary)
-  await assertPrimaryNotExcluded(db, input.userId, nextPrimary, new Date())
   const nextObservations = normalizeObservations(
     nextPrimary,
     input.observationFactors !== undefined
       ? input.observationFactors
       : current.observationFactors,
   )
+  await assertFactorsNotExcluded(db, input.userId, [nextPrimary, ...nextObservations])
   const nextAbility =
     input.abilityLevel !== undefined ? input.abilityLevel : current.abilityLevel
   assertAbility(nextAbility)

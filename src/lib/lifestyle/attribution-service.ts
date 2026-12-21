@@ -89,7 +89,7 @@ function viewOf(row: LifestyleAttributionRow): AttributionView {
       : row.sampleNights < 3
         ? '样本晚数不足 3 晚，只展示趋势。'
         : `样本 ${row.sampleNights} 晚。`
-  const sampleTooSmall = row.sampleNights !== null && row.sampleNights < 3
+  const sampleTooSmall = row.sampleNights === null || row.sampleNights < 3
   const contradictoryConclusion =
     sampleTooSmall && (row.conclusion === 'observed' || row.conclusion === 'not_observed')
   const conclusion = contradictoryConclusion ? 'insufficient_sample' : row.conclusion
@@ -189,11 +189,10 @@ export async function saveLifestyleAttributionView(
 
   const sampleNights = input.sampleNights ?? null
   if (
-    sampleNights !== null &&
-    sampleNights < 3 &&
+    (sampleNights === null || sampleNights < 3) &&
     (input.conclusion === 'observed' || input.conclusion === 'not_observed')
   ) {
-    throw invalidInput('样本晚数不足 3 晚时只允许 insufficient_sample / cannot_attribute，不能判断观察到变化')
+    throw invalidInput('样本晚数缺失或不足 3 晚时只允许 insufficient_sample / cannot_attribute，不能判断观察到变化')
   }
 
   let planId = input.planId ?? null

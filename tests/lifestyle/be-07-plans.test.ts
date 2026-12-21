@@ -537,6 +537,116 @@ describe('BE-07 状态迁移错误码（P1-1）', () => {
   })
 })
 
+describe('BE-07 观察项拒绝校验（P1）', () => {
+  async function seedWithExcludedObservation(userId: string, excludedUntil: string | null) {
+    await selectLifestyleFactors(db, {
+      userId,
+      factors: [
+        { factor: 'position', signal: 'present', evidenceNights: 7, actionable: true, rank: 1 },
+        { factor: 'weight', signal: 'present', evidenceNights: 7, actionable: true, rank: 2 },
+        {
+          factor: 'alcohol_sedative',
+          excluded: true,
+          excludedUntil,
+          excludedReason: '用户明确不愿记录饮酒',
+        },
+      ],
+    })
+  }
+
+  it('generate：观察项未过期 400；过期放行；正常观察项不受影响', async () => {
+    const futureUser = 'u-be07-p-observe-future'
+    await seedWithExcludedObservation(futureUser, '2099-12-31')
+    await expect(
+      generateLifestylePlan(db, {
+        userId: futureUser,
+        at: new Date(2026, 11, 21, 10, 0, 0),
+        weekStart: '2026-12-21',
+        primaryFactor: 'position',
+        observationFactors: ['alcohol_sedative'],
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+
+    const expiredUser = 'u-be07-p-observe-expired'
+    await seedWithExcludedObservation(expiredUser, '2020-01-01')
+    const expired = await generateLifestylePlan(db, {
+      userId: expiredUser,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-21',
+      primaryFactor: 'position',
+      observationFactors: ['alcohol_sedative'],
+    })
+    expect(expired.plan.observationFactors).toEqual(['alcohol_sedative'])
+    expect(expired.tasks.map((row) => row.factor).sort()).toEqual(['alcohol_sedative', 'position'])
+
+    const normalUser = 'u-be07-p-observe-normal'
+    await seedWithExcludedObservation(normalUser, '2099-12-31')
+    const normal = await generateLifestylePlan(db, {
+      userId: normalUser,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-21',
+      primaryFactor: 'position',
+      observationFactors: ['weight'],
+    })
+    expect(normal.plan.observationFactors).toEqual(['weight'])
+    expect(normal.tasks.map((row) => row.factor).sort()).toEqual(['position', 'weight'])
+  })
+
+  it('adjust：观察项未过期 400；过期放行；正常观察项保持不变', async () => {
+    const futureUser = 'u-be07-p-adjust-observe-future'
+    await seedWithExcludedObservation(futureUser, '2099-12-31')
+    const futurePlan = await generateLifestylePlan(db, {
+      userId: futureUser,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-21',
+      primaryFactor: 'position',
+      observationFactors: ['weight'],
+    })
+    await expect(
+      adjustLifestylePlan(db, {
+        userId: futureUser,
+        weekStart: futurePlan.weekStart,
+        observationFactors: ['alcohol_sedative'],
+        adjustmentReason: '尝试把饮酒加入观察',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+
+    const expiredUser = 'u-be07-p-adjust-observe-expired'
+    await seedWithExcludedObservation(expiredUser, '2020-01-01')
+    const expiredPlan = await generateLifestylePlan(db, {
+      userId: expiredUser,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-21',
+      primaryFactor: 'position',
+      observationFactors: ['weight'],
+    })
+    const expiredAdjusted = await adjustLifestylePlan(db, {
+      userId: expiredUser,
+      weekStart: expiredPlan.weekStart,
+      observationFactors: ['alcohol_sedative'],
+      adjustmentReason: '拒绝期已过，重新纳入观察',
+    })
+    expect(expiredAdjusted.plan.observationFactors).toEqual(['alcohol_sedative'])
+
+    const normalUser = 'u-be07-p-adjust-observe-normal'
+    await seedWithExcludedObservation(normalUser, '2099-12-31')
+    const normalPlan = await generateLifestylePlan(db, {
+      userId: normalUser,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-21',
+      primaryFactor: 'position',
+      observationFactors: ['weight'],
+    })
+    const normalAdjusted = await adjustLifestylePlan(db, {
+      userId: normalUser,
+      weekStart: normalPlan.weekStart,
+      observationFactors: ['weight'],
+    })
+    expect(normalAdjusted.plan.observationFactors).toEqual(['weight'])
+    expect(normalAdjusted.action).toBe('unchanged')
+  })
+})
+
 describe('BE-07 完成率驱动调整（FR-LIFE-12）', () => {
   async function planWithOneTask(userId: string, weekStart: string, at: Date) {
     return generateLifestylePlan(db, {

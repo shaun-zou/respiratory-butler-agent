@@ -14,6 +14,7 @@ import {
   readLifestyleAttributions,
   saveLifestyleAttributionView,
 } from '@/lib/lifestyle/attribution-service'
+import { saveLifestyleAttribution } from '@/lib/lifestyle/attributions'
 import { generateLifestylePlan } from '@/lib/lifestyle/plan-service'
 import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
 import { checkinLifestyleTask } from '@/lib/lifestyle/checkin-service'
@@ -226,6 +227,43 @@ describe('BE-07 归因读取（FR-LIFE-13）', () => {
     expect(saved.attribution.sampleNights).toBe(3)
     expect(saved.attribution.conclusion).toBe('observed')
     expect(saved.attribution.conclusionLabel).toBe('观察到变化')
+  })
+
+  it('sampleNights=null 也不能写 observed/not_observed；历史脏数据读取归一并清 note', async () => {
+    const userId = 'u-be07-a-sample-null'
+    await expect(
+      saveLifestyleAttributionView(db, {
+        userId,
+        factor: 'position',
+        ...PERIOD,
+        sampleNights: null,
+        conclusion: 'observed',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+    await expect(
+      saveLifestyleAttributionView(db, {
+        userId,
+        factor: 'position',
+        ...PERIOD,
+        conclusion: 'not_observed',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+
+    // 绕过服务直接写入历史脏数据，读取时也必须归一，不能返回「观察到变化」
+    await saveLifestyleAttribution(db, {
+      userId,
+      factor: 'position',
+      ...PERIOD,
+      sampleNights: null,
+      conclusion: 'observed',
+      conclusionNote: '样本缺失但写了观察到变化',
+    })
+    const [view] = await readLifestyleAttributions(db, { userId, factor: 'position' })
+    expect(view!.sampleNights).toBeNull()
+    expect(view!.conclusion).toBe('insufficient_sample')
+    expect(view!.conclusionLabel).toBe('样本不足，只展示趋势')
+    expect(view!.conclusionNote).toBeNull()
+    expect(view!.sampleNote).toContain('样本晚数缺失')
   })
 
   it('执行段按 periodStart/periodEnd 计算，不读取当前时刻', async () => {
