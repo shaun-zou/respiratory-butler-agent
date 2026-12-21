@@ -31,6 +31,7 @@ export function isFollowupAction(value: string): value is FollowupActionValue {
 export const FOLLOWUP_ACTION_TYPES = [
   'open_metric',
   'view_evidence',
+  'view_trend',
   'next_step',
   'handoff',
   'save_to_visit',

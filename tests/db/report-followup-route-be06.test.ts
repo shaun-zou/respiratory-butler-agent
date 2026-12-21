@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { getRuntimeDb } from '@/lib/db/runtime'
 import { devices, trackingEvents } from '@/lib/db/schema'
 import { resetAllFollowupSessions } from '@/lib/reports/followup-context'
+import { FOLLOWUP_CANDIDATES } from '@/lib/reports/followup'
 import { POPULATION_MIN_SAMPLE } from '@/lib/reports/comparison'
 
 const dataDir = mkdtempSync(join(tmpdir(), 'pglite-be06-followup-'))
@@ -422,6 +423,32 @@ describe('M2-2 BE-06 · 复核回归（同轮重放 / 动作绑定 / 空白问�
 
     const rows = await followupRows()
     expect(rows.some((r) => (r.props as { followup_id?: string }).followup_id === 'fu-not-exist')).toBe(false)
+  })
+
+  it('候选卡 action 原样回传均成功：view_trend / handoff / save_to_visit 不被 400 拒绝', async () => {
+    for (const candidate of FOLLOWUP_CANDIDATES) {
+      resetAllFollowupSessions()
+      const sessionId = `s-candidate-${candidate.action}`
+      const followupId = `fu-candidate-${candidate.action}`
+      const round = await post({ question: '今晚吃什么', sessionId, followupId })
+      expect(round.status).toBe(200)
+
+      const res = await post({ sessionId, followupId, action: candidate.action })
+      expect(res.status).toBe(200)
+      expect(res.body.tracking).toMatchObject({
+        backfilled: 1,
+        followupAction: 'action_taken',
+      })
+
+      const rows = await followupRows()
+      const row = rows.find(
+        (r) => (r.props as { followup_id?: string }).followup_id === followupId,
+      )
+      expect(row?.props).toMatchObject({
+        followup_action: 'action_taken',
+        followup_action_type: candidate.action,
+      })
+    }
   })
 
   it('空白 question：trim 后 400，不返回 200 + answer=null', async () => {

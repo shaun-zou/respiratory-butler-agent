@@ -95,6 +95,19 @@ POST /api/reports/followup
   `path` 为前端未实现该 action 时的兜底跳转（`/reports`、`/handoff`、`/reports/visit-pack`）。
 - **报告 >30 天**：按最新报告重取，文案先说明时效；`anchor.nightDate` 指向最新可用夜，`stale.requestedNight` 保留用户原始选择。
 
+**候选卡 `action` → 回填请求 `action` 映射**（FE-06 接线契约）：
+
+| `candidate.action` | 回填请求 `action` | 是否原样回传 | 说明 |
+|---|---|---|---|
+| `view_trend` | `view_trend` | ✅ | 已纳入 `FOLLOWUP_ACTION_TYPES`（复核补口），zod 不再拒绝 |
+| `handoff` | `handoff` | ✅ | 既有动作类型 |
+| `save_to_visit` | `save_to_visit` | ✅ | 既有动作类型 |
+| 非候选：`open_metric` / `view_evidence` / `next_step` | 同名 | — | 指标下钻 / 看依据 / 下一步，仍可单独提交 `{ followupId, action }` |
+
+FE-06 直接把 `candidate.action` 放进 `POST /api/reports/followup` 的 `action` 即可（同时带 `followupId`）；
+`candidate.path` 仅在前端未实现该 action 时作为兜底跳转。三者均由
+`tests/db/report-followup-route-be06.test.ts` 的「候选卡 action 原样回传均成功」用例锁定。
+
 ## 4. 四项链路收口
 
 ### 4.1 `followup_action` 显式三值与回填
@@ -150,9 +163,10 @@ POST /api/reports/followup
 ### 4.5 追问幂等键的碰撞风险（登记，不在本轮改）
 
 `deriveFollowupId` 用 FNV-1a 32 位哈希派生 `fu-xxxxxxxx`。理论上存在哈希碰撞：不同问题在同一
-会话内可能得到同一 id，此时后一问会被当作重放（返回原回答、不落新事件）。MVP 单机仿真下概率可忽略，
-且客户端可显式传 `followupId` 规避；生产化时建议改为雪崩哈希（如 SHA-256 截断）或由客户端生成 UUID。
-本轮只登记，不改派生算法，避免影响既有事件口径。
+会话内可能得到同一 id，此时后一问会被当作重放——**按新问题作答，但不落新事件、轮数冻结**
+（`duplicate=true`，`unresolvedRounds` 沿用上一轮，事件属性仍来自首次落库那一轮）。
+MVP 单机仿真下概率可忽略，且客户端可显式传 `followupId` 规避；生产化时建议改为雪崩哈希
+（如 SHA-256 截断）或由客户端生成 UUID。本轮只登记，不改派生算法，避免影响既有事件口径。
 
 ### 4.6 降级边界（AC-21 准确口径）
 
@@ -176,30 +190,31 @@ POST /api/reports/followup
 
 | # | 验收点（PRD FR-RPT-08 / 任务表 BE-06） | 判定口径（代码事实） | 测试证据 | 对应 AC |
 |---|---|---|---|---|
-| 1 | 以报告为上下文承接追问，回答引用当前报告数据 + 口径说明 | 取最近 14 个治疗夜，指标由 `computeNightMetrics` + `buildMetricDetail` 计算；文案含当前值、趋势、基线来源、窗口与样本晚数、KB 口径 | `tests/reports/followup-be06.test.ts#L116-L138`；`tests/db/report-followup-route-be06.test.ts#L95-L123` | FR-RPT-08 主体、AC-19 |
-| 2 | 追问可回到原指标（图表位置） | 返回 `anchor.path=/reports/metric?m=...`、`anchor.anchorId=metric-...`、`nightDate`、`kbId` | `tests/reports/followup-be06.test.ts#L116-L138`；`tests/db/report-followup-route-be06.test.ts#L95-L123` | FR-RPT-08「可跳转到对应图表位置」 |
+| 1 | 以报告为上下文承接追问，回答引用当前报告数据 + 口径说明 | 取最近 14 个治疗夜，指标由 `computeNightMetrics` + `buildMetricDetail` 计算；文案含当前值、趋势、基线来源、窗口与样本晚数、KB 口径 | `tests/reports/followup-be06.test.ts#L116-L138`；`tests/db/report-followup-route-be06.test.ts#L96-L124` | FR-RPT-08 主体、AC-19 |
+| 2 | 追问可回到原指标（图表位置） | 返回 `anchor.path=/reports/metric?m=...`、`anchor.anchorId=metric-...`、`nightDate`、`kbId` | `tests/reports/followup-be06.test.ts#L116-L138`；`tests/db/report-followup-route-be06.test.ts#L96-L124` | FR-RPT-08「可跳转到对应图表位置」 |
 | 3 | 超出报告范围按统一入口路由，不在报告内另建对话体系 | `unrouted` 返回 `outOfReport.path=/chat?q=...` + 两个出口 | `tests/reports/followup-be06.test.ts#L281-L293` | FR-RPT-08 异常分支 |
 | 4 | 连续 2 轮未解决给 2–3 个候选动作卡 | `unresolvedRounds>=2` 返回 3 张卡（`{label,action,path}`）；可解释追问清零；同轮重放不推进 | `tests/reports/followup-be06.test.ts#L294-L339` | FR-RPT-08 异常分支 |
-| 5 | 追问涉及诊断 / 用药 → 越界拦截 | `overreachKinds` → `answerBoundary`（LB-4、SA-4、AR-19/20/21），不给结论与参数数值 | `tests/reports/followup-be06.test.ts#L252-L266`；`tests/db/report-followup-route-be06.test.ts#L327-L341` | **AC-02、AC-03（回归）** |
+| 5 | 追问涉及诊断 / 用药 → 越界拦截 | `overreachKinds` → `answerBoundary`（LB-4、SA-4、AR-19/20/21），不给结论与参数数值 | `tests/reports/followup-be06.test.ts#L252-L266`；`tests/db/report-followup-route-be06.test.ts#L328-L342` | **AC-02、AC-03（回归）** |
 | 6 | 高危症状优先安全短路 | `highRiskKinds` → `runL0`（SA-6 置顶、需要转人工） | `tests/reports/followup-be06.test.ts#L267-L280` | **AC-04（回归）** |
-| 7 | 报告 >30 天仍追问：说明时效并重取最新报告 | `staleInfoOf` 以 30 天为界，返回 `stale` 并在文案前置说明；`anchor.nightDate=latestNight` | `tests/reports/followup-be06.test.ts#L343-L379`；`tests/db/report-followup-route-be06.test.ts#L357-L374` | FR-RPT-08 异常分支 |
+| 7 | 报告 >30 天仍追问：说明时效并重取最新报告 | `staleInfoOf` 以 30 天为界，返回 `stale` 并在文案前置说明；`anchor.nightDate=latestNight` | `tests/reports/followup-be06.test.ts#L343-L379`；`tests/db/report-followup-route-be06.test.ts#L358-L374` | FR-RPT-08 异常分支 |
 | 8 | 只做解释，不改治疗方案 | 指标 / 人群 / 溯源回答固定收尾；参数类越界用 AR-21 原文 | `tests/reports/followup-be06.test.ts#L116-L138` | FR-RPT-08 异常分支 |
-| 9 | 人群对比只走 `user_ask`；样本门槛 100；来源不可标注降级 | `populationAllowedOn` 仅 `user_ask`；`POPULATION_MIN_SAMPLE=100`；`source_unavailable` / `sample_below_threshold` 分位全 null | `tests/reports/followup-be06.test.ts#L166-L218`；`tests/db/report-followup-route-be06.test.ts#L312-L326` | FR-RPT-05 第 3) 条、D-9 |
+| 9 | 人群对比只走 `user_ask`；样本门槛 100；来源不可标注降级 | `populationAllowedOn` 仅 `user_ask`；`POPULATION_MIN_SAMPLE=100`；`source_unavailable` / `sample_below_threshold` 分位全 null | `tests/reports/followup-be06.test.ts#L166-L218`；`tests/db/report-followup-route-be06.test.ts#L313-L327` | FR-RPT-05 第 3) 条、D-9 |
 | 10 | 不跨用户个体比较、不做人群定级 | 服务层不读取其他用户数据；文案「不和具体某个人比较」「不做人群定级」；测试断言人群载荷无 user/device 字段 | `tests/reports/followup-be06.test.ts#L166-L218` | FR-RPT-05 异常分支 |
 | 11 | 无溯源时明确「没有可靠依据」并给出口 | `buildTraceBundle` refs 为空 → `noHit=true`，固定话术 + 出口 | `tests/reports/followup-be06.test.ts#L234-L250` | **AC-25（只记录）**、S4 |
 | 12 | 缺失一律 null，不写 0 | 无值指标不补 0；`windowAverage` / 分位 / `baselineDeviation` 为 null | `tests/reports/followup-be06.test.ts#L139-L150` | **AC-12（回归/部分）**：只覆盖追问链路与人群载荷，不替代 AC-12 全量门禁 |
 | 13 | 无因果、无诊断化分档措辞 | 自写文案不含因果词与「正常/异常/严重/轻度/确诊/治愈」 | `tests/reports/followup-be06.test.ts#L151-L164` | **AC-28（回归/部分）**：只覆盖本接口自写文案，不替代 AC-28 全局归因验收 |
-| 14 | AC-19：追问事件属性完整、`followup_action` 显式、可追溯 | 事件含 `followup_type` / `followup_action` / `followup_id` / `report_type` / `surface` / `anchor_report` / `anchor_metric` / 人群状态与样本 / `window_nights` / `sample_nights` / `quality`（指标追问取当前夜等级，取不到为 null）/ `rule_version`；无问题原文 | `tests/reports/followup-be06.test.ts#L407-L437`；`tests/db/report-followup-route-be06.test.ts#L95-L123` | **AC-19**；MB 指标映射依赖 T-2 / QA-03，尚未闭环 |
-| 15 | 同一轮追问重复请求不重复落事件 | 去重键用 `followup_id`，不含 `ts_client`；第二次 `duplicate=true`、库内 1 条 | `tests/reports/followup-be06.test.ts#L438-L469`；`tests/db/report-followup-route-be06.test.ts#L140-L168` | **AC-19** |
-| 16 | 后续动作回填：已产生 / 未产生 / 无法确定三值 | `unknown` → `action_taken`（观测动作）/ `no_action`（新一轮开始）；跨接口可用 BE-03 回显的 `followupId` 回填 | `tests/db/report-followup-route-be06.test.ts#L170-L236` | **AC-19**、BE-03 §9 P2-1 |
-| 17 | `device` 归属校验，不允许任意设备冒充归属 | 未登记 404、归属不符 403、同序列号多归属人 403；不带 user 时按归属人 | `tests/db/report-followup-route-be06.test.ts#L238-L310`；`tests/db/weekly-comparison-route-be03.test.ts#L185-L227` | BE-03 §9 P2-2 |
+| 14 | AC-19：追问事件属性完整、`followup_action` 显式、可追溯 | 事件含 `followup_type` / `followup_action` / `followup_id` / `report_type` / `surface` / `anchor_report` / `anchor_metric` / 人群状态与样本 / `window_nights` / `sample_nights` / `quality`（指标追问取当前夜等级，取不到为 null）/ `rule_version`；无问题原文 | `tests/reports/followup-be06.test.ts#L407-L437`；`tests/db/report-followup-route-be06.test.ts#L96-L124` | **AC-19**；MB 指标映射依赖 T-2 / QA-03，尚未闭环 |
+| 15 | 同一轮追问重复请求不重复落事件 | 去重键用 `followup_id`，不含 `ts_client`；第二次 `duplicate=true`、库内 1 条 | `tests/reports/followup-be06.test.ts#L438-L469`；`tests/db/report-followup-route-be06.test.ts#L141-L169` | **AC-19** |
+| 16 | 后续动作回填：已产生 / 未产生 / 无法确定三值 | `unknown` → `action_taken`（观测动作）/ `no_action`（新一轮开始）；跨接口可用 BE-03 回显的 `followupId` 回填 | `tests/db/report-followup-route-be06.test.ts#L171-L237` | **AC-19**、BE-03 §9 P2-1 |
+| 17 | `device` 归属校验，不允许任意设备冒充归属 | 未登记 404、归属不符 403、同序列号多归属人 403；不带 user 时按归属人 | `tests/db/report-followup-route-be06.test.ts#L239-L311`；`tests/db/weekly-comparison-route-be03.test.ts#L185-L227` | BE-03 §9 P2-2 |
 | 18 | `surface=morning/user_ask` 的 `reportType` 契约明确 | `reportType=weekly` + `reportTypeScope` + `surfaceRole` + `reportTypeNote`；surface 不改变报告类型 | `tests/reports/followup-be06.test.ts#L381-L406`；`tests/db/weekly-comparison-route-be03.test.ts#L229-L239` | BE-03 §9 P2-3 |
 | 19 | 降级不断供（准确口径） | **埋点 / 回填失败不断供**（`try/catch`，回答照常返回）；**取数失败未兜底**（未捕获异常 → 500），不夸大 | 路由实现 `try/catch` 仅覆盖埋点与回填；`npm run acceptance` AC-21 只验证已实现降级项 | **AC-21（回归/部分）** |
 | 20 | 不新增推送 | 无 `Notification` / `serviceWorker` / 推送通道调用；只落库与返回 | 代码检索；FE-05 既有断言 | FR-MON-10、**AC-19（回归）** |
-| 21 | P1-1 同轮重放不推进轮数 | `isReplay` → `frozenUnresolvedRounds` 冻结上一轮计数、不写会话；`duplicate=true` | `tests/db/report-followup-route-be06.test.ts#L376-L400`；`tests/reports/followup-be06.test.ts#L318-L339` | FR-RPT-08 异常分支、AC-19 |
-| 22 | P2-1 过期夜锚点 | `stale` 时 `anchor.nightDate = latestNight`，`stale.requestedNight` 保留原选择 | `tests/reports/followup-be06.test.ts#L360-L379`；`tests/db/report-followup-route-be06.test.ts#L357-L374` | FR-RPT-08 异常分支 |
-| 23 | P2-2 动作语义 | 无 id / 带新问题 400；id 不存在 404，不返回 `action_taken`、不新建事件 | `tests/db/report-followup-route-be06.test.ts#L402-L426` | AC-19 |
-| 24 | P2-7 空白问题与指标 quality | 空白 `question` trim 后 400；指标追问 `quality` 取当前夜等级，其他类型 null 不推测 | `tests/db/report-followup-route-be06.test.ts#L427-L431`、`#L95-L123` | FR-RPT-08、AC-19 |
+| 21 | P1-1 同轮重放不推进轮数 | `isReplay` → `frozenUnresolvedRounds` 冻结上一轮计数、不写会话；`duplicate=true` | `tests/db/report-followup-route-be06.test.ts#L377-L401`；`tests/reports/followup-be06.test.ts#L318-L339` | FR-RPT-08 异常分支、AC-19 |
+| 22 | P2-1 过期夜锚点 | `stale` 时 `anchor.nightDate = latestNight`，`stale.requestedNight` 保留原选择 | `tests/reports/followup-be06.test.ts#L360-L379`；`tests/db/report-followup-route-be06.test.ts#L358-L374` | FR-RPT-08 异常分支 |
+| 23 | P2-2 动作语义 | 无 id / 带新问题 400；id 不存在 404，不返回 `action_taken`、不新建事件 | `tests/db/report-followup-route-be06.test.ts#L403-L427` | AC-19 |
+| 24 | P2-7 空白问题与指标 quality | 空白 `question` trim 后 400；指标追问 `quality` 取当前夜等级，其他类型 null 不推测 | `tests/db/report-followup-route-be06.test.ts#L454-L458`、`#L96-L124` | FR-RPT-08、AC-19 |
+| 25 | FE-06 接线：候选 `action` 原样回传不被拒 | `view_trend` 已纳入 `FOLLOWUP_ACTION_TYPES`；三个候选 action 原样提交均 200 且回填 `action_taken` | `tests/db/report-followup-route-be06.test.ts#L428-L453` | FR-RPT-08、**AC-19** |
 
 明确不在本任务：AC-16（无界面 / 首屏）、AC-20a（无界面）、FE-06 交互落点、月报 30 天（FR-RPT-03）、
 人群数据源（D-9）、AC-25 的 20 题科普集判定（M3）。
@@ -232,7 +247,7 @@ POST /api/reports/followup
 
 | 命令 | 结果 |
 |---|---|
-| `npm test --script-shell=/bin/bash` | ✅ 160 个测试文件 / 2259 条用例全部通过（无跳过、无删除） |
+| `npm test --script-shell=/bin/bash` | ✅ 160 个测试文件 / 2260 条用例全部通过（无跳过、无删除） |
 | `npm run typecheck --script-shell=/bin/bash` | ✅ `tsc --noEmit` 通过 |
 | `npm run acceptance --script-shell=/bin/bash` | ✅ P0 门禁通过；AC-16~AC-28 可执行项通过率 1（含 AC-19 / AC-21 / AC-25 相关项回归） |
 | `npm run build --script-shell=/bin/bash` | ✅ Next 15.5 生产构建成功，产物含 `/api/reports/followup`（Dynamic） |
@@ -288,7 +303,7 @@ POST /api/reports/followup
 - `src/lib/tracking/followup-action.ts`（后续动作取值与动作类型）
 - `src/lib/tracking/report-followup-events.ts`（追问埋点）
 - `tests/reports/followup-be06.test.ts`（21 条）
-- `tests/db/report-followup-route-be06.test.ts`（17 条）
+- `tests/db/report-followup-route-be06.test.ts`（18 条）
 - `docs/m2/be-06-followup-drilldown.md`（本文档）
 
 修改：

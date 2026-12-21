@@ -40,6 +40,7 @@ import { CALIBER_NOTE } from '@/lib/scenarios/aa4-morning'
 import { METRIC_KB, NO_ADMITTED_TEXT, buildTraceBundle, evidenceRefs, metricKbIds, type TraceBundle } from '@/lib/kb/evidence'
 import { NO_HIT_TEXT } from '@/lib/kb/retrieval'
 import type { CopyCohort } from '@/lib/copy/visit-copy'
+import type { FollowupActionType } from '@/lib/tracking/followup-action'
 
 /** 被追问报告的落点：晨间摘要或周报（月报未实现） */
 export type AnchorReportType = 'morning' | 'weekly'
@@ -180,7 +181,10 @@ export function resolveFollowupRoute(input: FollowupRouteInput): FollowupRoute {
 }
 
 /** 候选动作卡的动作类型（FE-06 按 action 决定行为，按 path 做兜底跳转） */
-export type FollowupCandidateAction = 'view_trend' | 'handoff' | 'save_to_visit'
+export type FollowupCandidateAction = Extract<
+  FollowupActionType,
+  'view_trend' | 'handoff' | 'save_to_visit'
+>
 
 export interface FollowupCandidate {
   label: string
