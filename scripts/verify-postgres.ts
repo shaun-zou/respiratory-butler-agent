@@ -2,7 +2,7 @@
  * Postgres 驱动真机验证（阶段 1 / 无 Docker 替代路径）。
  *
  * 用 embedded-postgres 在本机拉起真实 PostgreSQL（不需 Docker），验证：
- * 1. drizzle 迁移可在真实 Postgres 上执行（18 张表）；
+ * 1. drizzle 迁移可在真实 Postgres 上执行（19 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
  * 4. 治疗夜口径查询（is_nap=false）与质量分布可读；
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
           sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
         )
         const tables = rows.rows.map((r) => String((r as { table_name: string }).table_name))
-        assert(tables.length >= 14, `只有 ${tables.length} 张表`)
+        assert(tables.length === 19, `表数量应为 19，实际 ${tables.length}`)
         assert(tables.includes('telemetry_segments'), '缺少 telemetry_segments')
         // 全新库也必须有 0006 的联动唯一索引（并发去重兜底）
         const freshIdx = await db.execute(
@@ -356,6 +356,79 @@ async function main(): Promise<void> {
         const stored = await listChronicTags(db, 'u-data01')
         assert(stored.length === 2, `标签应为 2 行，实际 ${stored.length}`)
         return '标签 2 行、计划 1 行、随访记录 1 行；重复导入 unchanged'
+      })
+
+      await run('DATA-01 并发：10 并发同键标签导入全部成功且只落 1 行', async () => {
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const tasks = Array.from({ length: 10 }, (_, i) =>
+            importChronicTags(i % 2 === 0 ? db : another.db, 'u-data01-conc', [
+              { tag: 'copd', status: 'candidate', source: 'self_report' },
+            ]),
+          )
+          const results = await Promise.all(tasks)
+          assert(results.length === 10, `并发成功数应为 10，实际 ${results.length}`)
+          const rows = await db.execute(
+            sql`select count(*)::int as n from chronic_tags where user_id = 'u-data01-conc'`,
+          )
+          const n = Number((rows.rows[0] as { n: number }).n)
+          assert(n === 1, `并发后标签行数应为 1，实际 ${n}`)
+          return '10 并发（两条连接）全部成功；表 1 行'
+        } finally {
+          await another.client.close()
+        }
+      })
+
+      await run('DATA-01 并发：10 并发同键计划写入全部成功且只落 1 行', async () => {
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const tasks = Array.from({ length: 10 }, (_, i) =>
+            upsertFollowUpPlan(i % 2 === 0 ? db : another.db, 'u-data01-conc', {
+              planKey: 'general',
+              owner: 'agent',
+              channel: 'in_app',
+              cadenceDays: 30,
+              contentItems: ['adherence', 'symptoms'],
+            }),
+          )
+          const results = await Promise.all(tasks)
+          assert(results.length === 10, `并发成功数应为 10，实际 ${results.length}`)
+          const rows = await db.execute(
+            sql`select count(*)::int as n from follow_up_plans where user_id = 'u-data01-conc'`,
+          )
+          const n = Number((rows.rows[0] as { n: number }).n)
+          assert(n === 1, `并发后计划行数应为 1，实际 ${n}`)
+          return '10 并发（两条连接）全部成功；表 1 行'
+        } finally {
+          await another.client.close()
+        }
+      })
+
+      await run('DATA-01 并发：10 并发同键随访记录写入全部成功且只落 1 行', async () => {
+        const plans = await listFollowUpPlans(db, 'u-data01-conc')
+        assert(plans.length === 1, `并发后计划应为 1 行，实际 ${plans.length}`)
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const tasks = Array.from({ length: 10 }, (_, i) =>
+            saveFollowUpRecord(i % 2 === 0 ? db : another.db, {
+              userId: 'u-data01-conc',
+              planId: plans[0]!.id,
+              dueDate: '2026-12-31',
+              status: 'pending',
+              answers: [],
+            }),
+          )
+          const results = await Promise.all(tasks)
+          assert(results.length === 10, `并发成功数应为 10，实际 ${results.length}`)
+          const rows = await db.execute(
+            sql`select count(*)::int as n from follow_up_records where plan_id = ${plans[0]!.id} and due_date = '2026-12-31'`,
+          )
+          const n = Number((rows.rows[0] as { n: number }).n)
+          assert(n === 1, `并发后随访记录应为 1 行，实际 ${n}`)
+          return '10 并发（两条连接）全部成功；表 1 行'
+        } finally {
+          await another.client.close()
+        }
       })
 
       await run('DATA-01 随访输入窗：14 晚口径与 DQ 排除', async () => {

@@ -109,24 +109,49 @@ export async function importChronicTags(
 
   await db.transaction(async (tx) => {
     for (const item of normalized) {
-      const existing = await tx
+      const sourceNote = item.sourceNote ?? null
+      const decidedAt = item.status === 'candidate' ? null : new Date()
+
+      // 先尝试插入：并发同键由唯一索引兜底（onConflictDoNothing），不抛 23505
+      const insertOnce = async () =>
+        tx
+          .insert(chronicTags)
+          .values({
+            userId,
+            tag: item.tag,
+            status: item.status,
+            source: item.source,
+            sourceNote,
+            decidedAt,
+          })
+          .onConflictDoNothing()
+          .returning()
+      const insertedRows = await insertOnce()
+      if (insertedRows.length > 0) {
+        inserted += 1
+        continue
+      }
+
+      let existing = await tx
         .select()
         .from(chronicTags)
         .where(and(eq(chronicTags.userId, userId), eq(chronicTags.tag, item.tag)))
         .limit(1)
-      const sourceNote = item.sourceNote ?? null
-
       if (existing.length === 0) {
-        await tx.insert(chronicTags).values({
-          userId,
-          tag: item.tag,
-          status: item.status,
-          source: item.source,
-          sourceNote,
-          decidedAt: item.status === 'candidate' ? null : new Date(),
-        })
-        inserted += 1
-        continue
+        // 冲突方事务回滚等极端情况：重试一次插入，仍失败则回读
+        const retried = await insertOnce()
+        if (retried.length > 0) {
+          inserted += 1
+          continue
+        }
+        existing = await tx
+          .select()
+          .from(chronicTags)
+          .where(and(eq(chronicTags.userId, userId), eq(chronicTags.tag, item.tag)))
+          .limit(1)
+        if (existing.length === 0) {
+          throw new Error(`标签并发写入未收敛：${userId}/${item.tag}`)
+        }
       }
 
       const current = existing[0]!

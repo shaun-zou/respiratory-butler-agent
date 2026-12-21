@@ -85,7 +85,23 @@ DATA-01 是「L（M+M）」任务，拆两批。本分支只交**首批**，次�
 - 计划：`active ↔ paused / frozen`，`ended` 为终态；内容签名（状态、责任方、渠道、周期、内容项、下一随访日）
   一致时返回 `unchanged`，不改 `revision` 与 `updated_at`。
 - 随访记录：按 `(plan_id, due_date)` 幂等；`status=completed` 时补 `completed_at`。
-- 所有唯一键由数据库兜底，PGlite 与 Postgres 行为一致。
+- 所有唯一键由数据库兜底，PGlite 与 Postgres 行为一致；三个写入口先 `onConflictDoNothing` 插入，
+  冲突后回读再更新，10 并发同键不抛 23505，只落 1 行（双连接用例见 `verify:pg`）。
+
+### 3.1 计划状态迁移表（唯一口径）
+
+`ended` 为终态，任何「复活」都拒绝；`active` / `paused` / `frozen` 之间可互转（含原地保持）。
+
+| 当前 \ 目标 | active | paused | frozen | ended |
+|---|---|---|---|---|
+| `active` | ✅ 保持 | ✅ 暂停 | ✅ 冻结 | ✅ 结束 |
+| `paused` | ✅ 恢复 | ✅ 保持 | ✅ 冻结 | ✅ 结束 |
+| `frozen` | ✅ 解冻 | ✅ 暂停 | ✅ 保持 | ✅ 结束 |
+| `ended` | ❌ 拒绝 | ❌ 拒绝 | ❌ 拒绝 | ✅ 保持 |
+
+- 更新计划时未显式传 `status`，保留 `current.status`，不会默认回 `active`；
+- 状态未变时保留 `paused_at` / `frozen_at` / `ended_at`，编辑内容不会清空时间戳；
+- 非法迁移抛 `非法状态迁移：from → to`，不落库。
 
 ## 4. 随访输入窗（14 晚口径）
 
@@ -137,6 +153,17 @@ DATA-01 是「L（M+M）」任务，拆两批。本分支只交**首批**，次�
 | DQ C/D 排除、无样本、全 DQ 降级 | 同上 |
 | 跨夜边界：23:50 与次日 00:10 同一夜，12:00 补觉 | 同上 |
 | 14 晚口径与 M1 一致 | 同上（常量断言） |
+| 默认值与迁移一致（`content_items` / `answers`） | `tests/db/chronic-data-01.test.ts`（`information_schema.columns.column_default` + 省略字段插入） |
+| 状态机：paused/ended 不因编辑复活、ended 终态 | 同上 |
+| 并发：10 并发同键只落 1 行 | 单连接并发见 vitest；真实双连接 10 并发见 `verify:pg` 的「DATA-01 并发」三项 |
+
+### 7.1 AC-19 追溯说明
+
+DATA-01 是纯数据模型与迁移任务，**本层不产生埋点事件**，因此 AC-19 在 DATA-01 内的判定为
+**N/A（不判过）**，不作为 M2 门禁通过依据。慢病标签确认、随访计划变更、随访完成/中止等事件的
+埋点与「事件 → MB」映射由 **BE-04** 承接，并在 QA-03 按 T-2 映射表核对；本分支只提供可留痕的
+状态与时间戳字段（`candidate_at` / `decided_at` / `revision` / `status` 时间戳 / `completed_at`），
+供 BE-04 生成事件时引用，不自行定义事件名或指标口径。
 
 门禁命令（Linux 需覆盖 `.npmrc` 的 Windows script-shell）：
 
@@ -154,3 +181,17 @@ npm run verify:pg --script-shell=/bin/bash
 - `risk_tier` 只存不算：分层规则属 RE-04，本层不输出「稳定/关注/高风险」结论。
 - 随访调度、对话回访与页面属 BE-04/FE-04；本层只交数据结构与只读输入窗。
 - 「周报对比基线（FR-RPT-05/BE-03）」不在 DATA-01 范围；本分支未改周报接口、人群对照或 14 晚回退逻辑。
+
+## 9. 遗留 P2
+
+以下问题不影响本批验收，但需在 BE-04/FE-04 或后续批次处理：
+
+| # | 遗留项 | 现状 | 处理建议 |
+|---|---|---|---|
+| P2-1 | `follow_up_records.plan_id` 无外键/服务层存在性校验 | 数据层允许写入不存在的 plan_id（无 FK，与既有 schema 风格一致） | BE-04 写入口校验计划存在且属于同一用户 |
+| P2-2 | `saveFollowUpRecord` 为全量覆盖语义 | 重复提交会用新值覆盖 `answers` / `summary`，不做字段级合并 | BE-04 明确「每次提交整份小结」，或改为按字段合并并留修订 |
+| P2-3 | `source_note` 可能写入 PHI | 字段为自由文本，入口未做内容过滤 | PD-02 确认口径；必要时限制为来源类型枚举，禁止写姓名/电话/病历号 |
+| P2-4 | `assertDate` 只做格式与可解析校验 | `2026-02-31` 这类日历非法日期可能被 `Date` 归一化 | 改为严格日历校验（回读年月日是否一致） |
+| P2-5 | `loadFollowUpWindow` 先取全量夜再在内存截取 14 晚 | 30 夜种子无压力，长期数据量大时多读 | 改为 SQL `order by night_date desc limit 14`，口径不变 |
+| P2-6 | CLI 无自动化测试 | `scripts/db-rollback.ts` 仅由 `verify:pg` 间接覆盖 down/up，未跑 CLI 参数解析 | 补 CLI 冒烟（参数校验、非法路径拒绝、`--reapply`） |
+

@@ -329,7 +329,7 @@ export const CHRONIC_TAG_CODES = [
 ] as const
 export type ChronicTagCode = (typeof CHRONIC_TAG_CODES)[number]
 
-/** 标签状态：候选不参与风险分层（FD-54），否认不写入 */
+/** 标签状态：候选不参与风险分层（FD-54），否认保留留痕（不删行） */
 export const CHRONIC_TAG_STATUSES = ['candidate', 'confirmed', 'rejected'] as const
 export type ChronicTagStatus = (typeof CHRONIC_TAG_STATUSES)[number]
 
@@ -450,7 +450,7 @@ export const followUpPlans = pgTable(
     channel: text('channel').$type<FollowUpChannel>().notNull(),
     /** 随访周期（天）：由用户确认的计划草案写入，不设默认值（D-7 待确认） */
     cadenceDays: integer('cadence_days').notNull(),
-    contentItems: jsonb('content_items').$type<FollowUpContentItem[]>().notNull(),
+    contentItems: jsonb('content_items').$type<FollowUpContentItem[]>().notNull().default([]),
     riskTier: text('risk_tier').$type<FollowUpRiskTier>(),
     /** 下一随访日 YYYY-MM-DD；未排期为 null，不用空串冒充 */
     nextDueDate: text('next_due_date'),
@@ -484,7 +484,7 @@ export const followUpRecords = pgTable(
     /** 计划到期日 YYYY-MM-DD */
     dueDate: text('due_date').notNull(),
     status: text('status').$type<FollowUpRecordStatus>().notNull().default('pending'),
-    answers: jsonb('answers').$type<FollowUpAnswer[]>().notNull(),
+    answers: jsonb('answers').$type<FollowUpAnswer[]>().notNull().default([]),
     summary: jsonb('summary').$type<FollowUpSummary | null>(),
     /** 回答前后矛盾 → 不追问第三轮，标注待人工核实 */
     needsManualReview: boolean('needs_manual_review').notNull().default(false),

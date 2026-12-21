@@ -363,4 +363,157 @@ describe('DATA-01 随访计划与记录', () => {
     const dates = rows.map((r) => r.dueDate)
     expect([...dates].sort()).toEqual(dates)
   })
+
+  it('paused 原样再 upsert 仍为 paused，pausedAt 不被清空', async () => {
+    const paused = await setFollowUpPlanStatus(db, {
+      userId: SEED_USER_ID,
+      planKey: 'general',
+      status: 'paused',
+      reason: '用户要求暂停',
+    })
+    expect(paused.plan.status).toBe('paused')
+    const pausedAt = paused.plan.pausedAt
+
+    const again = await upsertFollowUpPlan(db, SEED_USER_ID, {
+      planKey: 'general',
+      owner: paused.plan.owner,
+      channel: paused.plan.channel,
+      cadenceDays: paused.plan.cadenceDays,
+      contentItems: paused.plan.contentItems,
+      nextDueDate: paused.plan.nextDueDate,
+    })
+    expect(again.action).toBe('unchanged')
+    expect(again.plan.status).toBe('paused')
+    expect(again.plan.pausedAt).toEqual(pausedAt)
+  })
+
+  it('ended 计划仅改内容仍为 ended，endedAt 保留；ended→active 被拒', async () => {
+    const ended = await setFollowUpPlanStatus(db, {
+      userId: SEED_USER_ID,
+      planKey: 'general',
+      status: 'ended',
+    })
+    expect(ended.plan.status).toBe('ended')
+    const endedAt = ended.plan.endedAt
+
+    const changed = await upsertFollowUpPlan(db, SEED_USER_ID, {
+      planKey: 'general',
+      owner: ended.plan.owner,
+      channel: ended.plan.channel,
+      cadenceDays: ended.plan.cadenceDays,
+      contentItems: [...ended.plan.contentItems, 'weight'],
+      nextDueDate: ended.plan.nextDueDate,
+    })
+    expect(changed.action).toBe('updated')
+    expect(changed.plan.status).toBe('ended')
+    expect(changed.plan.endedAt).toEqual(endedAt)
+    expect(changed.plan.revision).toBe(ended.plan.revision + 1)
+
+    await expect(
+      setFollowUpPlanStatus(db, {
+        userId: SEED_USER_ID,
+        planKey: 'general',
+        status: 'active',
+      }),
+    ).rejects.toThrow(/非法状态迁移/)
+
+    await expect(
+      upsertFollowUpPlan(db, SEED_USER_ID, {
+        planKey: 'general',
+        status: 'active',
+        owner: ended.plan.owner,
+        channel: ended.plan.channel,
+        cadenceDays: ended.plan.cadenceDays,
+        contentItems: ['adherence'],
+      }),
+    ).rejects.toThrow(/非法状态迁移/)
+  })
+})
+
+describe('DATA-01 schema 默认值与 0007 迁移一致', () => {
+  it('content_items / answers 的库默认值为空数组', async () => {
+    const rows = await db.execute(
+      sql`select table_name, column_name, column_default from information_schema.columns
+          where (table_name = 'follow_up_plans' and column_name = 'content_items')
+             or (table_name = 'follow_up_records' and column_name = 'answers')`,
+    )
+    expect(rows.rows).toHaveLength(2)
+    for (const row of rows.rows) {
+      expect(String((row as { column_default: string }).column_default)).toContain("'[]'::jsonb")
+    }
+  })
+
+  it('省略该字段插入时落为 []', async () => {
+    const plan = await db.execute(
+      sql`insert into follow_up_plans (user_id, plan_key, owner, channel, cadence_days)
+          values ('u-default', 'general', 'agent', 'in_app', 30)
+          returning id, content_items`,
+    )
+    const planRow = plan.rows[0] as { id: number; content_items: unknown }
+    expect(planRow.content_items).toEqual([])
+
+    const record = await db.execute(
+      sql`insert into follow_up_records (user_id, plan_id, due_date, status)
+          values ('u-default', ${planRow.id}, '2026-12-31', 'pending')
+          returning answers`,
+    )
+    expect((record.rows[0] as { answers: unknown }).answers).toEqual([])
+  })
+})
+
+describe('DATA-01 并发调用幂等', () => {
+  // PGlite 不支持同目录多连接并发（WASM 会中止）；真实双连接 10 并发在
+  // `npm run verify:pg` 的「DATA-01 并发」三项中覆盖，这里验证单连接并发调用不重复落行。
+  it('10 并发同键标签导入全部成功且只落 1 行', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        importChronicTags(db, 'u-conc', [
+          { tag: 'copd', status: 'candidate', source: 'self_report' },
+        ]),
+      ),
+    )
+    expect(results).toHaveLength(10)
+    const rows = await db.execute(
+      sql`select count(*)::int as n from chronic_tags where user_id = 'u-conc'`,
+    )
+    expect(Number((rows.rows[0] as { n: number }).n)).toBe(1)
+  })
+
+  it('10 并发同键计划/随访记录写入全部成功且各只落 1 行', async () => {
+    const planResults = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        upsertFollowUpPlan(db, 'u-conc', {
+          planKey: 'general',
+          owner: 'agent',
+          channel: 'in_app',
+          cadenceDays: 30,
+          contentItems: ['adherence', 'symptoms'],
+        }),
+      ),
+    )
+    expect(planResults).toHaveLength(10)
+    const planId = planResults[0]!.plan.id
+
+    const recordResults = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        saveFollowUpRecord(db, {
+          userId: 'u-conc',
+          planId,
+          dueDate: '2026-12-31',
+          status: 'pending',
+          answers: [],
+        }),
+      ),
+    )
+    expect(recordResults).toHaveLength(10)
+
+    const plans = await db.execute(
+      sql`select count(*)::int as n from follow_up_plans where user_id = 'u-conc'`,
+    )
+    expect(Number((plans.rows[0] as { n: number }).n)).toBe(1)
+    const records = await db.execute(
+      sql`select count(*)::int as n from follow_up_records where plan_id = ${planId}`,
+    )
+    expect(Number((records.rows[0] as { n: number }).n)).toBe(1)
+  })
 })

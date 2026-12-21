@@ -44,6 +44,25 @@ export interface FollowUpPlanInput {
 
 export type FollowUpPlanAction = 'inserted' | 'updated' | 'unchanged'
 
+/**
+ * 合法状态迁移表（FR-CHR-01「可按项修改与暂停」）：
+ * - `ended` 为终态，只能保持 `ended`，不允许复活；
+ * - `active` / `paused` / `frozen` 之间可互转（含原地保持）。
+ */
+export const FOLLOW_UP_STATUS_TRANSITIONS: Record<
+  FollowUpPlanStatus,
+  readonly FollowUpPlanStatus[]
+> = {
+  active: ['active', 'paused', 'frozen', 'ended'],
+  paused: ['paused', 'active', 'frozen', 'ended'],
+  frozen: ['frozen', 'active', 'paused', 'ended'],
+  ended: ['ended'],
+}
+
+export function canTransition(from: FollowUpPlanStatus, to: FollowUpPlanStatus): boolean {
+  return FOLLOW_UP_STATUS_TRANSITIONS[from].includes(to)
+}
+
 export interface FollowUpPlanRow {
   id: number
   userId: string
@@ -196,43 +215,79 @@ export async function upsertFollowUpPlan(
     throw new Error('userId 不能为空')
   }
   assertPlanInput(input)
-  const next = {
-    status: input.status ?? 'active',
-    statusReason: input.statusReason ?? null,
-    owner: input.owner,
-    channel: input.channel,
-    cadenceDays: input.cadenceDays,
-    contentItems: [...input.contentItems],
-    nextDueDate: input.nextDueDate ?? null,
-  }
 
   return db.transaction(async (tx) => {
-    const existing = await tx
-      .select()
-      .from(followUpPlans)
-      .where(and(eq(followUpPlans.userId, userId), eq(followUpPlans.planKey, input.planKey)))
-      .limit(1)
+    const now = new Date()
 
-    if (existing.length === 0) {
-      const now = new Date()
-      const stamps = statusTimestamps(next.status, { pausedAt: null, frozenAt: null, endedAt: null }, now)
-      const inserted = await tx
+    // 先尝试插入：并发同键由唯一索引兜底（onConflictDoNothing），不抛 23505
+    const insertOnce = async () => {
+      const status = input.status ?? 'active'
+      const stamps = statusTimestamps(status, { pausedAt: null, frozenAt: null, endedAt: null }, now)
+      return tx
         .insert(followUpPlans)
         .values({
           userId,
           planKey: input.planKey,
-          ...next,
+          status,
+          statusReason: input.statusReason ?? null,
+          owner: input.owner,
+          channel: input.channel,
+          cadenceDays: input.cadenceDays,
+          contentItems: [...input.contentItems],
+          nextDueDate: input.nextDueDate ?? null,
           ...stamps,
           revision: 1,
           startedAt: now,
           createdAt: now,
           updatedAt: now,
         })
+        .onConflictDoNothing()
         .returning()
+    }
+
+    const inserted = await insertOnce()
+    if (inserted.length > 0) {
       return { plan: toPlanRow(inserted[0]!), action: 'inserted' as const }
     }
 
+    let existing = await tx
+      .select()
+      .from(followUpPlans)
+      .where(and(eq(followUpPlans.userId, userId), eq(followUpPlans.planKey, input.planKey)))
+      .limit(1)
+    if (existing.length === 0) {
+      // 冲突方事务回滚等极端情况：重试一次插入，仍失败则明确报错
+      const retried = await insertOnce()
+      if (retried.length > 0) {
+        return { plan: toPlanRow(retried[0]!), action: 'inserted' as const }
+      }
+      existing = await tx
+        .select()
+        .from(followUpPlans)
+        .where(and(eq(followUpPlans.userId, userId), eq(followUpPlans.planKey, input.planKey)))
+        .limit(1)
+      if (existing.length === 0) {
+        throw new Error(`随访计划并发写入未收敛：${userId}/${input.planKey}`)
+      }
+    }
+
     const current = existing[0]!
+    // 未显式传 status 时保留当前状态，绝不默认回 active（paused/ended 不因编辑内容复活）
+    const status = input.status ?? current.status
+    if (!canTransition(current.status, status)) {
+      throw new Error(`非法状态迁移：${current.status} → ${status}`)
+    }
+    const statusReason = input.status === undefined ? current.statusReason : (input.statusReason ?? null)
+    const next = {
+      status,
+      statusReason,
+      owner: input.owner,
+      channel: input.channel,
+      cadenceDays: input.cadenceDays,
+      contentItems: [...input.contentItems],
+      nextDueDate: input.nextDueDate ?? null,
+    }
+
     const currentSignature = planSignature({
       status: current.status,
       statusReason: current.statusReason,
@@ -242,13 +297,15 @@ export async function upsertFollowUpPlan(
       contentItems: current.contentItems,
       nextDueDate: current.nextDueDate,
     })
-    const nextSignature = planSignature(next)
-    if (currentSignature === nextSignature) {
+    if (currentSignature === planSignature(next)) {
       return { plan: toPlanRow(current), action: 'unchanged' as const }
     }
 
-    const now = new Date()
-    const stamps = statusTimestamps(next.status, current, now)
+    // 状态未变时保留原时间戳；仅状态变更才按迁移补时刻，避免编辑内容清空 pausedAt/endedAt
+    const stamps =
+      status === current.status
+        ? { pausedAt: current.pausedAt, frozenAt: current.frozenAt, endedAt: current.endedAt }
+        : statusTimestamps(status, current, now)
     const updated = await tx
       .update(followUpPlans)
       .set({
@@ -284,12 +341,19 @@ export async function setFollowUpPlanStatus(
       throw new Error(`随访计划不存在：${input.userId}/${input.planKey}`)
     }
     const current = existing[0]!
+    if (!canTransition(current.status, input.status)) {
+      throw new Error(`非法状态迁移：${current.status} → ${input.status}（ended 为终态）`)
+    }
     if (current.status === input.status && current.statusReason === reason) {
       return { plan: toPlanRow(current), action: 'unchanged' as const }
     }
 
     const now = new Date()
-    const stamps = statusTimestamps(input.status, current, now)
+    // 状态未变（仅改原因）时保留原时间戳，避免原地暂停被清空 pausedAt
+    const stamps =
+      current.status === input.status
+        ? { pausedAt: current.pausedAt, frozenAt: current.frozenAt, endedAt: current.endedAt }
+        : statusTimestamps(input.status, current, now)
     const updated = await tx
       .update(followUpPlans)
       .set({
@@ -361,33 +425,53 @@ export async function saveFollowUpRecord(
   assertRecordInput(input)
 
   return db.transaction(async (tx) => {
-    const existing = await tx
+    const now = new Date()
+    const values = {
+      userId: input.userId,
+      planId: input.planId,
+      dueDate: input.dueDate,
+      status: input.status,
+      answers: input.answers,
+      summary: input.summary ?? null,
+      needsManualReview: input.needsManualReview ?? false,
+      escalated: input.escalated ?? false,
+      dataWindow: input.dataWindow ?? null,
+      completedAt:
+        input.status === 'completed' ? (input.completedAt ?? now) : null,
+    }
+
+    // 先插入：并发同键由唯一索引兜底，不抛 23505
+    const insertOnce = async () => tx.insert(followUpRecords).values(values).onConflictDoNothing().returning()
+    const inserted = await insertOnce()
+    if (inserted.length > 0) {
+      return { record: toRecordRow(inserted[0]!), created: true }
+    }
+
+    let existing = await tx
       .select()
       .from(followUpRecords)
       .where(and(eq(followUpRecords.planId, input.planId), eq(followUpRecords.dueDate, input.dueDate)))
       .limit(1)
-
-    const completedAt =
-      input.status === 'completed' ? (input.completedAt ?? existing[0]?.completedAt ?? new Date()) : null
-
     if (existing.length === 0) {
-      const inserted = await tx
-        .insert(followUpRecords)
-        .values({
-          userId: input.userId,
-          planId: input.planId,
-          dueDate: input.dueDate,
-          status: input.status,
-          answers: input.answers,
-          summary: input.summary ?? null,
-          needsManualReview: input.needsManualReview ?? false,
-          escalated: input.escalated ?? false,
-          dataWindow: input.dataWindow ?? null,
-          completedAt,
-        })
-        .returning()
-      return { record: toRecordRow(inserted[0]!), created: true }
+      const retried = await insertOnce()
+      if (retried.length > 0) {
+        return { record: toRecordRow(retried[0]!), created: true }
+      }
+      existing = await tx
+        .select()
+        .from(followUpRecords)
+        .where(and(eq(followUpRecords.planId, input.planId), eq(followUpRecords.dueDate, input.dueDate)))
+        .limit(1)
+      if (existing.length === 0) {
+        throw new Error(`随访记录并发写入未收敛：${input.planId}/${input.dueDate}`)
+      }
     }
+
+    // 已完成记录重复提交时保留首次完成时刻
+    const completedAt =
+      input.status === 'completed'
+        ? (input.completedAt ?? existing[0]!.completedAt ?? new Date())
+        : null
 
     const updated = await tx
       .update(followUpRecords)
