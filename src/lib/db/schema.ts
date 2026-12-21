@@ -578,6 +578,314 @@ export const followUpRecords = pgTable(
   ],
 )
 
+/** 生活方式可干预因素六类（FR-LIFE-01：体重/BMI、饮酒与镇静类、体位、鼻塞与过敏、作息规律性、运动时段） */
+export const LIFESTYLE_FACTOR_CODES = [
+  'weight',
+  'alcohol_sedative',
+  'position',
+  'congestion_allergy',
+  'sleep_regularity',
+  'exercise_timing',
+] as const
+export type LifestyleFactorCode = (typeof LIFESTYLE_FACTOR_CODES)[number]
+
+/** 因素角色：本周主攻 / 观察项 / 本周不动 / 用户明确拒绝（本季度不再主动提起） */
+export const LIFESTYLE_FACTOR_ROLES = ['primary', 'observation', 'not_selected', 'excluded'] as const
+export type LifestyleFactorRole = (typeof LIFESTYLE_FACTOR_ROLES)[number]
+
+/** 信号判定结果：有信号 / 无信号 / 数据不足 / 单晚孤例待观察 / 设备不支持；未评估为 null */
+export const LIFESTYLE_FACTOR_SIGNALS = [
+  'present',
+  'absent',
+  'insufficient',
+  'single_night',
+  'unsupported',
+] as const
+export type LifestyleFactorSignal = (typeof LIFESTYLE_FACTOR_SIGNALS)[number]
+
+/** 因素信号来源；未标注为 null */
+export const LIFESTYLE_FACTOR_SOURCES = ['device', 'self_report', 'doctor', 'mixed'] as const
+export type LifestyleFactorSource = (typeof LIFESTYLE_FACTOR_SOURCES)[number]
+
+/**
+ * 周计划状态：active ↔ paused；active/paused → completed → ended；ended 为终态。
+ * 已结束的历史周计划不复用，下一周新建一行（week_start 不同）。
+ */
+export const LIFESTYLE_PLAN_STATUSES = ['active', 'paused', 'completed', 'ended'] as const
+export type LifestylePlanStatus = (typeof LIFESTYLE_PLAN_STATUSES)[number]
+
+/** 微任务状态：active ↔ paused；active/paused → retired（终态） */
+export const LIFESTYLE_TASK_STATUSES = ['active', 'paused', 'retired'] as const
+export type LifestyleTaskStatus = (typeof LIFESTYLE_TASK_STATUSES)[number]
+
+/** 打卡三态（FR-LIFE-04：是 / 没做到 / 换了个做法），不做逐项打分 */
+export const LIFESTYLE_CHECKIN_STATUSES = ['done', 'not_done', 'alternative'] as const
+export type LifestyleCheckinStatus = (typeof LIFESTYLE_CHECKIN_STATUSES)[number]
+
+/** 打卡与设备数据的一致性：一致 / 不一致 / 无设备数据；未比对为 null */
+export const LIFESTYLE_CHECKIN_EVIDENCE = ['consistent', 'mismatch', 'no_device_data'] as const
+export type LifestyleCheckinEvidence = (typeof LIFESTYLE_CHECKIN_EVIDENCE)[number]
+
+/** 微任务时间锚点（FR-LIFE-02/05：摘机后 / 晚饭后 / 睡前；提示寄生在既有触点） */
+export const LIFESTYLE_TIME_ANCHORS = [
+  'after_device_off',
+  'after_dinner',
+  'before_bed',
+  'morning_digest',
+  'bedtime_prep',
+  'home_card',
+  'other',
+] as const
+export type LifestyleTimeAnchor = (typeof LIFESTYLE_TIME_ANCHORS)[number]
+
+/** 归因结论（FR-LIFE-13：只写观察到 / 未观察到变化；混杂或样本不足时明确不可归因） */
+export const LIFESTYLE_ATTRIBUTION_CONCLUSIONS = [
+  'observed',
+  'not_observed',
+  'cannot_attribute',
+  'insufficient_sample',
+] as const
+export type LifestyleAttributionConclusion = (typeof LIFESTYLE_ATTRIBUTION_CONCLUSIONS)[number]
+
+/** 阶段复盘建议（FR-LIFE-14：继续 / 升级 / 换因素 / 暂停） */
+export const LIFESTYLE_NEXT_ACTIONS = ['continue', 'upgrade', 'switch_factor', 'pause'] as const
+export type LifestyleNextAction = (typeof LIFESTYLE_NEXT_ACTIONS)[number]
+
+/** 周计划上一版本快照：内容变更时写入，支持「一键恢复上一版本」（FR-LIFE-12/14） */
+export interface LifestylePlanSnapshot {
+  revision: number
+  status: LifestylePlanStatus
+  statusReason: string | null
+  primaryFactor: LifestyleFactorCode | null
+  observationFactors: LifestyleFactorCode[]
+  selectionReason: string | null
+  parkedNote: string | null
+  abilityLevel: number | null
+  adjustmentReason: string | null
+  taskCount: number
+}
+
+/**
+ * DATA-03：生活方式因素选择（FR-LIFE-01、FR-LIFE-07~11 的信号留痕）。
+ *
+ * 一行一个「用户 × 因素」的当前状态；`signal` / `actionable` / `evidenceNights` / `rank`
+ * 在数据缺失时一律为 null，**不写 false、0 或空串冒充**。排序权重属医学决策，
+ * 本层只存 BE-07 给出的 `rank`，不自行计算「证据强度 × 可控度 ÷ 成本」。
+ */
+export const lifestyleFactors = pgTable(
+  'lifestyle_factors',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    factor: text('factor').$type<LifestyleFactorCode>().notNull(),
+    role: text('role').$type<LifestyleFactorRole>().notNull(),
+    /** 有信号 / 无信号 / 数据不足 / 单晚待观察 / 设备不支持；未评估为 null */
+    signal: text('signal').$type<LifestyleFactorSignal>(),
+    /** 参与判定的有效晚数；数据不足或缺失为 null，不写 0 */
+    evidenceNights: integer('evidence_nights'),
+    /** 是否存在可执行动作；未评估为 null */
+    actionable: boolean('actionable'),
+    /** 排序位次（1 起）；未排序为 null，本层不计算权重 */
+    rank: integer('rank'),
+    /** 一句话选择理由（FR-LIFE-01 第 3 步） */
+    selectionReason: text('selection_reason'),
+    /** 信号来源；未标注为 null */
+    source: text('source').$type<LifestyleFactorSource>(),
+    /** 医嘱指定重点，优先级最高（FR-LIFE-01 异常分支） */
+    doctorPriority: boolean('doctor_priority').notNull().default(false),
+    /** 用户明确拒绝时，本季度不再主动提起；未拒绝为 null */
+    excludedUntil: text('excluded_until'),
+    excludedReason: text('excluded_reason'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_factor_user_factor').on(t.userId, t.factor),
+    index('lifestyle_factor_user_role').on(t.userId, t.role),
+  ],
+)
+
+/**
+ * DATA-03：生活方式周计划（FR-LIFE-02/12/14）。
+ *
+ * 幂等键 `(user_id, week_start)`：同一用户同一周只有一行当前计划；内容变更升 `revision`，
+ * 并把上一版本元数据写入 `previous_snapshot`，任务行按 revision 保留以支持回放与一键恢复。
+ * `task_count` 只是回放快照，真实任务以 `lifestyle_tasks` 为准；0 仅用于观察期/暂停计划，
+ * 不是缺失替身。计划 ≤3 个微任务在服务层强制，数据库用 CHECK 0..3 兜底。
+ */
+export const lifestylePlans = pgTable(
+  'lifestyle_plans',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** 周起始日 YYYY-MM-DD（默认周一，由 BE-07 传入；本层只校验日期格式） */
+    weekStart: text('week_start').notNull(),
+    status: text('status').$type<LifestylePlanStatus>().notNull().default('active'),
+    statusReason: text('status_reason'),
+    /** 本周主攻因素；数据不足或仅观察时为 null，不推测 */
+    primaryFactor: text('primary_factor').$type<LifestyleFactorCode>(),
+    /** 最多 2 个观察项；[] 表示本次未选观察项（不是缺失） */
+    observationFactors: jsonb('observation_factors').$type<LifestyleFactorCode[]>().notNull().default([]),
+    /** 为什么先做这一件（一句话） */
+    selectionReason: text('selection_reason'),
+    /** 「其他因素这周先不动」的显式说明 */
+    parkedNote: text('parked_note'),
+    /** 当前能力级 1~3；未分级为 null */
+    abilityLevel: integer('ability_level'),
+    revision: integer('revision').notNull().default(1),
+    /** 本次调整原因（FR-LIFE-12「为什么变」）；首次生成为 null */
+    adjustmentReason: text('adjustment_reason'),
+    /** 微任务数量快照，0..3；真实任务见 lifestyle_tasks */
+    taskCount: integer('task_count').notNull().default(0),
+    /** 上一版本元数据快照，用于一键恢复；revision=1 时为 null */
+    previousSnapshot: jsonb('previous_snapshot').$type<LifestylePlanSnapshot | null>(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_plan_user_week').on(t.userId, t.weekStart),
+    index('lifestyle_plan_user_status').on(t.userId, t.status),
+  ],
+)
+
+/**
+ * DATA-03：周计划微任务（FR-LIFE-02/03/12）。
+ *
+ * 幂等键 `(plan_id, plan_revision, task_key)`：计划内容变更后新 revision 写新任务行，
+ * 旧任务与旧打卡保留，满足「历史打卡不被后续调整覆盖」。`locked` 表示用户手动锁定，
+ * 数据层只存标记，是否自动降级由 BE-07 判断。
+ */
+export const lifestyleTasks = pgTable(
+  'lifestyle_tasks',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    planId: integer('plan_id').notNull(),
+    planRevision: integer('plan_revision').notNull(),
+    /** 计划内稳定任务键，如 position-l1；同一 revision 内唯一 */
+    taskKey: text('task_key').notNull(),
+    factor: text('factor').$type<LifestyleFactorCode>().notNull(),
+    /** 微任务动作描述（2 分钟内可完成；本层只存，不生成文案） */
+    actionText: text('action_text').notNull(),
+    /** 能力级 1~3（FR-LIFE-03「门槛从低到高」）；未分级为 null */
+    abilityLevel: integer('ability_level'),
+    /** 预估耗时（分钟）；未标注为 null */
+    estimatedMinutes: integer('estimated_minutes'),
+    /** 时间锚点；未标注为 null */
+    timeAnchor: text('time_anchor').$type<LifestyleTimeAnchor>(),
+    /** 完成标准；未提供为 null */
+    completionStandard: text('completion_standard'),
+    /** 做不到时的替代版；未提供为 null */
+    fallbackAction: text('fallback_action'),
+    /** 是否需要额外物品；未标注为 null */
+    requiresItems: boolean('requires_items'),
+    /** 物品类型（只写类型，不写品牌/链接）；未提供为 null */
+    itemType: text('item_type'),
+    /** 微任务库条目键（FR-LIFE-03）；自定义任务为 null */
+    libraryTaskKey: text('library_task_key'),
+    status: text('status').$type<LifestyleTaskStatus>().notNull().default('active'),
+    /** 用户手动锁定，不再自动降级（FR-LIFE-12） */
+    locked: boolean('locked').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_task_plan_revision_key').on(t.planId, t.planRevision, t.taskKey),
+    index('lifestyle_task_user_factor').on(t.userId, t.factor),
+    index('lifestyle_task_plan_revision').on(t.planId, t.planRevision),
+  ],
+)
+
+/**
+ * DATA-03：微任务打卡（FR-LIFE-04/05/06）。
+ *
+ * 幂等键 `(task_id, checkin_date)`：同一任务同一天只保留一行；重复提交同状态不改 `updated_at`，
+ * 改状态视为用户更正，保留首次 `created_at`。`feedback` 由 BE-07 基于数据生成（≤2 句），
+ * 本层只存；无设备数据时 `evidenceStatus='no_device_data'`，feedback 只写「已记录」。
+ */
+export const lifestyleCheckins = pgTable(
+  'lifestyle_checkins',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    planId: integer('plan_id').notNull(),
+    taskId: integer('task_id').notNull(),
+    /** 本地日 YYYY-MM-DD（打卡归属日） */
+    checkinDate: text('checkin_date').notNull(),
+    status: text('status').$type<LifestyleCheckinStatus>().notNull(),
+    /** 「换了个做法」的具体说明；未填为 null */
+    note: text('note'),
+    /** 与设备数据的一致性；未比对为 null */
+    evidenceStatus: text('evidence_status').$type<LifestyleCheckinEvidence>(),
+    /** 基于数据的一句反馈（≤2 句）；BE-07 生成，本层不生成文案 */
+    feedback: text('feedback'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_checkin_task_date').on(t.taskId, t.checkinDate),
+    index('lifestyle_checkin_user_date').on(t.userId, t.checkinDate),
+    index('lifestyle_checkin_plan_date').on(t.planId, t.checkinDate),
+  ],
+)
+
+/**
+ * DATA-03：干预效果归因与阶段复盘（FR-LIFE-13/14）。
+ *
+ * 幂等键 `attribution_key = userId|factor|periodStart|periodEnd`：同一因素同一周期只保留一行；
+ * 内容变更升 `revision`。`not_causal` 固定 true，界面必须标注「观察到变化，不构成因果结论」。
+ * 三段对照（执行情况 / 中间指标 / 结果指标）、样本晚数、混杂因素均由 BE-07 传入，
+ * 数据层不计算、不补 0、不写推测值。
+ */
+export const lifestyleAttributions = pgTable(
+  'lifestyle_attributions',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** 关联周计划；跨周归因可为 null */
+    planId: integer('plan_id'),
+    factor: text('factor').$type<LifestyleFactorCode>().notNull(),
+    periodStart: text('period_start').notNull(),
+    periodEnd: text('period_end').notNull(),
+    /** 执行情况（打卡统计等）；未记录为 null */
+    execution: jsonb('execution').$type<Record<string, unknown> | null>(),
+    /** 中间指标（如侧卧占比→仰卧段事件指数）；未记录为 null */
+    intermediateMetrics: jsonb('intermediate_metrics').$type<Record<string, unknown> | null>(),
+    /** 结果指标（整夜 AHI、漏气等）；未记录为 null */
+    resultMetrics: jsonb('result_metrics').$type<Record<string, unknown> | null>(),
+    /** 同类条件样本晚数；缺失为 null，不写 0 */
+    sampleNights: integer('sample_nights'),
+    /** 执行周数；缺失为 null */
+    executionWeeks: integer('execution_weeks'),
+    /** 期间是否可比；未评估为 null */
+    comparable: boolean('comparable'),
+    /** 混杂因素清单（饮酒/感冒/换面罩等）；未评估为 null */
+    confounders: jsonb('confounders').$type<string[] | null>(),
+    /** 归因结论：observed / not_observed / cannot_attribute / insufficient_sample；未归因为 null */
+    conclusion: text('conclusion').$type<LifestyleAttributionConclusion>(),
+    conclusionNote: text('conclusion_note'),
+    /** 阶段复盘建议（FR-LIFE-14）；未复盘为 null */
+    nextAction: text('next_action').$type<LifestyleNextAction>(),
+    /** 复盘卡结构（完成率、有效/无效微任务等）；未生成为 null */
+    review: jsonb('review').$type<Record<string, unknown> | null>(),
+    /** 固定 true：归因只写观察到/未观察到，不写因果定论 */
+    notCausal: boolean('not_causal').notNull().default(true),
+    revision: integer('revision').notNull().default(1),
+    /** userId|factor|periodStart|periodEnd */
+    attributionKey: text('attribution_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_attribution_key').on(t.attributionKey),
+    index('lifestyle_attribution_user_factor').on(t.userId, t.factor, t.periodStart),
+  ],
+)
+
 export const auditLogs = pgTable('audit_logs', {
   id: serial('id').primaryKey(),
   messageId: integer('message_id').notNull(),

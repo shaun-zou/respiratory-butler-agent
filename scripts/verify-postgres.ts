@@ -2,7 +2,7 @@
  * Postgres 驱动真机验证（阶段 1 / 无 Docker 替代路径）。
  *
  * 用 embedded-postgres 在本机拉起真实 PostgreSQL（不需 Docker），验证：
- * 1. drizzle 迁移可在真实 Postgres 上执行（21 张表）；
+ * 1. drizzle 迁移可在真实 Postgres 上执行（26 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
  * 4. 种子并发首请：两条连接同时写空库不撞 users_pkey，且只落一份（M2-2 收口 P1）；
@@ -14,6 +14,8 @@
  *    双连接交替不同键只发 2 条 LA-2 与 1 条 LA-4（串行语义 + 唯一约束，非多进程并行），
  *    以及 0010 → 0009 → 0008 回滚演练；
  * 10. BE-08 有效静默（固定夜间 ∪ 自定义，只能加严）与跨设备同键并发（无新增表，复用 RE-03 表结构）。
+ * 11. DATA-03 生活方式五表迁移、唯一索引/CHECK、因素/计划/微任务/打卡/归因幂等、
+ *     双连接并发同键只落 1 行，以及 0011 回滚演练（down → up 可重放）。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -39,6 +41,14 @@ import {
 import { loadFollowUpWindow } from '@/lib/chronic/follow-up-input'
 import { dispatchReminder, loadReminderCounts } from '@/lib/monitor/reminder-dispatch-store'
 import { dispatchNotification } from '@/lib/monitor/notification-quota'
+import { listLifestyleFactors, saveLifestyleFactors } from '@/lib/lifestyle/factors'
+import {
+  loadLifestylePlanBundle,
+  saveLifestylePlan,
+  setLifestylePlanStatus,
+} from '@/lib/lifestyle/plans'
+import { recordLifestyleCheckin } from '@/lib/lifestyle/checkins'
+import { saveLifestyleAttribution } from '@/lib/lifestyle/attributions'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -150,7 +160,7 @@ async function main(): Promise<void> {
           sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
         )
         const tables = rows.rows.map((r) => String((r as { table_name: string }).table_name))
-        assert(tables.length === 21, `表数量应为 21，实际 ${tables.length}`)
+        assert(tables.length === 26, `表数量应为 26，实际 ${tables.length}`)
         assert(tables.includes('telemetry_segments'), '缺少 telemetry_segments')
         // 全新库也必须有 0006 的联动唯一索引（并发去重兜底）
         const freshIdx = await db.execute(
@@ -486,6 +496,231 @@ async function main(): Promise<void> {
         return `${window.range!.from} 至 ${window.range!.to}：有效 ${window.usableNights}/14，排除 ${window.excludedNights}`
       })
 
+      await run('DATA-03 迁移：生活方式五表、唯一索引与 CHECK', async () => {
+        const names = await publicTables(db)
+        for (const table of [
+          'lifestyle_factors',
+          'lifestyle_plans',
+          'lifestyle_tasks',
+          'lifestyle_checkins',
+          'lifestyle_attributions',
+        ]) {
+          assert(names.includes(table), `缺少 ${table}`)
+        }
+        const rows = await db.execute(
+          sql`select indexname, indexdef from pg_indexes
+              where tablename in ('lifestyle_factors','lifestyle_plans','lifestyle_tasks','lifestyle_checkins','lifestyle_attributions')`,
+        )
+        const defs = rows.rows.map(
+          (r) => `${String((r as { indexname: string }).indexname)}:${String((r as { indexdef: string }).indexdef)}`,
+        )
+        for (const index of [
+          'lifestyle_factor_user_factor',
+          'lifestyle_plan_user_week',
+          'lifestyle_task_plan_revision_key',
+          'lifestyle_checkin_task_date',
+          'lifestyle_attribution_key',
+        ]) {
+          assert(
+            defs.some((d) => d.startsWith(`${index}:`) && /unique/i.test(d)),
+            `缺少唯一索引 ${index}：${defs.join(' | ')}`,
+          )
+        }
+        const constraints = await db.execute(
+          sql`select constraint_name from information_schema.table_constraints
+              where table_name = 'lifestyle_plans' and constraint_type = 'CHECK'`,
+        )
+        const checkNames = constraints.rows.map(
+          (r) => String((r as { constraint_name: string }).constraint_name),
+        )
+        assert(
+          checkNames.includes('lifestyle_plan_task_count_check'),
+          `缺少 task_count CHECK：${checkNames.join(',')}`,
+        )
+        assert(
+          checkNames.includes('lifestyle_plan_ability_level_check'),
+          `缺少 ability_level CHECK：${checkNames.join(',')}`,
+        )
+        return `${names.length} 张表；五表 + 5 个唯一索引 + 2 个 CHECK 就绪`
+      })
+
+      await run('DATA-03 幂等：因素/计划/微任务/打卡/归因重复写入不新增', async () => {
+        const userId = 'u-data03'
+        const factorInput = {
+          factor: 'position' as const,
+          role: 'primary' as const,
+          signal: 'present' as const,
+          evidenceNights: 4,
+          actionable: true,
+          rank: 1,
+          selectionReason: '仰卧段事件更多',
+          source: 'device' as const,
+        }
+        const f1 = await saveLifestyleFactors(db, userId, [factorInput])
+        const f2 = await saveLifestyleFactors(db, userId, [factorInput])
+        assert(f1.inserted === 1 && f2.unchanged === 1, `因素幂等失败：${f1.inserted}/${f2.unchanged}`)
+
+        const planInput = {
+          weekStart: '2026-12-21',
+          primaryFactor: 'position' as const,
+          observationFactors: [],
+          abilityLevel: 1,
+          tasks: [
+            {
+              taskKey: 'position-l1',
+              factor: 'position' as const,
+              actionText: '睡前靠背垫',
+              abilityLevel: 1,
+              timeAnchor: 'before_bed' as const,
+            },
+            {
+              taskKey: 'position-l2',
+              factor: 'position' as const,
+              actionText: '前 2 小时侧卧',
+              abilityLevel: 2,
+              timeAnchor: 'after_device_off' as const,
+            },
+          ],
+        }
+        const p1 = await saveLifestylePlan(db, userId, planInput)
+        const p2 = await saveLifestylePlan(db, userId, planInput)
+        assert(p1.action === 'inserted' && p2.action === 'unchanged', `计划幂等失败：${p1.action}/${p2.action}`)
+        assert(p1.plan.taskCount === 2 && p1.tasks.length === 2, '计划应写 2 个微任务')
+
+        const c1 = await recordLifestyleCheckin(db, {
+          userId,
+          taskId: p1.tasks[0]!.id,
+          checkinDate: '2026-12-21',
+          status: 'done',
+          evidenceStatus: 'consistent',
+          feedback: '侧卧占比上升',
+        })
+        const c2 = await recordLifestyleCheckin(db, {
+          userId,
+          taskId: p1.tasks[0]!.id,
+          checkinDate: '2026-12-21',
+          status: 'done',
+          evidenceStatus: 'consistent',
+          feedback: '侧卧占比上升',
+        })
+        assert(c1.action === 'inserted' && c2.action === 'unchanged', `打卡幂等失败：${c1.action}/${c2.action}`)
+
+        const attrInput = {
+          userId,
+          planId: p1.plan.id,
+          factor: 'position' as const,
+          periodStart: '2026-12-21',
+          periodEnd: '2027-01-03',
+          execution: { doneCount: 5 },
+          intermediateMetrics: { sideSleepShare: 0.42 },
+          resultMetrics: { ahi: 7.2 },
+          sampleNights: 6,
+          executionWeeks: 2,
+          comparable: true,
+          confounders: [] as string[],
+          conclusion: 'observed' as const,
+          nextAction: 'continue' as const,
+        }
+        const a1 = await saveLifestyleAttribution(db, attrInput)
+        const a2 = await saveLifestyleAttribution(db, attrInput)
+        assert(a1.action === 'inserted' && a2.action === 'unchanged', `归因幂等失败：${a1.action}/${a2.action}`)
+        assert(a1.attribution.notCausal === true, '归因必须固定 not_causal=true')
+
+        const paused = await setLifestylePlanStatus(db, {
+          userId,
+          weekStart: '2026-12-21',
+          status: 'paused',
+          reason: '用户要求暂停',
+        })
+        assert(paused.plan.status === 'paused' && paused.plan.revision === 1, '状态变更不应升 revision')
+        const bundle = await loadLifestylePlanBundle(db, { userId, weekStart: '2026-12-21' })
+        assert(bundle!.currentTasks.length === 2, `暂停后当前任务应仍为 2，实际 ${bundle!.currentTasks.length}`)
+        assert(bundle!.checkins.length === 1, `历史打卡应保留 1 条，实际 ${bundle!.checkins.length}`)
+        const factors = await listLifestyleFactors(db, userId)
+        assert(factors.length === 1, `因素应 1 行，实际 ${factors.length}`)
+        return '因素 1 行、计划 1 行（2 任务）、打卡 1 行、归因 1 行；重复写入 unchanged'
+      })
+
+      await run('DATA-03 并发：双连接同键因素/计划/打卡/归因只落 1 行', async () => {
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const factorTasks = Array.from({ length: 10 }, (_, i) =>
+            saveLifestyleFactors(i % 2 === 0 ? db : another.db, 'u-data03-conc', [
+              { factor: 'weight', role: 'observation', signal: 'present', evidenceNights: 3 },
+            ]),
+          )
+          const factorResults = await Promise.all(factorTasks)
+          assert(factorResults.length === 10, `因素并发成功数应为 10，实际 ${factorResults.length}`)
+
+          const planInput = {
+            weekStart: '2026-12-21',
+            primaryFactor: 'position' as const,
+            observationFactors: [],
+            tasks: [
+              {
+                taskKey: 'position-l1',
+                factor: 'position' as const,
+                actionText: '睡前靠背垫',
+                abilityLevel: 1,
+              },
+            ],
+          }
+          const planResults = await Promise.all(
+            Array.from({ length: 10 }, (_, i) =>
+              saveLifestylePlan(i % 2 === 0 ? db : another.db, 'u-data03-conc', planInput),
+            ),
+          )
+          assert(planResults.length === 10, `计划并发成功数应为 10，实际 ${planResults.length}`)
+          const plan = planResults[0]!.plan
+          const taskId = planResults[0]!.tasks[0]!.id
+
+          const checkinResults = await Promise.all(
+            Array.from({ length: 10 }, (_, i) =>
+              recordLifestyleCheckin(i % 2 === 0 ? db : another.db, {
+                userId: 'u-data03-conc',
+                taskId,
+                checkinDate: '2026-12-21',
+                status: 'done',
+              }),
+            ),
+          )
+          assert(checkinResults.length === 10, `打卡并发成功数应为 10，实际 ${checkinResults.length}`)
+
+          const attrResults = await Promise.all(
+            Array.from({ length: 10 }, (_, i) =>
+              saveLifestyleAttribution(i % 2 === 0 ? db : another.db, {
+                userId: 'u-data03-conc',
+                planId: plan.id,
+                factor: 'position',
+                periodStart: '2026-12-21',
+                periodEnd: '2027-01-03',
+                sampleNights: 6,
+                conclusion: 'observed',
+              }),
+            ),
+          )
+          assert(attrResults.length === 10, `归因并发成功数应为 10，实际 ${attrResults.length}`)
+
+          const counts = await db.execute(
+            sql`select
+                  (select count(*)::int from lifestyle_factors where user_id = 'u-data03-conc') as factors,
+                  (select count(*)::int from lifestyle_plans where user_id = 'u-data03-conc') as plans,
+                  (select count(*)::int from lifestyle_tasks where user_id = 'u-data03-conc') as tasks,
+                  (select count(*)::int from lifestyle_checkins where user_id = 'u-data03-conc') as checkins,
+                  (select count(*)::int from lifestyle_attributions where user_id = 'u-data03-conc') as attributions`,
+          )
+          const row = counts.rows[0] as Record<string, number>
+          assert(Number(row.factors) === 1, `并发后因素应为 1，实际 ${row.factors}`)
+          assert(Number(row.plans) === 1, `并发后计划应为 1，实际 ${row.plans}`)
+          assert(Number(row.tasks) === 1, `并发后任务应为 1，实际 ${row.tasks}`)
+          assert(Number(row.checkins) === 1, `并发后打卡应为 1，实际 ${row.checkins}`)
+          assert(Number(row.attributions) === 1, `并发后归因应为 1，实际 ${row.attributions}`)
+          return '10 并发（两条连接）：因素/计划/任务/打卡/归因各 1 行'
+        } finally {
+          await another.client.close()
+        }
+      })
+
       await run('RE-03 迁移：提醒频控表、配额槽位、抑制原因列与唯一索引', async () => {
         const names = await publicTables(db)
         assert(names.includes('reminder_dispatch_records'), '缺少 reminder_dispatch_records')
@@ -773,6 +1008,33 @@ async function main(): Promise<void> {
           await another.client.close()
         }
         return '自定义 01:00–05:00 的 02:00/05:00 与关闭自定义的 02:30 均 silent；07:00 恢复；两台设备 6 并发同键只落 1 行'
+      })
+
+      await run('DATA-03 回滚演练：down 0011 → up 0011', async () => {
+        const down = await runSqlFile(db, 'drizzle/rollback/0011_lifestyle_domain.down.sql')
+        const afterDown = await publicTables(db)
+        for (const table of [
+          'lifestyle_factors',
+          'lifestyle_plans',
+          'lifestyle_tasks',
+          'lifestyle_checkins',
+          'lifestyle_attributions',
+        ]) {
+          assert(!afterDown.includes(table), `down 后仍存在 ${table}`)
+        }
+        assert(afterDown.includes('chronic_tags'), 'down 不应影响既有慢病表')
+        const up = await runSqlFile(db, 'drizzle/0011_lifestyle_domain.sql')
+        const afterUp = await publicTables(db)
+        for (const table of [
+          'lifestyle_factors',
+          'lifestyle_plans',
+          'lifestyle_tasks',
+          'lifestyle_checkins',
+          'lifestyle_attributions',
+        ]) {
+          assert(afterUp.includes(table), `up 重放后缺少 ${table}`)
+        }
+        return `down ${down} 条 → up ${up} 条，表数 ${afterDown.length} → ${afterUp.length}`
       })
 
       await run('RE-03 回滚演练：down 0010 → 0009 → 0008 → up 0008 → 0009 → 0010', async () => {
