@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "db:push": "drizzle-kit push",
     "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:rollback": "tsx scripts/db-rollback.ts",
     "seed": "tsx scripts/seed.ts",
     "import:telemetry": "tsx scripts/import-telemetry.ts",
     "verify:pg": "tsx scripts/verify-postgres.ts",

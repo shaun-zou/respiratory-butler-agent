@@ -50,6 +50,13 @@
       "when": 1797340000000,
       "tag": "0006_spo2_link_dedupe_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797350000000,
+      "tag": "0007_chronic_domain",
+      "breakpoints": true
     }
   ]
 }

@@ -2,12 +2,13 @@
  * Postgres 驱动真机验证（阶段 1 / 无 Docker 替代路径）。
  *
  * 用 embedded-postgres 在本机拉起真实 PostgreSQL（不需 Docker），验证：
- * 1. drizzle 迁移可在真实 Postgres 上执行（14 张表）；
+ * 1. drizzle 迁移可在真实 Postgres 上执行（18 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
  * 4. 治疗夜口径查询（is_nap=false）与质量分布可读；
  * 5. BE-02 联动落库：双连接并发同键只落 1 行（唯一索引兜底）；
- * 6. BE-02 升级路径：旧 0005 库（普通索引 + 重复行）跑 0006 后收敛为唯一索引。
+ * 6. BE-02 升级路径：旧 0005 库（普通索引 + 重复行）跑 0006 后收敛为唯一索引；
+ * 7. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -18,11 +19,19 @@ import EmbeddedPostgres from 'embedded-postgres'
 import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { seedDatabase } from '@/lib/db/seed'
+import { createDb, type Db } from '@/lib/db/client'
+import { SEED_USER_ID, seedDatabase } from '@/lib/db/seed'
 import { spo2LinkRecords } from '@/lib/db/schema'
 import { decideSpo2Link } from '@/lib/rules/spo2-link'
 import { recordSpo2Link } from '@/lib/reports/spo2-link-store'
+import { importChronicTags, listChronicTags } from '@/lib/chronic/tags'
+import {
+  listFollowUpPlans,
+  listFollowUpRecords,
+  saveFollowUpRecord,
+  upsertFollowUpPlan,
+} from '@/lib/chronic/follow-up'
+import { loadFollowUpWindow } from '@/lib/chronic/follow-up-input'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -78,6 +87,25 @@ async function run(name: string, fn: () => Promise<string>): Promise<void> {
 
 function assert(cond: unknown, message: string): asserts cond {
   if (!cond) throw new Error(message)
+}
+
+/** 按 drizzle breakpoint 逐条执行 SQL 文件（DATA-01 回滚演练用） */
+async function runSqlFile(db: Db, path: string): Promise<number> {
+  const statements = readFileSync(path, 'utf8')
+    .split('--> statement-breakpoint')
+    .map((s) => s.trim())
+    .filter((s) => s !== '')
+  for (const statement of statements) {
+    await db.execute(sql.raw(statement))
+  }
+  return statements.length
+}
+
+async function publicTables(db: Db): Promise<string[]> {
+  const rows = await db.execute(
+    sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
+  )
+  return rows.rows.map((r) => String((r as { table_name: string }).table_name))
 }
 
 async function main(): Promise<void> {
@@ -259,6 +287,101 @@ async function main(): Promise<void> {
         } finally {
           await upgraded.client.close()
         }
+      })
+      await run('DATA-01 迁移：慢病三表与唯一索引', async () => {
+        const names = await publicTables(db)
+        for (const table of ['chronic_tags', 'follow_up_plans', 'follow_up_records']) {
+          assert(names.includes(table), `缺少 ${table}`)
+        }
+        const rows = await db.execute(
+          sql`select indexname, indexdef from pg_indexes
+              where tablename in ('chronic_tags','follow_up_plans','follow_up_records')`,
+        )
+        const defs = rows.rows.map((r) => `${String((r as { indexname: string }).indexname)}:${String((r as { indexdef: string }).indexdef)}`)
+        assert(defs.some((d) => d.startsWith('chronic_tag_user_tag:') && /unique/i.test(d)), '缺少标签唯一索引')
+        assert(defs.some((d) => d.startsWith('follow_up_plan_user_key:') && /unique/i.test(d)), '缺少计划唯一索引')
+        assert(defs.some((d) => d.startsWith('follow_up_record_plan_due:') && /unique/i.test(d)), '缺少随访记录唯一索引')
+        return `${names.length} 张表；慢病三表与 3 个唯一索引就绪`
+      })
+
+      await run('DATA-01 幂等：标签/计划/随访记录重复写入不新增行', async () => {
+        const tags = [
+          { tag: 'hypertension' as const, status: 'candidate' as const, source: 'self_report' as const },
+          { tag: 'diabetes' as const, status: 'candidate' as const, source: 'self_report' as const },
+        ]
+        const first = await importChronicTags(db, 'u-data01', tags)
+        assert(first.inserted === 2, `首次应写入 2 条，实际 ${first.inserted}`)
+        const second = await importChronicTags(db, 'u-data01', tags)
+        assert(
+          second.inserted === 0 && second.updated === 0 && second.unchanged === 2,
+          `重复导入应为 unchanged=2，实际 ${JSON.stringify(second)}`,
+        )
+        const confirmed = await importChronicTags(db, 'u-data01', [
+          { tag: 'hypertension', status: 'confirmed', source: 'self_report' },
+          { tag: 'diabetes', status: 'candidate', source: 'self_report' },
+        ])
+        assert(confirmed.counts.confirmed === 1, `应有 1 个已确认标签，实际 ${JSON.stringify(confirmed.counts)}`)
+
+        const planInput = {
+          planKey: 'general',
+          owner: 'agent' as const,
+          channel: 'in_app' as const,
+          cadenceDays: 30,
+          contentItems: ['adherence', 'symptoms'] as const,
+        }
+        const plan1 = await upsertFollowUpPlan(db, 'u-data01', { ...planInput, contentItems: [...planInput.contentItems] })
+        const plan2 = await upsertFollowUpPlan(db, 'u-data01', { ...planInput, contentItems: [...planInput.contentItems] })
+        assert(plan1.action === 'inserted' && plan2.action === 'unchanged', `计划幂等失败：${plan1.action}/${plan2.action}`)
+        assert(plan2.plan.revision === 1, `重复写入不应升 revision，实际 ${plan2.plan.revision}`)
+
+        const rec1 = await saveFollowUpRecord(db, {
+          userId: 'u-data01',
+          planId: plan1.plan.id,
+          dueDate: '2026-12-31',
+          status: 'pending',
+          answers: [],
+        })
+        const rec2 = await saveFollowUpRecord(db, {
+          userId: 'u-data01',
+          planId: plan1.plan.id,
+          dueDate: '2026-12-31',
+          status: 'completed',
+          answers: [{ question: '这段时间症状有变化吗？', answer: '没有明显变化' }],
+        })
+        assert(rec1.created && !rec2.created, '随访记录重复写入应复用同一行')
+        const records = await listFollowUpRecords(db, 'u-data01')
+        assert(records.length === 1, `随访记录应为 1 行，实际 ${records.length}`)
+        const plans = await listFollowUpPlans(db, 'u-data01')
+        assert(plans.length === 1, `随访计划应为 1 行，实际 ${plans.length}`)
+        const stored = await listChronicTags(db, 'u-data01')
+        assert(stored.length === 2, `标签应为 2 行，实际 ${stored.length}`)
+        return '标签 2 行、计划 1 行、随访记录 1 行；重复导入 unchanged'
+      })
+
+      await run('DATA-01 随访输入窗：14 晚口径与 DQ 排除', async () => {
+        const window = await loadFollowUpWindow(db, { userId: SEED_USER_ID })
+        assert(window.windowNights === 14, `窗口应为 14，实际 ${window.windowNights}`)
+        assert(window.sampledNights === 14, `应纳 14 晚，实际 ${window.sampledNights}`)
+        assert(window.usableNights === 11, `有效晚数应为 11，实际 ${window.usableNights}`)
+        assert(window.excludedNights === 3, `排除晚数应为 3，实际 ${window.excludedNights}`)
+        assert(window.status === 'insufficient_sample', `状态应为 insufficient_sample，实际 ${window.status}`)
+        assert(window.range !== null, '有样本时区间不应为 null')
+        return `${window.range!.from} 至 ${window.range!.to}：有效 ${window.usableNights}/14，排除 ${window.excludedNights}`
+      })
+
+      await run('DATA-01 回滚演练：down 删三表 → up 重放恢复', async () => {
+        const down = await runSqlFile(db, 'drizzle/rollback/0007_chronic_domain.down.sql')
+        const afterDown = await publicTables(db)
+        for (const table of ['chronic_tags', 'follow_up_plans', 'follow_up_records']) {
+          assert(!afterDown.includes(table), `down 后仍存在 ${table}`)
+        }
+        assert(afterDown.includes('telemetry_segments'), 'down 不应影响既有表')
+        const up = await runSqlFile(db, 'drizzle/0007_chronic_domain.sql')
+        const afterUp = await publicTables(db)
+        for (const table of ['chronic_tags', 'follow_up_plans', 'follow_up_records']) {
+          assert(afterUp.includes(table), `up 重放后缺少 ${table}`)
+        }
+        return `down ${down} 条 → up ${up} 条，表数 ${afterDown.length} → ${afterUp.length}`
       })
     } finally {
       await client.close()

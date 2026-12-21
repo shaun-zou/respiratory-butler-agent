@@ -318,6 +318,190 @@ export const spo2LinkRecords = pgTable(
   ],
 )
 
+/** 慢病域合并症标签码（FR-CHR-01：高血压、糖尿病、肥胖、COPD、心衰、房颤） */
+export const CHRONIC_TAG_CODES = [
+  'hypertension',
+  'diabetes',
+  'obesity',
+  'copd',
+  'heart_failure',
+  'atrial_fibrillation',
+] as const
+export type ChronicTagCode = (typeof CHRONIC_TAG_CODES)[number]
+
+/** 标签状态：候选不参与风险分层（FD-54），否认不写入 */
+export const CHRONIC_TAG_STATUSES = ['candidate', 'confirmed', 'rejected'] as const
+export type ChronicTagStatus = (typeof CHRONIC_TAG_STATUSES)[number]
+
+/** 标签来源：用户自述 / 复诊材料回填 / 授权第三方 / 佩戴满 90 天规则 */
+export const CHRONIC_TAG_SOURCES = [
+  'self_report',
+  'visit_backfill',
+  'third_party',
+  'wear_days_rule',
+] as const
+export type ChronicTagSource = (typeof CHRONIC_TAG_SOURCES)[number]
+
+/** 随访计划状态：冻结用于孕产/术后/急性疾病期（FR-CHR-01 异常分支） */
+export const FOLLOW_UP_PLAN_STATUSES = ['active', 'paused', 'frozen', 'ended'] as const
+export type FollowUpPlanStatus = (typeof FOLLOW_UP_PLAN_STATUSES)[number]
+
+/** 责任方：Agent 自管 / 服务商 / 医院（医院项只提醒与备料，不代执行） */
+export const FOLLOW_UP_OWNERS = ['agent', 'provider', 'hospital'] as const
+export type FollowUpOwner = (typeof FOLLOW_UP_OWNERS)[number]
+
+/** 触达方式 */
+export const FOLLOW_UP_CHANNELS = ['in_app', 'phone', 'visit'] as const
+export type FollowUpChannel = (typeof FOLLOW_UP_CHANNELS)[number]
+
+/** 随访内容项（FR-CHR-01 第 3 步） */
+export const FOLLOW_UP_CONTENT_ITEMS = [
+  'adherence',
+  'ahi_vs_baseline',
+  'leak',
+  'symptoms',
+  'medication_adherence',
+  'weight',
+] as const
+export type FollowUpContentItem = (typeof FOLLOW_UP_CONTENT_ITEMS)[number]
+
+/** 风险层级：只服务分层，不输出医学结论；由 RE-04 写入，数据层不计算 */
+export const FOLLOW_UP_RISK_TIERS = ['stable', 'attention', 'high_risk'] as const
+export type FollowUpRiskTier = (typeof FOLLOW_UP_RISK_TIERS)[number]
+
+/** 随访执行状态 */
+export const FOLLOW_UP_RECORD_STATUSES = [
+  'pending',
+  'completed',
+  'expired',
+  'declined',
+  'aborted',
+] as const
+export type FollowUpRecordStatus = (typeof FOLLOW_UP_RECORD_STATUSES)[number]
+
+/** 随访小结结构（FR-CHR-03：关键指标变化 / 用户自述 / 需关注项 / 建议动作） */
+export interface FollowUpSummary {
+  /** 关键指标变化（只放规则引擎给出的描述与样本晚数，不在此处计算） */
+  metricChanges?: string[]
+  /** 用户自述原文 */
+  userStatement?: string | null
+  /** 需关注项 */
+  concerns?: string[]
+  /** 建议动作：自我观察 / 联系服务商 / 建议就医 */
+  suggestedActions?: string[]
+}
+
+/** 随访回访问答（问题不超过 5 个） */
+export interface FollowUpAnswer {
+  question: string
+  answer: string | null
+  answeredAt?: string
+}
+
+/**
+ * DATA-01 首批：慢病合并症标签（FR-CHR-01）。
+ *
+ * 一行一个「用户 × 标签」的当前状态，重复导入按唯一键收敛，不产生重复标签。
+ * 不含姓名/手机号/证件号/地址等身份字段；`not_diagnosis` 固定为 true，
+ * 界面必须标注「来自你的自述/回填，非诊断」。
+ */
+export const chronicTags = pgTable(
+  'chronic_tags',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** ChronicTagCode；以 text 存储，便于新增标签码时不改表结构 */
+    tag: text('tag').$type<ChronicTagCode>().notNull(),
+    status: text('status').$type<ChronicTagStatus>().notNull(),
+    source: text('source').$type<ChronicTagSource>().notNull(),
+    /** 来源备注（不含身份信息） */
+    sourceNote: text('source_note'),
+    notDiagnosis: boolean('not_diagnosis').notNull().default(true),
+    candidateAt: timestamp('candidate_at', { withTimezone: true }).notNull().defaultNow(),
+    /** 确认/否认时刻；候选期为 null */
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('chronic_tag_user_tag').on(t.userId, t.tag),
+    index('chronic_tag_user_status').on(t.userId, t.status),
+  ],
+)
+
+/**
+ * DATA-01 首批：随访计划（FR-CHR-01/02）。
+ *
+ * `planKey` 为「常规追踪 general」或标签码，同一用户同一计划键只有一行；
+ * `revision` 在内容变更时 +1，重复写入同一内容不改版本（幂等）。
+ * `riskTier` 由 RE-04 写入，本层不计算、不设默认值，避免把未分层写成「稳定」。
+ */
+export const followUpPlans = pgTable(
+  'follow_up_plans',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** general 或 ChronicTagCode */
+    planKey: text('plan_key').notNull(),
+    status: text('status').$type<FollowUpPlanStatus>().notNull().default('active'),
+    /** 暂停/冻结原因（如孕产期、术后），不含诊断结论 */
+    statusReason: text('status_reason'),
+    owner: text('owner').$type<FollowUpOwner>().notNull(),
+    channel: text('channel').$type<FollowUpChannel>().notNull(),
+    /** 随访周期（天）：由用户确认的计划草案写入，不设默认值（D-7 待确认） */
+    cadenceDays: integer('cadence_days').notNull(),
+    contentItems: jsonb('content_items').$type<FollowUpContentItem[]>().notNull(),
+    riskTier: text('risk_tier').$type<FollowUpRiskTier>(),
+    /** 下一随访日 YYYY-MM-DD；未排期为 null，不用空串冒充 */
+    nextDueDate: text('next_due_date'),
+    revision: integer('revision').notNull().default(1),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    frozenAt: timestamp('frozen_at', { withTimezone: true }),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('follow_up_plan_user_key').on(t.userId, t.planKey),
+    index('follow_up_plan_user_status').on(t.userId, t.status),
+  ],
+)
+
+/**
+ * DATA-01 首批：随访执行与小结（FR-CHR-03）。
+ *
+ * 一行一个「计划 × 到期日」，重复到期只保留一行（幂等）；
+ * `dataWindow` 记录本轮引用的治疗夜窗口与可用晚数（14 晚口径来自 M1），
+ * 无样本或样本不足时如实记录，不补 0、不写推测值。
+ */
+export const followUpRecords = pgTable(
+  'follow_up_records',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    planId: integer('plan_id').notNull(),
+    /** 计划到期日 YYYY-MM-DD */
+    dueDate: text('due_date').notNull(),
+    status: text('status').$type<FollowUpRecordStatus>().notNull().default('pending'),
+    answers: jsonb('answers').$type<FollowUpAnswer[]>().notNull(),
+    summary: jsonb('summary').$type<FollowUpSummary | null>(),
+    /** 回答前后矛盾 → 不追问第三轮，标注待人工核实 */
+    needsManualReview: boolean('needs_manual_review').notNull().default(false),
+    /** 高危表述 → 立即中止并转人工 */
+    escalated: boolean('escalated').notNull().default(false),
+    /** 本轮数据窗摘要（来自 lib/chronic/follow-up-input，不含判定） */
+    dataWindow: jsonb('data_window').$type<Record<string, unknown> | null>(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('follow_up_record_plan_due').on(t.planId, t.dueDate),
+    index('follow_up_record_user_status').on(t.userId, t.status),
+  ],
+)
+
 export const auditLogs = pgTable('audit_logs', {
   id: serial('id').primaryKey(),
   messageId: integer('message_id').notNull(),
