@@ -19,6 +19,8 @@ import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { WeeklyComparisonCard } from '@/components/WeeklyComparisonCard'
+import { ReportsBody } from '@/components/ReportsBody'
+import { buildWeeklyReportPayload } from '@/lib/reports/weekly'
 import type { NightMetrics } from '@/lib/rules/metrics'
 import {
   buildWeeklyComparison,
@@ -93,7 +95,7 @@ describe('M2-2 FE-05 对比基线卡 · 自身历史（周报位默认开启）'
     expect(out).toContain('对比基线')
     expect(out).toContain('自身历史')
     expect(out).toContain('数据范围 2026-03-01 至 2026-03-14')
-    expect(out).toContain('近 14 晚 · 有 14 晚可用')
+    expect(out).toContain('近 14 晚窗口 · 14 晚可用')
     expect(out).toContain('使用时长')
     expect(out).toContain('AHI')
     expect(out).toContain('漏气')
@@ -107,7 +109,8 @@ describe('M2-2 FE-05 对比基线卡 · 自身历史（周报位默认开启）'
     }
     expect(out).toContain('对照基线')
     expect(out).toContain('与对照基线持平')
-    expect(out).toContain('计算方式 v1')
+    // 卡内不再重复页面页脚的「计算方式 / 夜晚可用」
+    expect(out).not.toContain('计算方式')
   })
 
   it('个人基线未建立时标注绝对标准，不把绝对标准写成个人变化', () => {
@@ -118,7 +121,7 @@ describe('M2-2 FE-05 对比基线卡 · 自身历史（周报位默认开启）'
   })
 
   it('周报位不出现人群对照，也不出现月报 / 30 天对比入口', () => {
-    expect(out).toContain('人群参照只在报告内主动追问时提供；本次只做自身历史对比。')
+    expect(out).toContain('人群参照暂未开放；本次只做自身历史对比。')
     expect(out).not.toContain('人群 P25')
     expect(out).not.toContain('月报')
     expect(out).not.toContain('30 天')
@@ -132,7 +135,7 @@ describe('M2-2 FE-05 对比基线卡 · 人群不可用降级', () => {
     expect(out).toContain('暂无可靠人群参照，只做自身历史对比。')
     expect(out).not.toContain('人群 P25')
     expect(out).toContain('自身历史')
-    expect(out).toContain('近 14 晚 · 有 14 晚可用')
+    expect(out).toContain('近 14 晚窗口 · 14 晚可用')
   })
 
   it('sample_below_threshold：样本 <100 不展示分位，只展示自身历史', () => {
@@ -154,6 +157,18 @@ describe('M2-2 FE-05 对比基线卡 · 人群不可用降级', () => {
     expect(out).toContain('落在同龄人群')
     // 不定级、不做人群判定
     expect(out).not.toMatch(/高于同龄|低于同龄|胜过|优于/)
+  })
+
+  it('二级防线：服务端回归把 available 放进周报位时也不渲染人群分位', () => {
+    const regressed: WeeklyComparisonPayload = {
+      ...comparison({ surface: 'user_ask', population: SNAPSHOT }),
+      surface: 'weekly',
+    }
+    const out = html(regressed)
+    expect(out).toContain('人群参照暂未开放；本次只做自身历史对比。')
+    expect(out).not.toContain('人群 P25')
+    expect(out).not.toContain('平台内同年龄段匿名分位')
+    expect(out).not.toContain('仅供参照')
   })
 })
 
@@ -220,9 +235,10 @@ describe('M2-2 FE-05 对比基线卡 · 文案与无障碍', () => {
 
 describe('M2-2 FE-05 周报页落点与接口用法', () => {
   const page = readFileSync(join(process.cwd(), 'src/app/reports/page.tsx'), 'utf8')
+  const bodySource = readFileSync(join(process.cwd(), 'src/components/ReportsBody.tsx'), 'utf8')
 
   it('只调用 surface=weekly，不触发 user_ask 追问埋点', () => {
-    expect(page).toContain("from '@/components/WeeklyComparisonCard'")
+    expect(page).toContain("from '@/components/ReportsBody'")
     expect(page).toContain('/api/reports/weekly/comparison?surface=weekly')
     expect(page).not.toContain('user_ask')
     expect(page).not.toContain('surface=monthly')
@@ -237,18 +253,51 @@ describe('M2-2 FE-05 周报页落点与接口用法', () => {
     }
   })
 
-  it('对比卡排在图表之后、页脚之前，不抢指标与结论主线', () => {
-    const charts = page.indexOf('report.charts.map')
-    const card = page.indexOf('<WeeklyComparisonCard')
-    const footer = page.indexOf('<footer')
-    expect(charts).toBeGreaterThan(-1)
-    expect(card).toBeGreaterThan(charts)
-    expect(footer).toBeGreaterThan(card)
+  it('渲染层顺序：周报正文 → 图表 → 对比卡 → 对比降级 → 页脚', () => {
+    const report = buildWeeklyReportPayload(FOURTEEN, 'v3')
+    const body = renderToStaticMarkup(
+      createElement(ReportsBody, {
+        report,
+        comparison: comparison(),
+        comparisonError: '无法加载对比基线',
+        onRetry: () => {},
+      }),
+    )
+    const reportAt = body.indexOf('数据范围')
+    const chartAt = body.indexOf('主变量')
+    const cardAt = body.indexOf('aria-label="对比基线"')
+    const errorAt = body.indexOf('对比基线这次没加载出来')
+    const footerAt = body.indexOf('<footer')
+    expect(reportAt).toBeGreaterThan(-1)
+    expect(chartAt).toBeGreaterThan(reportAt)
+    expect(cardAt).toBeGreaterThan(chartAt)
+    expect(errorAt).toBeGreaterThan(cardAt)
+    expect(footerAt).toBeGreaterThan(errorAt)
   })
 
-  it('对比基线失败只降级本卡，不影响周报正文', () => {
+  it('对比降级不断供：周报正文与页脚仍在，重试按钮可用', () => {
+    const report = buildWeeklyReportPayload(FOURTEEN, 'v3')
+    const body = renderToStaticMarkup(
+      createElement(ReportsBody, {
+        report,
+        comparison: null,
+        comparisonError: '无法加载对比基线',
+        onRetry: () => {},
+      }),
+    )
+    expect(body).toContain('数据范围')
+    expect(body).toContain('计算方式 v3')
+    expect(body).toContain('对比基线这次没加载出来')
+    expect(body).toContain('重试')
+    expect(body).toContain('role="status"')
+    expect(body).not.toContain('undefined')
+    // 无对比载荷时不渲染对比卡，避免空壳
+    expect(body).not.toContain('aria-label="对比基线"')
+  })
+
+  it('对比失败只降级本卡，不影响周报正文', () => {
     expect(page).toContain('Promise.allSettled')
     expect(page).toContain('comparisonError')
-    expect(page).toContain('对比基线这次没加载出来')
+    expect(bodySource).toContain('对比基线这次没加载出来')
   })
 })

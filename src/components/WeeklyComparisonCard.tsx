@@ -22,8 +22,11 @@ import type {
 } from '@/lib/reports/comparison'
 import type { MetricKey } from '@/lib/reports/metric-detail'
 
-/** 周报位（surface=weekly）不放开人群对照，文案不复述服务端「月报」措辞，避免出现月报入口暗示 */
-const NOT_REQUESTED_NOTE = '人群参照只在报告内主动追问时提供；本次只做自身历史对比。'
+/**
+ * 周报位（surface=weekly）不放开人群对照。
+ * 不指向尚未交付的追问入口，避免承诺未上线能力。
+ */
+const NOT_REQUESTED_NOTE = '人群参照暂未开放；本次只做自身历史对比。'
 
 function valueText(metric: MetricKey, value: number, unit: string): string {
   return metric === 'usage' ? formatUsage(value) : `${value} ${unit}`
@@ -50,9 +53,13 @@ function baselineLine(item: SelfComparisonItem): string {
   return deviation === null ? baseline : `${baseline}｜${deviation}`
 }
 
-function populationNote(population: PopulationComparison): string {
-  // 服务端的 not_requested 文案含「月报」，本页不展示月报入口，改用同义的自身历史说明
-  return population.status === 'not_requested' ? NOT_REQUESTED_NOTE : population.note
+function populationNote(
+  population: PopulationComparison,
+  surface: WeeklyComparisonPayload['surface'],
+): string {
+  // 二级防线：即使服务端回归把 available 放进周报位，也不能在周报页展示人群分位
+  const blockedBySurface = population.status === 'available' && surface !== 'user_ask'
+  return population.status === 'not_requested' || blockedBySurface ? NOT_REQUESTED_NOTE : population.note
 }
 
 function percentileText(metric: MetricKey, value: number | null, unit: string): string {
@@ -61,6 +68,8 @@ function percentileText(metric: MetricKey, value: number | null, unit: string): 
 
 export function WeeklyComparisonCard({ comparison }: { comparison: WeeklyComparisonPayload }) {
   const { population } = comparison
+  // 二级防线：人群分位只在用户主动追问位展示，周报位即使收到 available 也不渲染
+  const populationVisible = population.available && comparison.surface === 'user_ask'
   const range = comparison.window
   const rangeText =
     range.from === ''
@@ -77,7 +86,7 @@ export function WeeklyComparisonCard({ comparison }: { comparison: WeeklyCompari
           <PlaceholderBadge />
         </h2>
         <span className="text-meta text-ink-600">
-          近 {comparison.windowNights} 晚 · 有 {comparison.sampleNights} 晚可用
+          近 {comparison.windowNights} 晚窗口 · {comparison.sampleNights} 晚可用
         </span>
       </div>
       <p className="mt-1 break-words text-meta text-ink-600">数据范围 {rangeText}</p>
@@ -102,8 +111,10 @@ export function WeeklyComparisonCard({ comparison }: { comparison: WeeklyCompari
       </ul>
 
       <h3 className="mt-4 text-sm font-medium text-ink-700">人群参照</h3>
-      <p className="mt-1 break-words text-meta text-ink-600">{populationNote(population)}</p>
-      {population.available ? (
+      <p className="mt-1 break-words text-meta text-ink-600">
+        {populationNote(population, comparison.surface)}
+      </p>
+      {populationVisible ? (
         <ul className="mt-2 space-y-2">
           {population.items.map((item) => (
             <li key={item.metric} className="rounded-card border border-line p-3">
@@ -120,9 +131,6 @@ export function WeeklyComparisonCard({ comparison }: { comparison: WeeklyCompari
 
       <p className="mt-3 break-words border-t border-line pt-2 text-meta text-ink-600">
         {comparison.caliber.note}
-      </p>
-      <p className="mt-1 break-words text-meta text-ink-600">
-        计算方式 {comparison.caliber.ruleVersion} · 有 {comparison.caliber.sampleNights} 个夜晚可用
       </p>
     </section>
   )

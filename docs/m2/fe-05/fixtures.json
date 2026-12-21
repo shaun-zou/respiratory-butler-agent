@@ -1,0 +1,766 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-21T04:27:52.747Z",
+    "device": "SIM-001",
+    "model": "SIM-100",
+    "windowNights": 14,
+    "ruleVersion": "v3",
+    "source": "PGlite telemetry_segments + computeNightMetrics + buildWeeklyComparison（与 BE-03 路由同源）"
+  },
+  "weekly": {
+    "empty": false,
+    "comparison": {
+      "reportType": "weekly",
+      "surface": "weekly",
+      "window": {
+        "from": "2026-12-07",
+        "to": "2026-12-20"
+      },
+      "windowNights": 14,
+      "sampleNights": 11,
+      "self": [
+        {
+          "metric": "usage",
+          "label": "使用时长",
+          "unit": "分钟",
+          "windowAverage": 434,
+          "windowAverageText": "7 小时 14 分",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 240,
+            "p90": 240,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": 194,
+            "percent": 80.8
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚使用时长基本持平。"
+          },
+          "text": "近 11 晚使用时长基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "ahi",
+          "label": "AHI",
+          "unit": "次/小时",
+          "windowAverage": 4,
+          "windowAverageText": "4",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 10,
+            "p90": 10,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -6,
+            "percent": -60
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚AHI基本持平。"
+          },
+          "text": "近 11 晚AHI基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "leak",
+          "label": "漏气",
+          "unit": "L/min",
+          "windowAverage": 21.4,
+          "windowAverageText": "21.4 L/min",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 24,
+            "p90": 24,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -2.6,
+            "percent": -10.8
+          },
+          "trend": {
+            "direction": "down",
+            "text": "近 11 晚漏气平均比前一段低 4.3 L/min。"
+          },
+          "text": "近 11 晚漏气平均比前一段低 4.3 L/min。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        }
+      ],
+      "population": {
+        "status": "not_requested",
+        "available": false,
+        "source": null,
+        "sampleSize": null,
+        "ageBand": null,
+        "minSample": 100,
+        "items": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          }
+        ],
+        "note": "人群对比只在月报或你主动询问时出现；本次只做自身历史对比。"
+      },
+      "caliber": {
+        "note": "口径：治疗夜（FD-30），仅 A/B 级数据参与；自身对比沿用近 14 晚滚动基线，不足 14 晚回退绝对标准并标注；人群对照仅在样本 ≥100 且来源可标注时给分位区间，不做人群定级。",
+        "range": {
+          "from": "2026-12-07",
+          "to": "2026-12-20"
+        },
+        "sampleNights": 11,
+        "ruleVersion": "v3"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "available": {
+    "empty": false,
+    "comparison": {
+      "reportType": "weekly",
+      "surface": "user_ask",
+      "window": {
+        "from": "2026-12-07",
+        "to": "2026-12-20"
+      },
+      "windowNights": 14,
+      "sampleNights": 11,
+      "self": [
+        {
+          "metric": "usage",
+          "label": "使用时长",
+          "unit": "分钟",
+          "windowAverage": 434,
+          "windowAverageText": "7 小时 14 分",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 240,
+            "p90": 240,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": 194,
+            "percent": 80.8
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚使用时长基本持平。"
+          },
+          "text": "近 11 晚使用时长基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "ahi",
+          "label": "AHI",
+          "unit": "次/小时",
+          "windowAverage": 4,
+          "windowAverageText": "4",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 10,
+            "p90": 10,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -6,
+            "percent": -60
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚AHI基本持平。"
+          },
+          "text": "近 11 晚AHI基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "leak",
+          "label": "漏气",
+          "unit": "L/min",
+          "windowAverage": 21.4,
+          "windowAverageText": "21.4 L/min",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 24,
+            "p90": 24,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -2.6,
+            "percent": -10.8
+          },
+          "trend": {
+            "direction": "down",
+            "text": "近 11 晚漏气平均比前一段低 4.3 L/min。"
+          },
+          "text": "近 11 晚漏气平均比前一段低 4.3 L/min。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        }
+      ],
+      "population": {
+        "status": "available",
+        "available": true,
+        "source": "平台内同年龄段匿名分位",
+        "sampleSize": 200,
+        "ageBand": "30–39 岁",
+        "minSample": 100,
+        "items": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "currentValue": 434,
+            "currentValueText": "7 小时 14 分",
+            "p25": 300,
+            "p50": 360,
+            "p75": 420,
+            "band": "above_p75",
+            "text": "近 11 晚平均使用时长 7 小时 14 分，落在同龄人群 P75 以上 区间（仅供参照）。"
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "currentValue": 4,
+            "currentValueText": "4",
+            "p25": 2,
+            "p50": 4,
+            "p75": 6,
+            "band": "p50_p75",
+            "text": "近 11 晚平均AHI 4，落在同龄人群 P50–P75 区间（仅供参照）。"
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "currentValue": 21.4,
+            "currentValueText": "21.4 L/min",
+            "p25": 8,
+            "p50": 12,
+            "p75": 16,
+            "band": "above_p75",
+            "text": "近 11 晚平均漏气 21.4 L/min，落在同龄人群 P75 以上 区间（仅供参照）。"
+          }
+        ],
+        "note": "人群数据来自平台内同年龄段匿名分位（30–39 岁），样本 200，仅供参照；只给分位区间，不做人群定级。"
+      },
+      "caliber": {
+        "note": "口径：治疗夜（FD-30），仅 A/B 级数据参与；自身对比沿用近 14 晚滚动基线，不足 14 晚回退绝对标准并标注；人群对照仅在样本 ≥100 且来源可标注时给分位区间，不做人群定级。",
+        "range": {
+          "from": "2026-12-07",
+          "to": "2026-12-20"
+        },
+        "sampleNights": 11,
+        "ruleVersion": "v3"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "sourceUnavailable": {
+    "empty": false,
+    "comparison": {
+      "reportType": "weekly",
+      "surface": "user_ask",
+      "window": {
+        "from": "2026-12-07",
+        "to": "2026-12-20"
+      },
+      "windowNights": 14,
+      "sampleNights": 11,
+      "self": [
+        {
+          "metric": "usage",
+          "label": "使用时长",
+          "unit": "分钟",
+          "windowAverage": 434,
+          "windowAverageText": "7 小时 14 分",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 240,
+            "p90": 240,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": 194,
+            "percent": 80.8
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚使用时长基本持平。"
+          },
+          "text": "近 11 晚使用时长基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "ahi",
+          "label": "AHI",
+          "unit": "次/小时",
+          "windowAverage": 4,
+          "windowAverageText": "4",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 10,
+            "p90": 10,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -6,
+            "percent": -60
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚AHI基本持平。"
+          },
+          "text": "近 11 晚AHI基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "leak",
+          "label": "漏气",
+          "unit": "L/min",
+          "windowAverage": 21.4,
+          "windowAverageText": "21.4 L/min",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 24,
+            "p90": 24,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -2.6,
+            "percent": -10.8
+          },
+          "trend": {
+            "direction": "down",
+            "text": "近 11 晚漏气平均比前一段低 4.3 L/min。"
+          },
+          "text": "近 11 晚漏气平均比前一段低 4.3 L/min。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        }
+      ],
+      "population": {
+        "status": "source_unavailable",
+        "available": false,
+        "source": null,
+        "sampleSize": null,
+        "ageBand": null,
+        "minSample": 100,
+        "items": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          }
+        ],
+        "note": "暂无可靠人群参照，只做自身历史对比。"
+      },
+      "caliber": {
+        "note": "口径：治疗夜（FD-30），仅 A/B 级数据参与；自身对比沿用近 14 晚滚动基线，不足 14 晚回退绝对标准并标注；人群对照仅在样本 ≥100 且来源可标注时给分位区间，不做人群定级。",
+        "range": {
+          "from": "2026-12-07",
+          "to": "2026-12-20"
+        },
+        "sampleNights": 11,
+        "ruleVersion": "v3"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "sampleBelowThreshold": {
+    "empty": false,
+    "comparison": {
+      "reportType": "weekly",
+      "surface": "user_ask",
+      "window": {
+        "from": "2026-12-07",
+        "to": "2026-12-20"
+      },
+      "windowNights": 14,
+      "sampleNights": 11,
+      "self": [
+        {
+          "metric": "usage",
+          "label": "使用时长",
+          "unit": "分钟",
+          "windowAverage": 434,
+          "windowAverageText": "7 小时 14 分",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 240,
+            "p90": 240,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": 194,
+            "percent": 80.8
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚使用时长基本持平。"
+          },
+          "text": "近 11 晚使用时长基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "ahi",
+          "label": "AHI",
+          "unit": "次/小时",
+          "windowAverage": 4,
+          "windowAverageText": "4",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 10,
+            "p90": 10,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -6,
+            "percent": -60
+          },
+          "trend": {
+            "direction": "flat",
+            "text": "近 11 晚AHI基本持平。"
+          },
+          "text": "近 11 晚AHI基本持平。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        },
+        {
+          "metric": "leak",
+          "label": "漏气",
+          "unit": "L/min",
+          "windowAverage": 21.4,
+          "windowAverageText": "21.4 L/min",
+          "sampleNights": 11,
+          "baseline": {
+            "p50": 24,
+            "p90": 24,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 11,
+            "nightsNeeded": 3,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": {
+            "absolute": -2.6,
+            "percent": -10.8
+          },
+          "trend": {
+            "direction": "down",
+            "text": "近 11 晚漏气平均比前一段低 4.3 L/min。"
+          },
+          "text": "近 11 晚漏气平均比前一段低 4.3 L/min。",
+          "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+        }
+      ],
+      "population": {
+        "status": "sample_below_threshold",
+        "available": false,
+        "source": null,
+        "sampleSize": null,
+        "ageBand": null,
+        "minSample": 100,
+        "items": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          }
+        ],
+        "note": "人群样本不足 100，暂不展示人群对照，只做自身历史对比。"
+      },
+      "caliber": {
+        "note": "口径：治疗夜（FD-30），仅 A/B 级数据参与；自身对比沿用近 14 晚滚动基线，不足 14 晚回退绝对标准并标注；人群对照仅在样本 ≥100 且来源可标注时给分位区间，不做人群定级。",
+        "range": {
+          "from": "2026-12-07",
+          "to": "2026-12-20"
+        },
+        "sampleNights": 11,
+        "ruleVersion": "v3"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "missing": {
+    "empty": true,
+    "comparison": {
+      "reportType": "weekly",
+      "surface": "weekly",
+      "window": {
+        "from": "",
+        "to": ""
+      },
+      "windowNights": 14,
+      "sampleNights": 0,
+      "self": [
+        {
+          "metric": "usage",
+          "label": "使用时长",
+          "unit": "分钟",
+          "windowAverage": null,
+          "windowAverageText": null,
+          "sampleNights": 0,
+          "baseline": {
+            "p50": 240,
+            "p90": 240,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 0,
+            "nightsNeeded": 14,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": null,
+          "trend": {
+            "direction": "insufficient",
+            "text": "样本不足 4 晚，先只记录使用时长，不做趋势判断。"
+          },
+          "text": "本周没有可用的使用时长数据，不参与对比。",
+          "note": "缺失不补 0，也不做推测。"
+        },
+        {
+          "metric": "ahi",
+          "label": "AHI",
+          "unit": "次/小时",
+          "windowAverage": null,
+          "windowAverageText": null,
+          "sampleNights": 0,
+          "baseline": {
+            "p50": 10,
+            "p90": 10,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 0,
+            "nightsNeeded": 14,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": null,
+          "trend": {
+            "direction": "insufficient",
+            "text": "样本不足 4 晚，先只记录AHI，不做趋势判断。"
+          },
+          "text": "本周没有可用的AHI数据，不参与对比。",
+          "note": "缺失不补 0，也不做推测。"
+        },
+        {
+          "metric": "leak",
+          "label": "漏气",
+          "unit": "L/min",
+          "windowAverage": null,
+          "windowAverageText": null,
+          "sampleNights": 0,
+          "baseline": {
+            "p50": 24,
+            "p90": 24,
+            "source": "absolute",
+            "sourceLabel": "绝对标准（个人基线未建立）",
+            "windowNights": 0,
+            "nightsNeeded": 14,
+            "isAbsoluteFallback": true
+          },
+          "baselineDeviation": null,
+          "trend": {
+            "direction": "insufficient",
+            "text": "样本不足 4 晚，先只记录漏气，不做趋势判断。"
+          },
+          "text": "本周没有可用的漏气数据，不参与对比。",
+          "note": "缺失不补 0，也不做推测。"
+        }
+      ],
+      "population": {
+        "status": "not_requested",
+        "available": false,
+        "source": null,
+        "sampleSize": null,
+        "ageBand": null,
+        "minSample": 100,
+        "items": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          }
+        ],
+        "note": "人群对比只在月报或你主动询问时出现；本次只做自身历史对比。"
+      },
+      "caliber": {
+        "note": "口径：治疗夜（FD-30），仅 A/B 级数据参与；自身对比沿用近 14 晚滚动基线，不足 14 晚回退绝对标准并标注；人群对照仅在样本 ≥100 且来源可标注时给分位区间，不做人群定级。",
+        "range": {
+          "from": "",
+          "to": ""
+        },
+        "sampleNights": 0,
+        "ruleVersion": "v3"
+      },
+      "isPlaceholder": true
+    }
+  }
+}
