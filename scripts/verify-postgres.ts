@@ -50,6 +50,15 @@ import {
 import { recordLifestyleCheckin } from '@/lib/lifestyle/checkins'
 import { saveLifestyleAttribution } from '@/lib/lifestyle/attributions'
 import { listWeightSeries, recordWeight } from '@/lib/lifestyle/weights'
+import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
+import {
+  adjustLifestylePlan,
+  generateLifestylePlan,
+  setTaskStatusService,
+} from '@/lib/lifestyle/plan-service'
+import { checkinLifestyleTask } from '@/lib/lifestyle/checkin-service'
+import { dispatchLifestyleTip } from '@/lib/lifestyle/tip-service'
+import { saveLifestyleAttributionView } from '@/lib/lifestyle/attribution-service'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -1077,6 +1086,93 @@ async function main(): Promise<void> {
           await another.client.close()
         }
         return '自定义 01:00–05:00 的 02:00/05:00 与关闭自定义的 02:30 均 silent；07:00 恢复；两台设备 6 并发同键只落 1 行'
+      })
+
+      await run('BE-07 生活方式服务：计划 ≤3、locked 带入、打卡、提示配额与归因（真实驱动）', async () => {
+        const userId = 'u-be07-pg'
+        const weekStart = '2026-03-09'
+        const at = new Date(2026, 2, 11, 10, 0)
+        await selectLifestyleFactors(db, {
+          userId,
+          factors: [
+            { factor: 'position', signal: 'present', evidenceNights: 7, actionable: true, rank: 1 },
+            { factor: 'weight', signal: 'present', evidenceNights: 7, actionable: true, rank: 2 },
+          ],
+        })
+        const generated = await generateLifestylePlan(db, {
+          userId,
+          at,
+          weekStart,
+          primaryFactor: 'position',
+          observationFactors: ['weight'],
+          abilityLevel: 1,
+        })
+        assert(generated.plan.taskCount <= 3, `计划微任务应 ≤3，实际 ${generated.plan.taskCount}`)
+
+        const lockedTask = generated.tasks.find((task) => task.factor === 'position')!
+        await setTaskStatusService(db, {
+          userId,
+          taskId: lockedTask.id,
+          status: 'active',
+          locked: true,
+        })
+        const adjusted = await adjustLifestylePlan(db, {
+          userId,
+          weekStart,
+          primaryFactor: 'weight',
+          observationFactors: [],
+          abilityLevel: 1,
+          tasks: [
+            {
+              taskKey: 'weight-l1',
+              factor: 'weight',
+              actionText: '记下今天的晚餐时间',
+              abilityLevel: 1,
+              timeAnchor: 'after_dinner',
+            },
+          ],
+          adjustmentReason: '改为体重主攻，保留锁定的体位任务',
+        })
+        assert(adjusted.plan.revision === 2, `改版 revision 应为 2，实际 ${adjusted.plan.revision}`)
+        const carried = adjusted.currentTasks.find((task) => task.taskKey === 'position-l1')
+        assert(carried?.locked === true, 'locked 任务应显式带入新 revision')
+
+        const checkin = await checkinLifestyleTask(db, {
+          userId,
+          taskId: carried!.id,
+          at: new Date(2026, 2, 11, 22, 0),
+          checkinDate: '2026-03-11',
+          status: 'done',
+        })
+        assert(checkin.action === 'inserted', '首次打卡应 inserted')
+        assert(checkin.feedbackSentences <= 2, '打卡反馈应 ≤2 句')
+
+        const tip = await dispatchLifestyleTip(db, {
+          userId,
+          at: new Date(2026, 2, 12, 10, 0),
+          taskId: carried!.id,
+        })
+        assert(tip.delivered === true, `首次提示应触达，实际 ${tip.suppressReason}`)
+        assert(tip.quota?.counts.deliveredToday === 1, '提示应计入全局日预算')
+        const second = await dispatchLifestyleTip(db, {
+          userId,
+          at: new Date(2026, 2, 12, 18, 0),
+          taskId: carried!.id,
+        })
+        assert(second.suppressReason === 'lifestyle_daily_cap', '同日第二次提示应被每日上限拦截')
+
+        const attribution = await saveLifestyleAttributionView(db, {
+          userId,
+          factor: 'position',
+          periodStart: '2026-03-09',
+          periodEnd: '2026-03-15',
+          weekStart,
+          computeExecutionFromCheckins: true,
+        })
+        assert(attribution.attribution.notCausal === true, '归因 not_causal 必须固定 true')
+        assert(attribution.attribution.sampleNights === null, '样本缺失应写 null')
+
+        return '计划 2 个微任务、locked 跨 revision 带入、三态打卡、提示每日 ≤1 且计入全局、归因 not_causal=true'
       })
 
       await run('DATA-03 回滚演练：down 0012 → 0011 → up 0011 → 0012', async () => {

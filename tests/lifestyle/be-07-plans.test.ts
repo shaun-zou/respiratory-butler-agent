@@ -1,0 +1,432 @@
+/**
+ * BE-07 · 周计划生成、调整、≤3 微任务与 locked 跨版本契约（FR-LIFE-02/03/12/14）。
+ *
+ * 走真实 PGlite + DATA-03 迁移，锁定：
+ * - 周一归一、计划 ≤3 强校验（含锁定任务）、同内容幂等；
+ * - locked 任务跨 revision 自动显式带入；带入后超过 3 个则拒绝改版，revision 不变；
+ * - ended 计划内容/任务/状态冻结；
+ * - 完成率 <30% 降级、连续两周 ≥80% 升级；无任务时完成率 null，不写 0。
+ */
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { createDb, type Db } from '@/lib/db/client'
+import { lifestylePlans } from '@/lib/db/schema'
+import {
+  adjustLifestylePlan,
+  generateLifestylePlan,
+  loadPlanView,
+  setPlanStatusService,
+  setTaskStatusService,
+} from '@/lib/lifestyle/plan-service'
+import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
+import { checkinLifestyleTask } from '@/lib/lifestyle/checkin-service'
+import type { LifestyleTaskInput } from '@/lib/lifestyle/plans'
+
+let db: Db
+let close: () => Promise<void>
+
+beforeAll(async () => {
+  const created = await createDb({ migrateOnCreate: true })
+  db = created.db
+  close = () => created.client.close()
+})
+
+afterAll(async () => {
+  await close()
+})
+
+async function seedFactors(userId: string): Promise<void> {
+  await selectLifestyleFactors(db, {
+    userId,
+    factors: [
+      { factor: 'position', signal: 'present', evidenceNights: 7, actionable: true, rank: 1 },
+      { factor: 'weight', signal: 'present', evidenceNights: 7, actionable: true, rank: 2 },
+      { factor: 'alcohol_sedative', signal: 'present', evidenceNights: 5, actionable: true, rank: 3 },
+    ],
+  })
+}
+
+function task(over: Partial<LifestyleTaskInput> & Pick<LifestyleTaskInput, 'taskKey'>): LifestyleTaskInput {
+  return {
+    factor: 'position',
+    actionText: '睡前把靠背垫放到背后',
+    abilityLevel: 1,
+    timeAnchor: 'before_bed',
+    completionStandard: '躺下时背后有支撑',
+    fallbackAction: '用枕头垫高一侧',
+    requiresItems: true,
+    itemType: '靠背垫',
+    libraryTaskKey: over.taskKey,
+    ...over,
+  }
+}
+
+describe('BE-07 周计划生成（FR-LIFE-02）', () => {
+  it('非周一输入归一到周一；主攻 + 2 观察项生成 3 个微任务；默认能力级 1', async () => {
+    const userId = 'u-be07-p-generate'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 23, 10, 0, 0) // 周三
+    const result = await generateLifestylePlan(db, { userId, at })
+    expect(result.weekStart).toBe('2026-12-21')
+    expect(result.weekStartNormalized).toBe(true)
+    expect(result.action).toBe('inserted')
+    expect(result.plan.primaryFactor).toBe('position')
+    expect(result.plan.observationFactors).toEqual(['weight', 'alcohol_sedative'])
+    expect(result.plan.taskCount).toBe(3)
+    expect(result.tasks).toHaveLength(3)
+    expect(result.abilityLevel).toBe(1)
+    expect(result.tasks.map((row) => row.factor).sort()).toEqual([
+      'alcohol_sedative',
+      'position',
+      'weight',
+    ])
+    for (const row of result.tasks) {
+      expect(row.libraryTaskKey).toBeTruthy()
+      expect(row.estimatedMinutes).toBeGreaterThan(0)
+    }
+  })
+
+  it('同内容重复生成幂等：不升 revision、任务 id 不变', async () => {
+    const userId = 'u-be07-p-idempotent'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const first = await generateLifestylePlan(db, { userId, at })
+    const second = await generateLifestylePlan(db, { userId, at })
+    expect(second.action).toBe('unchanged')
+    expect(second.plan.revision).toBe(1)
+    expect(second.tasks.map((row) => row.id)).toEqual(first.tasks.map((row) => row.id))
+  })
+
+  it('计划 ≤3 强校验：显式传 4 个微任务直接拒绝', async () => {
+    const userId = 'u-be07-p-limit'
+    await seedFactors(userId)
+    await expect(
+      generateLifestylePlan(db, {
+        userId,
+        at: new Date(2026, 11, 21, 10, 0, 0),
+        tasks: [
+          task({ taskKey: 'position-l1' }),
+          task({ taskKey: 'position-l2', abilityLevel: 2 }),
+          task({ taskKey: 'position-l3', abilityLevel: 3 }),
+          task({ taskKey: 'weight-l1', factor: 'weight' }),
+        ],
+      }),
+    ).rejects.toThrow(/不能超过 3 个/)
+  })
+
+  it('仅观察计划：无主攻、无任务、taskCount=0，完成率为 null（不写 0）', async () => {
+    const userId = 'u-be07-p-observe'
+    const result = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      primaryFactor: null,
+      observationFactors: [],
+    })
+    expect(result.plan.primaryFactor).toBeNull()
+    expect(result.plan.taskCount).toBe(0)
+    const view = await loadPlanView(db, {
+      userId,
+      weekStart: '2026-12-21',
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    expect(view!.completion.completionRate).toBeNull()
+    expect(view!.completion.expectedTaskDays).toBeNull()
+    expect(view!.completion.taskCount).toBe(0)
+  })
+
+  it('六类因素都能生成对应主攻微任务（FR-LIFE-07~11）', async () => {
+    const factors = [
+      'weight',
+      'alcohol_sedative',
+      'position',
+      'congestion_allergy',
+      'sleep_regularity',
+      'exercise_timing',
+    ] as const
+    for (const factor of factors) {
+      const userId = `u-be07-p-factor-${factor}`
+      const result = await generateLifestylePlan(db, {
+        userId,
+        at: new Date(2026, 11, 21, 10, 0, 0),
+        primaryFactor: factor,
+        observationFactors: [],
+        abilityLevel: 1,
+      })
+      expect(result.tasks).toHaveLength(1)
+      expect(result.tasks[0]!.factor).toBe(factor)
+      expect(result.tasks[0]!.libraryTaskKey).toBe(`${factor}-l1`)
+    }
+  })
+
+  it('跨周生成时上一周 3 个 locked 任务全部带入：不新增任务、不超限', async () => {
+    const userId = 'u-be07-p-locked-nextweek'
+    await seedFactors(userId)
+    const week1 = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-21',
+    })
+    for (const row of week1.tasks) {
+      await setTaskStatusService(db, { userId, taskId: row.id, status: 'active', locked: true })
+    }
+    const week2 = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 28, 10, 0, 0),
+      weekStart: '2026-12-28',
+    })
+    expect(week2.plan.taskCount).toBe(3)
+    expect(week2.tasks.every((row) => row.locked)).toBe(true)
+    expect(week2.carriedLockedTaskKeys).toHaveLength(3)
+  })
+
+  it('未开始的未来周：完成率为 null，不提前写 0', async () => {
+    const userId = 'u-be07-p-future'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+      weekStart: '2026-12-28',
+    })
+    const view = await loadPlanView(db, {
+      userId,
+      weekStart: generated.weekStart,
+      at: new Date(2026, 11, 21, 10, 0, 0),
+    })
+    expect(view!.completion.elapsedDays).toBeNull()
+    expect(view!.completion.expectedTaskDays).toBeNull()
+    expect(view!.completion.completionRate).toBeNull()
+  })
+
+  it('10 并发同周生成：只落 1 个计划、任务不重复', async () => {
+    const userId = 'u-be07-p-concurrent'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () => generateLifestylePlan(db, { userId, at })),
+    )
+    expect(results).toHaveLength(10)
+    const plans = await db.select().from(lifestylePlans).where(eq(lifestylePlans.userId, userId))
+    expect(plans).toHaveLength(1)
+    const view = await loadPlanView(db, { userId, weekStart: '2026-12-21', at })
+    expect(view!.currentTasks).toHaveLength(3)
+  })
+})
+
+describe('BE-07 计划调整与 locked 契约（FR-LIFE-12）', () => {
+  it('内容变更必须说明原因；提供原因后升 revision、旧任务 retired、历史打卡保留', async () => {
+    const userId = 'u-be07-p-adjust'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const generated = await generateLifestylePlan(db, { userId, at })
+    const primaryTask = generated.tasks.find((row) => row.factor === 'position')!
+    await checkinLifestyleTask(db, {
+      userId,
+      taskId: primaryTask.id,
+      at,
+      checkinDate: '2026-12-21',
+      status: 'done',
+    })
+
+    await expect(
+      adjustLifestylePlan(db, {
+        userId,
+        weekStart: '2026-12-21',
+        abilityLevel: 2,
+      }),
+    ).rejects.toThrow(/adjustmentReason/)
+
+    const adjusted = await adjustLifestylePlan(db, {
+      userId,
+      weekStart: '2026-12-21',
+      abilityLevel: 2,
+      adjustmentReason: '用户反馈有点难，先降一级再试',
+    })
+    expect(adjusted.action).toBe('updated')
+    expect(adjusted.plan.revision).toBe(2)
+    expect(adjusted.plan.previousSnapshot?.revision).toBe(1)
+    expect(adjusted.currentTasks.some((row) => row.taskKey === 'position-l2')).toBe(true)
+
+    const view = await loadPlanView(db, { userId, weekStart: '2026-12-21', at })
+    const oldTask = view!.tasks.find((row) => row.id === primaryTask.id)!
+    expect(oldTask.status).toBe('retired')
+    expect(view!.checkins).toHaveLength(1)
+  })
+
+  it('locked 任务跨改版自动显式带入；新版本仍 locked=true', async () => {
+    const userId = 'u-be07-p-locked'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const generated = await generateLifestylePlan(db, { userId, at })
+    const lockedTask = generated.tasks.find((row) => row.factor === 'position')!
+    await setTaskStatusService(db, {
+      userId,
+      taskId: lockedTask.id,
+      status: 'active',
+      locked: true,
+    })
+
+    const adjusted = await adjustLifestylePlan(db, {
+      userId,
+      weekStart: '2026-12-21',
+      primaryFactor: 'weight',
+      observationFactors: [],
+      abilityLevel: 1,
+      tasks: [task({ taskKey: 'weight-l1', factor: 'weight', actionText: '记下今天的晚餐时间' })],
+      adjustmentReason: '改为主攻体重，保留用户锁定的体位任务',
+    })
+    expect(adjusted.plan.revision).toBe(2)
+    expect(adjusted.carriedLockedTaskKeys).toContain(lockedTask.taskKey)
+    const carried = adjusted.currentTasks.find((row) => row.taskKey === lockedTask.taskKey)
+    expect(carried?.locked).toBe(true)
+    expect(carried?.factor).toBe('position')
+  })
+
+  it('locked 任务 + 新任务超过 3 个：拒绝改版，revision 不变', async () => {
+    const userId = 'u-be07-p-locked-overflow'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const generated = await generateLifestylePlan(db, { userId, at })
+    for (const row of generated.tasks) {
+      await setTaskStatusService(db, { userId, taskId: row.id, status: 'active', locked: true })
+    }
+    const before = await loadPlanView(db, { userId, weekStart: '2026-12-21', at })
+    await expect(
+      adjustLifestylePlan(db, {
+        userId,
+        weekStart: '2026-12-21',
+        tasks: [
+          task({ taskKey: 'weight-l1', factor: 'weight' }),
+          task({ taskKey: 'weight-l2', factor: 'weight' }),
+          task({ taskKey: 'weight-l3', factor: 'weight' }),
+        ],
+        adjustmentReason: '尝试塞入 3 个新任务',
+      }),
+    ).rejects.toThrow(/不能超过 3 个/)
+    const after = await loadPlanView(db, { userId, weekStart: '2026-12-21', at })
+    expect(after!.plan.revision).toBe(before!.plan.revision)
+    expect(after!.currentTasks).toHaveLength(3)
+  })
+
+  it('ended 计划冻结：改内容、改状态、改任务都拒绝', async () => {
+    const userId = 'u-be07-p-ended'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const generated = await generateLifestylePlan(db, { userId, at })
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: '2026-12-21',
+      status: 'ended',
+      reason: '本周提前结束',
+    })
+    await expect(
+      adjustLifestylePlan(db, {
+        userId,
+        weekStart: '2026-12-21',
+        abilityLevel: 2,
+        adjustmentReason: '结束后再改',
+      }),
+    ).rejects.toThrow(/已结束/)
+    await expect(
+      setPlanStatusService(db, { userId, weekStart: '2026-12-21', status: 'active' }),
+    ).rejects.toThrow(/已结束/)
+    await expect(
+      setTaskStatusService(db, {
+        userId,
+        taskId: generated.tasks[0]!.id,
+        status: 'paused',
+      }),
+    ).rejects.toThrow(/已结束/)
+    await expect(
+      checkinLifestyleTask(db, {
+        userId,
+        taskId: generated.tasks[0]!.id,
+        at,
+        status: 'done',
+      }),
+    ).rejects.toThrow(/已结束/)
+  })
+
+  it('微任务状态机：active ↔ paused，retired 终态', async () => {
+    const userId = 'u-be07-p-task-state'
+    await seedFactors(userId)
+    const at = new Date(2026, 11, 21, 10, 0, 0)
+    const generated = await generateLifestylePlan(db, { userId, at })
+    const target = generated.tasks[0]!
+    const paused = await setTaskStatusService(db, {
+      userId,
+      taskId: target.id,
+      status: 'paused',
+    })
+    expect(paused.task.status).toBe('paused')
+    const resumed = await setTaskStatusService(db, {
+      userId,
+      taskId: target.id,
+      status: 'active',
+    })
+    expect(resumed.task.status).toBe('active')
+    await setTaskStatusService(db, { userId, taskId: target.id, status: 'retired' })
+    await expect(
+      setTaskStatusService(db, { userId, taskId: target.id, status: 'active' }),
+    ).rejects.toThrow(/非法状态迁移/)
+  })
+})
+
+describe('BE-07 完成率驱动调整（FR-LIFE-12）', () => {
+  async function planWithOneTask(userId: string, weekStart: string, at: Date) {
+    return generateLifestylePlan(db, {
+      userId,
+      at,
+      weekStart,
+      primaryFactor: 'position',
+      observationFactors: [],
+      abilityLevel: 1,
+      tasks: [task({ taskKey: 'position-l1' })],
+    })
+  }
+
+  it('上周完成率 <30%：本周只生成 1 个微任务并降级（最低 1 级）', async () => {
+    const userId = 'u-be07-p-downgrade'
+    await seedFactors(userId)
+    const week1At = new Date(2026, 11, 21, 10, 0, 0)
+    await planWithOneTask(userId, '2026-12-21', week1At)
+    const week2 = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2026, 11, 28, 10, 0, 0),
+      weekStart: '2026-12-28',
+    })
+    expect(week2.previousCompletionRate).toBe(0)
+    expect(week2.adjustment).toBe('downgrade')
+    expect(week2.abilityLevel).toBe(1)
+    expect(week2.plan.taskCount).toBe(1)
+  })
+
+  it('连续两周完成率 ≥80%：本周升级一级', async () => {
+    const userId = 'u-be07-p-upgrade'
+    await seedFactors(userId)
+    for (const [weekStart, day] of [['2026-12-21', 21], ['2026-12-28', 28]] as const) {
+      const at = new Date(2026, 11, day, 10, 0, 0)
+      const generated = await planWithOneTask(userId, weekStart, at)
+      const taskId = generated.tasks[0]!.id
+      for (let offset = 0; offset < 7; offset += 1) {
+        const checkinAt = new Date(2026, 11, day + offset, 22, 0, 0)
+        const dateKey = `${checkinAt.getFullYear()}-${String(checkinAt.getMonth() + 1).padStart(2, '0')}-${String(checkinAt.getDate()).padStart(2, '0')}`
+        await checkinLifestyleTask(db, {
+          userId,
+          taskId,
+          at: checkinAt,
+          checkinDate: dateKey,
+          status: 'done',
+        })
+      }
+    }
+    const week3 = await generateLifestylePlan(db, {
+      userId,
+      at: new Date(2027, 0, 4, 10, 0, 0),
+      weekStart: '2027-01-04',
+    })
+    expect(week3.previousCompletionRate).toBe(1)
+    expect(week3.adjustment).toBe('upgrade')
+    expect(week3.abilityLevel).toBe(2)
+  })
+})
