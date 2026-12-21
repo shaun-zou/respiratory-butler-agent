@@ -4,7 +4,9 @@
  * GET ?surface=weekly|monthly|morning|user_ask&device=SIM-001&user=&cohort=&session=
  * - 只取最近 14 个治疗夜（与 M1 周报、个人基线同口径），指标由规则引擎计算，页面不重算；
  * - 自身历史对比默认开启，不足 14 晚的回退与标注沿用 M1，不改动；
- * - 人群对比只在 monthly / user_ask 下尝试；样本 <100 或来源不可标注时只给自身历史；
+ * - 人群对比只在 user_ask 下尝试；样本 <100 或来源不可标注时只给自身历史；
+ * - 月报（FR-RPT-05 的近 30 天口径）本体未落地：`surface=monthly` 返回 400 +
+ *   `reason=monthly_not_available`，绝不用 14 晚冒充 30 天月报（承接任务 FR-RPT-03）；
  * - 人群数据来源（D-9）未确认，本轮不内置任何人群样本：一律按「暂无可靠人群参照」降级；
  * - 用户主动追问人群对比落 rpt_insight_followup（AC-19）；周报生成事件归 BE-01，不在此重复上报。
  */
@@ -17,7 +19,7 @@ import { SEED_DEVICE_SN, SEED_MODEL, ensureSeeded } from '@/lib/db/seed'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { DEFAULT_WINDOW_NIGHTS } from '@/lib/rules/baseline'
-import { parseComparisonSurface, buildWeeklyComparison } from '@/lib/reports/comparison'
+import { parseComparisonSurface, buildWeeklyComparison, MONTHLY_NOT_AVAILABLE_REASON } from '@/lib/reports/comparison'
 import { buildComparisonEvents } from '@/lib/tracking/report-comparison-events'
 import { persistTrackingEvents } from '@/lib/tracking/store'
 import { resolveTrackingIdentity } from '@/lib/tracking/identity'
@@ -71,6 +73,18 @@ export async function GET(req: Request) {
   const surface = parseComparisonSurface(searchParams.get('surface'))
   if (surface === null) {
     return NextResponse.json({ error: '未知的对比位置' }, { status: 400 })
+  }
+  // FR-RPT-05 要求月报用近 30 天基线，本服务只实现周报 14 晚口径；
+  // 月报本体（FR-RPT-03）未落地前明确报未实现，不用 14 晚冒充月报。
+  if (surface === 'monthly') {
+    return NextResponse.json(
+      {
+        error: '月报对比基线尚未实现',
+        reason: MONTHLY_NOT_AVAILABLE_REASON,
+        detail: '月报使用近 30 天口径，承接任务 FR-RPT-03；当前只提供周报近 14 天对比。',
+      },
+      { status: 400 },
+    )
   }
   // 多设备家庭按设备隔离；缺省取种子设备（与周报接口一致）
   const deviceSn = searchParams.get('device') ?? SEED_DEVICE_SN

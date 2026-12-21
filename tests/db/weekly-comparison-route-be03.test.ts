@@ -17,7 +17,7 @@ import { join } from 'node:path'
 import { getRuntimeDb } from '@/lib/db/runtime'
 import { trackingEvents } from '@/lib/db/schema'
 import { DEFAULT_WINDOW_NIGHTS } from '@/lib/rules/baseline'
-import type { WeeklyComparisonPayload } from '@/lib/reports/comparison'
+import { MONTHLY_NOT_AVAILABLE_REASON, type WeeklyComparisonPayload } from '@/lib/reports/comparison'
 import type { WeeklyReportPayload } from '@/lib/reports/weekly'
 
 const dataDir = mkdtempSync(join(tmpdir(), 'pglite-be03-comparison-'))
@@ -139,6 +139,8 @@ describe('BE-03 · 人群对比门槛（AC-19 / FR-RPT-05）', () => {
     expect(rows[0]?.common).toMatchObject({ user_id: 'u-seed-1', cohort: 'PB-2', session_id: 's-unspecified' })
     expect(rows[0]?.props).toMatchObject({
       followup_type: 'population_compare',
+      // 后续动作由 BE-06 回填；本次未发生，固定 null
+      followup_action: null,
       report_type: 'weekly',
       surface: 'user_ask',
       population_status: 'source_unavailable',
@@ -147,11 +149,18 @@ describe('BE-03 · 人群对比门槛（AC-19 / FR-RPT-05）', () => {
     })
   })
 
-  it('月报位报告类型为 monthly（人群来源仍未确认，同样降级）', async () => {
-    const { body } = await fetchComparison({ surface: 'monthly' })
-    expect(body.comparison.reportType).toBe('monthly')
-    expect(body.comparison.population.status).toBe('source_unavailable')
-    // 月报位不是用户主动追问，不额外产生追问事件
+  it('月报 30 天口径未落地：surface=monthly 返回 400 + 可判别 reason，不用 14 晚冒充', async () => {
+    const res = await comparisonGet(
+      new Request('http://localhost/api/reports/weekly/comparison?surface=monthly'),
+    )
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { error: string; reason: string; detail: string }
+    expect(body.reason).toBe(MONTHLY_NOT_AVAILABLE_REASON)
+    expect(body.reason).toBe('monthly_not_available')
+    expect(body.detail).toContain('30 天')
+    expect(body.detail).toContain('FR-RPT-03')
+    // 未实现就不产生任何对比载荷与追问事件
+    expect(body).not.toHaveProperty('comparison')
     expect(await followupRows()).toHaveLength(1)
   })
 

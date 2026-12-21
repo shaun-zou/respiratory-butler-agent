@@ -31,11 +31,25 @@ export const COMPARISON_SURFACES = ['weekly', 'monthly', 'morning', 'user_ask'] 
 export type ComparisonSurface = (typeof COMPARISON_SURFACES)[number]
 
 /**
+ * 对比服务可处理的报告位：月报不在其中。
+ *
+ * FR-RPT-05 要求月报用近 30 天基线，而本服务只实现周报近 14 天口径；
+ * 月报本体（FR-RPT-03，P2）未落地前，`surface=monthly` 由路由返回 400，
+ * 绝不用 14 晚冒充 30 天月报。
+ */
+export const COMPARISON_INPUT_SURFACES = ['weekly', 'morning', 'user_ask'] as const
+export type ComparisonInputSurface = (typeof COMPARISON_INPUT_SURFACES)[number]
+
+/** 月报对比基线未实现的稳定 reason（接口 400 时返回，便于调用方判别） */
+export const MONTHLY_NOT_AVAILABLE_REASON = 'monthly_not_available' as const
+
+/**
  * 人群对比允许出现的报告位：PRD FR-RPT-05 第 3) 条——
  * 只出现于月报与用户主动追问，不进入晨间摘要，周报默认只做自身历史。
+ * 月报（30 天）未实现，当前只有用户主动追问会放开人群对比。
  */
-export function populationAllowedOn(surface: ComparisonSurface): boolean {
-  return surface === 'monthly' || surface === 'user_ask'
+export function populationAllowedOn(surface: ComparisonInputSurface): boolean {
+  return surface === 'user_ask'
 }
 
 export function isComparisonSurface(value: string): value is ComparisonSurface {
@@ -122,7 +136,11 @@ export interface SelfComparisonItem {
   windowAverageText: string | null
   /** 有效样本晚数（该指标有值的夜数） */
   sampleNights: number
-  /** M1 近 14 晚滚动基线：不足 14 晚回退绝对标准并标注（口径与文案均不变） */
+  /**
+   * M1 近 14 晚滚动基线：数值、回退判定与 sourceLabel 原样复用，不另立口径。
+   * 注意：对比服务的 note 是本模块自写的措辞（「个人基线未建立（近 14 晚还差 N 晚），当前用绝对标准对照。」），
+   * 与 M1 指标详情的 sourceLabel 文案不同但语义一致，未改动 M1 文案。
+   */
   baseline: {
     p50: number
     p90: number
@@ -143,8 +161,9 @@ export interface SelfComparisonItem {
 }
 
 export interface WeeklyComparisonPayload {
-  reportType: 'weekly' | 'monthly'
-  surface: ComparisonSurface
+  /** 月报（30 天）未实现，本服务只产出周报近 14 天口径 */
+  reportType: 'weekly'
+  surface: ComparisonInputSurface
   window: { from: string; to: string }
   windowNights: number
   /** 当前窗口有效晚数（A/B 级，与 M1 周报同口径） */
@@ -162,7 +181,7 @@ export interface WeeklyComparisonPayload {
 
 export interface WeeklyComparisonInput {
   nights: NightMetrics[]
-  surface?: ComparisonSurface
+  surface?: ComparisonInputSurface
   population?: PopulationSnapshot | null
   ruleVersion?: string
 }
@@ -214,7 +233,7 @@ function bandOf(value: number | null, p: PopulationPercentiles | undefined): Pop
 }
 
 function resolvePopulationStatus(
-  surface: ComparisonSurface,
+  surface: ComparisonInputSurface,
   snapshot: PopulationSnapshot | null,
 ): PopulationStatus {
   // PRD 第 3) 条：周报/晨间不出现人群对比
@@ -301,7 +320,7 @@ function buildSelfItem(metric: MetricKey, nights: NightMetrics[], ruleVersion: s
 }
 
 function buildPopulation(
-  surface: ComparisonSurface,
+  surface: ComparisonInputSurface,
   snapshot: PopulationSnapshot | null,
   self: SelfComparisonItem[],
 ): PopulationComparison {
@@ -347,6 +366,8 @@ function buildPopulation(
 /**
  * 组装周报对比基线载荷。
  *
+ * 只实现周报近 14 天口径；月报（近 30 天，FR-RPT-05）不在入参类型内，
+ * `surface=monthly` 由路由返回 400（`monthly_not_available`），此处不产出月报载荷。
  * 不传 population 时（D-9 未确认的默认状态）人群对照一律降级为自身历史，
  * 自身历史部分始终完整可用。
  */
@@ -364,7 +385,7 @@ export function buildWeeklyComparison(input: WeeklyComparisonInput): WeeklyCompa
   const self = METRIC_KEYS.map((metric) => buildSelfItem(metric, sorted, ruleVersion))
 
   return {
-    reportType: surface === 'monthly' ? 'monthly' : 'weekly',
+    reportType: 'weekly',
     surface,
     window: { from, to },
     windowNights: DEFAULT_WINDOW_NIGHTS,

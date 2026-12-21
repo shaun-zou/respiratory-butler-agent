@@ -136,6 +136,8 @@ export const REQUIRED_PROPS: Partial<Record<EventName, readonly string[]>> = {
   mon_alert_suppressed: ['suppress_reason', 'channel'],
   mon_alert_delivered: ['channel'],
   rpt_generated: ['report_type', 'sample_nights', 'quality'],
+  // 报告后追问：PRD 要求「追问类型 + 是否产生后续动作」；后续动作由承接方回填，缺失即拦截
+  rpt_insight_followup: ['followup_type', 'followup_action'],
   iot_data_ingested: ['quality', 'model', 'completeness'],
   iot_data_silent: ['reason'],
   svc_handoff_started: ['trigger'],

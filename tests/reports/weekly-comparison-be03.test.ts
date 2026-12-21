@@ -16,6 +16,7 @@ import { DEFAULT_THRESHOLDS } from '@/lib/rules/thresholds'
 import { WEEKLY_MIN_SAMPLE_NIGHTS } from '@/lib/scenarios/aa5-weekly'
 import { buildMetricDetail, METRIC_KEYS } from '@/lib/reports/metric-detail'
 import {
+  COMPARISON_INPUT_SURFACES,
   POPULATION_MIN_SAMPLE,
   buildWeeklyComparison,
   parseComparisonSurface,
@@ -23,7 +24,7 @@ import {
   type PopulationSnapshot,
 } from '@/lib/reports/comparison'
 import { hasCausalTerm } from '@/lib/rules/attribution'
-import { Tracker } from '@/lib/tracking/tracker'
+import { Tracker, TrackingError } from '@/lib/tracking/tracker'
 import { buildComparisonEvents } from '@/lib/tracking/report-comparison-events'
 import type { CommonProps } from '@/lib/tracking/events'
 
@@ -249,13 +250,14 @@ describe('M2-2 BE-03 · 人群对照门槛与降级（FR-RPT-05 第 2)~3) 条）
     }
   })
 
-  it('月报位放开人群对比，报告类型为 monthly', () => {
-    const payload = buildWeeklyComparison({
-      nights: FOURTEEN,
-      surface: 'monthly',
-      population: POPULATION_100,
-    })
-    expect(payload.reportType).toBe('monthly')
+  it('月报 30 天口径未落地：monthly 不进入服务，只有 user_ask 放开人群对比', () => {
+    // monthly 仍可被解析（供路由给出可判别的 400），但不属于对比服务的入参 surface
+    expect(parseComparisonSurface('monthly')).toBe('monthly')
+    expect(COMPARISON_INPUT_SURFACES as readonly string[]).not.toContain('monthly')
+    expect(populationAllowedOn('monthly' as never)).toBe(false)
+
+    const payload = buildWeeklyComparison({ nights: FOURTEEN, surface: 'user_ask', population: POPULATION_100 })
+    expect(payload.reportType).toBe('weekly')
     expect(payload.population.status).toBe('available')
   })
 
@@ -267,7 +269,6 @@ describe('M2-2 BE-03 · 人群对照门槛与降级（FR-RPT-05 第 2)~3) 条）
     expect(parseComparisonSurface('dashboard')).toBeNull()
     expect(populationAllowedOn('weekly')).toBe(false)
     expect(populationAllowedOn('morning')).toBe(false)
-    expect(populationAllowedOn('monthly')).toBe(true)
     expect(populationAllowedOn('user_ask')).toBe(true)
   })
 })
@@ -299,7 +300,7 @@ describe('M2-2 BE-03 · AC-19 埋点属性（用户主动追问人群对比）',
     expect(buildComparisonEvents({ common: common(), payload })).toEqual([])
   })
 
-  it('用户主动追问：rpt_insight_followup 属性完整、可被 Tracker 校验通过', () => {
+  it('用户主动追问：属性齐全、后续动作显式 null、可被 Tracker 校验通过', () => {
     const payload = buildWeeklyComparison({ nights: FOURTEEN, surface: 'user_ask' })
     const events = buildComparisonEvents({ common: common(), payload })
     expect(events).toHaveLength(1)
@@ -307,6 +308,8 @@ describe('M2-2 BE-03 · AC-19 埋点属性（用户主动追问人群对比）',
     expect(event.name).toBe('rpt_insight_followup')
     expect(event.props).toMatchObject({
       followup_type: 'population_compare',
+      // 后续动作由 BE-06 回填；本次未发生，固定 null
+      followup_action: null,
       report_type: 'weekly',
       surface: 'user_ask',
       population_status: 'source_unavailable',
@@ -314,6 +317,7 @@ describe('M2-2 BE-03 · AC-19 埋点属性（用户主动追问人群对比）',
       population_source: null,
       window_nights: 14,
       sample_nights: 14,
+      // 对比窗口跨多夜，无单一质量等级，固定 null
       quality: null,
     })
     expect(Object.keys(event.props)).not.toContain('content')
@@ -322,5 +326,17 @@ describe('M2-2 BE-03 · AC-19 埋点属性（用户主动追问人群对比）',
     // 事件名已在 PRD 事件字典中登记，Tracker 二次校验不抛错
     const tracker = new Tracker()
     expect(() => tracker.track(event.name, event.common, event.props)).not.toThrow()
+  })
+
+  it('必填属性缺失可在运行时拦截：缺 followup_action / followup_type 直接抛错', () => {
+    const tracker = new Tracker()
+    const commonProps = common()
+    expect(() => tracker.track('rpt_insight_followup', commonProps, { followup_type: 'population_compare' })).toThrow(
+      TrackingError,
+    )
+    expect(() => tracker.track('rpt_insight_followup', commonProps, { followup_action: null })).toThrow(TrackingError)
+    expect(() =>
+      tracker.track('rpt_insight_followup', commonProps, { followup_type: 'population_compare', followup_action: null }),
+    ).not.toThrow()
   })
 })
