@@ -3,20 +3,35 @@
 import { useEffect, useState } from 'react'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { TrendChart } from '@/components/TrendChart'
+import { WeeklyComparisonCard } from '@/components/WeeklyComparisonCard'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
 import { StateBlock } from '@/components/cards'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
 import type { WeeklyReportPayload } from '@/lib/reports/weekly'
+import type { WeeklyComparisonPayload } from '@/lib/reports/comparison'
 
 export default function ReportsPage() {
   const [report, setReport] = useState<WeeklyReportPayload | null>(null)
+  const [comparison, setComparison] = useState<WeeklyComparisonPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [comparisonError, setComparisonError] = useState<string | null>(null)
 
   function load() {
     setError(null)
-    fetchJson<WeeklyReportPayload>('/api/reports/weekly')
-      .then((d) => setReport(d))
-      .catch((e) => setError(isSlowLoad(e) ? '弱网' : '无法加载周报'))
+    setComparisonError(null)
+    // 周报与对比基线并行读取，互不阻塞：对比失败只降级本卡，不影响周报正文
+    Promise.allSettled([
+      fetchJson<WeeklyReportPayload>('/api/reports/weekly'),
+      fetchJson<{ empty: boolean; comparison: WeeklyComparisonPayload }>(
+        '/api/reports/weekly/comparison?surface=weekly',
+      ),
+    ]).then(([weekly, compared]) => {
+      if (weekly.status === 'fulfilled') setReport(weekly.value)
+      else setError(isSlowLoad(weekly.reason) ? '弱网' : '无法加载周报')
+
+      if (compared.status === 'fulfilled') setComparison(compared.value.comparison)
+      else setComparisonError(isSlowLoad(compared.reason) ? '弱网' : '无法加载对比基线')
+    })
   }
 
   useEffect(() => {
@@ -73,6 +88,20 @@ export default function ReportsPage() {
           {report.charts.map((chart) => (
             <TrendChart key={chart.key} chart={chart} />
           ))}
+
+          {/* FE-05：对比基线只消费 BE-03 契约；人群不可用时只展示自身历史并标注 */}
+          {comparison ? <WeeklyComparisonCard comparison={comparison} /> : null}
+          {comparisonError ? (
+            <StateBlock
+              kind="degraded"
+              text={
+                comparisonError === '弱网'
+                  ? '网络有点慢，对比基线等恢复后再读一次。'
+                  : '对比基线这次没加载出来，可以稍后再试。'
+              }
+              action={{ label: '重试', onClick: load }}
+            />
+          ) : null}
 
           <footer className="border-t border-line pt-2 text-meta text-ink-600">
             <p>计算方式 {report.ruleVersion} · 有 {report.sampleNights} 个夜晚可用</p>
