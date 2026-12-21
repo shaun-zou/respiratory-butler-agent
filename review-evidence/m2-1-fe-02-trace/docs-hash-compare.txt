@@ -1,0 +1,6 @@
+file b3cc316_hash scope-freeze_hash result
+docs/m2/m2-scope.md e49b5dc5312d7fe45fc13cadea47c8aacda9a88a e49b5dc5312d7fe45fc13cadea47c8aacda9a88a SAME
+docs/m2/m2-task-breakdown.md 4c09b0dca229f52ba259cc5bc585effa6df7c738 4c09b0dca229f52ba259cc5bc585effa6df7c738 SAME
+docs/m2/m2-architecture-review.md da4a77accc2a1ebef1a5feca6acac50035c9f9e0 da4a77accc2a1ebef1a5feca6acac50035c9f9e0 SAME
+--- existing fe-02 evidence changed in b3cc316? ---
+(空即未改)

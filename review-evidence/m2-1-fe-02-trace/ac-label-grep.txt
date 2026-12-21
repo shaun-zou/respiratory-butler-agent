@@ -1,0 +1,21 @@
+=== b3cc316 FE-02 files: AC-32 occurrences ===
+-- tests/ui/spo2-link-card-fe02.test.ts
+   0
+-- src/components/Spo2LinkCard.tsx
+   0
+-- src/lib/reports/spo2-link-view.ts
+   0
+-- src/app/reports/morning/page.tsx
+   0
+
+=== AC-12 / AC-20a / AR-09 headers ===
+/**
+ * M2-1 FE-02 血氧联动置顶卡（PRD AR-09；AC-12 缺失沉默 / AC-20a 无障碍）。
+ *
+ * 验收编号追溯见 docs/m2/fe-02-ac-trace.md：本用例只按实际覆盖挂 AR-09、AC-12（缺失沉默、
+ * 不写 0）与 AC-20a（320 / 1.5 倍字号不溢出、44pt），不挂 PB-3 无设备入口相关编号
+ * （那属 M1 独立门禁，与本卡无关）。
+ *
+ * 覆盖 FE-02 的交互口径：
+ * - 有卡：placement.slot=morning_top 时在摘要顶部出卡，给累计分钟 + 唯一转人工出口；
+ * - 无卡 / 夜间不显示 / 五类缺失：night_record_only、below_threshold、unsupported、parse_error、null；
