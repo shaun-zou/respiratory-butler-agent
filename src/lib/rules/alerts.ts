@@ -75,6 +75,11 @@ export interface DeliveryContext {
   userRejected?: boolean
   /** 同类当日是否已下发（合并） */
   sameTypeDeliveredToday?: boolean
+  /**
+   * 判定时刻是否处于静默窗口；缺省按 23:30–07:00（`night-window`）。
+   * BE-08 自定义免打扰时由上层传入，抑制顺序与原因不变。
+   */
+  inQuietWindow?: boolean
   thresholds?: Thresholds
 }
 
@@ -103,9 +108,10 @@ export function decideDelivery(c: AlertCandidate, ctx: DeliveryContext = {}): De
   }
 
   const isUrgent = c.level === 'LA-4'
+  const inQuietWindow = ctx.inQuietWindow ?? isSilentWindow(c.at)
 
   // 夜间静默：LA-1~LA-3 只落库不触达；LA-4 走穿透判定
-  if (!isUrgent && isSilentWindow(c.at)) {
+  if (!isUrgent && inQuietWindow) {
     return { deliver: false, suppressReason: 'silent', recordOnly: true }
   }
 

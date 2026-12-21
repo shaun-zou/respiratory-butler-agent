@@ -12,7 +12,8 @@
  * 8. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）；
  * 9. RE-03 提醒频控表/配额槽位/抑制原因列迁移、夜间只落库（含 AR-21 不穿透与重放原因）、
  *    双连接交替不同键只发 2 条 LA-2 与 1 条 LA-4（串行语义 + 唯一约束，非多进程并行），
- *    以及 0010 → 0009 → 0008 回滚演练。
+ *    以及 0010 → 0009 → 0008 回滚演练；
+ * 10. BE-08 自定义免打扰窗口（profile 驱动）与跨设备同键并发（无新增表，复用 RE-03 表结构）。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -37,6 +38,7 @@ import {
 } from '@/lib/chronic/follow-up'
 import { loadFollowUpWindow } from '@/lib/chronic/follow-up-input'
 import { dispatchReminder, loadReminderCounts } from '@/lib/monitor/reminder-dispatch-store'
+import { dispatchNotification } from '@/lib/monitor/notification-quota'
 
 const PORT = Number(argOf('--port') ?? process.env.PG_PORT ?? 55432)
 const DATA_DIR = process.env.PG_DATA_DIR ?? './.pg-verify'
@@ -661,6 +663,84 @@ async function main(): Promise<void> {
         } finally {
           await another.client.close()
         }
+      })
+
+      await run('BE-08 自定义免打扰与跨设备同键（真实驱动）', async () => {
+        const userId = 'u-be08-pg'
+        const rules = {
+          config: { reminder: { quietStart: '01:00', quietEnd: '05:00', frequency: 'normal' } },
+        }
+        await db.execute(
+          sql`insert into profile ("user_id","reminder_rules") values (${userId}, ${JSON.stringify(rules)}::jsonb)
+              on conflict ("user_id") do update set "reminder_rules" = excluded."reminder_rules"`,
+        )
+
+        // 自定义窗口内：只落库；窗口右边界 05:00 起恢复触达
+        const quiet = await dispatchNotification(db, {
+          userId,
+          level: 'LA-2',
+          type: 'be08-quiet',
+          nightDate: '2026-03-11',
+          at: new Date(2026, 2, 12, 2, 0),
+          quality: 'A',
+          deviceId: 'dev-a',
+        })
+        assert(
+          quiet.dispatch.decision.suppressReason === 'silent',
+          `自定义窗口内应 silent，实际 ${quiet.dispatch.decision.suppressReason}`,
+        )
+        assert(quiet.quota.quiet.source === 'profile', '免打扰窗口来源应为 profile')
+        assert(quiet.dispatch.record.decision === 'recorded', '夜间应只落库')
+
+        const resumed = await dispatchNotification(db, {
+          userId,
+          level: 'LA-2',
+          type: 'be08-day',
+          nightDate: '2026-03-11',
+          at: new Date(2026, 2, 12, 5, 0),
+          quality: 'A',
+        })
+        assert(resumed.dispatch.decision.deliver === true, '05:00 起应立即恢复触达')
+        assert(resumed.quota.quiet.active === false, '05:00 后不应仍处于免打扰')
+        assert(resumed.quota.remaining === 1, `余量应为 1，实际 ${resumed.quota.remaining}`)
+
+        // 两台设备并发同键：只落 1 行、只占 1 个槽位
+        const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
+        try {
+          const req = {
+            userId,
+            level: 'LA-2' as const,
+            type: 'be08-conc',
+            nightDate: '2026-03-11',
+            at: new Date(2026, 2, 12, 9, 0),
+            quality: 'A' as const,
+          }
+          const results = await Promise.all(
+            Array.from({ length: 6 }, (_, i) =>
+              dispatchNotification(i % 2 === 0 ? db : another.db, {
+                ...req,
+                deviceId: i % 2 === 0 ? 'dev-a' : 'dev-b',
+              }),
+            ),
+          )
+          assert(
+            results.filter((r) => r.dispatch.record.action === 'inserted').length === 1,
+            '跨设备并发同键应只落 1 行',
+          )
+          const row = await db.execute(
+            sql`select count(*)::int as n from reminder_dispatch_records
+                where user_id = ${userId} and alert_type = 'be08-conc'`,
+          )
+          assert(Number((row.rows[0] as { n: number }).n) === 1, '跨设备并发后应只有 1 行')
+          const slots = await db.execute(
+            sql`select count(*)::int as n from reminder_quota_slots
+                where user_id = ${userId} and local_date = '2026-03-12'`,
+          )
+          assert(Number((slots.rows[0] as { n: number }).n) === 2, '当日应只有 2 个非安全类槽位')
+        } finally {
+          await another.client.close()
+        }
+        return 'profile 自定义窗口 01:00–05:00：02:00 silent、05:00 恢复；两台设备 6 并发同键只落 1 行'
       })
 
       await run('RE-03 回滚演练：down 0010 → 0009 → 0008 → up 0008 → 0009 → 0010', async () => {

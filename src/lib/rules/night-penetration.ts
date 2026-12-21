@@ -45,6 +45,11 @@ export interface PenetrationInput {
   /** 告警级别 */
   alertLevel: AlertLevel
   at: Date
+  /**
+   * 判定时刻是否处于免打扰窗口；缺省按缺省静默窗口 23:30–07:00 判定。
+   * BE-08 用户自定义免打扰时由调用方传入，白名单本身不变。
+   */
+  inQuietWindow?: boolean
   /** 当日已穿透次数 */
   alreadyPenetratedToday?: number
   /** 用户是否显式开启强提醒 */
@@ -74,7 +79,7 @@ export const STRONG_ALERT_DELAY_SECONDS = 30
  */
 export function decidePenetration(input: PenetrationInput): PenetrationDecision {
   const th = input.thresholds ?? DEFAULT_THRESHOLDS
-  const inSilent = isSilentWindow(input.at)
+  const inSilent = input.inQuietWindow ?? isSilentWindow(input.at)
 
   const allowedForms: DeliveryForm[] = ['notification', 'in_app_strong_mark']
   const raiseSecurityAlert = input.reason === 'ACUTE_SYMPTOM' || input.reason === 'SELF_HARM'

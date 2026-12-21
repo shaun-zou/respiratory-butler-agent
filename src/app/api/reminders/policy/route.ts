@@ -6,7 +6,8 @@
  *
  * 口径：
  * - 分级与强度全部确定性：`level` 必须由 `rules/alerts#mapAlertLevel` 给出，本接口不请模型判定；
- * - 静默窗口 23:30–07:00：LA-1~LA-3 只落库不触达（与 AR-09 不穿透一致）；LA-4 可穿透、每日 ≤1；
+ * - 静默窗口读用户 `profile.reminder.quiet{Start,End}`（BE-08 打通），非法/缺失回落 23:30–07:00：
+ *   LA-1~LA-3 只落库不触达（与 AR-09 不穿透一致）；LA-4 可穿透、每日 ≤1；
  * - 非安全类每日上限取 min(档位上限, dailyAlertBudget=2)，档位不放宽 PRD 硬上限；
  * - 计数 / 去重键 / 时间窗口缺失时决策层一律给 null（响应同名字段也为 null），并按「缺失即沉默」只落库，不补 0；
  * - 只按用户隔离计数，不做任何跨用户比较，也不出诊断性结论。
@@ -19,20 +20,17 @@
 
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { eq } from 'drizzle-orm'
 import { getSeededRuntimeDb } from '@/lib/db/runtime'
 import { SEED_USER_ID } from '@/lib/db/seed'
-import { profile } from '@/lib/db/schema'
 import { ALERT_LEVELS, type AlertLevel } from '@/lib/types'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { resolveNow } from '@/lib/ui/clock'
-import { parseConfig, type ReminderFrequency } from '@/lib/profile/config'
 import {
   INTENSITY_TIERS,
   REMINDER_INTENSITIES,
   defaultReminderPolicy,
+  nextQuietResumeAt,
   reminderWindowOf,
-  resolveReminderPolicy,
   type ReminderIntensity,
   type ReminderPolicy,
 } from '@/lib/rules/reminder-policy'
@@ -41,6 +39,7 @@ import {
   loadReminderQuotaState,
   listReminderDispatches,
 } from '@/lib/monitor/reminder-dispatch-store'
+import { loadReminderPreference } from '@/lib/monitor/notification-quota'
 
 const INTENSITY_VALUES = REMINDER_INTENSITIES as unknown as [ReminderIntensity, ...ReminderIntensity[]]
 
@@ -74,17 +73,10 @@ async function getDb() {
   return getSeededRuntimeDb()
 }
 
-/** 读取用户提醒频率设置；无档案或字段非法时返回 null（档位回默认，来源标 default） */
-async function loadFrequency(userId: string): Promise<ReminderFrequency | null> {
+/** 读取用户提醒偏好（频率 + 免打扰窗口）；无档案/字段非法时整体回落缺省 */
+async function loadPreference(userId: string) {
   const { db } = await getDb()
-  const rows = await db
-    .select({ reminderRules: profile.reminderRules })
-    .from(profile)
-    .where(eq(profile.userId, userId))
-    .limit(1)
-  const row = rows[0]
-  if (!row) return null
-  return parseConfig(row.reminderRules).reminder.frequency
+  return loadReminderPreference(db, userId)
 }
 
 /** 策略 + 分档表 + 一键回默认（同一响应里给全，前端不需要自己抄数值） */
@@ -105,7 +97,8 @@ export async function GET(req: Request) {
   const q = parsed.data
   const userId = q.userId ?? SEED_USER_ID
   const at = resolveNow(q.at)
-  const frequency = q.intensity ?? (await loadFrequency(userId))
+  const preference = await loadPreference(userId)
+  const frequency = q.intensity ?? preference.frequency
 
   const { db } = await getDb()
   const state = await loadReminderQuotaState(db, {
@@ -113,13 +106,23 @@ export async function GET(req: Request) {
     type: q.type ?? null,
     at,
     frequency,
+    quiet: preference.quiet,
   })
   const recent = await listReminderDispatches(db, { userId, localDate: state.localDate })
+  const active = reminderWindowOf(at, state.policy.quietWindow) === 'quiet'
+  const resumeAt = nextQuietResumeAt(at, state.policy.quietWindow)
 
   return NextResponse.json({
     at: at.toISOString(),
     userId,
     ...policyPayload(state.policy),
+    quiet: {
+      ...state.policy.quietWindow,
+      source: state.policy.quietSource,
+      enabled: state.policy.quietEnabled,
+      active,
+      nextResumeAt: resumeAt ? resumeAt.toISOString() : null,
+    },
     counts: state.counts,
     remaining: state.remaining,
     urgentRemaining: state.urgentRemaining,
@@ -127,8 +130,10 @@ export async function GET(req: Request) {
     window: state.window,
     lastDeliveredAt: state.lastDeliveredAt ? state.lastDeliveredAt.toISOString() : null,
     silent: {
-      active: reminderWindowOf(at) === 'quiet',
-      label: '免打扰时段 23:30–07:00：LA-1~LA-3 只记录不推送；LA-4 每日最多穿透 1 次',
+      active,
+      label: state.policy.quietEnabled
+        ? `免打扰时段 ${state.policy.quietWindow.start}–${state.policy.quietWindow.end}：LA-1~LA-3 只记录不推送；LA-4 每日最多穿透 1 次`
+        : '免打扰已关闭：按当日预算正常触达；LA-4 仍每日最多 1 次',
     },
     recent: recent.map((r) => ({ ...r, decidedAt: r.decidedAt.toISOString() })),
     ruleVersion: defaultRegistry.ruleVersion,
@@ -151,7 +156,8 @@ export async function POST(req: Request) {
   const b = parsed.data
   const userId = b.userId ?? SEED_USER_ID
   const at = resolveNow(b.at)
-  const frequency = b.intensity ?? (await loadFrequency(userId))
+  const preference = await loadPreference(userId)
+  const frequency = b.intensity ?? preference.frequency
 
   const { db } = await getDb()
   const result = await dispatchReminder(db, {
@@ -163,6 +169,7 @@ export async function POST(req: Request) {
     at,
     quality: b.quality,
     frequency,
+    quiet: preference.quiet,
     isSafety: b.isSafety,
     userRejected: b.userRejected,
     strongAlertEnabled: b.strongAlertEnabled,

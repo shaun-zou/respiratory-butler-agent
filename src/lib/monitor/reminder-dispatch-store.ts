@@ -31,6 +31,7 @@ import {
   type ReminderPolicy,
   type ReminderSuppressReason,
   type ReminderWindow,
+  type ResolvedReminderQuiet,
 } from '@/lib/rules/reminder-policy'
 
 /** 落库动作：delivered 已触达；recorded 夜间只落库；missing 输入缺失留痕（不计配额） */
@@ -119,9 +120,16 @@ export interface ReminderQuotaState {
 /** 配额快照（只读，不落库），供路由与设置页复核 */
 export async function loadReminderQuotaState(
   db: Db,
-  input: { userId: string; type?: string | null; at: Date; frequency?: ReminderFrequency | null },
+  input: {
+    userId: string
+    type?: string | null
+    at: Date
+    frequency?: ReminderFrequency | null
+    /** 用户自定义免打扰窗口（BE-08）；缺省按 23:30–07:00 */
+    quiet?: ResolvedReminderQuiet | null
+  },
 ): Promise<ReminderQuotaState> {
-  const policy = resolveReminderPolicy(input.frequency ?? null)
+  const policy = resolveReminderPolicy(input.frequency ?? null, undefined, input.quiet ?? null)
   const counts = await loadReminderCounts(db, {
     userId: input.userId,
     type: input.type ?? null,
@@ -131,7 +139,7 @@ export async function loadReminderQuotaState(
     input.type && input.type.trim() !== ''
       ? await loadLastDeliveredAt(db, { userId: input.userId, type: input.type })
       : null
-  const window = reminderWindowOf(input.at)
+  const window = reminderWindowOf(input.at, policy.quietWindow)
   return {
     localDate: reminderDayKey(input.at),
     remaining: counts.deliveredToday === null ? null : Math.max(0, policy.dailyCap - counts.deliveredToday),
@@ -159,6 +167,8 @@ export interface DispatchReminderInput {
   userRejected?: boolean
   /** 用户是否开启强提醒：只影响夜间可穿透时的 30 秒延迟（未传=未开启） */
   strongAlertEnabled?: boolean
+  /** 用户自定义免打扰设置（BE-08）；缺省与 RE-03 一致按 23:30–07:00 */
+  quiet?: ResolvedReminderQuiet | null
 }
 
 export interface ReminderRecordOutcome {
@@ -249,7 +259,7 @@ function withDispatchQueue<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function dispatchInTransaction(db: Db, input: DispatchReminderInput): Promise<DispatchReminderResult> {
-  const policy = resolveReminderPolicy(input.frequency ?? null)
+  const policy = resolveReminderPolicy(input.frequency ?? null, undefined, input.quiet ?? null)
 
   return db.transaction(async (trx) => {
     // 事务内统一用同一个连接读写，计数与抢占看到的是同一快照
