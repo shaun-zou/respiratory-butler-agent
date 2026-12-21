@@ -16,6 +16,7 @@ import {
   adjustLifestylePlan,
   generateLifestylePlan,
   loadPlanView,
+  restorePlanService,
   setPlanStatusService,
   setTaskStatusService,
 } from '@/lib/lifestyle/plan-service'
@@ -703,5 +704,158 @@ describe('BE-07 完成率驱动调整（FR-LIFE-12）', () => {
     expect(week3.previousCompletionRate).toBe(1)
     expect(week3.adjustment).toBe('upgrade')
     expect(week3.abilityLevel).toBe(2)
+  })
+})
+
+describe('BE-07 版本恢复（FR-LIFE-12/14）', () => {
+  const weekStart = '2026-12-21'
+  const at = new Date(2026, 11, 21, 10, 0, 0)
+
+  it('恢复上一版：产生新 revision，任务与能力级回到上一版', async () => {
+    const userId = 'u-be07-p-restore-prev'
+    await seedFactors(userId)
+    const generated = await generateLifestylePlan(db, { userId, at })
+    expect(generated.plan.revision).toBe(1)
+
+    await adjustLifestylePlan(db, {
+      userId,
+      weekStart,
+      abilityLevel: 2,
+      adjustmentReason: '用户想先升一级试试',
+    })
+
+    const restored = await restorePlanService(db, { userId, weekStart })
+    expect(restored.targetRevision).toBe(1)
+    expect(restored.action).toBe('updated')
+    expect(restored.plan.revision).toBe(3)
+    expect(restored.plan.abilityLevel).toBe(1)
+    expect(restored.currentTasks.map((row) => row.taskKey).sort()).toEqual(
+      generated.tasks.map((row) => row.taskKey).sort(),
+    )
+  })
+
+  it('指定 targetRevision 恢复更早版本；不存在的 revision 400', async () => {
+    const userId = 'u-be07-p-restore-target'
+    await seedFactors(userId)
+    await generateLifestylePlan(db, { userId, at })
+    await adjustLifestylePlan(db, {
+      userId,
+      weekStart,
+      abilityLevel: 2,
+      adjustmentReason: '第一次调整：升到 2 级',
+    })
+    const second = await adjustLifestylePlan(db, {
+      userId,
+      weekStart,
+      abilityLevel: 3,
+      adjustmentReason: '第二次调整：升到 3 级',
+    })
+    expect(second.plan.revision).toBe(3)
+
+    const restored = await restorePlanService(db, { userId, weekStart, targetRevision: 1 })
+    expect(restored.targetRevision).toBe(1)
+    expect(restored.plan.revision).toBe(4)
+    expect(restored.plan.abilityLevel).toBe(1)
+
+    await expect(
+      restorePlanService(db, { userId, weekStart, targetRevision: 99 }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+    // 当前 revision 不是历史版本，不能当作 targetRevision
+    await expect(
+      restorePlanService(db, { userId, weekStart, targetRevision: restored.plan.revision }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+  })
+
+  it('恢复带入当前 locked 任务；带入后超过 3 个拒绝且 revision 不变', async () => {
+    const userId = 'u-be07-p-restore-locked'
+    await seedFactors(userId)
+    await generateLifestylePlan(db, {
+      userId,
+      at,
+      tasks: [
+        task({ taskKey: 'position-l1' }),
+        task({ taskKey: 'weight-l1', factor: 'weight' }),
+        task({ taskKey: 'alcohol_sedative-l1', factor: 'alcohol_sedative' }),
+      ],
+    })
+    await adjustLifestylePlan(db, {
+      userId,
+      weekStart,
+      tasks: [
+        task({ taskKey: 'position-l2', abilityLevel: 2 }),
+        task({ taskKey: 'weight-l2', factor: 'weight', abilityLevel: 2 }),
+        task({ taskKey: 'alcohol_sedative-l2', factor: 'alcohol_sedative', abilityLevel: 2 }),
+      ],
+      adjustmentReason: '整体换成 2 级动作',
+    })
+    const before = await loadPlanView(db, { userId, weekStart, at })
+    const rev2Task = before!.currentTasks.find((row) => row.taskKey === 'weight-l2')!
+    await setTaskStatusService(db, {
+      userId,
+      taskId: rev2Task.id,
+      status: 'active',
+      locked: true,
+    })
+
+    await expect(restorePlanService(db, { userId, weekStart, targetRevision: 1 })).rejects.toMatchObject(
+      { code: 'task_limit_exceeded', status: 400 },
+    )
+    const after = await loadPlanView(db, { userId, weekStart, at })
+    expect(after!.plan.revision).toBe(before!.plan.revision)
+    expect(after!.currentTasks).toHaveLength(3)
+  })
+
+  it('locked 任务显式带入恢复后的新 revision（≤3 时成功）', async () => {
+    const userId = 'u-be07-p-restore-carry'
+    await seedFactors(userId)
+    await generateLifestylePlan(db, {
+      userId,
+      at,
+      tasks: [task({ taskKey: 'position-l1' })],
+    })
+    await adjustLifestylePlan(db, {
+      userId,
+      weekStart,
+      tasks: [task({ taskKey: 'weight-l1', factor: 'weight' })],
+      adjustmentReason: '改为体重主攻',
+    })
+    const before = await loadPlanView(db, { userId, weekStart, at })
+    const locked = before!.currentTasks[0]!
+    await setTaskStatusService(db, {
+      userId,
+      taskId: locked.id,
+      status: 'active',
+      locked: true,
+    })
+
+    const restored = await restorePlanService(db, { userId, weekStart, targetRevision: 1 })
+    expect(restored.plan.revision).toBe(3)
+    expect(restored.carriedLockedTaskKeys).toEqual(['weight-l1'])
+    const carried = restored.currentTasks.find((row) => row.taskKey === 'weight-l1')
+    expect(carried?.locked).toBe(true)
+    expect(restored.currentTasks.some((row) => row.taskKey === 'position-l1')).toBe(true)
+    expect(restored.currentTasks).toHaveLength(2)
+  })
+
+  it('ended 计划恢复 409；无历史版本 400', async () => {
+    const userId = 'u-be07-p-restore-ended'
+    await seedFactors(userId)
+    await generateLifestylePlan(db, { userId, at })
+    await expect(restorePlanService(db, { userId, weekStart })).rejects.toMatchObject({
+      code: 'invalid_input',
+      status: 400,
+    })
+
+    await adjustLifestylePlan(db, {
+      userId,
+      weekStart,
+      abilityLevel: 2,
+      adjustmentReason: '升一级',
+    })
+    await setPlanStatusService(db, { userId, weekStart, status: 'ended', reason: '提前结束' })
+    await expect(restorePlanService(db, { userId, weekStart })).rejects.toMatchObject({
+      code: 'plan_ended_frozen',
+      status: 409,
+    })
   })
 })

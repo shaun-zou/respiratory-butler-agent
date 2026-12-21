@@ -111,6 +111,8 @@ export interface LifestylePlanRow {
   adjustmentReason: string | null
   taskCount: number
   previousSnapshot: LifestylePlanSnapshot | null
+  /** 历史版本元数据快照（按 revision 追加，0013）；恢复指定 revision 用 */
+  revisionHistory: LifestylePlanSnapshot[]
   startedAt: Date
   pausedAt: Date | null
   completedAt: Date | null
@@ -312,6 +314,7 @@ function toPlanRow(row: typeof lifestylePlans.$inferSelect): LifestylePlanRow {
     adjustmentReason: row.adjustmentReason,
     taskCount: row.taskCount,
     previousSnapshot: row.previousSnapshot,
+    revisionHistory: row.revisionHistory,
     startedAt: row.startedAt,
     pausedAt: row.pausedAt,
     completedAt: row.completedAt,
@@ -434,6 +437,7 @@ export async function saveLifestylePlan(
           adjustmentReason: input.adjustmentReason ?? null,
           taskCount: input.tasks.length,
           previousSnapshot: null,
+          revisionHistory: [],
           ...stamps,
           startedAt: now,
           createdAt: now,
@@ -574,6 +578,8 @@ export async function saveLifestylePlan(
         adjustmentReason: input.adjustmentReason,
         taskCount: input.tasks.length,
         previousSnapshot: planSnapshot(current, currentTasks.length),
+        // 0013：按 revision 追加历史快照，支持恢复指定 targetRevision
+        revisionHistory: [...current.revisionHistory, planSnapshot(current, currentTasks.length)],
         ...nextStamps,
         updatedAt: now,
       })
@@ -741,20 +747,65 @@ export async function loadLifestylePlanBundle(
 }
 
 /**
- * 一键恢复上一版本（FR-LIFE-12/14）：把 previous_snapshot 的元数据与对应 revision 的任务
- * 重新写成新 revision；当前状态保持不变，`ended` 计划拒绝恢复。
+ * 恢复到指定 revision（FR-LIFE-12/14）。
+ *
+ * - 缺省 `targetRevision` 时恢复上一版（`previous_snapshot`，兼容 0013 之前的行为）；
+ * - 显式指定时从 `revision_history`（0013 起按版本追加）取元数据快照；
+ *   目标 revision 不存在、或不属于已产生的历史版本直接拒绝；
+ * - 当前 revision 的 locked 任务必须显式带入恢复后的新 revision；带入后超过 3 个拒绝；
+ * - 恢复写成新 revision（内容确实不同才会升版），`ended` 计划拒绝恢复。
  */
 export async function restoreLifestylePlanRevision(
   db: Db,
-  input: { userId: string; weekStart: string },
+  input: { userId: string; weekStart: string; targetRevision?: number },
 ): Promise<{ plan: LifestylePlanRow; tasks: LifestyleTaskRow[]; action: LifestylePlanAction }> {
+  assertUserId(input.userId)
+  assertDate(input.weekStart, 'weekStart')
+  if (
+    input.targetRevision !== undefined &&
+    (!Number.isInteger(input.targetRevision) || input.targetRevision <= 0)
+  ) {
+    throw new Error(`targetRevision 必须是正整数：${input.targetRevision}`)
+  }
   const plan = await getLifestylePlan(db, input.userId, input.weekStart)
   if (!plan) throw new Error(`周计划不存在：${input.userId}/${input.weekStart}`)
   if (plan.status === 'ended') throw new Error('已结束的计划不能恢复上一版本')
-  const snapshot = plan.previousSnapshot
-  if (!snapshot) throw new Error('没有可恢复的上一版本')
 
-  const previousTasks = await listLifestyleTasksByPlan(db, plan.id, snapshot.revision)
+  const targetRevision = input.targetRevision ?? plan.previousSnapshot?.revision ?? null
+  if (targetRevision === null) throw new Error('没有可恢复的上一版本')
+  if (targetRevision >= plan.revision) {
+    throw new Error(`revision 不存在：${targetRevision}（当前 revision 为 ${plan.revision}）`)
+  }
+  const snapshot =
+    [...plan.revisionHistory].reverse().find((item) => item.revision === targetRevision) ??
+    (plan.previousSnapshot?.revision === targetRevision ? plan.previousSnapshot : null)
+  if (!snapshot) throw new Error(`revision 不存在：${targetRevision}`)
+
+  const targetTasks = await listLifestyleTasksByPlan(db, plan.id, targetRevision)
+  const currentTasks = await listLifestyleTasksByPlan(db, plan.id, plan.revision)
+  const restoredKeys = new Set(targetTasks.map((task) => task.taskKey))
+  const carriedLocked = currentTasks.filter(
+    (task) => task.locked && task.status !== 'retired' && !restoredKeys.has(task.taskKey),
+  )
+  const tasks = [...targetTasks, ...carriedLocked].map((task) => ({
+    taskKey: task.taskKey,
+    factor: task.factor,
+    actionText: task.actionText,
+    abilityLevel: task.abilityLevel,
+    estimatedMinutes: task.estimatedMinutes,
+    timeAnchor: task.timeAnchor,
+    completionStandard: task.completionStandard,
+    fallbackAction: task.fallbackAction,
+    requiresItems: task.requiresItems,
+    itemType: task.itemType,
+    libraryTaskKey: task.libraryTaskKey,
+    status: 'active' as LifestyleTaskStatus,
+    locked: task.locked,
+  }))
+  if (tasks.length > 3) {
+    throw new Error(`周计划微任务不能超过 3 个（含锁定的微任务），当前 ${tasks.length} 个`)
+  }
+
   return saveLifestylePlan(db, input.userId, {
     weekStart: plan.weekStart,
     status: plan.status,
@@ -764,21 +815,7 @@ export async function restoreLifestylePlanRevision(
     selectionReason: snapshot.selectionReason,
     parkedNote: snapshot.parkedNote,
     abilityLevel: snapshot.abilityLevel,
-    adjustmentReason: `恢复上一版本（revision ${snapshot.revision}）`,
-    tasks: previousTasks.map((task) => ({
-      taskKey: task.taskKey,
-      factor: task.factor,
-      actionText: task.actionText,
-      abilityLevel: task.abilityLevel,
-      estimatedMinutes: task.estimatedMinutes,
-      timeAnchor: task.timeAnchor,
-      completionStandard: task.completionStandard,
-      fallbackAction: task.fallbackAction,
-      requiresItems: task.requiresItems,
-      itemType: task.itemType,
-      libraryTaskKey: task.libraryTaskKey,
-      status: 'active',
-      locked: task.locked,
-    })),
+    adjustmentReason: `恢复 revision ${targetRevision} 版本`,
+    tasks,
   })
 }

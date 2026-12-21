@@ -92,6 +92,13 @@
       "when": 1797380000000,
       "tag": "0012_lifestyle_weight",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797385000000,
+      "tag": "0013_lifestyle_engagement_ack",
+      "breakpoints": true
     }
   ]
 }

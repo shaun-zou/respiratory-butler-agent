@@ -2,7 +2,9 @@
  * 生活方式打卡接口（BE-07；FR-LIFE-04/05/06；AC-19）。
  *
  * POST /api/lifestyle/checkins  三态打卡并返回即时反馈（≤2 句）
- * GET  /api/lifestyle/checkins  读取一周打卡与断签低压评估
+ * GET  /api/lifestyle/checkins  读取一周打卡与断签/暂停期末询问
+ *   - engagement 在既有字段外增加 `promptKind` / `ackKey` / `acknowledged`；
+ *   - 确认走 `POST /api/lifestyle/plans action=ack`，确认后不再重复询问（0013 服务端留痕）。
  *
  * 口径：是 / 没做到 / 换了个做法三态；同任务同日幂等，改状态视为当天更正；
  * 无设备数据只回「已记录」；断签不指责、不展示历史完成率对比；ended 计划冻结不再接受打卡。

@@ -24,7 +24,7 @@ import {
 } from '@/lib/lifestyle/attributions'
 import { loadLifestylePlanBundle } from '@/lib/lifestyle/plans'
 import { computeCompletionForPeriod } from '@/lib/lifestyle/plan-service'
-import { NO_CAUSAL_LABEL } from '@/lib/lifestyle/copy'
+import { causalLabelFor } from '@/lib/lifestyle/copy'
 import { invalidInput, planNotFound } from '@/lib/lifestyle/errors'
 import { assertDateRange, assertFactor } from '@/lib/lifestyle/shared'
 
@@ -46,6 +46,7 @@ export interface AttributionView {
   review: Record<string, unknown> | null
   /** 固定 true：界面必须标注「不构成因果结论」 */
   notCausal: true
+  /** 按有效结论返回四态标注（observed / not_observed / insufficient_sample / cannot_attribute） */
   causalLabel: string
   conclusionLabel: string | null
   sampleNote: string
@@ -120,7 +121,7 @@ function viewOf(row: LifestyleAttributionRow): AttributionView {
     nextAction: row.nextAction,
     review: row.review,
     notCausal: true,
-    causalLabel: NO_CAUSAL_LABEL,
+    causalLabel: causalLabelFor(conclusion, row.sampleNights),
     conclusionLabel: conclusion === null ? null : CONCLUSION_LABELS[conclusion],
     sampleNote,
     confoundersNote,

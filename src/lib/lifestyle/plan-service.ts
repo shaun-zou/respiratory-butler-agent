@@ -24,6 +24,7 @@ import {
   getLifestylePlan,
   listLifestylePlans,
   loadLifestylePlanBundle,
+  restoreLifestylePlanRevision,
   saveLifestylePlan,
   setLifestylePlanStatus,
   setLifestyleTaskStatus,
@@ -33,6 +34,7 @@ import {
   type LifestyleTaskInput,
   type LifestyleTaskRow,
 } from '@/lib/lifestyle/plans'
+import { clearPauseResumeAcks } from '@/lib/lifestyle/engagement-ack'
 import { loadFactorSelection } from '@/lib/lifestyle/factor-service'
 import { listLifestyleFactors } from '@/lib/lifestyle/factors'
 import { pickLibraryTask, toTaskInput } from '@/lib/lifestyle/library'
@@ -761,6 +763,10 @@ export async function setPlanStatusService(
   }
   try {
     const result = await setLifestylePlanStatus(db, input)
+    // 恢复 active 后重置暂停恢复确认：下一次暂停到期末可以再次询问（FR-LIFE-06）
+    if (result.action !== 'unchanged' && result.plan.status === 'active' && plan.status !== 'active') {
+      await clearPauseResumeAcks(db, { userId: input.userId, planId: result.plan.id })
+    }
     return { action: result.action, plan: result.plan, copy: planCopy(result.plan.status) }
   } catch (error) {
     translatePlanStatusError(error)
@@ -805,6 +811,99 @@ export async function setTaskStatusService(
     if (message.includes('非法状态迁移') || message.includes('微任务不存在')) {
       throw invalidInput(message)
     }
+    throw error
+  }
+}
+
+export interface RestorePlanInput {
+  userId: string
+  weekStart: string
+  /** 目标 revision；缺省恢复上一版 */
+  targetRevision?: number
+}
+
+export interface RestorePlanResult {
+  userId: string
+  weekStart: string
+  /** 实际恢复到的版本 */
+  targetRevision: number
+  action: 'inserted' | 'updated' | 'unchanged'
+  plan: LifestylePlanRow
+  tasks: LifestyleTaskRow[]
+  currentTasks: LifestyleTaskRow[]
+  carriedLockedTaskKeys: string[]
+  copy: string
+}
+
+/**
+ * 恢复计划版本（FR-LIFE-12/14）。
+ *
+ * - 缺省恢复上一版（`previous_snapshot`），显式 `targetRevision` 从 `revision_history` 取；
+ * - `ended` 计划 409（冻结）；版本不存在或不是历史版本 400；
+ * - 恢复后仍是新 revision，且必须满足 ≤3（当前 locked 任务显式带入，带入后超限 400）。
+ */
+export async function restorePlanService(
+  db: Db,
+  input: RestorePlanInput,
+): Promise<RestorePlanResult> {
+  assertUser(input.userId)
+  if (
+    input.targetRevision !== undefined &&
+    (!Number.isInteger(input.targetRevision) || input.targetRevision <= 0)
+  ) {
+    throw invalidInput(`targetRevision 必须是正整数：${input.targetRevision}`)
+  }
+  const bundle = await loadLifestylePlanBundle(db, {
+    userId: input.userId,
+    weekStart: input.weekStart,
+  })
+  if (!bundle) throw planNotFound()
+  if (bundle.plan.status === 'ended') throw planEndedFrozen()
+
+  const targetRevision = input.targetRevision ?? bundle.plan.previousSnapshot?.revision ?? null
+  if (targetRevision === null) throw invalidInput('没有可恢复的上一版本')
+  if (targetRevision >= bundle.plan.revision) {
+    throw invalidInput(`revision 不存在：${targetRevision}（当前 revision 为 ${bundle.plan.revision}）`)
+  }
+  const known =
+    bundle.plan.revisionHistory.some((item) => item.revision === targetRevision) ||
+    bundle.plan.previousSnapshot?.revision === targetRevision
+  if (!known) throw invalidInput(`revision 不存在：${targetRevision}`)
+
+  const targetTasks = bundle.tasks.filter((task) => task.planRevision === targetRevision)
+  const targetKeys = new Set(targetTasks.map((task) => task.taskKey))
+  const lockedNow = bundle.currentTasks.filter(
+    (task) => task.locked && task.status !== 'retired',
+  )
+  const carriedLocked = lockedNow.filter((task) => !targetKeys.has(task.taskKey))
+  if (targetTasks.length + carriedLocked.length > 3) {
+    throw taskLimitExceeded(targetTasks.length + carriedLocked.length)
+  }
+
+  try {
+    const saved = await restoreLifestylePlanRevision(db, {
+      userId: input.userId,
+      weekStart: input.weekStart,
+      targetRevision,
+    })
+    return {
+      userId: input.userId,
+      weekStart: saved.plan.weekStart,
+      targetRevision,
+      action: saved.action,
+      plan: saved.plan,
+      tasks: saved.tasks,
+      currentTasks: saved.tasks,
+      carriedLockedTaskKeys: saved.tasks
+        .filter((task) => task.locked && !targetKeys.has(task.taskKey))
+        .map((task) => task.taskKey),
+      copy: planCopy(saved.plan.status),
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (message.includes('不能超过 3 个')) throw taskLimitExceeded(targetTasks.length + carriedLocked.length)
+    if (message.includes('revision 不存在') || message.includes('没有可恢复')) throw invalidInput(message)
+    if (message.includes('已结束的计划')) throw planEndedFrozen()
     throw error
   }
 }

@@ -9,14 +9,20 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { createDb, type Db } from '@/lib/db/client'
-import { lifestyleCheckins } from '@/lib/db/schema'
+import { lifestyleCheckins, lifestyleEngagementAcks } from '@/lib/db/schema'
 import {
+  acknowledgeLifestyleEngagement,
   assessLifestyleEngagement,
   checkinLifestyleTask,
 } from '@/lib/lifestyle/checkin-service'
-import { generateLifestylePlan, setPlanStatusService, setTaskStatusService } from '@/lib/lifestyle/plan-service'
+import {
+  adjustLifestylePlan,
+  generateLifestylePlan,
+  setPlanStatusService,
+  setTaskStatusService,
+} from '@/lib/lifestyle/plan-service'
 import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
 import {
   assertCompliantLifestyleCopy,
@@ -222,7 +228,7 @@ describe('BE-07 断签与挫败保护（FR-LIFE-06）', () => {
     expect(result.options).toEqual([])
   })
 
-  it('计划暂停/完成/结束：不再催办，也不在每次 GET 重复暂停文案', async () => {
+  it('计划暂停未到期末：不催办也不重复暂停文案；完成/结束同样不催办', async () => {
     const userId = 'u-be07-c-paused'
     const plan = await planFor(userId)
     await setPlanStatusService(db, {
@@ -231,12 +237,15 @@ describe('BE-07 断签与挫败保护（FR-LIFE-06）', () => {
       status: 'paused',
       reason: '用户出差',
     })
-    const at = parseLocalDate(addDays(localDateKey(new Date()), 10))
-    const first = await assessLifestyleEngagement(db, { userId, at })
-    const second = await assessLifestyleEngagement(db, { userId, at })
+    const today = localDateKey(new Date())
+    // 期末（所在周周日）之前不返回暂停恢复询问，避免每次 GET 重复
+    const first = await assessLifestyleEngagement(db, { userId, at: parseLocalDate(today) })
+    const second = await assessLifestyleEngagement(db, { userId, at: parseLocalDate(today) })
     expect(first.planStatus).toBe('paused')
     expect(first.interrupted).toBe(false)
     expect(first.copy).toBeNull()
+    expect(first.promptKind).toBeNull()
+    expect(first.ackKey).toBeNull()
     expect(second.copy).toBeNull()
     expect(first.options).toEqual([])
 
@@ -255,6 +264,7 @@ describe('BE-07 断签与挫败保护（FR-LIFE-06）', () => {
     expect(completedResult.planStatus).toBe('completed')
     expect(completedResult.interrupted).toBe(false)
     expect(completedResult.copy).toBeNull()
+    expect(completedResult.promptKind).toBeNull()
     expect(completedResult.options).toEqual([])
   })
 
@@ -267,6 +277,185 @@ describe('BE-07 断签与挫败保护（FR-LIFE-06）', () => {
     expect(result.daysWithoutCheckin).toBeNull()
     expect(result.lastCheckinDate).toBeNull()
     expect(result.copy).toBeNull()
+  })
+})
+
+describe('BE-07 询问确认留痕（FR-LIFE-06；0013）', () => {
+  it('断签选「这次先不做」后本 revision 不再询问；改版后重新按规则判断', async () => {
+    const userId = 'u-be07-c-ack-skip'
+    const today = localDateKey(new Date())
+    const plan = await planFor(userId)
+    const future = parseLocalDate(addDays(today, 3))
+
+    const before = await assessLifestyleEngagement(db, { userId, at: future })
+    expect(before.promptKind).toBe('interruption')
+    expect(before.acknowledged).toBe(false)
+    expect(before.ackKey).toBe(`${plan.plan.id}|1|interruption_skip`)
+
+    const ack = await acknowledgeLifestyleEngagement(db, {
+      userId,
+      weekStart: plan.weekStart,
+      kind: 'interruption_skip',
+      ackKey: before.ackKey!,
+      at: future,
+    })
+    expect(ack.action).toBe('inserted')
+    expect(ack.planRevision).toBe(1)
+
+    const after = await assessLifestyleEngagement(db, { userId, at: future })
+    expect(after.acknowledged).toBe(true)
+    expect(after.copy).toBeNull()
+    expect(after.options).toEqual([])
+    // 只留痕不改判定事实：仍然记录断签天数，用于页面轻提示
+    expect(after.interrupted).toBe(true)
+
+    // 计划改版（revision 变化）后旧确认不匹配，重新按规则询问
+    const adjusted = await adjustLifestylePlan(db, {
+      userId,
+      weekStart: plan.weekStart,
+      abilityLevel: 2,
+      adjustmentReason: '用户想再试一版更小的动作',
+    })
+    expect(adjusted.plan.revision).toBe(2)
+    const afterRevision = await assessLifestyleEngagement(db, { userId, at: future })
+    expect(afterRevision.acknowledged).toBe(false)
+    expect(afterRevision.copy).toBe('最近是不是太忙？要不要把计划减到一件。')
+    expect(afterRevision.ackKey).toBe(`${plan.plan.id}|2|interruption_skip`)
+  })
+
+  it('ackKey 与当前版本不一致 400；重复/并发确认幂等只落 1 行', async () => {
+    const userId = 'u-be07-c-ack-idempotent'
+    const today = localDateKey(new Date())
+    const plan = await planFor(userId)
+    const future = parseLocalDate(addDays(today, 3))
+    const before = await assessLifestyleEngagement(db, { userId, at: future })
+
+    await expect(
+      acknowledgeLifestyleEngagement(db, {
+        userId,
+        weekStart: plan.weekStart,
+        kind: 'interruption_skip',
+        ackKey: `${plan.plan.id}|2|interruption_skip`,
+        at: future,
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        acknowledgeLifestyleEngagement(db, {
+          userId,
+          weekStart: plan.weekStart,
+          kind: 'interruption_skip',
+          ackKey: before.ackKey!,
+          at: future,
+        }),
+      ),
+    )
+    expect(results.filter((result) => result.action === 'inserted')).toHaveLength(1)
+    expect(results.filter((result) => result.action === 'unchanged')).toHaveLength(5)
+
+    const rows = await db
+      .select()
+      .from(lifestyleEngagementAcks)
+      .where(
+        and(
+          eq(lifestyleEngagementAcks.userId, userId),
+          eq(lifestyleEngagementAcks.planId, plan.plan.id),
+        ),
+      )
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.kind).toBe('interruption_skip')
+    expect(rows[0]!.ackKey).toBe(before.ackKey)
+  })
+
+  it('暂停期末只给一次恢复询问；确认后不再重复；恢复 active 后重置', async () => {
+    const userId = 'u-be07-c-ack-pause'
+    const today = localDateKey(new Date())
+    const plan = await planFor(userId)
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: plan.weekStart,
+      status: 'paused',
+      reason: '用户想先停一周',
+    })
+    const dueAt = parseLocalDate(addDays(today, 10))
+
+    const due = await assessLifestyleEngagement(db, { userId, at: dueAt })
+    expect(due.planStatus).toBe('paused')
+    expect(due.promptKind).toBe('pause_resume')
+    expect(due.copy).toBe('计划暂停到本周末，想继续的话可以随时恢复。')
+    expect(due.options.map((option) => option.key)).toEqual(['resume_plan', 'keep_paused'])
+    expect(due.acknowledged).toBe(false)
+
+    const ack = await acknowledgeLifestyleEngagement(db, {
+      userId,
+      weekStart: plan.weekStart,
+      kind: 'pause_resume',
+      ackKey: due.ackKey!,
+      at: dueAt,
+    })
+    expect(ack.action).toBe('inserted')
+
+    const afterAck = await assessLifestyleEngagement(db, { userId, at: dueAt })
+    expect(afterAck.acknowledged).toBe(true)
+    expect(afterAck.copy).toBeNull()
+    expect(afterAck.options).toEqual([])
+    expect((await assessLifestyleEngagement(db, { userId, at: dueAt })).copy).toBeNull()
+
+    // 恢复 active 时清除暂停恢复确认
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: plan.weekStart,
+      status: 'active',
+      reason: '用户恢复计划',
+    })
+    const active = await assessLifestyleEngagement(db, { userId, at: dueAt })
+    expect(active.planStatus).toBe('active')
+    expect(active.promptKind).toBe('interruption')
+
+    // 再次暂停到期末：重新可以询问一次
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: plan.weekStart,
+      status: 'paused',
+      reason: '再次暂停',
+    })
+    const pausedAgain = await assessLifestyleEngagement(db, { userId, at: dueAt })
+    expect(pausedAgain.promptKind).toBe('pause_resume')
+    expect(pausedAgain.acknowledged).toBe(false)
+    expect(pausedAgain.copy).toBe('计划暂停到本周末，想继续的话可以随时恢复。')
+  })
+
+  it('没有对应询问时拒绝确认：未到期暂停 / 非 active 断签 400', async () => {
+    const userId = 'u-be07-c-ack-invalid'
+    const today = localDateKey(new Date())
+    const plan = await planFor(userId)
+
+    // 计划 active 且今天有活动：没有断签询问
+    await expect(
+      acknowledgeLifestyleEngagement(db, {
+        userId,
+        weekStart: plan.weekStart,
+        kind: 'interruption_skip',
+        at: parseLocalDate(today),
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
+
+    // 暂停但未到期末：没有恢复询问
+    await setPlanStatusService(db, {
+      userId,
+      weekStart: plan.weekStart,
+      status: 'paused',
+      reason: '临时暂停',
+    })
+    await expect(
+      acknowledgeLifestyleEngagement(db, {
+        userId,
+        weekStart: plan.weekStart,
+        kind: 'pause_resume',
+        at: parseLocalDate(today),
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_input', status: 400 })
   })
 })
 

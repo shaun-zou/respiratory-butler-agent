@@ -741,6 +741,8 @@ export const lifestylePlans = pgTable(
     taskCount: integer('task_count').notNull().default(0),
     /** 上一版本元数据快照，用于一键恢复；revision=1 时为 null */
     previousSnapshot: jsonb('previous_snapshot').$type<LifestylePlanSnapshot | null>(),
+    /** 历史版本元数据快照（按 revision 追加），用于恢复指定 revision；0013 新增 */
+    revisionHistory: jsonb('revision_history').$type<LifestylePlanSnapshot[]>().notNull().default([]),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     pausedAt: timestamp('paused_at', { withTimezone: true }),
     completedAt: timestamp('completed_at', { withTimezone: true }),
@@ -926,6 +928,41 @@ export const lifestyleWeightRecords = pgTable(
     uniqueIndex('lifestyle_weight_user_date_source').on(t.userId, t.measuredDate, t.source),
     index('lifestyle_weight_user_date').on(t.userId, t.measuredDate),
     check('lifestyle_weight_kg_check', sql`${t.weightKg} IS NULL OR ${t.weightKg} > 0`),
+  ],
+)
+
+/**
+ * 询问确认类型（FR-LIFE-06）：
+ * - `interruption_skip`：断签低压询问里用户选「这次先不做」，本计划当前 revision 不再出现；
+ * - `pause_resume`：暂停计划期末恢复询问用户已确认，本暂停周期内不再重复。
+ */
+export const LIFESTYLE_ACK_KINDS = ['interruption_skip', 'pause_resume'] as const
+export type LifestyleAckKind = (typeof LIFESTYLE_ACK_KINDS)[number]
+
+/**
+ * BE-07 增补（0013）：断签/暂停恢复询问的服务端确认留痕（FR-LIFE-06）。
+ *
+ * 幂等键 `(user_id, plan_id, plan_revision, kind)`：同一计划同一版本同一询问只留一行；
+ * 并发同键由唯一索引兜底，重复确认返回 unchanged。计划改版（revision 变化）后旧确认自然失效，
+ * 重新按规则判断；恢复 active 时删除 `pause_resume` 确认，让下一次暂停可再次询问。
+ * 只记录「用户已处理该询问」，不存自由文本、不做完成率或情绪评分。
+ */
+export const lifestyleEngagementAcks = pgTable(
+  'lifestyle_engagement_acks',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    planId: integer('plan_id').notNull(),
+    planRevision: integer('plan_revision').notNull(),
+    kind: text('kind').$type<LifestyleAckKind>().notNull(),
+    /** `planId|revision|kind`：界面回传的确认标识，与唯一键同源 */
+    ackKey: text('ack_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('lifestyle_ack_user_plan_revision_kind').on(t.userId, t.planId, t.planRevision, t.kind),
+    index('lifestyle_ack_user_created').on(t.userId, t.createdAt),
+    check('lifestyle_ack_kind_check', sql`${t.kind} IN ('interruption_skip','pause_resume')`),
   ],
 )
 

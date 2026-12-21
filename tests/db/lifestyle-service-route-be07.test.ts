@@ -17,6 +17,7 @@ import { getSeededRuntimeDb } from '@/lib/db/runtime'
 import {
   lifestyleAttributions,
   lifestyleCheckins,
+  lifestyleEngagementAcks,
   lifestyleFactors,
   lifestylePlans,
   lifestyleTasks,
@@ -44,6 +45,8 @@ let checkinsGet: (req: Request) => Promise<Response>
 let tipsPost: (req: Request) => Promise<Response>
 let attributionsPost: (req: Request) => Promise<Response>
 let attributionsGet: (req: Request) => Promise<Response>
+let weightsPost: (req: Request) => Promise<Response>
+let weightsGet: (req: Request) => Promise<Response>
 
 beforeAll(async () => {
   const factors = await import('@/app/api/lifestyle/factors/route')
@@ -62,10 +65,14 @@ beforeAll(async () => {
   const attributions = await import('@/app/api/lifestyle/attributions/route')
   attributionsPost = attributions.POST as (req: Request) => Promise<Response>
   attributionsGet = attributions.GET as (req: Request) => Promise<Response>
+  const weights = await import('@/app/api/lifestyle/weights/route')
+  weightsPost = weights.POST as (req: Request) => Promise<Response>
+  weightsGet = weights.GET as (req: Request) => Promise<Response>
 })
 
 beforeEach(async () => {
   const { db } = await getSeededRuntimeDb()
+  await db.delete(lifestyleEngagementAcks)
   await db.delete(lifestyleCheckins)
   await db.delete(lifestyleTasks)
   await db.delete(lifestyleAttributions)
@@ -79,6 +86,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   const { db, client } = await getSeededRuntimeDb()
+  await db.delete(lifestyleEngagementAcks)
   await db.delete(lifestyleCheckins)
   await db.delete(lifestyleTasks)
   await db.delete(lifestyleAttributions)
@@ -309,6 +317,64 @@ describe('BE-07 计划路由（FR-LIFE-02/12）', () => {
     expect(tooMany.status).toBe(400)
     expect(tooMany.body.error).toBe('task_limit_exceeded')
   })
+
+  it('action=restore：恢复指定版本产生新 revision；版本不存在 400；ended 409', async () => {
+    await seedFactors()
+    const generated = await generatePlan()
+    const adjusted = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'adjust',
+      weekStart: '2026-03-09',
+      abilityLevel: 2,
+      adjustmentReason: '升到 2 级再看执行情况',
+    })
+    expect(adjusted.status).toBe(200)
+    expect(adjusted.body.plan.revision).toBe(2)
+
+    const restored = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'restore',
+      weekStart: '2026-03-09',
+      targetRevision: 1,
+    })
+    expect(restored.status).toBe(200)
+    expect(restored.body.targetRevision).toBe(1)
+    expect(restored.body.plan.revision).toBe(3)
+    expect(restored.body.currentTasks.map((task: Json) => task.taskKey).sort()).toEqual(
+      generated.tasks.map((task: Json) => task.taskKey).sort(),
+    )
+
+    const list = await get(
+      plansGet,
+      `userId=${SEED_USER_ID}&weekStart=2026-03-09&at=${encodeURIComponent(iso(9))}`,
+    )
+    expect(list.status).toBe(200)
+    expect(list.body.plans[0].revisions).toEqual([1, 2, 3])
+
+    const missing = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'restore',
+      weekStart: '2026-03-09',
+      targetRevision: 99,
+    })
+    expect(missing.status).toBe(400)
+    expect(missing.body.error).toBe('invalid_input')
+
+    await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'ended',
+      reason: '提前结束',
+    })
+    const frozen = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'restore',
+      weekStart: '2026-03-09',
+    })
+    expect(frozen.status).toBe(409)
+    expect(frozen.body.error).toBe('plan_ended_frozen')
+  })
 })
 
 describe('BE-07 打卡路由（FR-LIFE-04/06）', () => {
@@ -409,7 +475,7 @@ describe('BE-07 归因路由（FR-LIFE-13）', () => {
     expect(saved.status).toBe(200)
     expect(saved.body.attribution.notCausal).toBe(true)
     expect(saved.body.attribution.sampleNights).toBeNull()
-    expect(saved.body.attribution.causalLabel).toBe('观察到变化，不构成因果结论。')
+    expect(saved.body.attribution.causalLabel).toBe('样本不足，只展示趋势，不构成因果结论。')
 
     const list = await get(attributionsGet, `userId=${SEED_USER_ID}&factor=position`)
     expect(list.status).toBe(200)
@@ -434,6 +500,221 @@ describe('BE-07 归因路由（FR-LIFE-13）', () => {
       periodEnd: '2026-03-08',
     })
     expect(unknown.status).toBe(400)
+  })
+})
+
+describe('BE-07 询问确认路由（FR-LIFE-06；0013）', () => {
+  it('断签「这次先不做」确认后不再返回询问；改版后旧 ackKey 400 并重新判断', async () => {
+    await seedFactors()
+    const generated = await generatePlan()
+    await post(checkinsPost, {
+      userId: SEED_USER_ID,
+      taskId: generated.tasks[0]!.id,
+      at: iso(9, 22),
+      checkinDate: '2026-03-09',
+      status: 'done',
+    })
+
+    const before = await get(checkinsGet, `userId=${SEED_USER_ID}&at=${encodeURIComponent(iso(12))}`)
+    expect(before.status).toBe(200)
+    expect(before.body.engagement.promptKind).toBe('interruption')
+    expect(before.body.engagement.acknowledged).toBe(false)
+    expect(typeof before.body.engagement.ackKey).toBe('string')
+
+    const ack = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'ack',
+      weekStart: '2026-03-09',
+      kind: 'interruption_skip',
+      ackKey: before.body.engagement.ackKey,
+    })
+    expect(ack.status).toBe(200)
+    expect(ack.body.action).toBe('inserted')
+    expect(ack.body.kind).toBe('interruption_skip')
+
+    const after = await get(checkinsGet, `userId=${SEED_USER_ID}&at=${encodeURIComponent(iso(12))}`)
+    expect(after.body.engagement.acknowledged).toBe(true)
+    expect(after.body.engagement.copy).toBeNull()
+    expect(after.body.engagement.options).toEqual([])
+
+    // 计划改版后 revision 变化，旧 ackKey 不能套到新版本
+    await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'adjust',
+      weekStart: '2026-03-09',
+      abilityLevel: 2,
+      adjustmentReason: '换一版更小的动作',
+    })
+    const stale = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'ack',
+      weekStart: '2026-03-09',
+      kind: 'interruption_skip',
+      ackKey: before.body.engagement.ackKey,
+    })
+    expect(stale.status).toBe(400)
+    expect(stale.body.error).toBe('invalid_input')
+
+    const afterRevision = await get(
+      checkinsGet,
+      `userId=${SEED_USER_ID}&at=${encodeURIComponent(iso(12))}`,
+    )
+    expect(afterRevision.body.engagement.acknowledged).toBe(false)
+    expect(afterRevision.body.engagement.copy).toContain('最近是不是太忙')
+  })
+
+  it('暂停期末恢复询问只确认一次；恢复 active 后重置', async () => {
+    await seedFactors()
+    await generatePlan()
+    await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'paused',
+      reason: '暂停一周',
+    })
+
+    const due = await get(checkinsGet, `userId=${SEED_USER_ID}&at=${encodeURIComponent(iso(15))}`)
+    expect(due.status).toBe(200)
+    expect(due.body.engagement.promptKind).toBe('pause_resume')
+    expect(due.body.engagement.acknowledged).toBe(false)
+    expect(due.body.engagement.copy).toContain('计划暂停到本周末')
+
+    const ack = await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'ack',
+      weekStart: '2026-03-09',
+      kind: 'pause_resume',
+      ackKey: due.body.engagement.ackKey,
+    })
+    expect(ack.status).toBe(200)
+    const afterAck = await get(checkinsGet, `userId=${SEED_USER_ID}&at=${encodeURIComponent(iso(15))}`)
+    expect(afterAck.body.engagement.copy).toBeNull()
+    expect(afterAck.body.engagement.acknowledged).toBe(true)
+
+    // 恢复 active 后重置；再次暂停到期末可重新询问
+    await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'active',
+      reason: '恢复计划',
+    })
+    await post(plansPost, {
+      userId: SEED_USER_ID,
+      action: 'status',
+      weekStart: '2026-03-09',
+      status: 'paused',
+      reason: '再次暂停',
+    })
+    const pausedAgain = await get(
+      checkinsGet,
+      `userId=${SEED_USER_ID}&at=${encodeURIComponent(iso(15))}`,
+    )
+    expect(pausedAgain.body.engagement.promptKind).toBe('pause_resume')
+    expect(pausedAgain.body.engagement.acknowledged).toBe(false)
+  })
+})
+
+describe('BE-07 体重序列路由（FR-LIFE-09）', () => {
+  it('POST 幂等写入；GET 按区间返回，缺失为 null 不写 0', async () => {
+    const first = await post(weightsPost, {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-03-02',
+      weightKg: 72.5,
+      source: 'manual',
+    })
+    expect(first.status).toBe(200)
+    expect(first.body.action).toBe('inserted')
+    expect(first.body.record.weightKg).toBe(72.5)
+
+    const repeat = await post(weightsPost, {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-03-02',
+      weightKg: 72.5,
+      source: 'manual',
+    })
+    expect(repeat.body.action).toBe('unchanged')
+
+    const corrected = await post(weightsPost, {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-03-02',
+      weightKg: 72.1,
+      source: 'manual',
+    })
+    expect(corrected.body.action).toBe('updated')
+    expect(corrected.body.record.weightKg).toBe(72.1)
+
+    const missing = await post(weightsPost, {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-03-03',
+      weightKg: null,
+      source: 'wearable',
+    })
+    expect(missing.status).toBe(200)
+    expect(missing.body.record.weightKg).toBeNull()
+
+    // 区间外的记录不返回；缺失日期不补点
+    await post(weightsPost, {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-04-02',
+      weightKg: 71.8,
+      source: 'manual',
+    })
+    const list = await get(
+      weightsGet,
+      `userId=${SEED_USER_ID}&from=2026-03-01&to=2026-03-31`,
+    )
+    expect(list.status).toBe(200)
+    expect(list.body.series.map((row: Json) => row.measuredDate)).toEqual([
+      '2026-03-02',
+      '2026-03-03',
+    ])
+    expect(list.body.series[1].weightKg).toBeNull()
+    expect(list.body.note).toContain('不写 0')
+  })
+
+  it('weightKg=0/负数 400；非法来源 400；from 晚于 to 400', async () => {
+    for (const weightKg of [0, -1]) {
+      const res = await post(weightsPost, {
+        userId: SEED_USER_ID,
+        measuredDate: '2026-03-02',
+        weightKg,
+        source: 'manual',
+      })
+      expect(res.status).toBe(400)
+    }
+    const badSource = await post(weightsPost, {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-03-02',
+      weightKg: 70,
+      source: 'scale',
+    })
+    expect(badSource.status).toBe(400)
+
+    const badRange = await get(
+      weightsGet,
+      `userId=${SEED_USER_ID}&from=2026-03-10&to=2026-03-01`,
+    )
+    expect(badRange.status).toBe(400)
+    expect(badRange.body.error).toBe('invalid_input')
+  })
+
+  it('同日同来源 6 并发只落 1 行', async () => {
+    const body = {
+      userId: SEED_USER_ID,
+      measuredDate: '2026-03-02',
+      weightKg: 72.5,
+      source: 'manual',
+    }
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () => post(weightsPost, body)),
+    )
+    expect(results.every((res) => res.status === 200)).toBe(true)
+    expect(results.filter((res) => res.body.action === 'inserted')).toHaveLength(1)
+    const { db } = await getSeededRuntimeDb()
+    const rows = await db.select().from(lifestyleWeightRecords)
+    expect(rows).toHaveLength(1)
   })
 })
 

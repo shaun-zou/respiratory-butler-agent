@@ -2,7 +2,7 @@
  * Postgres 驱动真机验证（阶段 1 / 无 Docker 替代路径）。
  *
  * 用 embedded-postgres 在本机拉起真实 PostgreSQL（不需 Docker），验证：
- * 1. drizzle 迁移可在真实 Postgres 上执行（27 张表）；
+ * 1. drizzle 迁移可在真实 Postgres 上执行（28 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
  * 4. 种子并发首请：两条连接同时写空库不撞 users_pkey，且只落一份（M2-2 收口 P1）；
@@ -15,7 +15,9 @@
  *    以及 0010 → 0009 → 0008 回滚演练；
  * 10. BE-08 有效静默（固定夜间 ∪ 自定义，只能加严）与跨设备同键并发（无新增表，复用 RE-03 表结构）。
  * 11. DATA-03 生活方式五表 + 体重序列表迁移、唯一索引/CHECK、因素/计划/微任务/打卡/归因幂等、
- *     双连接并发同键只落 1 行，以及 0012 → 0011 回滚演练（down → up 可重放）。
+ *     双连接并发同键只落 1 行，以及 0013 → 0012 → 0011 回滚演练（down → up 可重放）；
+ * 12. BE-07 服务：计划恢复指定版本、体重序列幂等、断签确认留痕，0013 的 ack 表/唯一索引/CHECK
+ *     与 `revision_history` 列。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -54,9 +56,13 @@ import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
 import {
   adjustLifestylePlan,
   generateLifestylePlan,
+  restorePlanService,
   setTaskStatusService,
 } from '@/lib/lifestyle/plan-service'
-import { checkinLifestyleTask } from '@/lib/lifestyle/checkin-service'
+import {
+  acknowledgeLifestyleEngagement,
+  checkinLifestyleTask,
+} from '@/lib/lifestyle/checkin-service'
 import { dispatchLifestyleTip } from '@/lib/lifestyle/tip-service'
 import { saveLifestyleAttributionView } from '@/lib/lifestyle/attribution-service'
 
@@ -170,7 +176,7 @@ async function main(): Promise<void> {
           sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
         )
         const tables = rows.rows.map((r) => String((r as { table_name: string }).table_name))
-        assert(tables.length === 27, `表数量应为 27，实际 ${tables.length}`)
+        assert(tables.length === 28, `表数量应为 28，实际 ${tables.length}`)
         assert(tables.includes('telemetry_segments'), '缺少 telemetry_segments')
         // 全新库也必须有 0006 的联动唯一索引（并发去重兜底）
         const freshIdx = await db.execute(
@@ -555,6 +561,41 @@ async function main(): Promise<void> {
           assert(checkNames.includes(check), `缺少 CHECK ${check}：${checkNames.join(',')}`)
         }
         return `${names.length} 张表；六表 + 6 个唯一索引 + 4 个 CHECK 就绪`
+      })
+
+      await run('BE-07 0013：询问确认表/唯一索引/CHECK 与计划版本历史列', async () => {
+        const names = await publicTables(db)
+        assert(names.includes('lifestyle_engagement_acks'), '缺少 lifestyle_engagement_acks')
+        const cols = await db.execute(
+          sql`select column_name from information_schema.columns
+              where table_name = 'lifestyle_plans' and column_name = 'revision_history'`,
+        )
+        assert(cols.rows.length === 1, 'lifestyle_plans 缺少 revision_history 列')
+        const indexes = await db.execute(
+          sql`select indexname, indexdef from pg_indexes where tablename = 'lifestyle_engagement_acks'`,
+        )
+        const defs = indexes.rows.map(
+          (row) =>
+            `${String((row as { indexname: string }).indexname)}:${String((row as { indexdef: string }).indexdef)}`,
+        )
+        assert(
+          defs.some(
+            (item) =>
+              item.startsWith('lifestyle_ack_user_plan_revision_kind:') && /unique/i.test(item),
+          ),
+          `缺少 ack 唯一索引：${defs.join(' | ')}`,
+        )
+        const checks = await db.execute(
+          sql`select constraint_name from information_schema.table_constraints
+              where table_name = 'lifestyle_engagement_acks' and constraint_type = 'CHECK'`,
+        )
+        assert(
+          checks.rows
+            .map((row) => String((row as { constraint_name: string }).constraint_name))
+            .includes('lifestyle_ack_kind_check'),
+          '缺少 lifestyle_ack_kind_check',
+        )
+        return 'ack 表 + 唯一索引 + kind CHECK + revision_history 列就绪'
       })
 
       await run('DATA-03 幂等：因素/计划/微任务/打卡/归因重复写入不新增', async () => {
@@ -1171,11 +1212,58 @@ async function main(): Promise<void> {
         })
         assert(attribution.attribution.notCausal === true, '归因 not_causal 必须固定 true')
         assert(attribution.attribution.sampleNights === null, '样本缺失应写 null')
+        assert(
+          attribution.attribution.causalLabel === '样本不足，只展示趋势，不构成因果结论。',
+          `样本缺失时 causalLabel 应回到 insufficient_sample，实际 ${attribution.attribution.causalLabel}`,
+        )
 
-        return '计划 2 个微任务、locked 跨 revision 带入、三态打卡、提示每日 ≤1 且计入全局、归因 not_causal=true'
+        // 恢复指定版本：产生新 revision，任务仍 ≤3
+        const restored = await restorePlanService(db, { userId, weekStart, targetRevision: 1 })
+        assert(restored.plan.revision === 3, `恢复后 revision 应为 3，实际 ${restored.plan.revision}`)
+        assert(restored.currentTasks.length <= 3, '恢复后微任务应 ≤3')
+
+        // 体重序列：同日同来源幂等
+        const weightFirst = await recordWeight(db, {
+          userId,
+          measuredDate: '2026-03-10',
+          weightKg: 72.4,
+          source: 'manual',
+        })
+        const weightAgain = await recordWeight(db, {
+          userId,
+          measuredDate: '2026-03-10',
+          weightKg: 72.4,
+          source: 'manual',
+        })
+        assert(
+          weightFirst.action === 'inserted' && weightAgain.action === 'unchanged',
+          `体重同日同来源应幂等，实际 ${weightFirst.action}/${weightAgain.action}`,
+        )
+        const series = await listWeightSeries(db, {
+          userId,
+          from: '2026-03-01',
+          to: '2026-03-31',
+        })
+        assert(series.length === 1 && series[0]!.weightKg === 72.4, '体重序列读取异常')
+
+        // 断签「这次先不做」：服务端留痕
+        const ack = await acknowledgeLifestyleEngagement(db, {
+          userId,
+          kind: 'interruption_skip',
+          at: new Date(2026, 2, 20, 10, 0),
+        })
+        assert(ack.action === 'inserted', '断签确认应写入')
+
+        return '计划 2 个微任务、locked 跨 revision 带入、恢复版本、三态打卡、提示每日 ≤1 且计入全局、体重幂等、断签确认留痕、归因 not_causal=true'
       })
 
-      await run('DATA-03 回滚演练：down 0012 → 0011 → up 0011 → 0012', async () => {
+      await run('BE-07/DATA-03 回滚演练：down 0013 → 0012 → 0011 → up 0011 → 0012 → 0013', async () => {
+        const downAck = await runSqlFile(db, 'drizzle/rollback/0013_lifestyle_engagement_ack.down.sql')
+        const afterAckDown = await publicTables(db)
+        assert(
+          !afterAckDown.includes('lifestyle_engagement_acks'),
+          '0013 down 后仍存在 lifestyle_engagement_acks',
+        )
         const downWeight = await runSqlFile(db, 'drizzle/rollback/0012_lifestyle_weight.down.sql')
         assert(
           !(await publicTables(db)).includes('lifestyle_weight_records'),
@@ -1190,12 +1278,14 @@ async function main(): Promise<void> {
           'lifestyle_checkins',
           'lifestyle_attributions',
           'lifestyle_weight_records',
+          'lifestyle_engagement_acks',
         ]) {
           assert(!afterDown.includes(table), `down 后仍存在 ${table}`)
         }
         assert(afterDown.includes('chronic_tags'), 'down 不应影响既有慢病表')
         const up = await runSqlFile(db, 'drizzle/0011_lifestyle_domain.sql')
         const upWeight = await runSqlFile(db, 'drizzle/0012_lifestyle_weight.sql')
+        const upAck = await runSqlFile(db, 'drizzle/0013_lifestyle_engagement_ack.sql')
         const afterUp = await publicTables(db)
         for (const table of [
           'lifestyle_factors',
@@ -1204,10 +1294,16 @@ async function main(): Promise<void> {
           'lifestyle_checkins',
           'lifestyle_attributions',
           'lifestyle_weight_records',
+          'lifestyle_engagement_acks',
         ]) {
           assert(afterUp.includes(table), `up 重放后缺少 ${table}`)
         }
-        return `down ${downWeight + down} 条 → up ${up + upWeight} 条，表数 ${afterDown.length} → ${afterUp.length}`
+        const cols = await db.execute(
+          sql`select column_name from information_schema.columns
+              where table_name = 'lifestyle_plans' and column_name = 'revision_history'`,
+        )
+        assert(cols.rows.length === 1, 'up 重放后缺少 revision_history 列')
+        return `down ${downAck + downWeight + down} 条 → up ${up + upWeight + upAck} 条，表数 ${afterDown.length} → ${afterUp.length}`
       })
 
       await run('RE-03 回滚演练：down 0010 → 0009 → 0008 → up 0008 → 0009 → 0010', async () => {

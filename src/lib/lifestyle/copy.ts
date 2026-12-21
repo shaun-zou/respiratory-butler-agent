@@ -12,6 +12,7 @@
  */
 
 import type {
+  LifestyleAttributionConclusion,
   LifestyleCheckinEvidence,
   LifestyleCheckinStatus,
   LifestyleFactorCode,
@@ -23,6 +24,31 @@ export const LIFESTYLE_GENERAL_NOTE = '非医疗建议，不构成诊断或治�
 
 /** FR-LIFE-13 / A-5：归因固定标注，不允许改成因果结论 */
 export const NO_CAUSAL_LABEL = '观察到变化，不构成因果结论。'
+
+/**
+ * 归因按结论返回四态标注（FE-07 复核 P1）：
+ * 不再对所有结论固定「观察到变化」；四种结论各有自己的措辞，且统一带「不构成因果结论」。
+ */
+export const CAUSAL_LABELS: Record<LifestyleAttributionConclusion, string> = {
+  observed: '观察到变化，不构成因果结论。',
+  not_observed: '未观察到变化，不构成因果结论。',
+  cannot_attribute: '本期无法单独归因，不构成因果结论。',
+  insufficient_sample: '样本不足，只展示趋势，不构成因果结论。',
+}
+
+/**
+ * 按有效结论返回 four-state 标注：
+ * - 样本晚数缺失或 <3：一律 `insufficient_sample`，不出现「观察到变化」；
+ * - 有结论按结论；结论缺失按「本期无法单独归因」，不代替用户下结论。
+ */
+export function causalLabelFor(
+  conclusion: LifestyleAttributionConclusion | null,
+  sampleNights: number | null,
+): string {
+  if (sampleNights === null || sampleNights < 3) return CAUSAL_LABELS.insufficient_sample
+  if (conclusion === null) return CAUSAL_LABELS.cannot_attribute
+  return CAUSAL_LABELS[conclusion]
+}
 
 /** 文案自检词表：只用于 BE-07 生成的模板文案，不扫描用户自由输入 */
 export const LIFESTYLE_COPY_FORBIDDEN = [
@@ -57,6 +83,18 @@ export type InterruptionOptionKey = (typeof INTERRUPTION_OPTIONS)[number]['key']
 
 export function interruptionCopy(): string {
   return '最近是不是太忙？要不要把计划减到一件。'
+}
+
+/** 暂停计划期末（周末）的一次恢复询问：确认后服务端留痕，不再重复 */
+export const PAUSE_RESUME_OPTIONS = [
+  { key: 'resume_plan', label: '恢复计划' },
+  { key: 'keep_paused', label: '再暂停一周' },
+] as const
+
+export type PauseResumeOptionKey = (typeof PAUSE_RESUME_OPTIONS)[number]['key']
+
+export function pauseResumeCopy(): string {
+  return '计划暂停到本周末，想继续的话可以随时恢复。'
 }
 
 export function factorLabel(factor: LifestyleFactorCode): string {

@@ -18,7 +18,7 @@ import { saveLifestyleAttribution } from '@/lib/lifestyle/attributions'
 import { generateLifestylePlan } from '@/lib/lifestyle/plan-service'
 import { selectLifestyleFactors } from '@/lib/lifestyle/factor-service'
 import { checkinLifestyleTask } from '@/lib/lifestyle/checkin-service'
-import { NO_CAUSAL_LABEL, assertCompliantLifestyleCopy } from '@/lib/lifestyle/copy'
+import { CAUSAL_LABELS, assertCompliantLifestyleCopy } from '@/lib/lifestyle/copy'
 
 let db: Db
 let close: () => Promise<void>
@@ -45,7 +45,7 @@ describe('BE-07 归因读取（FR-LIFE-13）', () => {
     })
     expect(saved.action).toBe('inserted')
     expect(saved.attribution.notCausal).toBe(true)
-    expect(saved.attribution.causalLabel).toBe(NO_CAUSAL_LABEL)
+    expect(saved.attribution.causalLabel).toBe(CAUSAL_LABELS.insufficient_sample)
     expect(saved.attribution.execution).toBeNull()
     expect(saved.attribution.intermediateMetrics).toBeNull()
     expect(saved.attribution.resultMetrics).toBeNull()
@@ -264,6 +264,47 @@ describe('BE-07 归因读取（FR-LIFE-13）', () => {
     expect(view!.conclusionLabel).toBe('样本不足，只展示趋势')
     expect(view!.conclusionNote).toBeNull()
     expect(view!.sampleNote).toContain('样本晚数缺失')
+  })
+
+  it('causalLabel 按结论返回四态，不再对所有结论固定「观察到变化」', async () => {
+    const cases: Array<{
+      sampleNights: number | null
+      conclusion: 'observed' | 'not_observed' | 'cannot_attribute' | null
+      label: string
+    }> = [
+      { sampleNights: 3, conclusion: 'observed', label: CAUSAL_LABELS.observed },
+      { sampleNights: 3, conclusion: 'not_observed', label: CAUSAL_LABELS.not_observed },
+      { sampleNights: 3, conclusion: 'cannot_attribute', label: CAUSAL_LABELS.cannot_attribute },
+      // 样本 null 或 <3：即使调用方写了 cannot_attribute，也只回到 insufficient_sample
+      { sampleNights: 2, conclusion: 'cannot_attribute', label: CAUSAL_LABELS.insufficient_sample },
+      { sampleNights: null, conclusion: null, label: CAUSAL_LABELS.insufficient_sample },
+      // 样本够但没有结论：不代替用户下结论，标为无法单独归因
+      { sampleNights: 4, conclusion: null, label: CAUSAL_LABELS.cannot_attribute },
+    ]
+    expect(
+      new Set([
+        CAUSAL_LABELS.observed,
+        CAUSAL_LABELS.not_observed,
+        CAUSAL_LABELS.insufficient_sample,
+        CAUSAL_LABELS.cannot_attribute,
+      ]).size,
+    ).toBe(4)
+
+    for (const [index, item] of cases.entries()) {
+      const day = String(index + 1).padStart(2, '0')
+      const saved = await saveLifestyleAttributionView(db, {
+        userId: 'u-be07-a-label-four',
+        factor: 'position',
+        periodStart: `2026-05-${day}`,
+        periodEnd: `2026-05-${String(index + 7).padStart(2, '0')}`,
+        sampleNights: item.sampleNights,
+        conclusion: item.conclusion,
+      })
+      expect(saved.attribution.causalLabel).toBe(item.label)
+      expect(saved.attribution.notCausal).toBe(true)
+      assertCompliantLifestyleCopy(saved.attribution.causalLabel)
+      expect(saved.attribution.causalLabel).toContain('不构成因果结论')
+    }
   })
 
   it('执行段按 periodStart/periodEnd 计算，不读取当前时刻', async () => {

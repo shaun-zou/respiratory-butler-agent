@@ -75,6 +75,12 @@ DATA-03 交付「因素选择 → 周计划 → 微任务 → 打卡 → 归因/
 唯一键 `(user_id, week_start)`；索引 `(user_id, status)`。
 CHECK：`task_count BETWEEN 0 AND 3`、`ability_level IS NULL OR 1..3`。
 
+> BE-07 增补（迁移 `0013_lifestyle_engagement_ack`）：新增 `revision_history jsonb NOT NULL DEFAULT '[]'`，
+> 内容变更时按 revision 追加元数据快照（与 `previous_snapshot` 结构一致），用于「恢复指定版本」；
+> 既有 `previous_snapshot` 语义不变（仍为上一版）。同迁移新增 `lifestyle_engagement_acks`
+> （断签/暂停期末询问确认留痕），按 `(user_id, plan_id, plan_revision, kind)` 唯一，详见
+> `docs/m2/be-07-lifestyle-service.md` §3.5.2。
+
 ### 2.3 `lifestyle_tasks`（FR-LIFE-02/03/12）
 
 | 列 | 类型 | 可空 | 说明 | PRD 对应 |
