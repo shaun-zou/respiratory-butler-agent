@@ -13,7 +13,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { createDb, type Db } from '@/lib/db/client'
-import { reminderDispatchRecords } from '@/lib/db/schema'
+import { reminderDispatchRecords, reminderQuotaSlots } from '@/lib/db/schema'
 import {
   dispatchReminder,
   loadLastDeliveredAt,
@@ -36,6 +36,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await db.delete(reminderDispatchRecords)
+  await db.delete(reminderQuotaSlots)
 })
 
 afterAll(async () => {
@@ -51,6 +52,7 @@ function input(over: Partial<DispatchReminderInput> = {}): DispatchReminderInput
     userId: USER,
     level: 'LA-2',
     type: 'leak_nights',
+    reason: null,
     nightDate: NIGHT,
     at: at(10),
     quality: 'A',
@@ -94,11 +96,27 @@ describe('RE-03 夜间只落库（23:30–07:00）', () => {
     expect(await rows()).toHaveLength(2)
   })
 
-  it('静默窗口内 LA-4 可穿透，且只走站内 + 推送', async () => {
-    const res = await dispatchReminder(db, input({ level: 'LA-4', type: 'acute', at: at(2) }))
+  it('静默窗口内 LA-4 命中白名单可穿透，只走站内 + 推送', async () => {
+    const res = await dispatchReminder(
+      db,
+      input({ level: 'LA-4', type: 'acute', reason: 'ACUTE_SYMPTOM', at: at(2) }),
+    )
     expect(res.decision.deliver).toBe(true)
     expect(res.decision.channels).toEqual(['in_app', 'push'])
+    expect(res.decision.penetration).toMatchObject({ penetrate: true, raiseSecurityAlert: true })
     expect(res.record).toMatchObject({ action: 'inserted', decision: 'delivered' })
+  })
+
+  it('夜间 LA-4 未命中白名单（AR-21 调参数）：只落库，不进 delivered 配额', async () => {
+    const res = await dispatchReminder(
+      db,
+      input({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST', at: at(2) }),
+    )
+    expect(res.decision.deliver).toBe(false)
+    expect(res.decision.suppressReason).toBe('not_penetrable')
+    expect(res.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+    const counts = await loadReminderCounts(db, { userId: USER, type: 'param_request', at: at(2) })
+    expect(counts).toEqual({ deliveredToday: 0, urgentToday: 0, sameTypeToday: 0 })
   })
 })
 
@@ -181,6 +199,9 @@ describe('RE-03 重复请求幂等与并发同键', () => {
     expect(results.filter((r) => r.record.action === 'inserted')).toHaveLength(1)
     expect(results.filter((r) => r.record.duplicate)).toHaveLength(9)
     expect(await rows()).toHaveLength(1)
+    // 同键重放不得白占配额槽位（并发冲突分支会回滚本次抢占）
+    const slots = await db.select().from(reminderQuotaSlots)
+    expect(slots).toHaveLength(1)
   })
 
   it('唯一索引兜底：绕过服务层直插同键被拒绝', async () => {
@@ -196,6 +217,105 @@ describe('RE-03 重复请求幂等与并发同键', () => {
       blocked = true
     }
     expect(blocked).toBe(true)
+  })
+})
+
+describe('RE-03 配额原子性（P1-2）', () => {
+  it('5 个不同 type 并发（LA-2）：只落 2 条，其余 budget；槽位 2 个', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 5 }, (_, i) => dispatchReminder(db, input({ type: `t-${i}`, at: at(10) }))),
+    )
+    expect(results.filter((r) => r.decision.deliver)).toHaveLength(2)
+    expect(results.filter((r) => r.decision.suppressReason === 'budget')).toHaveLength(3)
+    expect(results.filter((r) => r.record.action === 'inserted')).toHaveLength(2)
+
+    const delivered = (await rows()).filter((r) => r.decision === 'delivered')
+    expect(delivered).toHaveLength(2)
+    const slots = await db.select().from(reminderQuotaSlots)
+    expect(slots.filter((s) => s.slotKind === 'non_safety')).toHaveLength(2)
+    expect(slots.map((s) => s.slotNo).sort()).toEqual([1, 2])
+  })
+
+  it('5 个不同 type 并发（LA-4）：只落 1 条，其余 urgent_cap；urgent 槽位 1 个', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 5 }, (_, i) =>
+        dispatchReminder(db, input({ level: 'LA-4', type: `u-${i}`, at: at(10) })),
+      ),
+    )
+    expect(results.filter((r) => r.decision.deliver)).toHaveLength(1)
+    expect(results.filter((r) => r.decision.suppressReason === 'urgent_cap')).toHaveLength(4)
+
+    const slots = await db.select().from(reminderQuotaSlots)
+    expect(slots.filter((s) => s.slotKind === 'urgent')).toHaveLength(1)
+    expect(slots[0]?.slotNo).toBe(1)
+  })
+
+  it('槽位唯一索引兜底：直接插入同一槽位被拒绝', async () => {
+    await dispatchReminder(db, input({ type: 'slot-owner', at: at(10) }))
+    let blocked = false
+    try {
+      await db.execute(
+        sql`insert into reminder_quota_slots ("user_id","local_date","slot_kind","slot_no","claimed_at")
+            values (${USER},'2026-03-12','non_safety',1,now())`,
+      )
+    } catch {
+      blocked = true
+    }
+    expect(blocked).toBe(true)
+  })
+
+  it('泄漏的槽位不会被计入 delivered 计数（未落 delivered 行）', async () => {
+    // 人为写入一个槽位但不写 delivered 行：计数只看 delivered 行，保持口径一致
+    await db.execute(
+      sql`insert into reminder_quota_slots ("user_id","local_date","slot_kind","slot_no","claimed_at")
+          values (${USER},'2026-03-12','non_safety',1,now())`,
+    )
+    const counts = await loadReminderCounts(db, { userId: USER, type: 'leak_nights', at: at(10) })
+    expect(counts.deliveredToday).toBe(0)
+
+    // 首条仍会被槽位抢占拦下（1 已被占）→ 用 2 号槽位，最多 1 条，保证不超过 2
+    const first = await dispatchReminder(db, input({ type: 'x-1', at: at(10) }))
+    expect(first.decision.deliver).toBe(true)
+    const slots = await db.select().from(reminderQuotaSlots)
+    expect(slots.map((s) => s.slotNo).sort()).toEqual([1, 2])
+  })
+})
+
+describe('RE-03 缺失即沉默但留痕（P1-3）', () => {
+  it('数据质量 C（缺失）：落 decision=missing，不触达、不计入 delivered 配额', async () => {
+    const res = await dispatchReminder(db, input({ quality: 'C', type: 'dq_missing' }))
+    expect(res.decision.deliver).toBe(false)
+    expect(res.decision.recordOnly).toBe(true)
+    expect(res.decision.suppressReason).toBe('missing')
+    expect(res.record).toMatchObject({ action: 'inserted', recorded: true, decision: 'missing' })
+
+    const stored = (await rows()).filter((r) => r.alertType === 'dq_missing')
+    expect(stored).toHaveLength(1)
+    expect(stored[0]).toMatchObject({ decision: 'missing', channels: [] })
+    expect(stored[0]?.dedupeKey).not.toBeNull()
+
+    const counts = await loadReminderCounts(db, { userId: USER, type: 'dq_missing', at: at(10) })
+    expect(counts).toEqual({ deliveredToday: 0, urgentToday: 0, sameTypeToday: 0 })
+    // 不占配额：后续正常提醒仍可发满 2 条
+    expect((await dispatchReminder(db, input({ type: 'ok-1' }))).decision.deliver).toBe(true)
+  })
+
+  it('missing 记录重放：仍按 missing 收敛，不重复落库', async () => {
+    const req = input({ quality: 'D', type: 'dq_missing' })
+    await dispatchReminder(db, req)
+    const again = await dispatchReminder(db, req)
+    expect(again.decision.suppressReason).toBe('missing')
+    expect(again.record).toMatchObject({ action: 'duplicate', duplicate: true, decision: 'missing' })
+    expect(await rows()).toHaveLength(1)
+  })
+
+  it('时间缺失（无去重键）：不落库，返回 skipped 且不猜日期', async () => {
+    const res = await dispatchReminder(db, input({ at: new Date(Number.NaN) }))
+    expect(res.decision.suppressReason).toBe('missing')
+    expect(res.decision.localDate).toBeNull()
+    expect(res.decision.dedupeKey).toBeNull()
+    expect(res.record).toMatchObject({ action: 'skipped', decision: null })
+    expect(await rows()).toHaveLength(0)
   })
 })
 

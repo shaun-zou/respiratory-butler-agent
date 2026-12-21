@@ -64,6 +64,13 @@
       "when": 1797360000000,
       "tag": "0008_reminder_dispatch",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797365000000,
+      "tag": "0009_reminder_quota_slots",
+      "breakpoints": true
     }
   ]
 }

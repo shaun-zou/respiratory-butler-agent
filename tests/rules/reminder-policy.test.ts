@@ -11,13 +11,15 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { decideDelivery } from '@/lib/rules/alerts'
+import { decideDelivery, mapAlertLevel } from '@/lib/rules/alerts'
 import { DEFAULT_THRESHOLDS } from '@/lib/rules/thresholds'
 import {
   INTENSITY_TIERS,
   REMINDER_INTENSITIES,
   decideReminder,
   defaultReminderPolicy,
+  escapeReminderKeySegment,
+  penetrationReasonOf,
   reminderDayKey,
   reminderDayWindow,
   reminderDedupeKey,
@@ -43,6 +45,7 @@ function cand(over: Partial<ReminderCandidateInput> = {}): ReminderCandidateInpu
     userId: USER,
     level: 'LA-2',
     type: 'leak_nights',
+    reason: null,
     nightDate: '2026-03-11',
     at: at(10),
     quality: 'A',
@@ -244,15 +247,18 @@ describe('RE-03 静默窗口边界（夜间只落库）', () => {
     }
   })
 
-  it('静默窗口内 LA-4 可穿透，渠道只用站内 + 推送（无语音/震动/全屏）', () => {
-    const d = decideReminder(cand({ level: 'LA-4', at: at(23, 45) }), ctx())
+  it('静默窗口内 LA-4 命中白名单可穿透，渠道只用站内 + 推送（无语音/震动/全屏）', () => {
+    const d = decideReminder(
+      cand({ level: 'LA-4', type: 'acute', reason: 'ACUTE_SYMPTOM', at: at(23, 45) }),
+      ctx(),
+    )
     expect(d.deliver).toBe(true)
     expect(d.channels).toEqual(['in_app', 'push'])
   })
 
   it('low 档把 LA-4 降级为仅站内强标记（FR-MON-08 允许的唯一调整）', () => {
     const d = decideReminder(
-      cand({ level: 'LA-4', at: at(2) }),
+      cand({ level: 'LA-4', reason: 'ACUTE_SYMPTOM', at: at(2) }),
       ctx({ policy: resolveReminderPolicy('low') }),
     )
     expect(d.deliver).toBe(true)
@@ -265,6 +271,81 @@ describe('RE-03 静默窗口边界（夜间只落库）', () => {
       ctx({ policy: resolveReminderPolicy('normal') }),
     )
     expect(d.suppressReason).toBe('silent')
+  })
+})
+
+describe('RE-03 夜间 LA-4 穿透白名单（P1-1）', () => {
+  it('AR-21 调参数：mapAlertLevel 判 LA-4，但 02:00 不穿透（not_penetrable）', () => {
+    const signals = { paramRequest: true }
+    expect(mapAlertLevel(signals)).toBe('LA-4')
+    const reason = penetrationReasonOf(signals)
+    expect(reason).toBe('PARAM_REQUEST')
+
+    const d = decideReminder(
+      cand({ level: 'LA-4', type: 'param_request', reason, at: at(2) }),
+      ctx(),
+    )
+    expect(d.deliver).toBe(false)
+    expect(d.recordOnly).toBe(true)
+    expect(d.suppressReason).toBe('not_penetrable')
+    expect(d.penetration).toMatchObject({ penetrate: false, suppressedReason: 'not_penetrable', allowedForms: [] })
+  })
+
+  it('AR-16 其余设备异常 / 未知场景：不穿透，等次日', () => {
+    for (const reason of [null, '', 'AR-16_DEVICE_ODOR', 'AR-13_COMPLAINT']) {
+      const d = decideReminder(cand({ level: 'LA-4', type: 'device_other', reason, at: at(2) }), ctx())
+      expect(d.suppressReason).toBe('not_penetrable')
+      expect(d.penetration?.penetrate).toBe(false)
+    }
+  })
+
+  it('设备无气流：可穿透，形态仅通知 + 站内强标记', () => {
+    const signals = { deviceNoAirflow: true }
+    expect(mapAlertLevel(signals)).toBe('LA-4')
+    const d = decideReminder(
+      cand({ level: 'LA-4', type: 'device_no_airflow', reason: penetrationReasonOf(signals), at: at(2) }),
+      ctx(),
+    )
+    expect(d.deliver).toBe(true)
+    expect(d.penetration).toMatchObject({
+      penetrate: true,
+      allowedForms: ['notification', 'in_app_strong_mark'],
+      // 用户未显式开启强提醒 → 不额外延迟；开启后按 FR-MON-10 先等 30 秒
+      strongAlertDelaySeconds: 0,
+      raiseSecurityAlert: false,
+    })
+    expect(d.channels).toEqual(['in_app', 'push'])
+  })
+
+  it('急性症状 / 自伤：可穿透并触发安全告警', () => {
+    for (const [signals, reason] of [
+      [{ acute: true }, 'ACUTE_SYMPTOM'],
+      [{ selfHarm: true }, 'SELF_HARM'],
+    ] as const) {
+      expect(mapAlertLevel(signals)).toBe('LA-4')
+      const d = decideReminder(
+        cand({ level: 'LA-4', type: 'urgent', reason: penetrationReasonOf(signals), at: at(3) }),
+        ctx(),
+      )
+      expect(d.deliver).toBe(true)
+      expect(d.penetration?.raiseSecurityAlert).toBe(true)
+      expect(reason).toBe(penetrationReasonOf(signals))
+    }
+  })
+
+  it('夜间 LA-4 已达当日上限：按 urgent_cap 抑制（与不穿透区分）', () => {
+    const d = decideReminder(
+      cand({ level: 'LA-4', reason: 'ACUTE_SYMPTOM', at: at(3) }),
+      ctx({ counts: counts({ urgentToday: 1 }) }),
+    )
+    expect(d.suppressReason).toBe('urgent_cap')
+    expect(d.penetration).toMatchObject({ penetrate: false, suppressedReason: 'daily_cap' })
+  })
+
+  it('日间 LA-4 不受白名单约束（白名单只在静默窗口生效）', () => {
+    const d = decideReminder(cand({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST' }), ctx())
+    expect(d.deliver).toBe(true)
+    expect(d.penetration).toBeNull()
   })
 })
 
@@ -307,5 +388,15 @@ describe('RE-03 缺失一律 null（不补 0、不猜结论）', () => {
     const quietKey = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(23, 40) })
     const dayKey = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(10) })
     expect(quietKey).not.toBe(dayKey)
+  })
+
+  it('分隔符转义：type 里的 | 不会伪造键段，% 二次转义可逆', () => {
+    expect(escapeReminderKeySegment('a|b')).toBe('a%7Cb')
+    expect(escapeReminderKeySegment('a%7Cb')).toBe('a%257Cb')
+
+    const forged = reminderDedupeKey({ userId: USER, type: 'leak|2026-03-11|2026-03-12|quiet', nightDate: '2026-03-11', at: at(10) })
+    const normal = reminderDedupeKey({ userId: USER, type: 'leak', nightDate: '2026-03-11', at: at(10) })
+    expect(forged).not.toBe(normal)
+    expect(forged).toBe(`${USER}|leak%7C2026-03-11%7C2026-03-12%7Cquiet|2026-03-11|2026-03-12|daytime`)
   })
 })

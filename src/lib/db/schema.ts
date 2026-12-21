@@ -343,9 +343,9 @@ export const reminderDispatchRecords = pgTable(
     window: text('window').notNull(),
     /** low / normal / high：判定时的强度档位 */
     intensity: text('intensity').notNull(),
-    /** delivered（已触达）/ recorded（夜间只落库） */
+    /** delivered（已触达）/ recorded（夜间只落库）/ missing（输入缺失只留痕） */
     decision: text('decision').notNull(),
-    /** userId|type|nightDate|localDate|window */
+    /** userId|type|nightDate|localDate|window（缺失时间时没有键，按不留痕处理） */
     dedupeKey: text('dedupe_key').notNull(),
     /** 触达渠道；夜间只落库的 recorded 行为空数组 */
     channels: jsonb('channels').$type<string[]>().notNull().default([]),
@@ -358,6 +358,34 @@ export const reminderDispatchRecords = pgTable(
     // 同一用户同一类型同一治疗夜同一窗口只允许 1 行：并发请求由唯一索引兜底
     uniqueIndex('reminder_dispatch_dedupe').on(t.dedupeKey),
     index('reminder_dispatch_user_day').on(t.userId, t.localDate),
+  ],
+)
+
+/**
+ * RE-03 配额槽位（M2-3 复核 P1-2）：按 `userId + localDate + slotKind + slotNo` 抢占。
+ *
+ * 并发不同键时，唯一的计数方案不再是「先查再写」（会双发），而是让数据库唯一约束决定胜负：
+ * 非安全类槽位 1..dailyCap、LA-4 槽位 1..urgentPenetrationDailyMax；抢占失败即抑制。
+ * 槽位只在 `decision=delivered` 时写入，与 `reminder_dispatch_records` 在同一事务内提交，
+ * 因此「已触达条数」= 槽位数 = 落库的 delivered 行数，三者口径一致。
+ */
+export const reminderQuotaSlots = pgTable(
+  'reminder_quota_slots',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    localDate: text('local_date').notNull(),
+    /** non_safety（非安全类日预算）/ urgent（LA-4 穿透） */
+    slotKind: text('slot_kind').notNull(),
+    /** 从 1 开始的槽位号，上限由 thresholds 决定 */
+    slotNo: integer('slot_no').notNull(),
+    /** 占用该槽位的去重键（输入缺失时为 null），用于回溯是谁用掉了配额 */
+    dedupeKey: text('dedupe_key'),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    uniqueIndex('reminder_quota_slot_unique').on(t.userId, t.localDate, t.slotKind, t.slotNo),
+    index('reminder_quota_slot_user_day').on(t.userId, t.localDate),
   ],
 )
 

@@ -54,6 +54,8 @@ const Query = z.object({
 const Body = z.object({
   level: z.enum(ALERT_LEVELS as unknown as [AlertLevel, ...AlertLevel[]]),
   type: z.string().min(1).max(64),
+  /** 触发场景码（夜间穿透白名单按此判定；缺省按不穿透处理） */
+  reason: z.string().min(1).max(64).optional(),
   nightDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   /** 判定时刻；缺省按 APP_NOW / 系统时间 */
   at: z.string().datetime({ offset: true }).optional(),
@@ -131,6 +133,8 @@ export async function GET(req: Request) {
       '强度档位只影响「哪些级别可主动打扰、每日上限与渠道」，不改变医学判定与话术。',
       '非安全类每日上限取 min(档位上限, 2)；LA-4 每日 ≤1，安全类不占非安全类预算。',
       '夜间只落库的记录不占日预算；次日日间为另一个去重窗口，可正常触达。',
+      '夜间 LA-4 是否穿透只看场景码（ACUTE_SYMPTOM / SELF_HARM / DEVICE_NO_AIRFLOW），不看级别。',
+      '入参中的 level / isSafety / reason 被视为上游规则输出，本接口不做来源签名校验（BAS / BE-08 前置）。',
     ],
   })
 }
@@ -150,6 +154,7 @@ export async function POST(req: Request) {
     userId,
     level: b.level,
     type: b.type,
+    reason: b.reason ?? null,
     nightDate: b.nightDate,
     at,
     quality: b.quality,
@@ -170,6 +175,8 @@ export async function POST(req: Request) {
     localDate: result.decision.localDate,
     dedupeKey: result.decision.dedupeKey,
     counts: result.counts,
+    /** 夜间 LA-4 的穿透判定（白名单/形态/强提醒延迟）；其余为 null */
+    penetration: result.decision.penetration,
     ...policyPayload(result.decision.policy),
     record: result.record,
     ruleVersion: defaultRegistry.ruleVersion,

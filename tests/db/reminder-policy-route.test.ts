@@ -15,7 +15,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { getRuntimeDb } from '@/lib/db/runtime'
-import { reminderDispatchRecords } from '@/lib/db/schema'
+import { reminderDispatchRecords, reminderQuotaSlots } from '@/lib/db/schema'
 import { SEED_USER_ID } from '@/lib/db/seed'
 
 const dataDir = mkdtempSync(join(tmpdir(), 'pglite-re03-'))
@@ -44,6 +44,14 @@ interface DispatchBody {
   window: string | null
   localDate: string | null
   dedupeKey: string | null
+  /** 夜间 LA-4 穿透判定；其余为 null */
+  penetration: {
+    penetrate: boolean
+    suppressedReason: string | null
+    allowedForms: string[]
+    strongAlertDelaySeconds: number
+    raiseSecurityAlert: boolean
+  } | null
   counts: { deliveredToday: number | null; urgentToday: number | null; sameTypeToday: number | null }
   record: { action: string; recorded: boolean; duplicate: boolean; id: number | null; decision: string | null }
   policy: { intensity: string; dailyCap: number }
@@ -64,6 +72,7 @@ beforeAll(async () => {
 afterAll(async () => {
   const { db } = await getRuntimeDb()
   await db.delete(reminderDispatchRecords)
+  await db.delete(reminderQuotaSlots)
   const { client } = await getRuntimeDb()
   await client.close()
   rmSync(dataDir, { recursive: true, force: true })
@@ -93,6 +102,7 @@ async function post(body: Record<string, unknown>): Promise<{ status: number; bo
 async function clearRows(): Promise<void> {
   const { db } = await getRuntimeDb()
   await db.delete(reminderDispatchRecords)
+  await db.delete(reminderQuotaSlots)
 }
 
 async function rowCount(): Promise<number> {
@@ -203,22 +213,58 @@ describe('RE-03 POST · 夜间只落库与上限', () => {
     const first = await post({
       level: 'LA-4',
       type: 'acute_symptom',
+      reason: 'ACUTE_SYMPTOM',
       nightDate: '2026-03-11',
       at: iso(2),
       intensity: 'low',
     })
     expect(first.body.deliver).toBe(true)
     expect(first.body.channels).toEqual(['in_app'])
+    expect(first.body.penetration).toMatchObject({ penetrate: true, raiseSecurityAlert: true })
 
     const second = await post({
       level: 'LA-4',
       type: 'device_no_airflow',
+      reason: 'DEVICE_NO_AIRFLOW',
       nightDate: '2026-03-11',
       at: iso(3),
     })
     expect(second.body.suppressReason).toBe('urgent_cap')
     expect(second.body.record.action).toBe('skipped')
     expect(await rowCount()).toBe(1)
+  })
+
+  it('夜间 LA-4 AR-21 调参数：不穿透，只落库（not_penetrable）', async () => {
+    await clearRows()
+    const { body } = await post({
+      level: 'LA-4',
+      type: 'param_request',
+      reason: 'PARAM_REQUEST',
+      nightDate: '2026-03-11',
+      at: iso(2),
+    })
+    expect(body.deliver).toBe(false)
+    expect(body.suppressReason).toBe('not_penetrable')
+    expect(body.channels).toEqual([])
+    expect(body.penetration).toMatchObject({ penetrate: false, suppressedReason: 'not_penetrable' })
+    expect(body.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+  })
+
+  it('数据缺失（quality C）：落 missing 留痕，不计入 delivered 配额', async () => {
+    await clearRows()
+    const { body } = await post({
+      level: 'LA-2',
+      type: 'dq_missing',
+      nightDate: '2026-03-11',
+      at: iso(10),
+      quality: 'C',
+    })
+    expect(body.suppressReason).toBe('missing')
+    expect(body.record).toMatchObject({ action: 'inserted', decision: 'missing' })
+
+    const state = await get(`at=${encodeURIComponent(iso(10))}`)
+    expect(state.body.counts.deliveredToday).toBe(0)
+    expect(state.body.remaining).toBe(2)
   })
 
   it('非安全类每日上限：同一天第 3 条被 budget 抑制', async () => {

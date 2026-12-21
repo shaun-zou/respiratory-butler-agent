@@ -16,7 +16,7 @@
 
 import { and, desc, eq } from 'drizzle-orm'
 import type { Db } from '@/lib/db/client'
-import { reminderDispatchRecords } from '@/lib/db/schema'
+import { reminderDispatchRecords, reminderQuotaSlots } from '@/lib/db/schema'
 import type { AlertLevel, DataQuality } from '@/lib/types'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import type { ReminderFrequency } from '@/lib/profile/config'
@@ -32,8 +32,8 @@ import {
   type ReminderWindow,
 } from '@/lib/rules/reminder-policy'
 
-/** 落库动作：delivered 已触达；recorded 夜间只落库 */
-export const REMINDER_RECORD_DECISIONS = ['delivered', 'recorded'] as const
+/** 落库动作：delivered 已触达；recorded 夜间只落库；missing 输入缺失留痕（不计配额） */
+export const REMINDER_RECORD_DECISIONS = ['delivered', 'recorded', 'missing'] as const
 export type ReminderRecordDecision = (typeof REMINDER_RECORD_DECISIONS)[number]
 
 export interface ReminderCountQuery {
@@ -147,6 +147,8 @@ export interface DispatchReminderInput {
   userId: string
   level: AlertLevel
   type: string
+  /** 触发场景码（夜间穿透白名单按此判定）；缺失按不穿透处理 */
+  reason?: string | null
   nightDate: string
   at: Date
   quality: DataQuality
@@ -183,12 +185,18 @@ async function readByKey(db: Db, key: string): Promise<{ id: number; decision: s
 }
 
 /**
- * 提醒触达决策 + 幂等落库。
+ * 提醒触达决策 + 幂等落库（M2-3 复核 P1-2/P1-3）。
  *
- * 落库范围（唯一键兜底）：
- * - `deliver=true` → `decision=delivered`，计入当日预算；
+ * 落库范围：
+ * - `deliver=true` → `decision=delivered`，抢占一个配额槽位，计入当日预算；
  * - 静默窗口内 LA-1~LA-3 → `decision=recorded`，不计数、不触达（夜间只落库）；
- * - 其它抑制（预算/冷却/合并/档位/数据缺失）不落库，返回给调用方与埋点。
+ * - 输入缺失 → `decision=missing`，留痕但不计入 delivered 配额（P1-3）；
+ * - 其余抑制（预算/冷却/合并/档位/不穿透）不落库，只回显给调用方与埋点。
+ *
+ * 并发正确性（P1-2）：判定、槽位抢占与落库在同一事务内完成；
+ * 非安全类槽位 1..dailyCap、LA-4 槽位 1..urgentPenetrationDailyMax，
+ * 由唯一索引 `reminder_quota_slot_unique` 决定胜负，因此不同键并发也不会超发。
+ * 进程内再用串行队列兜一层（PGlite 单连接不保证并发事务语义；Postgres 多连接仍以唯一约束为准）。
  *
  * 重复或并发同键：第二次起返回 `duplicate=true`，不重复计数、不重复触达。
  */
@@ -196,112 +204,234 @@ export async function dispatchReminder(
   db: Db,
   input: DispatchReminderInput,
 ): Promise<DispatchReminderResult> {
-  const policy = resolveReminderPolicy(input.frequency ?? null)
-  const counts = await loadReminderCounts(db, { userId: input.userId, type: input.type, at: input.at })
-  const lastDeliveredAt = await loadLastDeliveredAt(db, { userId: input.userId, type: input.type })
+  return withDispatchQueue(() => dispatchInTransaction(db, input))
+}
 
-  const decision = decideReminder(
-    {
-      userId: input.userId,
-      level: input.level,
-      type: input.type,
-      nightDate: input.nightDate,
-      at: input.at,
-      quality: input.quality,
-      isSafety: input.isSafety,
-    },
-    { counts, lastDeliveredAt, userRejected: input.userRejected, policy },
+/** 进程内串行队列：避免 PGlite 单连接上并发事务相互穿插 */
+let dispatchTail: Promise<unknown> = Promise.resolve()
+
+function withDispatchQueue<T>(fn: () => Promise<T>): Promise<T> {
+  const run = dispatchTail.then(fn, fn)
+  dispatchTail = run.then(
+    () => undefined,
+    () => undefined,
   )
+  return run
+}
 
-  const shouldPersist = decision.deliver || decision.suppressReason === 'silent'
+async function dispatchInTransaction(db: Db, input: DispatchReminderInput): Promise<DispatchReminderResult> {
+  const policy = resolveReminderPolicy(input.frequency ?? null)
 
-  // 同一去重键已有记录：重复请求直接收敛，不重复计数、不重复触达
-  // （放在抑制判定之后仍要先查，避免「重放」被误报成冷却/合并等新告警原因）
-  if (decision.dedupeKey !== null) {
-    const existing = await readByKey(db, decision.dedupeKey)
-    if (existing !== null) {
-      // 已触达的同键请求按「同类合并」回显；夜间只落库的保持静默口径
-      const settled: ReminderDecision = {
-        ...decision,
-        deliver: false,
-        recordOnly: true,
-        suppressReason: existing.decision === 'recorded' ? 'silent' : 'merge',
-        channels: [],
+  return db.transaction(async (trx) => {
+    // 事务内统一用同一个连接读写，计数与抢占看到的是同一快照
+    const tx = trx as unknown as Db
+    const counts = await loadReminderCounts(tx, { userId: input.userId, type: input.type, at: input.at })
+    const lastDeliveredAt = await loadLastDeliveredAt(tx, { userId: input.userId, type: input.type })
+
+    const decision = decideReminder(
+      {
+        userId: input.userId,
+        level: input.level,
+        type: input.type,
+        reason: input.reason ?? null,
+        nightDate: input.nightDate,
+        at: input.at,
+        quality: input.quality,
+        isSafety: input.isSafety,
+      },
+      { counts, lastDeliveredAt, userRejected: input.userRejected, policy },
+    )
+
+    // 同一去重键已有记录：重复请求直接收敛，不重复计数、不重复触达
+    if (decision.dedupeKey !== null) {
+      const existing = await readByKey(tx, decision.dedupeKey)
+      if (existing !== null) {
+        const settled: ReminderDecision = {
+          ...decision,
+          deliver: false,
+          recordOnly: true,
+          suppressReason:
+            existing.decision === 'recorded'
+              ? 'silent'
+              : existing.decision === 'missing'
+                ? 'missing'
+                : 'merge',
+          channels: [],
+        }
+        return {
+          decision: settled,
+          record: {
+            action: 'duplicate' as const,
+            recorded: false,
+            duplicate: true,
+            id: existing.id,
+            decision: existing.decision as ReminderRecordDecision,
+          },
+          counts,
+        }
       }
+    }
+
+    let finalDecision = decision
+    let claimedSlot: { slotKind: 'non_safety' | 'urgent'; slotNo: number } | null = null
+
+    // 配额抢占：只有抢到槽位才允许落 delivered，避免并发不同键超发
+    if (finalDecision.deliver) {
+      const slotKind: 'non_safety' | 'urgent' = finalDecision.level === 'LA-4' ? 'urgent' : 'non_safety'
+      const cap = slotKind === 'urgent' ? policy.urgentDailyCap : policy.dailyCap
+      const slotNo = await claimQuotaSlot(tx, {
+        userId: input.userId,
+        localDate: finalDecision.localDate as string,
+        slotKind,
+        cap,
+        dedupeKey: finalDecision.dedupeKey,
+        at: input.at,
+      })
+      if (slotNo === null) {
+        finalDecision = {
+          ...finalDecision,
+          deliver: false,
+          recordOnly: true,
+          suppressReason: slotKind === 'urgent' ? 'urgent_cap' : 'budget',
+          channels: [],
+        }
+      } else {
+        claimedSlot = { slotKind, slotNo }
+      }
+    }
+
+    const shouldPersist =
+      finalDecision.deliver ||
+      finalDecision.suppressReason === 'silent' ||
+      finalDecision.suppressReason === 'not_penetrable' ||
+      finalDecision.suppressReason === 'missing'
+    if (!shouldPersist) {
       return {
-        decision: settled,
+        decision: finalDecision,
+        record: { action: 'skipped' as const, recorded: false, duplicate: false, id: null, decision: null },
+        counts,
+      }
+    }
+
+    const finalKind: ReminderRecordDecision = finalDecision.deliver
+      ? 'delivered'
+      : finalDecision.suppressReason === 'missing'
+        ? 'missing'
+        : 'recorded'
+    const channels: ReminderChannel[] = finalDecision.deliver ? finalDecision.channels : []
+
+    // 时间缺失时没有去重键：无法留痕到去重表，直接回显（由调用方日志承接）
+    if (finalDecision.dedupeKey === null || finalDecision.localDate === null || finalDecision.window === null) {
+      return {
+        decision: finalDecision,
+        record: { action: 'skipped' as const, recorded: false, duplicate: false, id: null, decision: null },
+        counts,
+      }
+    }
+
+    const inserted = await tx
+      .insert(reminderDispatchRecords)
+      .values({
+        userId: input.userId.trim(),
+        alertType: input.type.trim(),
+        alertLevel: input.level,
+        nightDate: input.nightDate.trim(),
+        localDate: finalDecision.localDate,
+        window: finalDecision.window,
+        intensity: policy.intensity,
+        decision: finalKind,
+        dedupeKey: finalDecision.dedupeKey,
+        channels,
+        ruleVersion: defaultRegistry.ruleVersion,
+        decidedAt: input.at,
+      })
+      .onConflictDoNothing({ target: reminderDispatchRecords.dedupeKey })
+      .returning({ id: reminderDispatchRecords.id })
+
+    if (inserted.length > 0) {
+      return {
+        decision: finalDecision,
         record: {
-          action: 'duplicate',
-          recorded: false,
-          duplicate: true,
-          id: existing.id,
-          decision: existing.decision as ReminderRecordDecision,
+          action: 'inserted' as const,
+          recorded: true,
+          duplicate: false,
+          id: inserted[0]?.id ?? null,
+          decision: finalKind,
         },
         counts,
       }
     }
-  }
 
-  if (!shouldPersist || decision.dedupeKey === null) {
-    return {
-      decision,
-      record: { action: 'skipped', recorded: false, duplicate: false, id: null, decision: null },
-      counts,
+    // 唯一键冲突：并发同键。已触达的再触达按「同类合并」收敛，夜间只落库保持静默口径。
+    // 本次抢到的槽位必须释放，避免同键重放白占一条日预算。
+    if (claimedSlot !== null) {
+      await tx
+        .delete(reminderQuotaSlots)
+        .where(
+          and(
+            eq(reminderQuotaSlots.userId, input.userId.trim()),
+            eq(reminderQuotaSlots.localDate, finalDecision.localDate as string),
+            eq(reminderQuotaSlots.slotKind, claimedSlot.slotKind),
+            eq(reminderQuotaSlots.slotNo, claimedSlot.slotNo),
+          ),
+        )
     }
-  }
-
-  const finalDecision: ReminderRecordDecision = decision.deliver ? 'delivered' : 'recorded'
-  const channels: ReminderChannel[] = decision.deliver ? decision.channels : []
-
-  const inserted = await db
-    .insert(reminderDispatchRecords)
-    .values({
-      userId: input.userId.trim(),
-      alertType: input.type.trim(),
-      alertLevel: input.level,
-      nightDate: input.nightDate.trim(),
-      localDate: decision.localDate as string,
-      window: decision.window as ReminderWindow,
-      intensity: policy.intensity,
-      decision: finalDecision,
-      dedupeKey: decision.dedupeKey,
-      channels,
-      ruleVersion: defaultRegistry.ruleVersion,
-      decidedAt: input.at,
-    })
-    .onConflictDoNothing({ target: reminderDispatchRecords.dedupeKey })
-    .returning({ id: reminderDispatchRecords.id })
-
-  if (inserted.length > 0) {
+    const existing = finalDecision.dedupeKey === null ? null : await readByKey(tx, finalDecision.dedupeKey)
+    const settled: ReminderDecision = finalDecision.deliver
+      ? { ...finalDecision, deliver: false, recordOnly: true, suppressReason: 'merge', channels: [] }
+      : finalDecision
     return {
-      decision,
+      decision: settled,
       record: {
-        action: 'inserted',
-        recorded: true,
-        duplicate: false,
-        id: inserted[0]?.id ?? null,
-        decision: finalDecision,
+        action: 'duplicate' as const,
+        recorded: false,
+        duplicate: true,
+        id: existing?.id ?? null,
+        decision: (existing?.decision as ReminderRecordDecision | undefined) ?? finalKind,
       },
       counts,
     }
-  }
+  })
+}
 
-  // 唯一键冲突：重复请求或并发同键。已触达的再触达按「同类合并」收敛，夜间只落库保持静默口径
-  const existing = await readByKey(db, decision.dedupeKey)
-  const settled: ReminderDecision = decision.deliver
-    ? { ...decision, deliver: false, recordOnly: true, suppressReason: 'merge', channels: [] }
-    : decision
-  return {
-    decision: settled,
-    record: {
-      action: 'duplicate',
-      recorded: false,
-      duplicate: true,
-      id: existing?.id ?? null,
-      decision: (existing?.decision as ReminderRecordDecision | undefined) ?? finalDecision,
-    },
-    counts,
+/**
+ * 抢占一个配额槽位：从 1 开始递增尝试，`onConflictDoNothing` 命中即说明该槽已被占用。
+ * 返回抢到的槽位号；全部占满返回 null（由调用方转成 budget / urgent_cap 抑制）。
+ */
+async function claimQuotaSlot(
+  tx: Db,
+  input: {
+    userId: string
+    localDate: string
+    slotKind: 'non_safety' | 'urgent'
+    cap: number
+    dedupeKey: string | null
+    at: Date
+  },
+): Promise<number | null> {
+  for (let slotNo = 1; slotNo <= input.cap; slotNo += 1) {
+    const claimed = await tx
+      .insert(reminderQuotaSlots)
+      .values({
+        userId: input.userId.trim(),
+        localDate: input.localDate,
+        slotKind: input.slotKind,
+        slotNo,
+        dedupeKey: input.dedupeKey,
+        claimedAt: input.at,
+      })
+      .onConflictDoNothing({
+        target: [
+          reminderQuotaSlots.userId,
+          reminderQuotaSlots.localDate,
+          reminderQuotaSlots.slotKind,
+          reminderQuotaSlots.slotNo,
+        ],
+      })
+      .returning({ id: reminderQuotaSlots.id })
+    if (claimed.length > 0) return slotNo
   }
+  return null
 }
 
 /** 读取某用户某本地日的落库记录（复核用；只读，不参与判定） */

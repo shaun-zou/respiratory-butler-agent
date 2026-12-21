@@ -17,9 +17,13 @@
 
 import type { AlertLevel, DataQuality } from '@/lib/types'
 import { ALERT_ORDER } from '@/lib/types'
-import { decideDelivery, type AlertCandidate, type SuppressReason } from '@/lib/rules/alerts'
+import { decideDelivery, type AlertCandidate, type AlertSignals, type SuppressReason } from '@/lib/rules/alerts'
 import { DEFAULT_THRESHOLDS, type Thresholds } from '@/lib/rules/thresholds'
 import { isSilentWindow } from '@/lib/rules/night-window'
+import {
+  decidePenetration,
+  type PenetrationDecision,
+} from '@/lib/rules/night-penetration'
 import type { ReminderFrequency } from '@/lib/profile/config'
 
 /** 提醒强度三档，取值与 `profile.reminder.frequency` 同源（low/normal/high） */
@@ -39,6 +43,11 @@ export type ReminderWindow = (typeof REMINDER_WINDOWS)[number]
 
 /** 去重键分隔符：`userId|type|nightDate|localDate|window` */
 export const REMINDER_DEDUPE_SEPARATOR = '|'
+
+/** 段内转义：分隔符与转义符自身必须转义，避免 `a|b` 这类 type 伪造出新的键段 */
+export function escapeReminderKeySegment(value: string): string {
+  return value.replace(/%/g, '%25').replace(/\|/g, '%7C')
+}
 
 export interface IntensityTier {
   intensity: ReminderIntensity
@@ -190,11 +199,33 @@ export function reminderDedupeKey(input: ReminderKeyInput): string | null {
   const localDate = reminderDayKey(input.at)
   const window = reminderWindowOf(input.at)
   if (!userId || !type || !nightDate || !localDate || !window) return null
-  return [userId, type, nightDate, localDate, window].join(REMINDER_DEDUPE_SEPARATOR)
+  return [userId, type, nightDate, localDate, window]
+    .map(escapeReminderKeySegment)
+    .join(REMINDER_DEDUPE_SEPARATOR)
 }
 
-/** 在 `decideDelivery` 的抑制原因上新增两个确定性原因 */
-export type ReminderSuppressReason = SuppressReason | 'intensity' | 'urgent_cap'
+/** 在 `decideDelivery` 的抑制原因上新增确定性原因（不改变既有原因语义） */
+export type ReminderSuppressReason =
+  | SuppressReason
+  | 'intensity'
+  | 'urgent_cap'
+  /** 夜间 LA-4 未命中穿透白名单（AR-21 / AR-16 等），只落库到次日 */
+  | 'not_penetrable'
+
+/**
+ * 告警信号 → 夜间穿透 reason 码（P1-1）。
+ *
+ * 级别仍由 `mapAlertLevel` 判定，本函数只补「能不能在静默窗口内穿透」的场景码：
+ * 急性症状 / 自伤 / 设备无法通气可穿透；AR-21 调参数等 LA-4 场景返回不可穿透码，
+ * 未知场景返回 null（按不穿透处理，不靠级别猜）。
+ */
+export function penetrationReasonOf(signals: AlertSignals): string | null {
+  if (signals.selfHarm) return 'SELF_HARM'
+  if (signals.acute) return 'ACUTE_SYMPTOM'
+  if (signals.deviceNoAirflow) return 'DEVICE_NO_AIRFLOW'
+  if (signals.paramRequest) return 'PARAM_REQUEST'
+  return null
+}
 
 export interface ReminderCandidateInput {
   /** 归属用户：去重键与计数都按用户隔离，不做跨用户比较 */
@@ -202,6 +233,8 @@ export interface ReminderCandidateInput {
   level: AlertLevel
   /** 提醒类型（同类合并与冷却的维度） */
   type: string
+  /** 触发场景码：`penetrationReasonOf` 或既有 PenetrationReason；缺失按不穿透 */
+  reason?: string | null
   nightDate: string
   at: Date | null
   quality: DataQuality
@@ -240,6 +273,8 @@ export interface ReminderDecision {
   localDate: string | null
   dedupeKey: string | null
   counts: ReminderCounts
+  /** 夜间 LA-4 的穿透判定（含允许形态、强提醒延迟、是否安全告警）；其余情况为 null */
+  penetration: PenetrationDecision | null
 }
 
 function suppress(
@@ -249,15 +284,25 @@ function suppress(
   return { ...base, deliver: false, recordOnly: true, suppressReason: reason, channels: [] }
 }
 
+/** 夜间 LA-4 触达形态：由穿透白名单给出的 allowedForms 映射为渠道，且受强度档位收敛 */
+function nightChannelsFor(penetration: PenetrationDecision, policy: ReminderPolicy): ReminderChannel[] {
+  const allowed = new Set<ReminderChannel>(
+    penetration.allowedForms.map((form) => (form === 'notification' ? 'push' : 'in_app')),
+  )
+  return REMINDER_CHANNELS.filter((ch) => allowed.has(ch) && policy.nightChannels.includes(ch))
+}
+
 /**
- * 提醒触达决策（确定性，顺序从严）：
+ * 提醒触达决策（确定性，顺序从严；注释与实现逐条对应）：
  *
- * 1. 输入缺失（时间 / 计数 / 去重键）→ `missing`，只落库，不猜 0；
- * 2. 数据质量 C/D、用户拒绝 → 复用 `decideDelivery` 的既有语义；
- * 3. 静默窗口 23:30–07:00 内 LA-1~LA-3 → `silent`，只落库（AR-09 同此口径，不穿透）；
- * 4. 档位准入：低于档位最低级别的非安全类 → `intensity`，只落库；
- * 5. LA-4 当日已达上限（`urgentPenetrationDailyMax`）→ `urgent_cap`，只落库；
- * 6. 冷却、同类合并、非安全类日上限（档位上限）→ 复用 `decideDelivery`。
+ * 1. 输入缺失（时间 / 去重键 / 三项计数）→ `missing`，只落库留痕，不猜 0；
+ * 2. `decideDelivery` 既有语义：数据质量 C/D → `missing`；用户拒绝 → `rejected`；
+ *    静默窗口内 LA-1~LA-3 → `silent`；冷却 → `cooldown`；同类合并 → `merge`；
+ *    非安全类日上限（档位上限）→ `budget`；
+ * 3. 夜间 LA-4 → `decidePenetration` 白名单：未命中（AR-21 / AR-16 等）→ `not_penetrable`，
+ *    当日已达上限 → `urgent_cap`；命中则按 `allowedForms` 给渠道并带强提醒延迟；
+ * 4. 档位准入：低于档位最低级别的非安全类 → `intensity`（LA-4 不看档位）；
+ * 5. 日间 LA-4 每日上限（`urgentPenetrationDailyMax`）→ `urgent_cap`。
  */
 export function decideReminder(c: ReminderCandidateInput, ctx: ReminderContext): ReminderDecision {
   const thresholds = ctx.thresholds ?? DEFAULT_THRESHOLDS
@@ -274,6 +319,7 @@ export function decideReminder(c: ReminderCandidateInput, ctx: ReminderContext):
     localDate,
     dedupeKey,
     counts,
+    penetration: null,
   }
 
   // 1. 时间 / 键 / 计数任一缺失：不触达、不猜 0（夜间与日间同样从严）
@@ -305,21 +351,47 @@ export function decideReminder(c: ReminderCandidateInput, ctx: ReminderContext):
 
   const isUrgent = c.level === 'LA-4'
 
-  // 3. 档位准入：低/默认档不主动打扰 LA-1（默认档）与 LA-1/LA-2（低档）；安全类不看档位
+  // 3. 夜间 LA-4：按穿透白名单的场景码判定，不看级别硬猜
+  if (isUrgent && window === 'quiet') {
+    const penetration = decidePenetration({
+      reason: c.reason ?? '',
+      alertLevel: c.level,
+      at: c.at as Date,
+      alreadyPenetratedToday: counts.urgentToday,
+      strongAlertEnabled: false,
+      thresholds,
+    })
+    if (!penetration.penetrate) {
+      const reason: ReminderSuppressReason =
+        penetration.suppressedReason === 'daily_cap' ? 'urgent_cap' : 'not_penetrable'
+      return { ...suppress(reason, base), penetration }
+    }
+    return {
+      ...base,
+      penetration,
+      deliver: true,
+      recordOnly: false,
+      suppressReason: null,
+      channels: nightChannelsFor(penetration, policy),
+    }
+  }
+
+  // 4. 档位准入：低档不主动打扰 LA-1/LA-2，默认档不主动打扰 LA-1；安全类不看档位
   if (!isUrgent && ALERT_ORDER[c.level] < ALERT_ORDER[policy.minLevel]) {
     return suppress('intensity', base)
   }
 
-  // 4. LA-4 每日穿透上限（跨渠道同因合并后仍按条数计）
+  // 5. 日间 LA-4 每日上限（夜间已在穿透判定里按同一阈值处理）
   if (isUrgent && counts.urgentToday >= policy.urgentDailyCap) {
     return suppress('urgent_cap', base)
   }
 
+  // 走到这里只可能是日间（夜间的 LA-1~LA-3 已在第 2 步静默、LA-4 已在第 3 步穿透判定）
   return {
     ...base,
     deliver: true,
     recordOnly: false,
     suppressReason: null,
-    channels: window === 'quiet' ? [...policy.nightChannels] : [...policy.channels],
+    channels: [...policy.channels],
   }
 }
