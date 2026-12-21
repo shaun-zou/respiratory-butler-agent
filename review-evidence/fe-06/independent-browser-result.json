@@ -1,0 +1,685 @@
+[
+  {
+    "name": "01-entry-390",
+    "mode": "real",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句"
+    },
+    "lead": null,
+    "leadLength": null,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false,
+    "focusInput": {
+      "tag": "input",
+      "aria": "在报告里追问",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineOffset": "2px"
+    },
+    "focusSubmit": {
+      "tag": "button",
+      "text": "问一句",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px"
+    }
+  },
+  {
+    "name": "02-answer-390",
+    "mode": "real",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回到原指标"
+    },
+    "lead": "这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…",
+    "leadLength": 96,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "展开完整解释",
+        "w": 72,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "回到原指标",
+        "w": 96,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [
+      {
+        "text": "回到原指标",
+        "href": "/reports/metric?m=ahi"
+      }
+    ],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false,
+    "requests": [
+      {
+        "request": {
+          "sessionId": "s-web-p7mh922i",
+          "followupId": "fu-fe-1c93e2ac",
+          "question": "AHI 是什么意思",
+          "anchorReport": "weekly"
+        },
+        "status": 200,
+        "duplicate": false,
+        "rounds": 0
+      }
+    ]
+  },
+  {
+    "name": "03-duplicate-390",
+    "mode": "real",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n这一轮刚才已经问过：回答照常显示，未解决轮数不重复累计。\n\n回到原指标"
+    },
+    "lead": "这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…",
+    "leadLength": 96,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "展开完整解释",
+        "w": 72,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "回到原指标",
+        "w": 96,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [
+      {
+        "text": "回到原指标",
+        "href": "/reports/metric?m=ahi"
+      }
+    ],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false,
+    "requests": [
+      {
+        "request": {
+          "sessionId": "s-web-p7mh922i",
+          "followupId": "fu-fe-1c93e2ac",
+          "question": "AHI 是什么意思",
+          "anchorReport": "weekly"
+        },
+        "status": 200,
+        "duplicate": false,
+        "rounds": 0
+      },
+      {
+        "request": {
+          "sessionId": "s-web-p7mh922i",
+          "followupId": "fu-fe-1c93e2ac",
+          "question": "AHI 是什么意思",
+          "anchorReport": "weekly",
+          "metric": "ahi",
+          "night": "2026-12-20"
+        },
+        "status": 200,
+        "duplicate": true,
+        "rounds": 0
+      }
+    ]
+  },
+  {
+    "name": "04-candidates-390",
+    "mode": "real",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议"
+    },
+    "lead": "这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。",
+    "leadLength": 53,
+    "candidatesShown": 2,
+    "candidateLabels": [
+      "看趋势",
+      "找人工"
+    ],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "a",
+        "text": "去对话继续问",
+        "w": 110,
+        "h": 44
+      },
+      {
+        "tag": "button",
+        "text": "看趋势",
+        "w": 68,
+        "h": 44
+      },
+      {
+        "tag": "button",
+        "text": "找人工",
+        "w": 68,
+        "h": 44
+      },
+      {
+        "tag": "button",
+        "text": "换一批建议",
+        "w": 60,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false,
+    "requests": [
+      {
+        "request": {
+          "sessionId": "s-web-ceqegg7q",
+          "followupId": "fu-fe-b8e6fa5a",
+          "question": "今晚吃什么",
+          "anchorReport": "weekly"
+        },
+        "status": 200,
+        "rounds": 1,
+        "candidateCount": 0,
+        "candidateActions": []
+      },
+      {
+        "request": {
+          "sessionId": "s-web-ceqegg7q",
+          "followupId": "fu-fe-65da9cdc",
+          "question": "明天下雨吗",
+          "anchorReport": "weekly",
+          "night": "2026-12-20"
+        },
+        "status": 200,
+        "rounds": 2,
+        "candidateCount": 3,
+        "candidateActions": [
+          "view_trend",
+          "handoff",
+          "save_to_visit"
+        ]
+      }
+    ],
+    "nextPageCandidates": [
+      "记入复诊问题清单"
+    ],
+    "clickedCandidate": "记入复诊问题清单",
+    "afterActionHasDone": true,
+    "actionRequest": [
+      {
+        "request": {
+          "sessionId": "s-web-ceqegg7q",
+          "followupId": "fu-fe-65da9cdc",
+          "action": "save_to_visit"
+        },
+        "status": 200
+      }
+    ]
+  },
+  {
+    "name": "07-candidates-320-font150",
+    "mode": "real",
+    "viewport": 320,
+    "docScrollWidth": 320,
+    "overflow": false,
+    "card": {
+      "width": 272,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议"
+    },
+    "lead": "这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。",
+    "leadLength": 53,
+    "candidatesShown": 2,
+    "candidateLabels": [
+      "看趋势",
+      "找人工"
+    ],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 99,
+        "h": 84
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 111,
+        "h": 84
+      },
+      {
+        "tag": "a",
+        "text": "去对话继续问",
+        "w": 164,
+        "h": 66
+      },
+      {
+        "tag": "button",
+        "text": "看趋势",
+        "w": 101,
+        "h": 66
+      },
+      {
+        "tag": "button",
+        "text": "找人工",
+        "w": 101,
+        "h": 66
+      },
+      {
+        "tag": "button",
+        "text": "换一批建议",
+        "w": 90,
+        "h": 66
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "08-answer-320-font150",
+    "mode": "real",
+    "viewport": 320,
+    "docScrollWidth": 320,
+    "overflow": false,
+    "card": {
+      "width": 272,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回到原指标"
+    },
+    "lead": "这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…",
+    "leadLength": 96,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 99,
+        "h": 84
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 111,
+        "h": 84
+      },
+      {
+        "tag": "button",
+        "text": "展开完整解释",
+        "w": 108,
+        "h": 66
+      },
+      {
+        "tag": "a",
+        "text": "回到原指标",
+        "w": 143,
+        "h": 66
+      }
+    ],
+    "anchorLinks": [
+      {
+        "text": "回到原指标",
+        "href": "/reports/metric?m=ahi"
+      }
+    ],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "09-population-390",
+    "mode": "real",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n暂无可靠人群参照，只做自身历史对比。这次只做你近 14 晚的自身历史：使用时长 7 小时 14 分；AHI 4；漏气 21.4 L/min（11 晚可用，缺失不补 0，也不做推测）。人群对照需要样本 ≥100 且来源可标注，…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回周报看自身历史"
+    },
+    "lead": "暂无可靠人群参照，只做自身历史对比。这次只做你近 14 晚的自身历史：使用时长 7 小时 14 分；AHI 4；漏气 21.4 L/min（11 晚可用，缺失不补 0，也不做推测）。人群对照需要样本 ≥100 且来源可标注，…",
+    "leadLength": 113,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "展开完整解释",
+        "w": 72,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "回周报看自身历史",
+        "w": 138,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [
+      {
+        "text": "回周报看自身历史",
+        "href": "/reports"
+      }
+    ],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "10-error-500-390",
+    "mode": "mock-500",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n这次没读出报告数据\n\n追问的回答要读取报告数据，这次读取失败了。我不会在没有数据时编一个回答。可以重试，或去对话里问。\n\n重试\n去对话"
+    },
+    "lead": "这次没读出报告数据",
+    "leadLength": 9,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "重试",
+        "w": 54,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "去对话",
+        "w": 68,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "11-error-403-390",
+    "mode": "mock-403(真实响应体)",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n这台设备不在当前账号下\n\n报告只对设备的归属人开放，所以我不能读这份数据。可以回周报看自己的报告，或转人工核对设备归属。\n\n转人工核对"
+    },
+    "lead": "这台设备不在当前账号下",
+    "leadLength": 11,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "a",
+        "text": "转人工核对",
+        "w": 96,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "12-error-404-390",
+    "mode": "mock-404(真实响应体)",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n没找到这台设备\n\n设备没有登记，读不到这份报告。可以回周报看自己的报告，或转人工核对设备。\n\n重试\n回到周报"
+    },
+    "lead": "没找到这台设备",
+    "leadLength": 7,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "重试",
+        "w": 54,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "回到周报",
+        "w": 82,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "13-error-network-320",
+    "mode": "mock-network",
+    "viewport": 320,
+    "docScrollWidth": 320,
+    "overflow": false,
+    "card": {
+      "width": 288,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n网络没连上\n\n这次追问没有发出去，也没有生成回答。可以重试，或先回周报。\n\n重试\n回到周报"
+    },
+    "lead": "网络没连上",
+    "leadLength": 5,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 172,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "重试",
+        "w": 54,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "回到周报",
+        "w": 82,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false
+  },
+  {
+    "name": "14-error-blank-390",
+    "mode": "real(本地拦截)",
+    "viewport": 390,
+    "docScrollWidth": 390,
+    "overflow": false,
+    "card": {
+      "width": 358,
+      "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n这次没有提交成功\n\n问题不能是空白。改一下再提交，这一轮不会被计入未解决轮数。\n\n重新提交\n回到周报"
+    },
+    "lead": "这次没有提交成功",
+    "leadLength": 8,
+    "candidatesShown": 0,
+    "candidateLabels": [],
+    "clickables": [
+      {
+        "tag": "input",
+        "text": "在报告里追问",
+        "w": 242,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "问一句",
+        "w": 74,
+        "h": 56
+      },
+      {
+        "tag": "button",
+        "text": "重新提交",
+        "w": 82,
+        "h": 44
+      },
+      {
+        "tag": "a",
+        "text": "回到周报",
+        "w": 82,
+        "h": 44
+      }
+    ],
+    "anchorLinks": [],
+    "hasMonthly": false,
+    "has30Days": false,
+    "hasPercentile": false,
+    "hasUndefined": false,
+    "requestCount": 0
+  }
+]
