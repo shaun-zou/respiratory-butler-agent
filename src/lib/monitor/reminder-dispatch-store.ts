@@ -29,6 +29,7 @@ import {
   type ReminderCounts,
   type ReminderDecision,
   type ReminderPolicy,
+  type ReminderSuppressReason,
   type ReminderWindow,
 } from '@/lib/rules/reminder-policy'
 
@@ -156,6 +157,8 @@ export interface DispatchReminderInput {
   frequency?: ReminderFrequency | null
   isSafety?: boolean
   userRejected?: boolean
+  /** 用户是否开启强提醒：只影响夜间可穿透时的 30 秒延迟（未传=未开启） */
+  strongAlertEnabled?: boolean
 }
 
 export interface ReminderRecordOutcome {
@@ -175,13 +178,38 @@ export interface DispatchReminderResult {
   counts: ReminderCounts
 }
 
-async function readByKey(db: Db, key: string): Promise<{ id: number; decision: string } | null> {
+async function readByKey(
+  db: Db,
+  key: string,
+): Promise<{ id: number; decision: string; suppressReason: string | null } | null> {
   const rows = await db
-    .select({ id: reminderDispatchRecords.id, decision: reminderDispatchRecords.decision })
+    .select({
+      id: reminderDispatchRecords.id,
+      decision: reminderDispatchRecords.decision,
+      suppressReason: reminderDispatchRecords.suppressReason,
+    })
     .from(reminderDispatchRecords)
     .where(eq(reminderDispatchRecords.dedupeKey, key))
     .limit(1)
   return rows[0] ?? null
+}
+
+/**
+ * 同键重放时的收敛决策（P2-1）：原因可追溯，直接回放落库行的 `suppress_reason`。
+ *
+ * - `recorded` + `not_penetrable` 的行重放仍回 `not_penetrable`，不回落成 `silent`；
+ * - `missing` 行重放回 `missing`；`delivered` 行重放按同类合并回 `merge`。
+ */
+function settleDuplicate(
+  decision: ReminderDecision,
+  existing: { decision: string; suppressReason: string | null },
+): ReminderDecision {
+  const reason: ReminderSuppressReason =
+    existing.decision === 'delivered'
+      ? 'merge'
+      : ((existing.suppressReason as ReminderSuppressReason | null) ??
+        (existing.decision === 'missing' ? 'missing' : 'silent'))
+  return { ...decision, deliver: false, recordOnly: true, suppressReason: reason, channels: [] }
 }
 
 /**
@@ -191,6 +219,7 @@ async function readByKey(db: Db, key: string): Promise<{ id: number; decision: s
  * - `deliver=true` → `decision=delivered`，抢占一个配额槽位，计入当日预算；
  * - 静默窗口内 LA-1~LA-3 → `decision=recorded`，不计数、不触达（夜间只落库）；
  * - 输入缺失 → `decision=missing`，留痕但不计入 delivered 配额（P1-3）；
+ *   同一键先 missing、后质量恢复为 A 时允许升级为 delivered（删旧行重抢槽位，P2-2）；
  * - 其余抑制（预算/冷却/合并/档位/不穿透）不落库，只回显给调用方与埋点。
  *
  * 并发正确性（P1-2）：判定、槽位抢占与落库在同一事务内完成；
@@ -238,37 +267,31 @@ async function dispatchInTransaction(db: Db, input: DispatchReminderInput): Prom
         at: input.at,
         quality: input.quality,
         isSafety: input.isSafety,
+        strongAlertEnabled: input.strongAlertEnabled === true,
       },
       { counts, lastDeliveredAt, userRejected: input.userRejected, policy },
     )
 
-    // 同一去重键已有记录：重复请求直接收敛，不重复计数、不重复触达
+    // 同一去重键已有记录：重复请求直接收敛，不重复计数、不重复触达。
+    // 例外（P2-2）：先 `missing`（如质量 C）后质量恢复为 A 时，允许升级为 delivered——
+    // 删掉缺失去重行后按新品重新抢配额槽位，保证「缺失不留永久占键」。
     if (decision.dedupeKey !== null) {
       const existing = await readByKey(tx, decision.dedupeKey)
       if (existing !== null) {
-        const settled: ReminderDecision = {
-          ...decision,
-          deliver: false,
-          recordOnly: true,
-          suppressReason:
-            existing.decision === 'recorded'
-              ? 'silent'
-              : existing.decision === 'missing'
-                ? 'missing'
-                : 'merge',
-          channels: [],
+        if (!(existing.decision === 'missing' && decision.deliver)) {
+          return {
+            decision: settleDuplicate(decision, existing),
+            record: {
+              action: 'duplicate' as const,
+              recorded: false,
+              duplicate: true,
+              id: existing.id,
+              decision: existing.decision as ReminderRecordDecision,
+            },
+            counts,
+          }
         }
-        return {
-          decision: settled,
-          record: {
-            action: 'duplicate' as const,
-            recorded: false,
-            duplicate: true,
-            id: existing.id,
-            decision: existing.decision as ReminderRecordDecision,
-          },
-          counts,
-        }
+        await tx.delete(reminderDispatchRecords).where(eq(reminderDispatchRecords.id, existing.id))
       }
     }
 
@@ -294,6 +317,16 @@ async function dispatchInTransaction(db: Db, input: DispatchReminderInput): Prom
           recordOnly: true,
           suppressReason: slotKind === 'urgent' ? 'urgent_cap' : 'budget',
           channels: [],
+          // P2-3：槽位抢不到即最终不穿透，穿透结论必须同步收敛，不能出现 urgent_cap 仍 penetrate=true
+          penetration: finalDecision.penetration
+            ? {
+                ...finalDecision.penetration,
+                penetrate: false,
+                suppressedReason: 'daily_cap',
+                allowedForms: [],
+                strongAlertDelaySeconds: 0,
+              }
+            : null,
         }
       } else {
         claimedSlot = { slotKind, slotNo }
@@ -340,6 +373,8 @@ async function dispatchInTransaction(db: Db, input: DispatchReminderInput): Prom
         window: finalDecision.window,
         intensity: policy.intensity,
         decision: finalKind,
+        // P2-1：抑制原因一并落库，重放与复核都能看到「为什么只落库」
+        suppressReason: finalDecision.deliver ? null : finalDecision.suppressReason,
         dedupeKey: finalDecision.dedupeKey,
         channels,
         ruleVersion: defaultRegistry.ruleVersion,
@@ -377,9 +412,9 @@ async function dispatchInTransaction(db: Db, input: DispatchReminderInput): Prom
         )
     }
     const existing = finalDecision.dedupeKey === null ? null : await readByKey(tx, finalDecision.dedupeKey)
-    const settled: ReminderDecision = finalDecision.deliver
-      ? { ...finalDecision, deliver: false, recordOnly: true, suppressReason: 'merge', channels: [] }
-      : finalDecision
+    const settled: ReminderDecision = existing
+      ? settleDuplicate(finalDecision, existing)
+      : { ...finalDecision, deliver: false, recordOnly: true, suppressReason: 'merge', channels: [] }
     return {
       decision: settled,
       record: {
@@ -448,6 +483,8 @@ export async function listReminderDispatches(
     window: string
     intensity: string
     decision: string
+    /** 抑制原因（P2-1）：delivered 行为 null，recorded/missing 行给出 silent / not_penetrable / missing */
+    suppressReason: string | null
     channels: string[]
     ruleVersion: string
     decidedAt: Date
@@ -469,6 +506,7 @@ export async function listReminderDispatches(
     window: r.window,
     intensity: r.intensity,
     decision: r.decision,
+    suppressReason: r.suppressReason ?? null,
     channels: r.channels ?? [],
     ruleVersion: r.ruleVersion,
     decidedAt: r.decidedAt,

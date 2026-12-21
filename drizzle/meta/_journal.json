@@ -71,6 +71,13 @@
       "when": 1797365000000,
       "tag": "0009_reminder_quota_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797370000000,
+      "tag": "0010_reminder_suppress_reason",
+      "breakpoints": true
     }
   ]
 }

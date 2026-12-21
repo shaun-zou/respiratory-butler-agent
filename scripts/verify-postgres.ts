@@ -10,8 +10,9 @@
  * 6. BE-02 联动落库：双连接并发同键只落 1 行（唯一索引兜底）；
  * 7. BE-02 升级路径：旧 0005 库（普通索引 + 重复行）跑 0006 后收敛为唯一索引；
  * 8. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）；
- * 9. RE-03 提醒频控表/配额槽位迁移、夜间只落库（含 AR-21 不穿透）、
- *    双连接并发不同键只发 2 条 LA-2 与 1 条 LA-4，以及 0009 → 0008 回滚演练。
+ * 9. RE-03 提醒频控表/配额槽位/抑制原因列迁移、夜间只落库（含 AR-21 不穿透与重放原因）、
+ *    双连接交替不同键只发 2 条 LA-2 与 1 条 LA-4（串行语义 + 唯一约束，非多进程并行），
+ *    以及 0010 → 0009 → 0008 回滚演练。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -483,10 +484,16 @@ async function main(): Promise<void> {
         return `${window.range!.from} 至 ${window.range!.to}：有效 ${window.usableNights}/14，排除 ${window.excludedNights}`
       })
 
-      await run('RE-03 迁移：提醒频控表、配额槽位与唯一索引', async () => {
+      await run('RE-03 迁移：提醒频控表、配额槽位、抑制原因列与唯一索引', async () => {
         const names = await publicTables(db)
         assert(names.includes('reminder_dispatch_records'), '缺少 reminder_dispatch_records')
         assert(names.includes('reminder_quota_slots'), '缺少 reminder_quota_slots')
+        const columns = await db.execute(
+          sql`select column_name from information_schema.columns
+              where table_name = 'reminder_dispatch_records'`,
+        )
+        const cols = columns.rows.map((r) => String((r as { column_name: string }).column_name))
+        assert(cols.includes('suppress_reason'), `0008/0010 后缺少 suppress_reason 列：${cols.join(',')}`)
         const rows = await db.execute(
           sql`select indexname, indexdef from pg_indexes
               where tablename in ('reminder_dispatch_records','reminder_quota_slots')`,
@@ -502,7 +509,7 @@ async function main(): Promise<void> {
           defs.some((d) => d.startsWith('reminder_quota_slot_unique:') && /unique/i.test(d)),
           `缺少配额槽位唯一索引：${defs.join(' | ')}`,
         )
-        return `表 2 + 唯一索引 2（共 ${names.length} 张表）`
+        return `表 2 + 唯一索引 2 + suppress_reason 列（共 ${names.length} 张表）`
       })
 
       await run('RE-03 夜间只落库：AR-09 静默、AR-21 不穿透（真实驱动）', async () => {
@@ -519,7 +526,6 @@ async function main(): Promise<void> {
         assert(first.record.decision === 'recorded', `夜间应只落库，实际 ${first.record.decision}`)
         const replay = await dispatchReminder(db, req)
         assert(replay.record.duplicate === true, '重复请求应标 duplicate')
-
         const param = await dispatchReminder(db, {
           userId: 'u-re03-pg',
           level: 'LA-4',
@@ -533,16 +539,47 @@ async function main(): Promise<void> {
           param.decision.suppressReason === 'not_penetrable',
           `AR-21 夜间不应穿透，实际 ${param.decision.suppressReason}`,
         )
+        // P2-1：抑制原因落库，重放按落库原因回放（not_penetrable 不回落成 silent）
+        const stored = await db.execute(
+          sql`select alert_type, decision, suppress_reason from reminder_dispatch_records
+              where user_id = 'u-re03-pg' order by alert_type`,
+        )
+        const byType = new Map(
+          stored.rows.map((r) => {
+            const row = r as { alert_type: string; decision: string; suppress_reason: string | null }
+            return [row.alert_type, row]
+          }),
+        )
+        assert(byType.get('spo2_drop')?.suppress_reason === 'silent', '静默行 suppress_reason 应为 silent')
+        assert(
+          byType.get('param_request')?.suppress_reason === 'not_penetrable',
+          'AR-21 行 suppress_reason 应为 not_penetrable',
+        )
+        const paramReplay = await dispatchReminder(db, {
+          userId: 'u-re03-pg',
+          level: 'LA-4',
+          type: 'param_request',
+          reason: 'PARAM_REQUEST',
+          nightDate: '2026-03-11',
+          at: new Date(2026, 2, 12, 3, 0),
+          quality: 'A',
+        })
+        assert(
+          paramReplay.decision.suppressReason === 'not_penetrable',
+          `重放应回 not_penetrable，实际 ${paramReplay.decision.suppressReason}`,
+        )
         const counts = await loadReminderCounts(db, {
           userId: req.userId,
           type: req.type,
           at: req.at,
         })
         assert(counts.deliveredToday === 0, `夜间只落库不应占日预算，实际 ${counts.deliveredToday}`)
-        return 'AR-09/LA-3 silent、AR-21 not_penetrable、重放 duplicate、日预算 0'
+        return `AR-09/LA-3 silent、AR-21 not_penetrable（落库+重放）、日预算 0`
       })
 
-      await run('RE-03 并发：双连接不同 type 并发不发超（LA-2 ≤2、LA-4 ≤1）', async () => {
+      // 说明（P2-5）：两条连接在同一进程内交替发起，验证的是「串行语义 + 唯一约束兜底」，
+      // 不等价于多进程/多实例的真并行压测；生产并发以 reminder_quota_slot_unique 决定胜负。
+      await run('RE-03 并发：双连接交替不同 type（LA-2 ≤2、LA-4 ≤1，串行语义）', async () => {
         const another = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: false })
         try {
           const at = new Date(2026, 2, 12, 10, 0)
@@ -584,7 +621,7 @@ async function main(): Promise<void> {
             rows.rows.map((r) => [String((r as { decision: string }).decision), Number((r as { n: number }).n)]),
           )
           assert(byDecision.delivered === 3, `落库 delivered 应为 3，实际 ${JSON.stringify(byDecision)}`)
-          return `LA-2 发 ${delivered}/5、LA-4 发 ${urgentDelivered}/5；落库 ${JSON.stringify(byDecision)}`
+          return `LA-2 发 ${delivered}/5、LA-4 发 ${urgentDelivered}/5；落库 ${JSON.stringify(byDecision)}（两连接交替，串行语义）`
         } finally {
           await another.client.close()
         }
@@ -626,7 +663,8 @@ async function main(): Promise<void> {
         }
       })
 
-      await run('RE-03 回滚演练：down 0009 → 0008 → up 0008 → 0009', async () => {
+      await run('RE-03 回滚演练：down 0010 → 0009 → 0008 → up 0008 → 0009 → 0010', async () => {
+        const downReason = await runSqlFile(db, 'drizzle/rollback/0010_reminder_suppress_reason.down.sql')
         const downSlots = await runSqlFile(db, 'drizzle/rollback/0009_reminder_quota_slots.down.sql')
         assert(
           !(await publicTables(db)).includes('reminder_quota_slots'),
@@ -639,11 +677,20 @@ async function main(): Promise<void> {
 
         const upDispatch = await runSqlFile(db, 'drizzle/0008_reminder_dispatch.sql')
         const upSlots = await runSqlFile(db, 'drizzle/0009_reminder_quota_slots.sql')
+        const upReason = await runSqlFile(db, 'drizzle/0010_reminder_suppress_reason.sql')
         const afterUp = await publicTables(db)
         for (const table of ['reminder_dispatch_records', 'reminder_quota_slots']) {
           assert(afterUp.includes(table), `up 重放后缺少 ${table}`)
         }
-        return `down ${downSlots + downDispatch} 条 → up ${upDispatch + upSlots} 条，表数 ${afterDown.length} → ${afterUp.length}`
+        const cols = await db.execute(
+          sql`select column_name from information_schema.columns
+              where table_name = 'reminder_dispatch_records'`,
+        )
+        assert(
+          cols.rows.some((r) => String((r as { column_name: string }).column_name) === 'suppress_reason'),
+          'up 重放后缺少 suppress_reason 列',
+        )
+        return `down ${downReason + downSlots + downDispatch} 条 → up ${upDispatch + upSlots + upReason} 条，表数 ${afterDown.length} → ${afterUp.length}`
       })
 
       await run('DATA-01 回滚演练：down 删三表 → up 重放恢复', async () => {

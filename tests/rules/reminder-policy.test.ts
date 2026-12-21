@@ -342,6 +342,35 @@ describe('RE-03 夜间 LA-4 穿透白名单（P1-1）', () => {
     expect(d.penetration).toMatchObject({ penetrate: false, suppressedReason: 'daily_cap' })
   })
 
+  it('强提醒开关透传：true → 30 秒延迟；false / 省略 → 0 秒（P1）', () => {
+    const base = { level: 'LA-4', type: 'device_no_airflow', reason: 'DEVICE_NO_AIRFLOW', at: at(2) } as const
+    const on = decideReminder(cand({ ...base, strongAlertEnabled: true }), ctx())
+    expect(on.deliver).toBe(true)
+    expect(on.penetration).toMatchObject({ penetrate: true, strongAlertDelaySeconds: 30 })
+
+    for (const strongAlertEnabled of [false, undefined]) {
+      const off = decideReminder(cand({ ...base, strongAlertEnabled }), ctx())
+      expect(off.deliver).toBe(true)
+      expect(off.penetration).toMatchObject({ penetrate: true, strongAlertDelaySeconds: 0 })
+    }
+  })
+
+  it('强提醒开关不影响「是否穿透」：AR-21 即使开强提醒仍 not_penetrable 且 0 延迟', () => {
+    const d = decideReminder(
+      cand({
+        level: 'LA-4',
+        type: 'param_request',
+        reason: 'PARAM_REQUEST',
+        at: at(2),
+        strongAlertEnabled: true,
+      }),
+      ctx(),
+    )
+    expect(d.deliver).toBe(false)
+    expect(d.suppressReason).toBe('not_penetrable')
+    expect(d.penetration).toMatchObject({ penetrate: false, strongAlertDelaySeconds: 0 })
+  })
+
   it('日间 LA-4 不受白名单约束（白名单只在静默窗口生效）', () => {
     const d = decideReminder(cand({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST' }), ctx())
     expect(d.deliver).toBe(true)

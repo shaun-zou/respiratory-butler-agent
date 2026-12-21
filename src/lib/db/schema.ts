@@ -345,6 +345,11 @@ export const reminderDispatchRecords = pgTable(
     intensity: text('intensity').notNull(),
     /** delivered（已触达）/ recorded（夜间只落库）/ missing（输入缺失只留痕） */
     decision: text('decision').notNull(),
+    /**
+     * 抑制原因（RE-03 复核 P2-1）：delivered 行为 null；recorded 行给出 silent / not_penetrable；
+     * missing 行给出 missing。重放直接回放该原因，不按 decision 猜。
+     */
+    suppressReason: text('suppress_reason'),
     /** userId|type|nightDate|localDate|window（缺失时间时没有键，按不留痕处理） */
     dedupeKey: text('dedupe_key').notNull(),
     /** 触达渠道；夜间只落库的 recorded 行为空数组 */

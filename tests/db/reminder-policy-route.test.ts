@@ -32,7 +32,7 @@ interface PolicyBody {
   localDate: string | null
   window: string | null
   silent: { active: boolean; label: string }
-  recent: Array<{ id: number }>
+  recent: Array<{ id: number; decision: string; suppressReason: string | null }>
   ruleVersion: string
 }
 
@@ -248,6 +248,59 @@ describe('RE-03 POST · 夜间只落库与上限', () => {
     expect(body.channels).toEqual([])
     expect(body.penetration).toMatchObject({ penetrate: false, suppressedReason: 'not_penetrable' })
     expect(body.record).toMatchObject({ action: 'inserted', decision: 'recorded' })
+  })
+
+  it('强提醒开关（P1）：POST strongAlertEnabled=true → 30 秒；省略 → 0 秒', async () => {
+    await clearRows()
+    const on = await post({
+      level: 'LA-4',
+      type: 'device_no_airflow',
+      reason: 'DEVICE_NO_AIRFLOW',
+      nightDate: '2026-03-11',
+      at: iso(2),
+      strongAlertEnabled: true,
+    })
+    expect(on.body.deliver).toBe(true)
+    expect(on.body.penetration).toMatchObject({ penetrate: true, strongAlertDelaySeconds: 30 })
+
+    await clearRows()
+    const off = await post({
+      level: 'LA-4',
+      type: 'device_no_airflow',
+      reason: 'DEVICE_NO_AIRFLOW',
+      nightDate: '2026-03-11',
+      at: iso(2),
+    })
+    expect(off.body.penetration).toMatchObject({ penetrate: true, strongAlertDelaySeconds: 0 })
+  })
+
+  it('重放可追溯（P2-1）：AR-21 同键第二次仍回 not_penetrable，recent 带 suppressReason', async () => {
+    await clearRows()
+    const req = {
+      level: 'LA-4',
+      type: 'param_request',
+      reason: 'PARAM_REQUEST',
+      nightDate: '2026-03-11',
+      at: iso(2),
+    }
+    await post(req)
+    const again = await post(req)
+    expect(again.body.suppressReason).toBe('not_penetrable')
+    expect(again.body.record).toMatchObject({ action: 'duplicate', decision: 'recorded' })
+
+    const state = await get(`at=${encodeURIComponent(iso(3))}`)
+    expect(state.body.recent[0]).toMatchObject({ decision: 'recorded', suppressReason: 'not_penetrable' })
+  })
+
+  it('missing 可升级（P2-2）：quality C 后恢复为 A 时升级为 delivered', async () => {
+    await clearRows()
+    const base = { level: 'LA-2', type: 'dq_missing', nightDate: '2026-03-11', at: iso(10) }
+    const missing = await post({ ...base, quality: 'C' })
+    expect(missing.body.record).toMatchObject({ decision: 'missing' })
+    const upgraded = await post({ ...base, quality: 'A' })
+    expect(upgraded.body.deliver).toBe(true)
+    expect(upgraded.body.record).toMatchObject({ action: 'inserted', decision: 'delivered' })
+    expect(await rowCount()).toBe(1)
   })
 
   it('数据缺失（quality C）：落 missing 留痕，不计入 delivered 配额', async () => {

@@ -8,12 +8,13 @@
  * - 分级与强度全部确定性：`level` 必须由 `rules/alerts#mapAlertLevel` 给出，本接口不请模型判定；
  * - 静默窗口 23:30–07:00：LA-1~LA-3 只落库不触达（与 AR-09 不穿透一致）；LA-4 可穿透、每日 ≤1；
  * - 非安全类每日上限取 min(档位上限, dailyAlertBudget=2)，档位不放宽 PRD 硬上限；
- * - 计数 / 去重键 / 时间窗口缺失一律返回 null 并按「缺失即沉默」只落库，不补 0；
+ * - 计数 / 去重键 / 时间窗口缺失时决策层一律给 null（响应同名字段也为 null），并按「缺失即沉默」只落库，不补 0；
  * - 只按用户隔离计数，不做任何跨用户比较，也不出诊断性结论。
  *
  * 初始化统一走 `getSeededRuntimeDb()`（M2-2 收口口径），本路由不维护模块级 dbPromise。
  * 提醒设置页与真实推送通道属 FE-03 / BE-08；本路由不新增页面、不发真实推送。
- * 迁移：drizzle/0008_reminder_dispatch.sql（回滚见 drizzle/rollback/0008_reminder_dispatch.down.sql）。
+ * 迁移：drizzle/0008_reminder_dispatch.sql（落库表）、drizzle/0009_reminder_quota_slots.sql（配额槽位）、
+ * drizzle/0010_reminder_suppress_reason.sql（抑制原因列）；回滚脚本见 drizzle/rollback/ 同名 down.sql。
  */
 
 import { NextResponse } from 'next/server'
@@ -64,6 +65,8 @@ const Body = z.object({
   intensity: z.enum(INTENSITY_VALUES).optional(),
   isSafety: z.boolean().optional(),
   userRejected: z.boolean().optional(),
+  /** 用户是否开启强提醒：只影响夜间可穿透时的 30 秒延迟，缺省视为未开启（0 秒） */
+  strongAlertEnabled: z.boolean().optional(),
   userId: z.string().min(1).max(120).optional(),
 })
 
@@ -134,6 +137,7 @@ export async function GET(req: Request) {
       '非安全类每日上限取 min(档位上限, 2)；LA-4 每日 ≤1，安全类不占非安全类预算。',
       '夜间只落库的记录不占日预算；次日日间为另一个去重窗口，可正常触达。',
       '夜间 LA-4 是否穿透只看场景码（ACUTE_SYMPTOM / SELF_HARM / DEVICE_NO_AIRFLOW），不看级别。',
+      '强提醒 30 秒延迟只在 strongAlertEnabled=true 时生效；缺省视为未开启（0 秒）。',
       '入参中的 level / isSafety / reason 被视为上游规则输出，本接口不做来源签名校验（BAS / BE-08 前置）。',
     ],
   })
@@ -161,6 +165,7 @@ export async function POST(req: Request) {
     frequency,
     isSafety: b.isSafety,
     userRejected: b.userRejected,
+    strongAlertEnabled: b.strongAlertEnabled,
   })
 
   return NextResponse.json({

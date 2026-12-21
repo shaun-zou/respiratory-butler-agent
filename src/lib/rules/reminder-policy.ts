@@ -239,6 +239,8 @@ export interface ReminderCandidateInput {
   at: Date | null
   quality: DataQuality
   isSafety?: boolean
+  /** 用户是否显式开启强提醒：只影响夜间可穿透时的 30 秒延迟，不影响是否穿透 */
+  strongAlertEnabled?: boolean
 }
 
 /** 频控计数：无法确定时必须是 null，禁止用 0 代替 */
@@ -300,7 +302,8 @@ function nightChannelsFor(penetration: PenetrationDecision, policy: ReminderPoli
  *    静默窗口内 LA-1~LA-3 → `silent`；冷却 → `cooldown`；同类合并 → `merge`；
  *    非安全类日上限（档位上限）→ `budget`；
  * 3. 夜间 LA-4 → `decidePenetration` 白名单：未命中（AR-21 / AR-16 等）→ `not_penetrable`，
- *    当日已达上限 → `urgent_cap`；命中则按 `allowedForms` 给渠道并带强提醒延迟；
+ *    当日已达上限 → `urgent_cap`；命中则按 `allowedForms` 给渠道，强提醒延迟取用户开关
+ *    （`strongAlertEnabled=true` 才 30 秒，未开/未传一律 0，见 FR-MON-10）；
  * 4. 档位准入：低于档位最低级别的非安全类 → `intensity`（LA-4 不看档位）；
  * 5. 日间 LA-4 每日上限（`urgentPenetrationDailyMax`）→ `urgent_cap`。
  */
@@ -358,7 +361,7 @@ export function decideReminder(c: ReminderCandidateInput, ctx: ReminderContext):
       alertLevel: c.level,
       at: c.at as Date,
       alreadyPenetratedToday: counts.urgentToday,
-      strongAlertEnabled: false,
+      strongAlertEnabled: c.strongAlertEnabled === true,
       thresholds,
     })
     if (!penetration.penetrate) {

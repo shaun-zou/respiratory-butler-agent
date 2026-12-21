@@ -319,6 +319,144 @@ describe('RE-03 缺失即沉默但留痕（P1-3）', () => {
   })
 })
 
+describe('RE-03 强提醒延迟开关（P1）', () => {
+  it('strongAlertEnabled=true：夜间穿透带 30 秒延迟；false / 省略为 0', async () => {
+    const on = await dispatchReminder(
+      db,
+      input({
+        level: 'LA-4',
+        type: 'device_no_airflow',
+        reason: 'DEVICE_NO_AIRFLOW',
+        at: at(2),
+        strongAlertEnabled: true,
+      }),
+    )
+    expect(on.decision.deliver).toBe(true)
+    expect(on.decision.penetration).toMatchObject({ penetrate: true, strongAlertDelaySeconds: 30 })
+    expect((await rows()).find((r) => r.alertType === 'device_no_airflow')?.decision).toBe('delivered')
+
+    // 次日同一场景重放（另起一天避开当日 LA-4 上限），确认缺省与 false 都是 0 秒
+    for (const [index, strongAlertEnabled] of [false, undefined].entries()) {
+      const day = 13 + index
+      const off = await dispatchReminder(
+        db,
+        input({
+          level: 'LA-4',
+          type: `device_no_airflow_${index}`,
+          reason: 'DEVICE_NO_AIRFLOW',
+          at: at(2, 0, day),
+          strongAlertEnabled,
+        }),
+      )
+      expect(off.decision.penetration).toMatchObject({ penetrate: true, strongAlertDelaySeconds: 0 })
+    }
+  })
+
+  it('强提醒开关不改变穿透结论：AR-21 开强提醒仍 not_penetrable', async () => {
+    const res = await dispatchReminder(
+      db,
+      input({
+        level: 'LA-4',
+        type: 'param_request',
+        reason: 'PARAM_REQUEST',
+        at: at(2),
+        strongAlertEnabled: true,
+      }),
+    )
+    expect(res.decision.deliver).toBe(false)
+    expect(res.decision.suppressReason).toBe('not_penetrable')
+    expect(res.decision.penetration).toMatchObject({ penetrate: false, strongAlertDelaySeconds: 0 })
+  })
+})
+
+describe('RE-03 抑制原因可追溯（P2-1）', () => {
+  it('夜间不穿透落库带 suppress_reason=not_penetrable，重放仍回 not_penetrable（不回落 silent）', async () => {
+    const req = input({ level: 'LA-4', type: 'param_request', reason: 'PARAM_REQUEST', at: at(2) })
+    await dispatchReminder(db, req)
+    const stored = (await rows())[0]
+    expect(stored).toMatchObject({ decision: 'recorded', suppressReason: 'not_penetrable' })
+
+    const again = await dispatchReminder(db, req)
+    expect(again.decision.suppressReason).toBe('not_penetrable')
+    expect(again.record.duplicate).toBe(true)
+  })
+
+  it('夜间静默落库带 suppress_reason=silent；已触达行重放回 merge', async () => {
+    const quiet = input({ level: 'LA-3', type: 'spo2_night', at: at(2) })
+    await dispatchReminder(db, quiet)
+    expect((await rows())[0]).toMatchObject({ decision: 'recorded', suppressReason: 'silent' })
+
+    await dispatchReminder(db, input())
+    const replay = await dispatchReminder(db, input())
+    expect(replay.decision.suppressReason).toBe('merge')
+  })
+
+  it('missing 行 suppress_reason=missing；delivered 行为 null', async () => {
+    await dispatchReminder(db, input({ quality: 'D', type: 'dq_missing' }))
+    await dispatchReminder(db, input({ type: 'ok' }))
+    const stored = await rows()
+    expect(stored.find((r) => r.decision === 'missing')?.suppressReason).toBe('missing')
+    expect(stored.find((r) => r.decision === 'delivered')?.suppressReason).toBeNull()
+  })
+})
+
+describe('RE-03 missing 不永久占键（P2-2）', () => {
+  it('同一键先 missing、后质量恢复为 A：升级为 delivered，只留 1 行并占 1 个槽位', async () => {
+    const first = await dispatchReminder(db, input({ quality: 'C', type: 'dq_missing' }))
+    expect(first.record).toMatchObject({ action: 'inserted', decision: 'missing' })
+    expect(await rows()).toHaveLength(1)
+
+    const upgraded = await dispatchReminder(db, input({ quality: 'A', type: 'dq_missing' }))
+    expect(upgraded.decision.deliver).toBe(true)
+    expect(upgraded.record).toMatchObject({ action: 'inserted', decision: 'delivered' })
+
+    const stored = await rows()
+    expect(stored).toHaveLength(1)
+    expect(stored[0]).toMatchObject({ decision: 'delivered', suppressReason: null })
+    const slots = await db.select().from(reminderQuotaSlots)
+    expect(slots).toHaveLength(1)
+    const counts = await loadReminderCounts(db, { userId: USER, type: 'dq_missing', at: at(10) })
+    expect(counts.deliveredToday).toBe(1)
+
+    // 升级后再重放：收敛为 merge，不重复触达
+    const replay = await dispatchReminder(db, input({ quality: 'A', type: 'dq_missing' }))
+    expect(replay.record.duplicate).toBe(true)
+    expect(replay.decision.suppressReason).toBe('merge')
+    expect(await rows()).toHaveLength(1)
+  })
+
+  it('已 delivered 的键再遇缺失：保持 delivered，不降级、不新增行', async () => {
+    await dispatchReminder(db, input({ type: 'dq_missing' }))
+    const degraded = await dispatchReminder(db, input({ quality: 'C', type: 'dq_missing' }))
+    expect(degraded.record.duplicate).toBe(true)
+    expect(degraded.record.decision).toBe('delivered')
+    expect(await rows()).toHaveLength(1)
+  })
+})
+
+describe('RE-03 urgent_cap 与穿透结论一致（P2-3）', () => {
+  it('槽位被占导致 urgent_cap 时，穿透结论同步为 penetrate=false / daily_cap', async () => {
+    // 人为占满 LA-4 槽位，但计数仍为 0（计数只认 delivered 行）
+    await db.execute(
+      sql`insert into reminder_quota_slots ("user_id","local_date","slot_kind","slot_no","claimed_at")
+          values (${USER},'2026-03-12','urgent',1,now())`,
+    )
+    const res = await dispatchReminder(
+      db,
+      input({ level: 'LA-4', type: 'acute', reason: 'ACUTE_SYMPTOM', at: at(2) }),
+    )
+    expect(res.decision.suppressReason).toBe('urgent_cap')
+    expect(res.decision.penetration).toMatchObject({
+      penetrate: false,
+      suppressedReason: 'daily_cap',
+      allowedForms: [],
+      strongAlertDelaySeconds: 0,
+    })
+    expect(res.decision.channels).toEqual([])
+    expect((await rows()).filter((r) => r.decision === 'delivered')).toHaveLength(0)
+  })
+})
+
 describe('RE-03 配额快照与缺失口径', () => {
   it('配额快照：非安全类剩余随触达递减，LA-4 单独余量', async () => {
     await dispatchReminder(db, input())
