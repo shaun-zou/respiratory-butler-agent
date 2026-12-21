@@ -7,23 +7,15 @@
 
 import { NextResponse } from 'next/server'
 import { eq } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_USER_ID, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_USER_ID } from '@/lib/db/seed'
 import { messages, sessions } from '@/lib/db/schema'
 import { groupSessions } from '@/lib/chat/sessions'
 import { resetAllChatSessions, resetChatSession } from '@/lib/agent/session-store'
 import { sql } from 'drizzle-orm'
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 export async function GET() {

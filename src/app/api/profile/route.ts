@@ -8,9 +8,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { eq, sql } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_USER_ID, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_USER_ID } from '@/lib/db/seed'
 import { profile } from '@/lib/db/schema'
 import {
   DEFAULT_CONFIG,
@@ -29,15 +28,8 @@ const Body = z.object({
   reason: z.string().optional(),
 })
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 async function loadConfig(): Promise<{ config: ProfileConfig; exists: boolean }> {

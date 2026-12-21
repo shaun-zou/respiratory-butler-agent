@@ -7,24 +7,16 @@
 
 import { NextResponse } from 'next/server'
 import { sql } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_DEVICE_SN } from '@/lib/db/seed'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { DEFAULT_WINDOW_NIGHTS } from '@/lib/rules/baseline'
 import { buildMetricDetail, isMetricKey } from '@/lib/reports/metric-detail'
 import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 function toSegment(r: Record<string, unknown>): TelemetrySegment {

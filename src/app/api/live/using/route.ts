@@ -6,23 +6,15 @@
  */
 
 import { NextResponse } from 'next/server'
-import { eq, sql } from 'drizzle-orm'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
+import { eq } from 'drizzle-orm'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_DEVICE_SN } from '@/lib/db/seed'
 import { devices } from '@/lib/db/schema'
 import { defaultRegistry } from '@/lib/rules/thresholds'
 import { SAMPLE_EVENTS, buildUsingCorrection } from '@/lib/live/using-correction'
 
-let seeded = false
-
 async function getDb() {
-  const handle = await getRuntimeDb()
-  if (!seeded) {
-    const rows = await handle.db.execute(sql`select count(*)::int as n from telemetry_segments`)
-    if ((rows.rows[0] as { n: number }).n === 0) await ensureSeeded(handle.db)
-    seeded = true
-  }
-  return handle
+  return getSeededRuntimeDb()
 }
 
 export async function GET() {

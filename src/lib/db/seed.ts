@@ -109,22 +109,32 @@ function toRow(s: TelemetrySegment, quality: string, reasons: Array<{ code: stri
   }
 }
 
+/** 种子写入幂等；`ensureSeeded` 之上再加跨路由单飞（见 runtime.getSeededRuntimeDb） */
 export async function seedDatabase(db: Db): Promise<SeedResult> {
-  await db.insert(users).values({
-    id: SEED_USER_ID,
-    cohort: 'PB-2',
-    timezone: 'Asia/Shanghai',
-    ageGroup: 'adult',
-  })
+  // 种子写入幂等（M2-2 收口 P1）：空库并发首请时可能有多条连接同时走到这里，
+  // 用户 / 设备用主键冲突忽略，段数据用 seg_idem 唯一索引冲突忽略；
+  // 只忽略唯一键冲突，其它写入错误照常抛出，不吞异常。
+  await db
+    .insert(users)
+    .values({
+      id: SEED_USER_ID,
+      cohort: 'PB-2',
+      timezone: 'Asia/Shanghai',
+      ageGroup: 'adult',
+    })
+    .onConflictDoNothing()
 
-  await db.insert(devices).values({
-    id: 'd-seed-1',
-    userId: SEED_USER_ID,
-    deviceSn: SEED_DEVICE_SN,
-    model: SEED_MODEL,
-    firmware: '1.4.2',
-    capabilities: { leak: true, spo2: true, position: true, pressure: true },
-  })
+  await db
+    .insert(devices)
+    .values({
+      id: 'd-seed-1',
+      userId: SEED_USER_ID,
+      deviceSn: SEED_DEVICE_SN,
+      model: SEED_MODEL,
+      firmware: '1.4.2',
+      capabilities: { leak: true, spo2: true, position: true, pressure: true },
+    })
+    .onConflictDoNothing()
 
   const qualityCounts: Record<string, number> = {}
   const kinds: Record<string, number> = {}
@@ -143,9 +153,10 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
     const sorted = sortSegments(inserted)
     const { quality, reasons } = assessQuality(sorted)
 
-    await db.insert(telemetrySegments).values(
-      sorted.map((s) => toRow(s, quality, reasons.map((r) => ({ code: r.code, detail: r.detail })))),
-    )
+    await db
+      .insert(telemetrySegments)
+      .values(sorted.map((s) => toRow(s, quality, reasons.map((r) => ({ code: r.code, detail: r.detail })))))
+      .onConflictDoNothing()
 
     qualityCounts[quality] = (qualityCounts[quality] ?? 0) + 1
     kinds[plan.kind] = (kinds[plan.kind] ?? 0) + 1
@@ -155,9 +166,10 @@ export async function seedDatabase(db: Db): Promise<SeedResult> {
   // 一段白天补觉：单独记账，不并入当夜达标判定
   const nap = simulateNap(SEED_NAP_BASE_DATE, SEED_DEVICE_SN, 99)
   const napQuality = assessQuality([nap])
-  await db.insert(telemetrySegments).values(
-    toRow(nap, napQuality.quality, napQuality.reasons.map((r) => ({ code: r.code, detail: r.detail }))),
-  )
+  await db
+    .insert(telemetrySegments)
+    .values(toRow(nap, napQuality.quality, napQuality.reasons.map((r) => ({ code: r.code, detail: r.detail }))))
+    .onConflictDoNothing()
   totalSegments += 1
 
   return { nights: SEED_PLAN.length, segments: totalSegments, qualityCounts, kinds }
@@ -191,15 +203,44 @@ export async function writeDeletionTombstone(db: Db): Promise<void> {
 }
 
 /**
- * 空库时写入种子（启动脚本 / DB_AUTO_SEED=1 用）。
+ * 空库时写入种子（启动脚本 / DB_AUTO_SEED=1 / 路由首请用）。
  *
  * 以 telemetry_segments 是否有数据作为判据，重复启动不会重复写入；
  * 已有数据时一律跳过，避免把 staging 上的真实导入数据覆盖掉。
  * 已注销（存在注销留痕）时同样跳过，禁止把删除过的数据重新种回来。
  */
-export async function ensureSeeded(
-  db: Db,
-): Promise<{ seeded: boolean; nights: number; segments: number }> {
+export interface EnsureSeededResult {
+  seeded: boolean
+  nights: number
+  segments: number
+}
+
+/**
+ * 全局种子单飞（M2-2 收口 P1）。
+ *
+ * 根因是「每条路由各起一份 count → insert」：空库并发首请时都看到 0 段，
+ * 于是都去写种子，后写的一方撞 `users_pkey`（`Key (id)=(u-seed-1)`）而 500。
+ * 这里按 Db 实例共享同一个 seed promise，所有路由复用同一份，不各起一份；
+ * 以 WeakMap 按连接隔离，测试里的独立库互不串场；promise settle 后释放，
+ * 后续请求重新判空（注销留痕 / 已有数据仍然跳过）。
+ */
+const seedInFlight = new WeakMap<Db, Promise<EnsureSeededResult>>()
+
+export function ensureSeeded(db: Db): Promise<EnsureSeededResult> {
+  const inflight = seedInFlight.get(db)
+  if (inflight) return inflight
+
+  const task = runEnsureSeeded(db)
+  seedInFlight.set(db, task)
+  const release = () => {
+    if (seedInFlight.get(db) === task) seedInFlight.delete(db)
+  }
+  // 成功与失败都释放：失败后下一次请求可以重试，不缓存错误
+  void task.then(release, release)
+  return task
+}
+
+async function runEnsureSeeded(db: Db): Promise<EnsureSeededResult> {
   const rows = await db.execute(sql`select count(*)::int as n from telemetry_segments`)
   const segments = Number((rows.rows[0] as { n: number } | undefined)?.n ?? 0)
   if (segments > 0 || (await deletionTombstoneExists(db))) {

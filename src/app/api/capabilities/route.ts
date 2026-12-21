@@ -6,9 +6,8 @@
 
 import { NextResponse } from 'next/server'
 import { eq, sql } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_DEVICE_SN } from '@/lib/db/seed'
 import { devices } from '@/lib/db/schema'
 import { computeNightMetrics } from '@/lib/rules/metrics'
 import { defaultRegistry } from '@/lib/rules/thresholds'
@@ -16,15 +15,8 @@ import { isMinimalMode } from '@/lib/rules/night-window'
 import { capabilityList } from '@/lib/agent/capabilities'
 import { parseSpo2Samples, toMaybeNumber, type TelemetrySegment } from '@/lib/telemetry/fields'
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 function toSegment(r: Record<string, unknown>): TelemetrySegment {

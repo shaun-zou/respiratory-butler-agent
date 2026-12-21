@@ -47,3 +47,29 @@ export function getRuntimeDb(): Promise<RuntimeDbHandle> {
   }
   return dbPromise
 }
+
+let seededPromise: Promise<RuntimeDbHandle> | null = null
+
+/**
+ * 首请即用的运行时库（M2-2 收口 P1）：在 `getRuntimeDb` 之上叠加种子单飞。
+ *
+ * 路由统一走这里，不再各自维护「模块级 dbPromise + ensureSeeded」：
+ * 那种写法只缓存了连接，同一路由的第二个并发请求会在种子写完前就返回，
+ * 读到半库数据（例如 comparison 找不到还没写入的设备 → 404）。
+ * `ensureSeeded` 自身按 Db 单飞，因此全局只会真正写一次种子。
+ */
+export function getSeededRuntimeDb(): Promise<RuntimeDbHandle> {
+  if (!seededPromise) {
+    const task = (async () => {
+      const handle = await getRuntimeDb()
+      await ensureSeeded(handle.db)
+      return handle
+    })()
+    seededPromise = task
+    // 失败不缓存：下一次请求可以重试，不把错误固化
+    void task.catch(() => {
+      if (seededPromise === task) seededPromise = null
+    })
+  }
+  return seededPromise
+}

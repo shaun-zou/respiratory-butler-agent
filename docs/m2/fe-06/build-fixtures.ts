@@ -102,8 +102,9 @@ const fixtures = {
     device: SEED_DEVICE_SN,
     model: SEED_MODEL,
     source:
-      'POST /api/reports/followup + PGlite 种子 30 夜（真实路由响应，非手写 payload）；错误体同样取自真实接口',
-    note: '浏览器证据中注入 mock 的场景只替换响应，不修改组件逻辑',
+      'POST /api/reports/followup + PGlite 种子 30 夜（真实路由响应，非手写 payload）；400/403/404 错误体取自真实接口',
+    note:
+      '浏览器证据中注入 mock 的场景只替换响应，不修改组件逻辑；08 的 500 响应体为手写 {"error":"internal_error"}（真实接口无法稳定产生 500）',
   },
   metric,
   duplicate,

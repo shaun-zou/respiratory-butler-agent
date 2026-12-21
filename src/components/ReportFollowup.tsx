@@ -24,6 +24,7 @@ import {
   deriveClientFollowupId,
   followupErrorView,
   resolveFollowupSessionId,
+  retryAvailable,
   type AnchorReportType,
   type FollowupAnchorView,
   type FollowupCandidateView,
@@ -74,8 +75,11 @@ export function ReportFollowup({ anchorReport = 'weekly' }: { anchorReport?: Anc
 
   /** 会话标识只在事件处理器里取：服务端渲染阶段没有 sessionStorage */
   const sessionIdRef = useRef<string | null>(null)
-  /** 上一轮实际发出的请求：重试沿用同一 followupId，保证判重不推进轮数 */
-  const lastRoundRef = useRef<RoundRequest | null>(null)
+  /**
+   * 本次失败请求：重试只重发这一条（M2-2 收口 P2-1）。
+   * 空白提交没有产生请求，必须清空，避免「重新提交」把上一轮问题再发一次。
+   */
+  const [pendingRetry, setPendingRetry] = useState<RoundRequest | null>(null)
   /** 上一轮候选动作：动作回填失败时「再记一次」用同一 action */
   const lastActionRef = useRef<FollowupCandidateView | null>(null)
 
@@ -108,12 +112,14 @@ export function ReportFollowup({ anchorReport = 'weekly' }: { anchorReport?: Anc
           setResult(null)
           setError(followupErrorView({ status: res.status, reason: res.data?.reason ?? null }))
           setStatus('error')
+          setPendingRetry(round)
           return
         }
         setResult(res.data)
         setExpanded(false)
         setCandidatePage(0)
         setStatus('ready')
+        setPendingRetry(null)
       } catch (e) {
         setResult(null)
         setError(
@@ -122,6 +128,7 @@ export function ReportFollowup({ anchorReport = 'weekly' }: { anchorReport?: Anc
             : followupErrorView({ network: true }),
         )
         setStatus('error')
+        setPendingRetry(round)
       }
     },
     [anchorReport, sessionId],
@@ -130,7 +137,9 @@ export function ReportFollowup({ anchorReport = 'weekly' }: { anchorReport?: Anc
   const submit = useCallback(() => {
     const question = draft.trim()
     if (question === '') {
-      // 空问题本地拦下：不产生请求，也不计入未解决轮数
+      // 空问题本地拦下：不产生请求，也不计入未解决轮数；
+      // 同时清掉待重试请求，避免「重新提交」误发上一轮的问题。
+      setPendingRetry(null)
       setResult(null)
       setError(followupErrorView({ status: 400, reason: 'invalid_question' }))
       setStatus('error')
@@ -145,19 +154,14 @@ export function ReportFollowup({ anchorReport = 'weekly' }: { anchorReport?: Anc
       }),
       anchor: result?.anchor ?? null,
     }
-    lastRoundRef.current = round
     void request(round)
   }, [anchorReport, draft, request, result, sessionId])
 
   const retry = useCallback(() => {
-    const round = lastRoundRef.current
-    if (round === null) {
-      setStatus('idle')
-      setError(null)
-      return
-    }
-    void request(round)
-  }, [request])
+    // 只重发本次失败的请求；没有待重试请求时按钮不显示，这里也不兜底发旧问题
+    if (pendingRetry === null) return
+    void request(pendingRetry)
+  }, [pendingRetry, request])
 
   const runAction = useCallback(
     async (candidate: FollowupCandidateView) => {
@@ -205,10 +209,12 @@ export function ReportFollowup({ anchorReport = 'weekly' }: { anchorReport?: Anc
       candidatePage={candidatePage}
       actionDone={actionDone}
       actionError={actionError}
+      canRetry={retryAvailable(error, pendingRetry)}
       onDraftChange={setDraft}
       onSubmit={submit}
       onRetry={retry}
       onToggleExpand={() => setExpanded((v) => !v)}
+      onPrevCandidates={() => setCandidatePage((p) => Math.max(0, p - 1))}
       onNextCandidates={() => setCandidatePage((p) => p + 1)}
       onCandidateAction={(candidate) => void runAction(candidate)}
       onRetryAction={retryAction}

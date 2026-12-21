@@ -255,11 +255,17 @@ export function answerParts(answer: FollowupAnswerView, max = ANSWER_LEAD_MAX): 
   return { before, lead, rest: restText, after, canExpand: restText.length > 0 }
 }
 
-/** 候选卡分屏：单屏 ≤2 张，其余可用「换一批建议」翻到 */
+/** 候选卡分屏：单屏 ≤2 张，可前后翻页；只切分展示，不改变候选总数 */
 export function candidateScreen(
   candidates: FollowupCandidateView[],
   page: number,
-): { items: FollowupCandidateView[]; page: number; pageCount: number; hasMore: boolean } {
+): {
+  items: FollowupCandidateView[]
+  page: number
+  pageCount: number
+  hasPrev: boolean
+  hasMore: boolean
+} {
   const pageCount = Math.max(1, Math.ceil(candidates.length / CANDIDATES_PER_SCREEN))
   const safePage = Math.min(Math.max(0, Math.trunc(page)), pageCount - 1)
   const start = safePage * CANDIDATES_PER_SCREEN
@@ -267,8 +273,22 @@ export function candidateScreen(
     items: candidates.slice(start, start + CANDIDATES_PER_SCREEN),
     page: safePage,
     pageCount,
+    hasPrev: safePage > 0,
     hasMore: safePage < pageCount - 1,
   }
+}
+
+/**
+ * 重试按钮是否可用（M2-2 收口 P2-1）。
+ *
+ * 重试只针对「本次失败请求」：空白提交没有产生请求，不能拿上一轮的问题顶替重发。
+ * 因此必须同时满足「错误文案允许重试」与「存在待重试请求」。
+ */
+export function retryAvailable(
+  error: FollowupErrorView | null,
+  pending: { followupId: string } | null,
+): boolean {
+  return Boolean(error?.retryLabel && pending)
 }
 
 /**

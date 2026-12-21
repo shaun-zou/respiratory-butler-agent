@@ -5,10 +5,11 @@
  * 1. drizzle 迁移可在真实 Postgres 上执行（19 张表）；
  * 2. 重复迁移安全（drizzle 迁移表去重）；
  * 3. 种子写入与 jsonb / 时间戳 / 唯一索引在真实驱动下行为正确；
- * 4. 治疗夜口径查询（is_nap=false）与质量分布可读；
- * 5. BE-02 联动落库：双连接并发同键只落 1 行（唯一索引兜底）；
- * 6. BE-02 升级路径：旧 0005 库（普通索引 + 重复行）跑 0006 后收敛为唯一索引；
- * 7. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）。
+ * 4. 种子并发首请：两条连接同时写空库不撞 users_pkey，且只落一份（M2-2 收口 P1）；
+ * 5. 治疗夜口径查询（is_nap=false）与质量分布可读；
+ * 6. BE-02 联动落库：双连接并发同键只落 1 行（唯一索引兜底）；
+ * 7. BE-02 升级路径：旧 0005 库（普通索引 + 重复行）跑 0006 后收敛为唯一索引；
+ * 8. DATA-01 慢病三表迁移、标签/计划/随访记录幂等与回滚演练（down → up 可重放）。
  *
  * 用法：npm run verify:pg [-- --port 55432] [-- --keep]
  * 说明：本环境无 Docker，容器层（镜像构建 / compose 编排 / 健康检查指令）只能静态审查，
@@ -20,7 +21,7 @@ import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { createDb, type Db } from '@/lib/db/client'
-import { SEED_USER_ID, seedDatabase } from '@/lib/db/seed'
+import { SEED_USER_ID, ensureSeeded, seedDatabase } from '@/lib/db/seed'
 import { spo2LinkRecords } from '@/lib/db/schema'
 import { decideSpo2Link } from '@/lib/rules/spo2-link'
 import { recordSpo2Link } from '@/lib/reports/spo2-link-store'
@@ -39,6 +40,7 @@ const KEEP = process.argv.includes('--keep')
 const VERBOSE = process.env.PG_VERBOSE === '1'
 const DB_NAME = 'breath'
 const UPGRADE_DB = 'breath_upgrade'
+const SEED_RACE_DB = 'breath_seed_race'
 const URL = `postgresql://breath:breath@127.0.0.1:${PORT}/${DB_NAME}`
 
 /** 8ccd1d8 版 0005（复核前）：普通复合索引、无唯一约束，用于复刻待升级的旧库 */
@@ -157,6 +159,42 @@ async function main(): Promise<void> {
         const again = await createDb({ driver: 'postgres', url: URL, migrateOnCreate: true })
         await again.client.close()
         return '第二次迁移未报错（drizzle 迁移表去重）'
+      })
+
+      await run('种子并发首请：两条连接同时写空库，不撞 users_pkey 且只落一份', async () => {
+        // M2-2 收口 P1：空库并发首请时，多条连接都可能「count=0 → 写种子」。
+        // 单飞只在进程内生效，跨连接 / 跨进程靠唯一键冲突幂等兜底，这里用两条真实连接验证。
+        await pg.createDatabase(SEED_RACE_DB)
+        const raceUrl = `postgresql://breath:breath@127.0.0.1:${PORT}/${SEED_RACE_DB}`
+        const first = await createDb({ driver: 'postgres', url: raceUrl, migrateOnCreate: true })
+        const second = await createDb({ driver: 'postgres', url: raceUrl, migrateOnCreate: false })
+        try {
+          const settled = await Promise.allSettled([ensureSeeded(first.db), ensureSeeded(second.db)])
+          const rejected = settled
+            .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+            .map((r) => (r.reason instanceof Error ? r.reason.message : String(r.reason)))
+          assert(rejected.length === 0, `并发首请出现失败：${rejected.join(' | ')}`)
+
+          const users = await first.db.execute(
+            sql`select count(*)::int as n from users where id = ${SEED_USER_ID}`,
+          )
+          assert(Number((users.rows[0] as { n: number }).n) === 1, '并发首请后种子用户应为 1 行')
+          const devices = await first.db.execute(sql`select count(*)::int as n from devices`)
+          assert(Number((devices.rows[0] as { n: number }).n) === 1, '并发首请后种子设备应为 1 行')
+
+          const segments = await first.db.execute(
+            sql`select count(*)::int as total,
+                       count(distinct (device_sn, night_date, segment_no, is_nap))::int as distinct_total
+                from telemetry_segments`,
+          )
+          const counts = segments.rows[0] as { total: number; distinct_total: number }
+          assert(counts.total > 60, `并发首请后段数应大于 60，实际 ${counts.total}`)
+          assert(counts.total === counts.distinct_total, `并发首请后出现重复段：${JSON.stringify(counts)}`)
+          return `两连接并发首请均成功；用户 / 设备各 1 行，${counts.total} 段无重复`
+        } finally {
+          await first.client.close()
+          await second.client.close()
+        }
       })
 
       await run('种子：30 夜写入', async () => {

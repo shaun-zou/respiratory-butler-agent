@@ -58,10 +58,13 @@ export interface FollowupCardProps {
   actionDone: FollowupActionDone | null
   /** 动作回填失败（保留原回答，只提示这一步没记上） */
   actionError: string | null
+  /** 是否有「本次失败请求」可重试（空白提交没有请求，按钮不显示） */
+  canRetry: boolean
   onDraftChange: (value: string) => void
   onSubmit: () => void
   onRetry: () => void
   onToggleExpand: () => void
+  onPrevCandidates: () => void
   onNextCandidates: () => void
   onCandidateAction: (candidate: FollowupCandidateView) => void
   onRetryAction: () => void
@@ -76,10 +79,12 @@ export function FollowupCard({
   candidatePage,
   actionDone,
   actionError,
+  canRetry,
   onDraftChange,
   onSubmit,
   onRetry,
   onToggleExpand,
+  onPrevCandidates,
   onNextCandidates,
   onCandidateAction,
   onRetryAction,
@@ -128,7 +133,7 @@ export function FollowupCard({
           <p className="break-words font-medium">{error.title}</p>
           <p className="mt-1 break-words">{error.text}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {error.retryLabel ? (
+            {error.retryLabel && canRetry ? (
               <button type="button" onClick={onRetry} className={BUTTON_SECONDARY}>
                 {error.retryLabel}
               </button>
@@ -159,7 +164,7 @@ export function FollowupCard({
           ))}
 
           {result.duplicate ? (
-            <p className="mt-2 break-words text-meta text-ink-600">
+            <p role="status" aria-live="polite" className="mt-2 break-words text-meta text-ink-600">
               这一轮刚才已经问过：回答照常显示，未解决轮数不重复累计。
             </p>
           ) : null}
@@ -191,7 +196,7 @@ export function FollowupCard({
 
       {status === 'ready' && result && screen && screen.items.length > 0 ? (
         <div className="mt-3">
-          <p className="break-words text-meta text-ink-600">
+          <p role="status" aria-live="polite" className="break-words text-meta text-ink-600">
             连续 {result.unresolvedRounds} 轮没有对上，可以直接选一个下一步。
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
@@ -207,10 +212,19 @@ export function FollowupCard({
               </li>
             ))}
           </ul>
-          {screen.hasMore ? (
-            <button type="button" onClick={onNextCandidates} className={LINK_TEXT}>
-              换一批建议
-            </button>
+          {screen.hasPrev || screen.hasMore ? (
+            <div className="flex flex-wrap gap-2">
+              {screen.hasPrev ? (
+                <button type="button" onClick={onPrevCandidates} className={LINK_TEXT}>
+                  上一批建议
+                </button>
+              ) : null}
+              {screen.hasMore ? (
+                <button type="button" onClick={onNextCandidates} className={LINK_TEXT}>
+                  换一批建议
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -231,7 +245,7 @@ export function FollowupCard({
       ) : null}
 
       {actionDone ? (
-        <div className="mt-3 rounded-card border border-line bg-surface-2 p-3">
+        <div role="status" aria-live="polite" className="mt-3 rounded-card border border-line bg-surface-2 p-3">
           <p className="break-words text-sm text-ink-900">已记下你要「{actionDone.candidateLabel}」。</p>
           <div className="mt-2">
             <Link href={actionDone.href} className={BUTTON_SECONDARY}>

@@ -5,9 +5,8 @@ import { runChatTurn, type ChatData, type ChatSessionState } from '@/lib/agent/c
 import { getChatSession, setChatSession } from '@/lib/agent/session-store'
 import type { DispositionTier } from '@/lib/types'
 import { defaultRegistry } from '@/lib/rules/thresholds'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_DEVICE_SN } from '@/lib/db/seed'
 import { messages, sessions } from '@/lib/db/schema'
 import { writeAudit } from '@/lib/guard/audit'
 import { escalateTier } from '@/lib/guard/tier'
@@ -62,15 +61,8 @@ const Body = z.object({
     .optional(),
 })
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 function toSegment(

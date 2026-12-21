@@ -5,9 +5,8 @@
 
 import { NextResponse } from 'next/server'
 import { desc, eq } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_USER_ID, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_USER_ID } from '@/lib/db/seed'
 import {
   auditLogs,
   handoffs,
@@ -19,15 +18,8 @@ import {
 import { sql } from 'drizzle-orm'
 import { EXPORT_SCOPE } from '@/lib/privacy/consents'
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 export async function GET() {

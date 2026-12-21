@@ -29,6 +29,7 @@ import {
   followupErrorView,
   metricFromAnchorPath,
   resolveFollowupSessionId,
+  retryAvailable,
   splitAnswer,
   type FollowupResultView,
 } from '@/lib/reports/followup-ui'
@@ -50,10 +51,12 @@ function render(over: Partial<FollowupCardProps> = {}): string {
     candidatePage: 0,
     actionDone: null,
     actionError: null,
+    canRetry: true,
     onDraftChange: () => {},
     onSubmit: () => {},
     onRetry: () => {},
     onToggleExpand: () => {},
+    onPrevCandidates: () => {},
     onNextCandidates: () => {},
     onCandidateAction: () => {},
     onRetryAction: () => {},
@@ -476,5 +479,89 @@ describe('M2-2 FE-06 · 落点、视觉与文案约束', () => {
     // 组件自有文案（不含接口文案）同样不含诊断 / 因果词
     const card = source('src/components/FollowupCard.tsx')
     for (const word of forbidden) expect(card, `组件文案不应出现「${word}」`).not.toContain(word)
+  })
+})
+
+describe('M2-2 FE-06 收口 · P2-1 重试只针对本次失败请求', () => {
+  it('空白提交没有待重试请求：不显示「重新提交」，也不能用上一轮顶替', () => {
+    const invalid = followupErrorView({ status: 400, reason: 'invalid_question' })
+    const out = render({ status: 'error', error: invalid, canRetry: false })
+    expect(out).toContain('问题不能是空白')
+    // 没有本次失败请求时不渲染重试按钮，只保留回周报出口
+    expect(out).not.toContain('重新提交')
+    expect(out).toContain('href="/reports"')
+
+    expect(retryAvailable(invalid, null)).toBe(false)
+    expect(retryAvailable(invalid, { followupId: 'fu-fe-00000001' })).toBe(true)
+    // 本身不给重试的错误（403 / 404 轮次失效）即使有 pending 也不可重试
+    expect(retryAvailable(followupErrorView({ status: 403 }), { followupId: 'fu-fe-1' })).toBe(false)
+    expect(
+      retryAvailable(followupErrorView({ status: 404, reason: 'followup_not_found' }), {
+        followupId: 'fu-fe-1',
+      }),
+    ).toBe(false)
+  })
+
+  it('失败时登记本次请求、成功时清空；空白提交先清空再报错', () => {
+    const container = source('src/components/ReportFollowup.tsx')
+    expect(container).toContain('setPendingRetry(round)')
+    expect(container).toContain('setPendingRetry(null)')
+    // 空白分支：清空待重试请求，且不再写上一轮 ref
+    const blankAt = container.indexOf("if (question === '')")
+    const blankBlock = container.slice(blankAt, container.indexOf('return', blankAt))
+    expect(blankBlock).toContain('setPendingRetry(null)')
+    expect(container).not.toContain('lastRoundRef')
+    // 重试只读本次失败请求，不做「没有就发上一轮」的兜底
+    const retryAt = container.indexOf('const retry = useCallback')
+    const retryBlock = container.slice(retryAt, container.indexOf('}, [pendingRetry, request])', retryAt))
+    expect(retryBlock).toContain('pendingRetry === null')
+    expect(retryBlock).not.toContain('lastRoundRef')
+  })
+})
+
+describe('M2-2 FE-06 收口 · P2-3 候选卡前后翻页', () => {
+  it('首屏只有「换一批建议」，第二屏只有「上一批建议」，候选总数不变', () => {
+    const first = render({ status: 'ready', result: CANDIDATES })
+    expect(first).toContain('换一批建议')
+    expect(first).not.toContain('上一批建议')
+
+    const second = render({ status: 'ready', result: CANDIDATES, candidatePage: 1 })
+    expect(second).toContain('上一批建议')
+    expect(second).not.toContain('换一批建议')
+
+    const page0 = candidateScreen(CANDIDATES.candidates, 0)
+    const page1 = candidateScreen(CANDIDATES.candidates, 1)
+    expect(page0.items.length).toBeLessThanOrEqual(CANDIDATES_PER_SCREEN)
+    expect(page1.items.length).toBeLessThanOrEqual(CANDIDATES_PER_SCREEN)
+    expect(page0.hasPrev).toBe(false)
+    expect(page0.hasMore).toBe(true)
+    expect(page1.hasPrev).toBe(true)
+    expect(page1.hasMore).toBe(false)
+    // 翻页只切分展示，两页合起来正好是接口返回的全部候选，不增不减
+    expect([...page0.items, ...page1.items].map((c) => c.action)).toEqual(
+      CANDIDATES.candidates.map((c) => c.action),
+    )
+  })
+})
+
+describe('M2-2 FE-06 收口 · P2-6 状态提示 aria-live', () => {
+  it('已记下 / 重复 / 连续未解决三类状态提示都带 aria-live，视觉 class 不变', () => {
+    const done = render({
+      status: 'ready',
+      result: CANDIDATES,
+      actionDone: { candidateLabel: '找人工', linkLabel: '去转人工', href: '/handoff' },
+    })
+    expect(done).toMatch(/<div role="status" aria-live="polite"[^>]*>[\s\S]*?已记下你要「找人工」/)
+
+    const duplicate = render({ status: 'ready', result: DUPLICATE })
+    expect(duplicate).toMatch(
+      /<p role="status" aria-live="polite"[^>]*>这一轮刚才已经问过/,
+    )
+    expect(duplicate).toContain('text-meta text-ink-600')
+
+    const unresolved = render({ status: 'ready', result: CANDIDATES })
+    expect(unresolved).toMatch(
+      /<p role="status" aria-live="polite"[^>]*>连续 2 轮没有对上/,
+    )
   })
 })

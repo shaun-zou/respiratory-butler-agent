@@ -9,9 +9,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { eq, sql } from 'drizzle-orm'
-import { createDb } from '@/lib/db/client'
-import { getRuntimeDb } from '@/lib/db/runtime'
-import { SEED_DEVICE_SN, ensureSeeded } from '@/lib/db/seed'
+import { getSeededRuntimeDb } from '@/lib/db/runtime'
+import { SEED_DEVICE_SN } from '@/lib/db/seed'
 import { devices } from '@/lib/db/schema'
 import { toMaybeNumber } from '@/lib/telemetry/fields'
 import { buildHandoffContext } from '@/lib/handoff/context'
@@ -36,15 +35,8 @@ const Body = z.object({
   stuck: z.boolean().optional(),
 })
 
-let dbPromise: ReturnType<typeof createDb> | null = null
-
 async function getDb() {
-  if (!dbPromise) {
-    dbPromise = getRuntimeDb()
-    const { db } = await dbPromise
-    await ensureSeeded(db)
-  }
-  return dbPromise
+  return getSeededRuntimeDb()
 }
 
 /** 设备基础信息：型号与固件取自绑定记录，运行时长由遥测使用时长汇总，无数据不填 0 */
