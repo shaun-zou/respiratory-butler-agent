@@ -11,17 +11,21 @@ import { WeeklyComparisonCard } from '@/components/WeeklyComparisonCard'
 import { StateBlock } from '@/components/StateBlock'
 import type { WeeklyReportPayload } from '@/lib/reports/weekly'
 import type { WeeklyComparisonPayload } from '@/lib/reports/comparison'
+import type { ReactNode } from 'react'
 
 export function ReportsBody({
   report,
   comparison,
   comparisonError,
   onRetry,
+  followup,
 }: {
   report: WeeklyReportPayload
   comparison: WeeklyComparisonPayload | null
   comparisonError: string | null
   onRetry: () => void
+  /** M2-2 FE-06：报告内追问入口，由页面注入（渲染层测试可不传） */
+  followup?: ReactNode
 }) {
   return (
     <>
@@ -58,6 +62,9 @@ export function ReportsBody({
           action={{ label: '重试', onClick: onRetry }}
         />
       ) : null}
+
+      {/* FE-06：报告内追问入口（在报告正文内，不新增推送、不出现月报 / 30 天入口） */}
+      {followup ?? null}
 
       <footer className="border-t border-line pt-2 text-meta text-ink-600">
         <p>

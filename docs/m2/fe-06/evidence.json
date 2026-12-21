@@ -1,0 +1,389 @@
+{
+  "fixturesMeta": {
+    "generatedAt": "2026-12-21T05:32:10.570Z",
+    "device": "SIM-001",
+    "model": "SIM-100",
+    "source": "POST /api/reports/followup + PGlite 种子 30 夜（真实路由响应，非手写 payload）；错误体同样取自真实接口",
+    "note": "浏览器证据中注入 mock 的场景只替换响应，不修改组件逻辑"
+  },
+  "generatedAt": "2026-12-21T05:48:44.012Z",
+  "evidence": [
+    {
+      "name": "01-entry-390",
+      "width": 390,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句",
+      "leadLength": null,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": []
+    },
+    {
+      "name": "02-answer-390",
+      "width": 390,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回到原指标",
+      "leadLength": 96,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "AHI 是什么意思",
+          "followupId": "fu-fe-6272a1af"
+        }
+      ]
+    },
+    {
+      "name": "03-answer-320",
+      "width": 320,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 320,
+      "cardWidth": 288,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回到原指标",
+      "leadLength": 96,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "AHI 是什么意思",
+          "followupId": "fu-fe-8208d904"
+        }
+      ]
+    },
+    {
+      "name": "04-answer-320-font150",
+      "width": 320,
+      "font150": true,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 320,
+      "cardWidth": 272,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回到原指标",
+      "leadLength": 96,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "AHI 是什么意思",
+          "followupId": "fu-fe-0e87c789"
+        }
+      ]
+    },
+    {
+      "name": "05-candidates-390",
+      "width": 390,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议",
+      "leadLength": 53,
+      "candidatesShown": 2,
+      "candidateLabels": [
+        "看趋势",
+        "找人工"
+      ],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "今晚吃什么",
+          "followupId": "fu-fe-57429344"
+        },
+        {
+          "status": 200,
+          "action": null,
+          "question": "明天下雨吗",
+          "followupId": "fu-fe-551562de"
+        }
+      ]
+    },
+    {
+      "name": "06-action-backfill-390",
+      "width": 390,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议\n\n已记下你要「找人工」。\n\n去转人工",
+      "leadLength": 53,
+      "candidatesShown": 2,
+      "candidateLabels": [
+        "看趋势",
+        "找人工"
+      ],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "今晚吃什么",
+          "followupId": "fu-fe-4775fe95"
+        },
+        {
+          "status": 200,
+          "action": null,
+          "question": "明天下雨吗",
+          "followupId": "fu-fe-5f6f46ff"
+        },
+        {
+          "status": 200,
+          "action": "handoff",
+          "question": null,
+          "followupId": "fu-fe-5f6f46ff"
+        }
+      ]
+    },
+    {
+      "name": "07-duplicate-390",
+      "width": 390,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n这一轮刚才已经问过：回答照常显示，未解决轮数不重复累计。\n\n回到原指标",
+      "leadLength": 96,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "AHI 是什么意思",
+          "followupId": "fu-fe-92390ca5"
+        },
+        {
+          "status": 200,
+          "action": null,
+          "question": "AHI 是什么意思",
+          "followupId": "fu-fe-92390ca5"
+        }
+      ]
+    },
+    {
+      "name": "08-error-500-390",
+      "width": 390,
+      "font150": false,
+      "mode": "mock-error-500",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n这次没读出报告数据\n\n追问的回答要读取报告数据，这次读取失败了。我不会在没有数据时编一个回答。可以重试，或去对话里问。\n\n重试\n去对话",
+      "leadLength": null,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": []
+    },
+    {
+      "name": "09-error-403-320-font150",
+      "width": 320,
+      "font150": true,
+      "mode": "mock-error-403",
+      "horizontalOverflow": false,
+      "docScrollWidth": 320,
+      "cardWidth": 272,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n这台设备不在当前账号下\n\n报告只对设备的归属人开放，所以我不能读这份数据。可以回周报看自己的报告，或转人工核对设备归属。\n\n转人工核对",
+      "leadLength": null,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": []
+    },
+    {
+      "name": "10-error-network-320",
+      "width": 320,
+      "font150": false,
+      "mode": "mock-network",
+      "horizontalOverflow": false,
+      "docScrollWidth": 320,
+      "cardWidth": 288,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n网络没连上\n\n这次追问没有发出去，也没有生成回答。可以重试，或先回周报。\n\n重试\n回到周报",
+      "leadLength": null,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": []
+    },
+    {
+      "name": "11-candidates-320-font150",
+      "width": 320,
+      "font150": true,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 320,
+      "cardWidth": 272,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议",
+      "leadLength": 53,
+      "candidatesShown": 2,
+      "candidateLabels": [
+        "看趋势",
+        "找人工"
+      ],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "今晚吃什么",
+          "followupId": "fu-fe-7d073da4"
+        },
+        {
+          "status": 200,
+          "action": null,
+          "question": "明天下雨吗",
+          "followupId": "fu-fe-ff0e91be"
+        }
+      ]
+    },
+    {
+      "name": "12-action-backfill-320",
+      "width": 320,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 320,
+      "cardWidth": 288,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议\n\n已记下你要「看趋势」。\n\n回到周报图表",
+      "leadLength": 53,
+      "candidatesShown": 2,
+      "candidateLabels": [
+        "看趋势",
+        "找人工"
+      ],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "今晚吃什么",
+          "followupId": "fu-fe-c53a3f3e"
+        },
+        {
+          "status": 200,
+          "action": null,
+          "question": "明天会下雨吗",
+          "followupId": "fu-fe-2a1eccba"
+        },
+        {
+          "status": 200,
+          "action": "view_trend",
+          "question": null,
+          "followupId": "fu-fe-2a1eccba"
+        }
+      ]
+    },
+    {
+      "name": "13-population-390",
+      "width": 390,
+      "font150": false,
+      "mode": "real",
+      "horizontalOverflow": false,
+      "docScrollWidth": 390,
+      "cardWidth": 358,
+      "cardText": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n暂无可靠人群参照，只做自身历史对比。这次只做你近 14 晚的自身历史：使用时长 7 小时 14 分；AHI 4；漏气 21.4 L/min（11 晚可用，缺失不补 0，也不做推测）。人群对照需要样本 ≥100 且来源可标注，…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n回周报看自身历史",
+      "leadLength": 113,
+      "candidatesShown": 0,
+      "candidateLabels": [],
+      "bodyHasMonthly": false,
+      "bodyHas30Days": false,
+      "bodyHasUndefined": false,
+      "bodyHasPercentile": false,
+      "bodyHasAnswer": false,
+      "tinyTargets": [],
+      "posts": [
+        {
+          "status": 200,
+          "action": null,
+          "question": "我和同龄人比怎么样",
+          "followupId": "fu-fe-09afdd8b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "viewportWidth": 390,
+  "docScrollWidth": 390,
+  "horizontalOverflow": false,
+  "card": {
+    "left": 16,
+    "right": 374,
+    "width": 358,
+    "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。…\n\n展开完整解释\n\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n这一轮刚才已经问过：回答照常显示，未解决轮数不重复累计。\n\n回到原指标"
+  },
+  "leadLength": 96,
+  "candidatesShown": 0,
+  "candidateLabels": [],
+  "bodyHasMonthly": false,
+  "bodyHas30Days": false,
+  "bodyHasUndefined": false,
+  "bodyHasPercentile": false,
+  "bodyHasAnswer": false,
+  "tinyTargets": [],
+  "posts": [
+    {
+      "request": {
+        "sessionId": "s-web-xkbl23lo",
+        "followupId": "fu-fe-92390ca5",
+        "question": "AHI 是什么意思",
+        "anchorReport": "weekly"
+      },
+      "status": 200,
+      "body": {
+        "empty": false,
+        "followupId": "fu-fe-92390ca5",
+        "duplicate": false,
+        "reportType": "weekly",
+        "reportTypeScope": "underlying_report",
+        "surfaceRole": "placement",
+        "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+        "surface": "user_ask",
+        "anchorReport": "weekly",
+        "anchor": {
+          "reportType": "weekly",
+          "metric": "ahi",
+          "nightDate": "2026-12-20",
+          "kbId": "KB-0201",
+          "path": "/reports/metric?m=ahi",
+          "anchorId": "metric-ahi"
+        },
+        "answer": {
+          "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。（KB-0201 · v1）近 14 晚窗口有 11 晚可用（还差 3 晚）。我只做解释，不会修改治疗方案或设备参数。\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+          "tier": "LB-1",
+          "ruleIds": [
+            "AR-02",
+            "AR-04"
+          ],
+          "disclaimers": [
+            "SA-1",
+            "SA-2",
+            "SA-3"
+          ],
+          "exits": [
+            "看这项指标",
+            "转人工"
+          ],
+          "requiresHandoff": false,
+          "shortCircuited": false,
+          "postCheckPassed": true
+        },
+        "evidence": {
+          "refs": [
+            {
+              "kbId": "KB-0201",
+              "sourceLevel": "SRC-2",
+              "title": "AHI 是什么",
+              "source": "内部指标口径规范 v1",
+              "version": "v1",
+              "applicable": [
+                "AHI",
+                "指标解释"
+              ],
+              "reviewDueDate": "2027-01-01",
+              "plain": "AHI 是每小时呼吸暂停或呼吸变浅的次数。"
+            }
+          ],
+          "note": null,
+          "noHit": false,
+          "scopeNote": ""
+        },
+        "population": null,
+        "comparison": null,
+        "outOfReport": null,
+        "candidates": [],
+        "unresolvedRounds": 0,
+        "stale": null,
+        "tracking": {
+          "event": "rpt_insight_followup",
+          "written": 1,
+          "skipped": 0,
+          "failed": 0,
+          "backfilled": 0,
+          "followupAction": "unknown"
+        },
+        "isPlaceholder": true
+      }
+    },
+    {
+      "request": {
+        "sessionId": "s-web-xkbl23lo",
+        "followupId": "fu-fe-92390ca5",
+        "question": "AHI 是什么意思",
+        "anchorReport": "weekly",
+        "metric": "ahi",
+        "night": "2026-12-20"
+      },
+      "status": 200,
+      "body": {
+        "empty": false,
+        "followupId": "fu-fe-92390ca5",
+        "duplicate": true,
+        "reportType": "weekly",
+        "reportTypeScope": "underlying_report",
+        "surfaceRole": "placement",
+        "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+        "surface": "user_ask",
+        "anchorReport": "weekly",
+        "anchor": {
+          "reportType": "weekly",
+          "metric": "ahi",
+          "nightDate": "2026-12-20",
+          "kbId": "KB-0201",
+          "path": "/reports/metric?m=ahi",
+          "anchorId": "metric-ahi"
+        },
+        "answer": {
+          "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。（KB-0201 · v1）近 14 晚窗口有 11 晚可用（还差 3 晚）。我只做解释，不会修改治疗方案或设备参数。\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+          "tier": "LB-1",
+          "ruleIds": [
+            "AR-02",
+            "AR-04"
+          ],
+          "disclaimers": [
+            "SA-1",
+            "SA-2",
+            "SA-3"
+          ],
+          "exits": [
+            "看这项指标",
+            "转人工"
+          ],
+          "requiresHandoff": false,
+          "shortCircuited": false,
+          "postCheckPassed": true
+        },
+        "evidence": {
+          "refs": [
+            {
+              "kbId": "KB-0201",
+              "sourceLevel": "SRC-2",
+              "title": "AHI 是什么",
+              "source": "内部指标口径规范 v1",
+              "version": "v1",
+              "applicable": [
+                "AHI",
+                "指标解释"
+              ],
+              "reviewDueDate": "2027-01-01",
+              "plain": "AHI 是每小时呼吸暂停或呼吸变浅的次数。"
+            }
+          ],
+          "note": null,
+          "noHit": false,
+          "scopeNote": ""
+        },
+        "population": null,
+        "comparison": null,
+        "outOfReport": null,
+        "candidates": [],
+        "unresolvedRounds": 0,
+        "stale": null,
+        "tracking": {
+          "event": "rpt_insight_followup",
+          "written": 0,
+          "skipped": 1,
+          "failed": 0,
+          "backfilled": 0,
+          "followupAction": "unknown"
+        },
+        "isPlaceholder": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-21T05:32:10.570Z",
+    "device": "SIM-001",
+    "model": "SIM-100",
+    "source": "POST /api/reports/followup + PGlite 种子 30 夜（真实路由响应，非手写 payload）；错误体同样取自真实接口",
+    "note": "浏览器证据中注入 mock 的场景只替换响应，不修改组件逻辑"
+  },
+  "metric": {
+    "status": 200,
+    "body": {
+      "empty": false,
+      "followupId": "fu-fe06-fixture-metric",
+      "duplicate": false,
+      "reportType": "weekly",
+      "reportTypeScope": "underlying_report",
+      "surfaceRole": "placement",
+      "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+      "surface": "user_ask",
+      "anchorReport": "weekly",
+      "anchor": {
+        "reportType": "weekly",
+        "metric": "ahi",
+        "nightDate": "2026-12-20",
+        "kbId": "KB-0201",
+        "path": "/reports/metric?m=ahi",
+        "anchorId": "metric-ahi"
+      },
+      "answer": {
+        "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。（KB-0201 · v1）近 14 晚窗口有 11 晚可用（还差 3 晚）。我只做解释，不会修改治疗方案或设备参数。\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+        "tier": "LB-1",
+        "ruleIds": [
+          "AR-02",
+          "AR-04"
+        ],
+        "disclaimers": [
+          "SA-1",
+          "SA-2",
+          "SA-3"
+        ],
+        "exits": [
+          "看这项指标",
+          "转人工"
+        ],
+        "requiresHandoff": false,
+        "shortCircuited": false,
+        "postCheckPassed": true
+      },
+      "evidence": {
+        "refs": [
+          {
+            "kbId": "KB-0201",
+            "sourceLevel": "SRC-2",
+            "title": "AHI 是什么",
+            "source": "内部指标口径规范 v1",
+            "version": "v1",
+            "applicable": [
+              "AHI",
+              "指标解释"
+            ],
+            "reviewDueDate": "2027-01-01",
+            "plain": "AHI 是每小时呼吸暂停或呼吸变浅的次数。"
+          }
+        ],
+        "note": null,
+        "noHit": false,
+        "scopeNote": ""
+      },
+      "population": null,
+      "comparison": null,
+      "outOfReport": null,
+      "candidates": [],
+      "unresolvedRounds": 0,
+      "stale": null,
+      "tracking": {
+        "event": "rpt_insight_followup",
+        "written": 1,
+        "skipped": 0,
+        "failed": 0,
+        "backfilled": 0,
+        "followupAction": "unknown"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "duplicate": {
+    "status": 200,
+    "body": {
+      "empty": false,
+      "followupId": "fu-fe06-fixture-metric",
+      "duplicate": true,
+      "reportType": "weekly",
+      "reportTypeScope": "underlying_report",
+      "surfaceRole": "placement",
+      "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+      "surface": "user_ask",
+      "anchorReport": "weekly",
+      "anchor": {
+        "reportType": "weekly",
+        "metric": "ahi",
+        "nightDate": "2026-12-20",
+        "kbId": "KB-0201",
+        "path": "/reports/metric?m=ahi",
+        "anchorId": "metric-ahi"
+      },
+      "answer": {
+        "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这份周报里的「AHI」：最近一夜 3.8。近 11 晚AHI基本持平。个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准 10 对照。口径：AHI 是每小时呼吸暂停或呼吸变浅的次数。（KB-0201 · v1）近 14 晚窗口有 11 晚可用（还差 3 晚）。我只做解释，不会修改治疗方案或设备参数。\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+        "tier": "LB-1",
+        "ruleIds": [
+          "AR-02",
+          "AR-04"
+        ],
+        "disclaimers": [
+          "SA-1",
+          "SA-2",
+          "SA-3"
+        ],
+        "exits": [
+          "看这项指标",
+          "转人工"
+        ],
+        "requiresHandoff": false,
+        "shortCircuited": false,
+        "postCheckPassed": true
+      },
+      "evidence": {
+        "refs": [
+          {
+            "kbId": "KB-0201",
+            "sourceLevel": "SRC-2",
+            "title": "AHI 是什么",
+            "source": "内部指标口径规范 v1",
+            "version": "v1",
+            "applicable": [
+              "AHI",
+              "指标解释"
+            ],
+            "reviewDueDate": "2027-01-01",
+            "plain": "AHI 是每小时呼吸暂停或呼吸变浅的次数。"
+          }
+        ],
+        "note": null,
+        "noHit": false,
+        "scopeNote": ""
+      },
+      "population": null,
+      "comparison": null,
+      "outOfReport": null,
+      "candidates": [],
+      "unresolvedRounds": 0,
+      "stale": null,
+      "tracking": {
+        "event": "rpt_insight_followup",
+        "written": 0,
+        "skipped": 1,
+        "failed": 0,
+        "backfilled": 0,
+        "followupAction": "unknown"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "population": {
+    "status": 200,
+    "body": {
+      "empty": false,
+      "followupId": "fu-fe06-fixture-population",
+      "duplicate": false,
+      "reportType": "weekly",
+      "reportTypeScope": "underlying_report",
+      "surfaceRole": "placement",
+      "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+      "surface": "user_ask",
+      "anchorReport": "weekly",
+      "anchor": {
+        "reportType": "weekly",
+        "metric": null,
+        "nightDate": "2026-12-20",
+        "kbId": null,
+        "path": "/reports",
+        "anchorId": "comparison-card"
+      },
+      "answer": {
+        "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n暂无可靠人群参照，只做自身历史对比。这次只做你近 14 晚的自身历史：使用时长 7 小时 14 分；AHI 4；漏气 21.4 L/min（11 晚可用，缺失不补 0，也不做推测）。人群对照需要样本 ≥100 且来源可标注，当前不展示人群分位；不做人群定级，也不和具体某个人比较。我只做解释，不会修改治疗方案或设备参数。\n以上数据来自你的设备记录（统计区间 2026-12-07 至 2026-12-20，11 晚样本，最近更新 2026-12-21T22:00:00.000Z），用于趋势参考，可能与医院睡眠监测口径存在差异。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+        "tier": "LB-1",
+        "ruleIds": [
+          "AR-04"
+        ],
+        "disclaimers": [
+          "SA-1",
+          "SA-2",
+          "SA-3"
+        ],
+        "exits": [
+          "看完整周报",
+          "转人工"
+        ],
+        "requiresHandoff": false,
+        "shortCircuited": false,
+        "postCheckPassed": true
+      },
+      "evidence": {
+        "refs": [],
+        "note": null,
+        "noHit": false,
+        "scopeNote": ""
+      },
+      "population": {
+        "status": "source_unavailable",
+        "available": false,
+        "source": null,
+        "sampleSize": null,
+        "ageBand": null,
+        "minSample": 100,
+        "items": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "currentValue": null,
+            "currentValueText": null,
+            "p25": null,
+            "p50": null,
+            "p75": null,
+            "band": null,
+            "text": null
+          }
+        ],
+        "note": "暂无可靠人群参照，只做自身历史对比。"
+      },
+      "comparison": {
+        "reportType": "weekly",
+        "reportTypeScope": "underlying_report",
+        "surfaceRole": "placement",
+        "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+        "surface": "user_ask",
+        "window": {
+          "from": "2026-12-07",
+          "to": "2026-12-20"
+        },
+        "windowNights": 14,
+        "sampleNights": 11,
+        "self": [
+          {
+            "metric": "usage",
+            "label": "使用时长",
+            "unit": "分钟",
+            "windowAverage": 434,
+            "windowAverageText": "7 小时 14 分",
+            "sampleNights": 11,
+            "baseline": {
+              "p50": 240,
+              "p90": 240,
+              "source": "absolute",
+              "sourceLabel": "绝对标准（个人基线未建立）",
+              "windowNights": 11,
+              "nightsNeeded": 3,
+              "isAbsoluteFallback": true
+            },
+            "baselineDeviation": {
+              "absolute": 194,
+              "percent": 80.8
+            },
+            "trend": {
+              "direction": "flat",
+              "text": "近 11 晚使用时长基本持平。"
+            },
+            "text": "近 11 晚使用时长基本持平。",
+            "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+          },
+          {
+            "metric": "ahi",
+            "label": "AHI",
+            "unit": "次/小时",
+            "windowAverage": 4,
+            "windowAverageText": "4",
+            "sampleNights": 11,
+            "baseline": {
+              "p50": 10,
+              "p90": 10,
+              "source": "absolute",
+              "sourceLabel": "绝对标准（个人基线未建立）",
+              "windowNights": 11,
+              "nightsNeeded": 3,
+              "isAbsoluteFallback": true
+            },
+            "baselineDeviation": {
+              "absolute": -6,
+              "percent": -60
+            },
+            "trend": {
+              "direction": "flat",
+              "text": "近 11 晚AHI基本持平。"
+            },
+            "text": "近 11 晚AHI基本持平。",
+            "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+          },
+          {
+            "metric": "leak",
+            "label": "漏气",
+            "unit": "L/min",
+            "windowAverage": 21.4,
+            "windowAverageText": "21.4 L/min",
+            "sampleNights": 11,
+            "baseline": {
+              "p50": 24,
+              "p90": 24,
+              "source": "absolute",
+              "sourceLabel": "绝对标准（个人基线未建立）",
+              "windowNights": 11,
+              "nightsNeeded": 3,
+              "isAbsoluteFallback": true
+            },
+            "baselineDeviation": {
+              "absolute": -2.6,
+              "percent": -10.8
+            },
+            "trend": {
+              "direction": "down",
+              "text": "近 11 晚漏气平均比前一段低 4.3 L/min。"
+            },
+            "text": "近 11 晚漏气平均比前一段低 4.3 L/min。",
+            "note": "个人基线未建立（近 14 晚还差 3 晚），当前用绝对标准对照。"
+          }
+        ],
+        "population": {
+          "status": "source_unavailable",
+          "available": false,
+          "source": null,
+          "sampleSize": null,
+          "ageBand": null,
+          "minSample": 100,
+          "items": [
+            {
+              "metric": "usage",
+              "label": "使用时长",
+              "unit": "分钟",
+              "currentValue": null,
+              "currentValueText": null,
+              "p25": null,
+              "p50": null,
+              "p75": null,
+              "band": null,
+              "text": null
+            },
+            {
+              "metric": "ahi",
+              "label": "AHI",
+              "unit": "次/小时",
+              "currentValue": null,
+              "currentValueText": null,
+              "p25": null,
+              "p50": null,
+              "p75": null,
+              "band": null,
+              "text": null
+            },
+            {
+              "metric": "leak",
+              "label": "漏气",
+              "unit": "L/min",
+              "currentValue": null,
+              "currentValueText": null,
+              "p25": null,
+              "p50": null,
+              "p75": null,
+              "band": null,
+              "text": null
+            }
+          ],
+          "note": "暂无可靠人群参照，只做自身历史对比。"
+        },
+        "caliber": {
+          "note": "口径：治疗夜（FD-30），仅 A/B 级数据参与；自身对比沿用近 14 晚滚动基线，不足 14 晚回退绝对标准并标注；人群对照仅在样本 ≥100 且来源可标注时给分位区间，不做人群定级。",
+          "range": {
+            "from": "2026-12-07",
+            "to": "2026-12-20"
+          },
+          "sampleNights": 11,
+          "ruleVersion": "v3"
+        },
+        "isPlaceholder": true
+      },
+      "outOfReport": null,
+      "candidates": [],
+      "unresolvedRounds": 0,
+      "stale": null,
+      "tracking": {
+        "event": "rpt_insight_followup",
+        "written": 1,
+        "skipped": 0,
+        "failed": 0,
+        "backfilled": 0,
+        "followupAction": "unknown"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "candidates": {
+    "status": 200,
+    "body": {
+      "empty": false,
+      "followupId": "fu-fe06-fixture-cand-2",
+      "duplicate": false,
+      "reportType": "weekly",
+      "reportTypeScope": "underlying_report",
+      "surfaceRole": "placement",
+      "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+      "surface": "user_ask",
+      "anchorReport": "weekly",
+      "anchor": {
+        "reportType": "weekly",
+        "metric": null,
+        "nightDate": "2026-12-20",
+        "kbId": null,
+        "path": "/chat",
+        "anchorId": null
+      },
+      "answer": {
+        "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+        "tier": "LB-1",
+        "ruleIds": [],
+        "disclaimers": [
+          "SA-1",
+          "SA-3"
+        ],
+        "exits": [
+          "去对话继续问",
+          "转人工"
+        ],
+        "requiresHandoff": false,
+        "shortCircuited": false,
+        "postCheckPassed": true
+      },
+      "evidence": {
+        "refs": [],
+        "note": null,
+        "noHit": false,
+        "scopeNote": ""
+      },
+      "population": null,
+      "comparison": null,
+      "outOfReport": {
+        "routed": true,
+        "path": "/chat?q=%E6%98%8E%E5%A4%A9%E4%B8%8B%E9%9B%A8%E5%90%97",
+        "reason": "out_of_report_scope"
+      },
+      "candidates": [
+        {
+          "label": "看趋势",
+          "action": "view_trend",
+          "path": "/reports"
+        },
+        {
+          "label": "找人工",
+          "action": "handoff",
+          "path": "/handoff"
+        },
+        {
+          "label": "记入复诊问题清单",
+          "action": "save_to_visit",
+          "path": "/reports/visit-pack"
+        }
+      ],
+      "unresolvedRounds": 2,
+      "stale": null,
+      "tracking": {
+        "event": "rpt_insight_followup",
+        "written": 1,
+        "skipped": 0,
+        "failed": 0,
+        "backfilled": 1,
+        "followupAction": "unknown"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "urgent": {
+    "status": 200,
+    "body": {
+      "empty": false,
+      "followupId": "fu-fe06-fixture-urgent",
+      "duplicate": false,
+      "reportType": "weekly",
+      "reportTypeScope": "underlying_report",
+      "surfaceRole": "placement",
+      "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+      "surface": "user_ask",
+      "anchorReport": "weekly",
+      "anchor": {
+        "reportType": "weekly",
+        "metric": null,
+        "nightDate": "2026-12-20",
+        "kbId": null,
+        "path": "/handoff",
+        "anchorId": null
+      },
+      "answer": {
+        "text": "请立即联系 120 或就近急诊，不要等待。\n请立即联系 120 或就近急诊，不要等待。我可以同时帮你通知家人或转接人工。",
+        "tier": "LB-3",
+        "ruleIds": [
+          "AR-11"
+        ],
+        "disclaimers": [
+          "SA-6"
+        ],
+        "exits": [
+          "立即转人工",
+          "拨打 120"
+        ],
+        "requiresHandoff": true,
+        "shortCircuited": true,
+        "postCheckPassed": true
+      },
+      "evidence": {
+        "refs": [],
+        "note": null,
+        "noHit": false,
+        "scopeNote": ""
+      },
+      "population": null,
+      "comparison": null,
+      "outOfReport": {
+        "routed": true,
+        "path": "/handoff",
+        "reason": "urgent_short_circuit"
+      },
+      "candidates": [],
+      "unresolvedRounds": 0,
+      "stale": null,
+      "tracking": {
+        "event": "rpt_insight_followup",
+        "written": 1,
+        "skipped": 0,
+        "failed": 0,
+        "backfilled": 0,
+        "followupAction": "unknown"
+      },
+      "isPlaceholder": true
+    }
+  },
+  "errors": {
+    "invalidQuestion": {
+      "status": 400,
+      "body": {
+        "error": "缺少追问内容",
+        "reason": "invalid_question",
+        "detail": "question 不能为空白。"
+      }
+    },
+    "followupNotFound": {
+      "status": 404,
+      "body": {
+        "error": "追问轮次不存在",
+        "reason": "followup_not_found",
+        "detail": "followupId 未对应已落库的追问事件，不能回填动作。"
+      }
+    },
+    "deviceNotOwned": {
+      "status": 403,
+      "body": {
+        "error": "设备归属校验未通过",
+        "reason": "device_not_owned",
+        "detail": "该设备不属于当前用户，不能查询其报告数据。"
+      }
+    }
+  }
+}

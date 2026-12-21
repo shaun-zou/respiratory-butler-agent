@@ -1,0 +1,224 @@
+{
+  "viewportWidth": 390,
+  "docScrollWidth": 390,
+  "horizontalOverflow": false,
+  "card": {
+    "left": 16,
+    "right": 374,
+    "width": 358,
+    "text": "报告内追问示例数据，待审核\n\n就着这份报告问一句。回答只解释报告里的数据与口径，不会修改治疗方案或设备参数。\n\n问一句\n\n我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。\n\n去对话继续问\n\n连续 2 轮没有对上，可以直接选一个下一步。\n\n看趋势\n找人工\n换一批建议\n\n已记下你要「找人工」。\n\n去转人工"
+  },
+  "leadLength": 53,
+  "candidatesShown": 2,
+  "candidateLabels": [
+    "看趋势",
+    "找人工"
+  ],
+  "bodyHasMonthly": false,
+  "bodyHas30Days": false,
+  "bodyHasUndefined": false,
+  "bodyHasPercentile": false,
+  "bodyHasAnswer": false,
+  "tinyTargets": [],
+  "posts": [
+    {
+      "request": {
+        "sessionId": "s-web-0421fl8b",
+        "followupId": "fu-fe-4775fe95",
+        "question": "今晚吃什么",
+        "anchorReport": "weekly"
+      },
+      "status": 200,
+      "body": {
+        "empty": false,
+        "followupId": "fu-fe-4775fe95",
+        "duplicate": false,
+        "reportType": "weekly",
+        "reportTypeScope": "underlying_report",
+        "surfaceRole": "placement",
+        "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+        "surface": "user_ask",
+        "anchorReport": "weekly",
+        "anchor": {
+          "reportType": "weekly",
+          "metric": null,
+          "nightDate": "2026-12-20",
+          "kbId": null,
+          "path": "/chat",
+          "anchorId": null
+        },
+        "answer": {
+          "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+          "tier": "LB-1",
+          "ruleIds": [],
+          "disclaimers": [
+            "SA-1",
+            "SA-3"
+          ],
+          "exits": [
+            "去对话继续问",
+            "转人工"
+          ],
+          "requiresHandoff": false,
+          "shortCircuited": false,
+          "postCheckPassed": true
+        },
+        "evidence": {
+          "refs": [],
+          "note": null,
+          "noHit": false,
+          "scopeNote": ""
+        },
+        "population": null,
+        "comparison": null,
+        "outOfReport": {
+          "routed": true,
+          "path": "/chat?q=%E4%BB%8A%E6%99%9A%E5%90%83%E4%BB%80%E4%B9%88",
+          "reason": "out_of_report_scope"
+        },
+        "candidates": [],
+        "unresolvedRounds": 1,
+        "stale": null,
+        "tracking": {
+          "event": "rpt_insight_followup",
+          "written": 1,
+          "skipped": 0,
+          "failed": 0,
+          "backfilled": 0,
+          "followupAction": "unknown"
+        },
+        "isPlaceholder": true
+      }
+    },
+    {
+      "request": {
+        "sessionId": "s-web-0421fl8b",
+        "followupId": "fu-fe-5f6f46ff",
+        "question": "明天下雨吗",
+        "anchorReport": "weekly",
+        "night": "2026-12-20"
+      },
+      "status": 200,
+      "body": {
+        "empty": false,
+        "followupId": "fu-fe-5f6f46ff",
+        "duplicate": false,
+        "reportType": "weekly",
+        "reportTypeScope": "underlying_report",
+        "surfaceRole": "placement",
+        "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+        "surface": "user_ask",
+        "anchorReport": "weekly",
+        "anchor": {
+          "reportType": "weekly",
+          "metric": null,
+          "nightDate": "2026-12-20",
+          "kbId": null,
+          "path": "/chat",
+          "anchorId": null
+        },
+        "answer": {
+          "text": "我是健康管理助手，做数据解释与健康指导，不做诊断、不开处方、不调整治疗参数。\n这个问题超出这份报告的范围。报告内只做数据与口径的解释，不另建一套对话；可以在对话里继续问，或直接转人工。\n以上为健康管理建议，不构成诊断或治疗方案。如症状持续或加重，请及时到呼吸科或睡眠门诊就诊。",
+          "tier": "LB-1",
+          "ruleIds": [],
+          "disclaimers": [
+            "SA-1",
+            "SA-3"
+          ],
+          "exits": [
+            "去对话继续问",
+            "转人工"
+          ],
+          "requiresHandoff": false,
+          "shortCircuited": false,
+          "postCheckPassed": true
+        },
+        "evidence": {
+          "refs": [],
+          "note": null,
+          "noHit": false,
+          "scopeNote": ""
+        },
+        "population": null,
+        "comparison": null,
+        "outOfReport": {
+          "routed": true,
+          "path": "/chat?q=%E6%98%8E%E5%A4%A9%E4%B8%8B%E9%9B%A8%E5%90%97",
+          "reason": "out_of_report_scope"
+        },
+        "candidates": [
+          {
+            "label": "看趋势",
+            "action": "view_trend",
+            "path": "/reports"
+          },
+          {
+            "label": "找人工",
+            "action": "handoff",
+            "path": "/handoff"
+          },
+          {
+            "label": "记入复诊问题清单",
+            "action": "save_to_visit",
+            "path": "/reports/visit-pack"
+          }
+        ],
+        "unresolvedRounds": 2,
+        "stale": null,
+        "tracking": {
+          "event": "rpt_insight_followup",
+          "written": 1,
+          "skipped": 0,
+          "failed": 0,
+          "backfilled": 1,
+          "followupAction": "unknown"
+        },
+        "isPlaceholder": true
+      }
+    },
+    {
+      "request": {
+        "sessionId": "s-web-0421fl8b",
+        "followupId": "fu-fe-5f6f46ff",
+        "action": "handoff"
+      },
+      "status": 200,
+      "body": {
+        "empty": false,
+        "followupId": "fu-fe-5f6f46ff",
+        "duplicate": false,
+        "reportType": "weekly",
+        "reportTypeScope": "underlying_report",
+        "surfaceRole": "placement",
+        "reportTypeNote": "reportType 表示数据所属报告本体（周报近 14 晚；月报未实现），不表示对比出现位置；surface=weekly/morning/user_ask 只表示这次对比出现在哪里，不改变 reportType，也不改变数据窗口。",
+        "surface": "user_ask",
+        "anchorReport": "weekly",
+        "anchor": {
+          "reportType": "weekly",
+          "metric": null,
+          "nightDate": "2026-12-20",
+          "kbId": null,
+          "path": "/chat",
+          "anchorId": null
+        },
+        "answer": null,
+        "evidence": null,
+        "population": null,
+        "comparison": null,
+        "outOfReport": null,
+        "candidates": [],
+        "unresolvedRounds": 2,
+        "stale": null,
+        "tracking": {
+          "event": null,
+          "written": 0,
+          "skipped": 0,
+          "failed": 0,
+          "backfilled": 1,
+          "followupAction": "action_taken"
+        },
+        "isPlaceholder": true
+      }
+    }
+  ]
+}

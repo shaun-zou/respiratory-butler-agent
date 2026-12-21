@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { AppBar, AppBarAction } from '@/components/AppBar'
 import { PlaceholderBadge } from '@/components/PlaceholderBadge'
+import { ReportFollowup } from '@/components/ReportFollowup'
 import { ReportsBody } from '@/components/ReportsBody'
 import { StateBlock } from '@/components/cards'
 import { fetchJson, isSlowLoad } from '@/lib/ui/fetch'
@@ -72,6 +73,7 @@ export default function ReportsPage() {
           comparison={comparison}
           comparisonError={comparisonError}
           onRetry={load}
+          followup={<ReportFollowup anchorReport="weekly" />}
         />
       ) : null}
     </main>
